@@ -1,0 +1,155 @@
+{
+  "name": "Nea Costel",
+  "kind": "procedural",
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "bg_color": [
+    236,
+    241,
+    244
+  ],
+  "face_center": [
+    540,
+    830
+  ],
+  "look": {
+    "name": "Nea Costel",
+    "badge": "ȘEF",
+    "skin": [
+      244,
+      194,
+      158
+    ],
+    "skin_shade": [
+      222,
+      160,
+      128
+    ],
+    "outline": [
+      43,
+      29,
+      22
+    ],
+    "hair": [
+      72,
+      50,
+      36
+    ],
+    "helmet": [
+      250,
+      250,
+      246
+    ],
+    "helmet_shade": [
+      196,
+      206,
+      214
+    ],
+    "shirt": [
+      46,
+      86,
+      146
+    ],
+    "shirt_dark": [
+      26,
+      52,
+      98
+    ],
+    "vest": [
+      255,
+      108,
+      18
+    ],
+    "vest_shade": [
+      226,
+      82,
+      8
+    ],
+    "reflect": [
+      222,
+      228,
+      232
+    ],
+    "bg_top": [
+      176,
+      208,
+      228
+    ],
+    "bg_bottom": [
+      236,
+      241,
+      244
+    ]
+  },
+  "reactions": {
+    "shock": {
+      "file": "reactions/shock.mp4",
+      "label": "șocat (ochi mari, gura O, zoom brusc)",
+      "use": "accidente bruște, căderi, explozii, ceva periculos",
+      "duration": 3.0
+    },
+    "worried": {
+      "file": "reactions/worried.mp4",
+      "label": "îngrijorat (transpiră, se uită stânga-dreapta)",
+      "use": "situații periculoase care încă nu s-au terminat, risc evident",
+      "duration": 3.0
+    },
+    "notes": {
+      "file": "reactions/notes.mp4",
+      "label": "notează (creion în gură, clipboard, privire de șef)",
+      "use": "muncă făcută prost, improvizații, «o să trec asta în raport»",
+      "duration": 3.0
+    },
+    "disappointed": {
+      "file": "reactions/disappointed.mp4",
+      "label": "dezamăgit (clatină din cap, colțurile gurii în jos)",
+      "use": "eșec previzibil, «știam că așa se termină», final de video",
+      "duration": 3.0
+    },
+    "facepalm": {
+      "file": "reactions/facepalm.mp4",
+      "label": "facepalm (palma pe față)",
+      "use": "prostie evidentă, greșeală de începător, «de ce?!»",
+      "duration": 3.0
+    },
+    "laugh": {
+      "file": "reactions/laugh.mp4",
+      "label": "râde (ochi închiși, gura larg deschisă)",
+      "use": "momente amuzante fără răniți, căderi comice, animale",
+      "duration": 3.0
+    },
+    "approve": {
+      "file": "reactions/approve.mp4",
+      "label": "impresionat (zâmbet, deget mare în sus)",
+      "use": "îndemânare, trucuri reușite, muncitori pricepuți",
+      "duration": 3.0
+    },
+    "cringe": {
+      "file": "reactions/cringe.mp4",
+      "label": "strâmbă din față (dinți strânși, ochi strânși)",
+      "use": "durere, lovituri, «au, asta a durut»",
+      "duration": 3.0
+    },
+    "angry": {
+      "file": "reactions/angry.mp4",
+      "label": "furios (se înroșește, scoate abur)",
+      "use": "nerespectarea regulilor, distrugeri, «cine a făcut asta?!»",
+      "duration": 3.0
+    },
+    "confused": {
+      "file": "reactions/confused.mp4",
+      "label": "confuz (o sprânceană ridicată, capul înclinat, «?»)",
+      "use": "situații absurde, «ce face ăsta?», logică imposibilă",
+      "duration": 3.0
+    },
+    "idle": {
+      "file": "reactions/idle.mp4",
+      "label": "privește (pentru layout split / pip)",
+      "use": "intern: așteptarea dinaintea reacției",
+      "duration": 6.0
+    }
+  }
+}

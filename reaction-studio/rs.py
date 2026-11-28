@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Reaction Studio — caută clipuri, le descarcă, le analizează și face video-uri cu personajul care reacționează.
+
+Comenzi rapide:
+  python rs.py doctor                      verifică ce merge pe calculatorul ăsta
+  python rs.py character build             desenează personajul și toate reacțiile (gratuit)
+  python rs.py run                         tot fluxul: caută → descarcă → analizează → plan → video
+  python rs.py add <fișier-sau-link>       adaugă un clip anume
+  python rs.py plan / render <plan.json>   pași separați (ca să poți edita planul înainte)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from studio.util import ROOT, Library, data_dir, env, load_config, log, run, ytdlp_cmd  # noqa: E402
+
+
+def cmd_doctor(cfg, a):
+    ok = lambda b: "✅" if b else "❌"
+    print(f"{ok(shutil.which('ffmpeg'))} ffmpeg")
+    r = run(ytdlp_cmd() + ["--version"])
+    print(f"{ok(r.returncode == 0)} yt-dlp {r.stdout.strip()}")
+    print(f"{ok(shutil.which('node') or shutil.which('deno'))} node/deno (YouTube îl cere pentru descărcare)")
+    try:
+        import numpy, PIL  # noqa: F401
+        print("✅ numpy + Pillow")
+    except ImportError:
+        print("❌ numpy/Pillow — rulează: pip install -r requirements.txt")
+    pack = ROOT / cfg.get("character", {}).get("pack", "characters/nea-costel")
+    print(f"{ok((pack / 'character.json').exists())} personaj: {pack.relative_to(ROOT)}")
+    print(f"{ok(env('APIFY_TOKEN'))} APIFY_TOKEN (TikTok / Instagram / Facebook)")
+    print(f"{ok(env('FAL_KEY'))} FAL_KEY (doar pentru personajul generat cu AI)")
+    if a.net:
+        r = run(ytdlp_cmd() + ["--flat-playlist", "-J", "ytsearch1:construction fail"], timeout=120)
+        print(f"{ok(r.returncode == 0)} căutare YouTube")
+        r = run(ytdlp_cmd() + ["--simulate", "-f", "b", "https://www.youtube.com/shorts/yPcpwTMgjLM"], timeout=120)
+        msg = "" if r.returncode == 0 else " → " + (r.stderr.strip().splitlines() or ["?"])[-1][:120]
+        print(f"{ok(r.returncode == 0)} descărcare YouTube{msg}")
+
+
+def cmd_character(cfg, a):
+    from studio.character import build_pack
+    pack = ROOT / (a.pack or cfg.get("character", {}).get("pack", "characters/nea-costel"))
+    look = cfg.get("character", {}).get("look", {})
+    if a.name:
+        look["name"] = a.name
+    if a.badge:
+        look["badge"] = a.badge
+    if a.action == "build":
+        only = a.only.split(",") if a.only else None
+        log(f"Desenez personajul în {pack.relative_to(ROOT)} …")
+        build_pack(pack, look, only)
+        log(f"Gata. Previzualizare: {(pack / 'preview.jpg').relative_to(ROOT)}")
+    elif a.action == "ai":
+        from studio.fal_pack import build_ai_pack
+        only = a.only.split(",") if a.only else None
+        target = ROOT / (a.pack or cfg.get("ai", {}).get("pack", "characters/nea-costel-ai"))
+        build_ai_pack(cfg, target, a.style, a.yes, only)
+    elif a.action == "list":
+        meta = json.loads((pack / "character.json").read_text())
+        print(f"{meta['name']} ({meta.get('kind')}):")
+        for k, v in meta["reactions"].items():
+            print(f"  {k:13s} {v['label']}  —  {v.get('use', '')}")
+
+
+def cmd_find(cfg, a):
+    from studio.sources import find
+    find(cfg, a.query, a.sources.split(",") if a.sources else None, a.limit)
+
+
+def cmd_fetch(cfg, a):
+    from studio.fetch import fetch
+    fetch(cfg, a.limit, a.id)
+
+
+def cmd_add(cfg, a):
+    from studio.fetch import add_file_or_url, fetch
+    ids = [add_file_or_url(cfg, t) for t in a.targets]
+    need = [i for i in ids if Library(cfg).items[i]["status"] == "found"]
+    if need:
+        fetch(cfg, ids=need)
+    if not a.no_scan:
+        from studio.scan import scan
+        scan(cfg, ids=[i for i in ids if Library(cfg).items[i]["status"] == "downloaded"])
+    print("\n".join(ids))
+
+
+def cmd_scan(cfg, a):
+    from studio.scan import scan
+    scan(cfg, a.id, a.force)
+
+
+def cmd_plan(cfg, a):
+    from studio.planner import auto_plan
+    p = auto_plan(cfg, a.clips, a.layout, a.id, a.seed, a.title, a.per_source)
+    print(p)
+
+
+def cmd_render(cfg, a):
+    from studio.render import render
+    print(render(cfg, Path(a.plan), Path(a.out) if a.out else None, mark=not a.no_mark))
+
+
+def cmd_run(cfg, a):
+    from studio.fetch import fetch
+    from studio.planner import auto_plan
+    from studio.render import render
+    from studio.scan import scan
+    from studio.sources import find
+    if not a.no_find:
+        find(cfg)
+    fetch(cfg)
+    scan(cfg)
+    outs = []
+    for i in range(a.videos):
+        try:
+            plan = auto_plan(cfg, a.clips, a.layout, seed=None if i == 0 else i * 7919)
+        except SystemExit as e:
+            log(str(e))
+            break
+        outs.append(render(cfg, plan))
+    print("\n".join(str(o) for o in outs))
+
+
+def cmd_status(cfg, a):
+    lib = Library(cfg)
+    counts = {}
+    for it in lib.items.values():
+        counts[it.get("status")] = counts.get(it.get("status"), 0) + 1
+    free = sum(1 for it in lib.by_status("scanned") for s in it.get("shots", []) if not s.get("static")) - \
+        sum(len(it.get("used_shots", [])) for it in lib.items.values())
+    print("Bibliotecă:", ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())) or "goală")
+    print(f"Momente bune încă nefolosite: ~{max(free, 0)}")
+    rd = data_dir(cfg, "renders")
+    vids = sorted(rd.glob("*.mp4"))[-10:]
+    if vids:
+        print("Ultimele video-uri:")
+        for v in vids:
+            print("  ", v.relative_to(ROOT))
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Reaction Studio")
+    ap.add_argument("--config", help="alt fișier de configurare (implicit config.toml)")
+    sp = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sp.add_parser("doctor"); p.add_argument("--net", action="store_true", help="testează și accesul la YouTube")
+    p.set_defaults(fn=cmd_doctor)
+
+    p = sp.add_parser("character")
+    p.add_argument("action", choices=["build", "ai", "list"])
+    p.add_argument("--pack"); p.add_argument("--only", help="ex: shock,notes")
+    p.add_argument("--name"); p.add_argument("--badge"); p.add_argument("--style")
+    p.add_argument("--yes", action="store_true", help="confirmă costul pentru pachetul AI")
+    p.set_defaults(fn=cmd_character)
+
+    p = sp.add_parser("find"); p.add_argument("-q", "--query", action="append")
+    p.add_argument("--sources", help="youtube,tiktok,instagram,facebook,links,inbox"); p.add_argument("--limit", type=int)
+    p.set_defaults(fn=cmd_find)
+
+    p = sp.add_parser("fetch"); p.add_argument("--limit", type=int); p.add_argument("--id", action="append")
+    p.set_defaults(fn=cmd_fetch)
+
+    p = sp.add_parser("add"); p.add_argument("targets", nargs="+"); p.add_argument("--no-scan", action="store_true")
+    p.set_defaults(fn=cmd_add)
+
+    p = sp.add_parser("scan"); p.add_argument("--id", action="append"); p.add_argument("--force", action="store_true")
+    p.set_defaults(fn=cmd_scan)
+
+    p = sp.add_parser("plan"); p.add_argument("--clips", type=int); p.add_argument("--layout", choices=["cut", "split"])
+    p.add_argument("--id", action="append"); p.add_argument("--seed", type=int); p.add_argument("--title")
+    p.add_argument("--per-source", type=int, help="câte clipuri maxim din același video sursă")
+    p.set_defaults(fn=cmd_plan)
+
+    p = sp.add_parser("render"); p.add_argument("plan"); p.add_argument("--out")
+    p.add_argument("--no-mark", action="store_true", help="nu marca clipurile ca folosite")
+    p.set_defaults(fn=cmd_render)
+
+    p = sp.add_parser("run"); p.add_argument("--clips", type=int); p.add_argument("--layout", choices=["cut", "split"])
+    p.add_argument("--videos", type=int, default=1); p.add_argument("--no-find", action="store_true")
+    p.set_defaults(fn=cmd_run)
+
+    p = sp.add_parser("status"); p.set_defaults(fn=cmd_status)
+
+    a = ap.parse_args()
+    cfg = load_config(Path(a.config) if a.config else None)
+    a.fn(cfg, a)
+
+
+if __name__ == "__main__":
+    main()

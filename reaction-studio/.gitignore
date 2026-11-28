@@ -1,0 +1,11 @@
+# video-uri descărcate, analize și randări (mari, nu intră în git)
+data/
+inbox/*
+!inbox/README.md
+!inbox/links.txt
+music/*
+!music/README.md
+cookies.txt
+__pycache__/
+characters/*/reactions/_raw_*
+characters/*/sfx/_mix_*
