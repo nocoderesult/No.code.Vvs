@@ -48,7 +48,11 @@ Apoi `python rs.py overview` și, pentru fiecare candidat, o bandă de cadre la 
 
 Pentru TOP 8 alege 8 faze pe video; benzile de verificare: `research/strips.py` (10 cadre pe tot clipul) și
 `research/windows.py` (12 cadre în fereastra aleasă). Fiecare fază: 3–7 s, cu pregătire + poantă, `peak` = poanta.
-Câmp opțional `crop_top` (ex. 0.12) taie titlurile arse sus în clip. Reacțiile din bulă: `shock`, `laugh`, `aww`,
+Câmpuri opționale: `crop_top` / `crop_bottom` (ex. 0.21 / 0.15) taie titlurile, etichetele sau stickerele arse în clip
+de alte conturi (o etichetă „#4” străină strică numărătoarea); verifică pe un cadru cu `drawgrid` unde stau.
+Reluarea: `replay.at` = secunda pe care se centrează, `replay.speed` = 0.5 (încetinitor, implicit) sau 1.0 pentru scene
+care spun o poveste (ex. fursecuri arse → bucătarul mândru); replica trebuie să urmeze ordinea din imagine.
+Pune reluarea înainte de textele arse în clip, ca subtitrările lui Doc să nu se suprapună peste ele. Reacțiile din bulă: `shock`, `laugh`, `aww`,
 `confused`, `horror`, `gasp`, `cringe`, `deadpan`, `smug`, `proud`; efecte: `boom`, `boing`, `gulp`, `sparkle`,
 `ding`, `record_scratch`. Fără râs „vorbit” cu vocea Piper (sună robotic) — râsul e doar desenat.
 Pentru formatul vechi (`reel`) alege 3 cazuri (video de ~25–30 s). Primul = cel mai puternic (cârligul). Sari peste: reclame, clipuri triste/bolnavi,
@@ -69,7 +73,9 @@ Copiază `reels/example-pets.json` și completează-l. Pentru fiecare caz:
 Cum scrii poantele (din cercetare): tratează animalul ca pe un om cu motive ascunse și dă-i un „diagnostic” medical
 serios pentru o prostie evidentă. Livrare seacă, apoi râde. Fără batjocură la adresa stăpânilor. Exemple:
 „Domnule, te VĂD. Ochii închiși nu sunt o deghizare. [laughs]” · „Fața asta? E un câine care tocmai a gustat trădarea.”
-Română: scrie natural, ca la noi, nu traducere; evită cuvinte de 2–3 litere la început de frază (vocea Piper le înghite).
+Română: scrie natural, ca la noi, nu traducere. Vocea Piper înghite cuvintele scurte puse singure între puncte
+(„Șmecher. Respect.” → „Foarte șmecher. Îl respect.”) și citește greșit cuvintele străine („beagle” → „câine”);
+cifrele scrise de Whisper („100 %”) nu sunt greșeli. Ținta: „clar” ≥ 90% la fiecare replică.
 `hook` = textul de pe primul clip (curiozitate, ≤ 40 caractere), `caption`/`cta` = descrierea postării.
 
 ## 4. Randare și verificare (obligatoriu înainte de livrare)
