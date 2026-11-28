@@ -218,6 +218,8 @@ const ReplayScene: React.FC<{ m: Moment; label: string; seed: number }> = ({ m, 
         <OffthreadVideo src={staticFile(r.clip)} muted />
       </AbsoluteFill>
       <AbsoluteFill style={{ boxShadow: "inset 0 0 200px rgba(0,0,0,0.5)" }} />
+      {/* umbră discretă sus, ca subtitrările albe să se citească și pe cadre luminoase */}
+      <AbsoluteFill style={{ background: "linear-gradient(rgba(0,0,0,0.5) 0px, rgba(0,0,0,0.35) 600px, rgba(0,0,0,0) 760px)" }} />
       <div
         style={{
           position: "absolute",
