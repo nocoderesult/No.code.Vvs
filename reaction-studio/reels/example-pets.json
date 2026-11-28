@@ -1,0 +1,51 @@
+{
+  "hook": {
+    "en": "This cat thinks he's invisible 💀",
+    "ro": "Pisica asta crede că e invizibilă 💀"
+  },
+  "caption": {
+    "en": "Doc Max reviews today's patients 🩺",
+    "ro": "Doc Max consultă pacienții de azi 🩺"
+  },
+  "cta": {
+    "en": "Which case is the worst: 1, 2 or 3? 👇",
+    "ro": "Care caz e cel mai grav: 1, 2 sau 3? 👇"
+  },
+  "cases": [
+    {
+      "clip": "tt_7691046300799831327", "start": 13.0, "end": 17.0, "peak": 16.4,
+      "live": "gasp", "live_line": "[gasps]",
+      "stamp": {"en": ["DIAGNOSIS", "STEALTH MODE: FAILED"], "ro": ["DIAGNOSTIC", "MOD INVIZIBIL: EȘUAT"]},
+      "expr": "deadpan",
+      "line": {
+        "en": "Sir. I can SEE you. Closing your eyes is not a disguise. [laughs]",
+        "ro": "Domnule, te VĂD. Ochii închiși nu sunt o deghizare. [laughs]"
+      }
+    },
+    {
+      "clip": "tt_7707863720818494751", "start": 2.6, "end": 6.4, "peak": 4.8,
+      "live": "laugh", "live_line": "[laughs]",
+      "stamp": {"en": ["TEST RESULT", "PICKLES: NEGATIVE"], "ro": ["REZULTAT", "MURĂTURI: NEGATIV"]},
+      "expr": "diagnose",
+      "line": {
+        "en": "That face? That's a dog who just tasted betrayal.",
+        "ro": "Fața asta? E un câine care tocmai a gustat trădarea."
+      }
+    },
+    {
+      "clip": "tt_7696588996545121566", "start": 7.0, "end": 9.6, "peak": 8.4,
+      "live": "aww",
+      "stamp": {"en": ["PRESCRIPTION", "NEVER REMOVE THE HAT"], "ro": ["REȚETĂ", "PĂLĂRIA RĂMÂNE"]},
+      "expr": "aww",
+      "line": {
+        "en": "[gasps] Medically speaking... that is the best hat I have ever seen.",
+        "ro": "[gasps] Medical vorbind... e cea mai bună pălărie din lume."
+      }
+    }
+  ],
+  "outro": {
+    "expr": "proud",
+    "line": {"en": "Next patient! Send me yours.", "ro": "Următorul pacient! Trimite-mi-l pe al tău."},
+    "cta": {"en": "📩 Send us your pet's case", "ro": "📩 Trimite-ne cazul animalului tău"}
+  }
+}

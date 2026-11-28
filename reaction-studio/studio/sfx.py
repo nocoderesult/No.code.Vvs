@@ -179,8 +179,37 @@ def sparkle():
     return _norm(x, 0.55)
 
 
+def record_scratch():
+    t = _t(0.45)
+    f = 2200 * np.exp(-t / 0.12) + 300 + 500 * np.sin(2 * np.pi * 9 * t)
+    x = _saw(f, t) * 0.4 + rng.standard_normal(len(t)) * 0.5
+    x = _hp(_lp(x, 5000), 400) * _env(len(t), 0.003, 0.16)
+    return _norm(x, 0.7)
+
+
+def stamp():
+    t = _t(0.5)
+    x = _sine(62 + 40 * np.exp(-t / 0.03), t) * _env(len(t), 0.001, 0.09)
+    x += _lp(rng.standard_normal(len(t)), 1800) * _env(len(t), 0.0005, 0.025) * 2.5
+    x += _hp(rng.standard_normal(len(t)), 3000) * _env(len(t), 0.0005, 0.01) * 0.6
+    return _norm(np.tanh(2.5 * x), 0.95)
+
+
+def pop():
+    t = _t(0.18)
+    f = 500 + 900 * np.exp(-t / 0.02)
+    return _norm(_sine(f, t) * _env(len(t), 0.001, 0.04), 0.6)
+
+
+def swoosh_in():
+    t = _t(0.35)
+    x = rng.standard_normal(len(t))
+    x = _lp(x, 3500) - _lp(x, 500)
+    return _norm(x * np.sin(np.pi * t / 0.35) ** 3, 0.55)
+
+
 LIBRARY = {f.__name__: f for f in (boom, gulp, scribble, hmm, sad_trombone, slap, laugh, ding, crunch,
-                                   steam, boing, whoosh, sparkle)}
+                                   steam, boing, whoosh, sparkle, record_scratch, stamp, pop, swoosh_in)}
 
 
 def write_wav(path: Path, mono: np.ndarray):

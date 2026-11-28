@@ -9,3 +9,13 @@ cookies.txt
 __pycache__/
 characters/*/reactions/_raw_*
 characters/*/sfx/_mix_*
+
+# modele de voce locale (mari) și dependințele Remotion
+voices/*.onnx
+voices/*.onnx.json
+remotion/node_modules/
+remotion/public/render/
+remotion/out/
+research/meta_*.json
+voices/cache/
+research/fetch.log

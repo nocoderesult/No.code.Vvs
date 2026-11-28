@@ -1,90 +1,80 @@
 ---
 name: reaction-video
-description: Face video-uri scurte (Reels/TikTok/Shorts) în care un personaj animat reacționează la clipuri amuzante dintr-o nișă — acum Doc Max, veterinarul, la animale (cont EN + cont RO). Caută clipuri (conturi TikTok, YouTube, Instagram, Facebook, linkuri), le descarcă, alege momentele bune, potrivește reacțiile și montează câte un video pe limbă, cu textul postării. Folosește-l când utilizatorul cere un video nou, „fă-mi un video cu Doc Max”, conținut pentru Instagram din nișă, să caute clipuri sau să ruleze automatizarea zilnică.
+description: Face video-uri scurte (Reels/TikTok/Shorts) în care Doc Max, veterinarul animat, reacționează la clipuri amuzante cu animale — vorbește (voce + buze sincronizate), râde, pune „diagnostice”, cu subtitrări cuvânt cu cuvânt în zonele sigure de pe Instagram, montat în Remotion, câte o versiune EN și RO. Caută clipurile (conturi TikTok, outlieri validați de public), le verifică cadru cu cadru, scrie poantele și randează. Folosește-l când utilizatorul cere un video nou, „fă-mi un video cu Doc Max”, conținut pentru Instagram din nișă sau automatizarea zilnică.
 ---
 
-# Video de reacție cu personajul nișei
+# Video de reacție cu Doc Max (montaj Remotion)
 
-Unealta e în `reaction-studio/` (Python + ffmpeg); rulează comenzile din acel folder.
-Formatul: clip amuzant (2–4 s) → tăietură pe personaj care reacționează (2–3 s) → următorul clip …
-Rezultatul: câte un MP4 vertical 1080x1920 pentru fiecare limbă (`-en`, `-ro`), plus textul postării (`.caption.txt`).
+Unealta e în `reaction-studio/`. Fluxul „top” e `python rs.py reel <plan.json>`: Doc Max animat în Remotion, cu voce,
+buze sincronizate, ștampile și subtitrări. (Montajul vechi, simplu, `rs.py run/render`, rămâne doar ca rezervă.)
+Citește la început `niches/<nișă>.toml` (nișa activă e în `config.toml`) și `research/findings.md` (ce merge și de ce).
 
-Nișa activă e în `config.toml` (`niche = "pets"`); tot ce ține de nișă (personaj, conturi-sursă, titluri, hashtag-uri,
-ghidul de reacții, ce evităm, ce vindem mai târziu) e în `niches/<nișă>.toml`. Citește fișierul nișei la început.
-
-## 1. Pregătire (o dată pe sesiune)
+## 1. Pregătire
 
 ```bash
 cd reaction-studio
 pip install -q -r requirements.txt
+python rs.py voices                         # vocile gratuite EN + RO (o dată)
+(cd remotion && npm install --no-audit --no-fund)
 python rs.py doctor --net
-python rs.py status
 ```
 
-Dacă personajul apare cu ❌: `python rs.py character build` (~5 minute, gratuit). Reacțiile: `python rs.py character list`.
+Vocea: `--engine auto` încearcă ElevenLabs v4 prin fal.ai (cea mai bună: râde, icnește, accent natural) și trece pe Piper
+(gratuit) dacă fal.ai nu are credit. Spune-i utilizatorului ce voce a ieșit.
 
-## 2. Clipuri
+## 2. Clipuri amuzante (validate de public)
 
 ```bash
-python rs.py find        # conturile TikTok din nișă + YouTube + inbox/ + inbox/links.txt
-python rs.py fetch       # descarcă cele mai vizionate clipuri noi
-python rs.py scan        # scene, momentul de vârf, foi de contact
+python rs.py find && python rs.py fetch && python rs.py scan
 ```
 
-- Conturile TikTok (`[search] tiktok_accounts`) merg și din cloud. YouTube: căutarea merge peste tot, descărcarea doar de pe
-  calculatorul utilizatorului (din cloud dă „Sign in to confirm you’re not a bot”; nu insista).
-- Clipuri sau linkuri trimise de utilizator: `python rs.py add <fișier-sau-link> [...]`.
-- Reclamele și postările triste (animal mort, boală, „rainbow bridge”) sunt filtrate după titlu, dar verifică oricum.
+Pentru clipuri mai bune: `research/analyze.py` măsoară fiecare clip față de media contului lui; outlierii (3×+) sunt cei
+pe care publicul i-a găsit amuzanți. Reia analiza cu conturi noi când vrei (vezi `research/fetch_meta.sh`).
+Apoi `python rs.py overview` și, pentru fiecare candidat, o bandă de cadre la 0,5 s ca să găsești exact momentul:
+`ffmpeg -ss <s> -t 8 -i <clip> -vf "fps=2,scale=120:-1,tile=8x2" -frames:v 1 banda.jpg` (Read pe imagine).
 
-## 3. Alegerea (aici contează judecata ta)
+Alege 3 cazuri (video de ~25–30 s). Primul = cel mai puternic (cârligul). Sari peste: reclame, clipuri triste/bolnavi,
+droguri, animale în pericol real, conținut cu filigran de licențiere când e pentru postare reală (spune-i utilizatorului).
+
+## 3. Planul și poantele (aici e umorul)
+
+Copiază `reels/example-pets.json` și completează-l. Pentru fiecare caz:
+- `clip`, `start`, `end` (2,5–4 s), `peak` = secunda momentului (aici îngheață cadrul și cade ștampila).
+- `live` = reacția din bulă în momentul-cheie (`gasp`, `laugh`, `aww`, `shock`, `cringe`, `confused`, `horror`) +
+  opțional `live_line` (`[gasps]`, `[laughs]`).
+- `stamp` pe limbi: `[eticheta, textul]`, ex. `["DIAGNOSIS", "STEALTH MODE: FAILED"]` — scurt, max ~22 caractere.
+- `expr` = emoția lui Doc când vorbește: `deadpan` (sec, cea mai amuzantă), `diagnose` (clipboard), `smug`, `aww`,
+  `horror`, `facepalm`, `confused`, `proud`, `talk`.
+- `line` pe limbi = poanta, **o idee, 6–12 cuvinte**, cu etichete `[laughs]`, `[gasps]`, `[sighs]`. Expresia trece singură
+  în râs/icnet exact când se aude.
+
+Cum scrii poantele (din cercetare): tratează animalul ca pe un om cu motive ascunse și dă-i un „diagnostic” medical
+serios pentru o prostie evidentă. Livrare seacă, apoi râde. Fără batjocură la adresa stăpânilor. Exemple:
+„Domnule, te VĂD. Ochii închiși nu sunt o deghizare. [laughs]” · „Fața asta? E un câine care tocmai a gustat trădarea.”
+Română: scrie natural, ca la noi, nu traducere; evită cuvinte de 2–3 litere la început de frază (vocea Piper le înghite).
+`hook` = textul de pe primul clip (curiozitate, ≤ 40 caractere), `caption`/`cta` = descrierea postării.
+
+## 4. Randare și verificare (obligatoriu înainte de livrare)
 
 ```bash
-python rs.py overview    # o imagine cu cele mai bune 2 momente din fiecare clip nefolosit
+python rs.py reel reels/<plan>.json --safe      # verificare: zonele acoperite de Instagram apar cu roșu
+python rs.py reel reels/<plan>.json             # finalul, EN + RO
 ```
 
-Deschide `data/<nișă>/scan/overview.jpg` (Read). Pentru detalii pe un clip: `data/<nișă>/scan/<id>.jpg`, sau extrage cadre
-la secunde anume (`ffmpeg -ss 40 -t 14 -i <clip> -vf "fps=1,scale=150:-1,tile=7x2" -frames:v 1 strip.jpg`).
+Verifică singur, nu presupune:
+1. În log, fiecare replică are „clar ≥ 85%” (Whisper a auzit ce trebuia). Sub 85%: reformulează și randează din nou.
+2. Foaie de cadre: `ffmpeg -i <video> -vf "fps=1.5,scale=150:-1,tile=8x5" -frames:v 1 foaie.jpg` și Read pe ea:
+   textul doar în afara zonelor roșii (în varianta `--safe`), subtitrări lizibile, diacritice corecte, fără cadre negre,
+   ștampila pe cadrul înghețat, emoția potrivită cu momentul.
+3. Volumul: ~-14 LUFS (`ffmpeg -i video.mp4 -af ebur128 -f null -`).
 
-Apoi `python rs.py plan --clips 4` și editează planul (`data/<nișă>/plans/plan-*.json`):
+## 5. Livrare
 
-- Ține doar clipuri unde chiar se întâmplă ceva amuzant. Scoate: reclame, oameni care vorbesc la cameră, ecrane cu text,
-  reacțiile altor creatori și tot ce e în `[guide] avoid` din fișierul nișei.
-- `start`/`end`: 2,5–4,5 s, cu impactul spre final. Momentul cel mai tare merge **primul** (cârligul din prima secundă).
-  `peak` = secunda impactului (contează la layout-ul `split`).
-- `reaction`: după ghidul `[guide] reactions` al nișei, nu la întâmplare. Fără aceeași reacție de două ori la rând.
-- Variază sursele: maximum 2 clipuri de la același autor.
-- `texts.<limbă>.title` = textul de sus (scurt, pe un rând), `texts.<limbă>.cta` = întrebarea/îndemnul din descriere.
-  Alege din listele nișei sau scrie unul nou, în același stil.
-- `reaction_len` 2–2,6 s; ultima reacție poate fi puțin mai lungă.
+Trimite fiecare video cu `SendUserFile` (display `render`) și textul din `.caption.txt` (completat cu creditele).
+Nu publica nimic fără acordul explicit al utilizatorului pe varianta exactă.
 
-## 4. Montajul
+## Personajul (cod)
 
-```bash
-python rs.py render data/<nișă>/plans/plan-XXXX.json
-```
-
-Iese `data/<nișă>/renders/<dată>-<nișă>-en.mp4` și `-ro.mp4`, fiecare cu `.caption.txt`, plus `.credits.txt` și `.plan.json`.
-Verifică 2–3 cadre (Read pe un `ffmpeg -ss <t> -frames:v 1`) înainte de livrare.
-Clipurile folosite intră în `state/used.json` și nu se mai repetă. **Fă commit și push la `state/used.json`** după fiecare
-rulare, ca rulările următoare (inclusiv cele din cloud) să știe ce s-a folosit.
-
-## 5. Livrarea
-
-- Trimite video-urile cu `SendUserFile` (display `render`), câte unul pe limbă, și textul din `.caption.txt` al fiecăruia,
-  gata de copiat. Poți rescrie textul mai bine; păstrează creditele autorilor și hashtag-urile.
-- RO: scrie natural, ca un om (skill-ul `caption-writer` ajută). EN: scurt, cu o întrebare care aduce comentarii.
-- **Nu publica nimic** fără acordul explicit al utilizatorului pe varianta exactă (pentru publicare: skill-ul `social-publisher`).
-
-## Rulare automată (fără judecată)
-
-`python rs.py run --videos 2` face tot singur (caută → descarcă → analizează → plan automat → montaj EN+RO).
-Când rulezi tu, preferă pașii 2–4: un plan verificat pe `overview.jpg` iese mult mai bine decât cel automat.
-
-## Personajul
-
-- Personajele stau în `characters/<nume>/` (un MP4 pe emoție + `character.json` + `avatar.png` pentru poza de profil).
-  Aspectul e în `niches/<nișă>.toml` → `[character.look]`; după schimbare: `python rs.py character build` și
-  `python rs.py character avatar`.
-- O nișă nouă = un fișier nou în `niches/` (copiază `pets.toml`) + `character build` cu `--niche <nume>`.
-- Varianta 3D cu AI (fal.ai): `python rs.py character ai` arată costul și nu pornește fără `--yes`. Cere acordul
-  utilizatorului pe cost și verifică întâi modelele și prețurile actuale (skill-ul `fal-ai-media`).
+`remotion/src/character/`: `DocMax.tsx` (desen + animație: anticipare, depășire, mișcare secundară, clipit, sincronizare
+buze din foneme + volum), `expressions.ts` (cele 15 emoții și pozițiile brațelor), `parts.tsx` (mâini, culori).
+Verificare vizuală a tuturor emoțiilor: `cd remotion && npx remotion still src/index.ts CharacterSheet foaie.png --frame=40`.

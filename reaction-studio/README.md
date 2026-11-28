@@ -7,6 +7,26 @@ video-uri verticale în care personajul nișei reacționează la fiecare clip �
 clip (2–4 s) ─► personajul reacționează (2–3 s) ─► clip ─► reacție ─► …   → MP4 1080x1920 + textul postării, pe limbă
 ```
 
+## Montajul top: Doc Max vorbește (Remotion)
+
+```bash
+python rs.py voices                               # o dată: vocile gratuite EN + RO
+(cd remotion && npm install)                      # o dată: Remotion
+python rs.py reel reels/example-pets.json         # → data/pets/renders/*-en.mp4 și *-ro.mp4 (+ textul postării)
+```
+
+- **Personajul** e desenat vectorial în Remotion (`remotion/src/character/`): 15 emoții desenate distinct (ochelarii zboară
+  la șoc, palma lovește fața, ochi-inimioare care bat, lacrimi de râs, privirea „deadpan” cu ochelarii pe nas), brațe cu
+  gesturi, clipit, moțul care sare după mișcarea capului, buze sincronizate cu vocea.
+- **Vocea**: ElevenLabs v4 prin fal.ai (râde și icnește natural; ~0,05 $ pe video) sau, fără credit, Piper (gratuit, local).
+  Whisper verifică fiecare replică („clar %”) și dă timpii cuvintelor pentru subtitrări și buze.
+- **Montajul** pe caz: clip cu Doc în bulă reacționând live → cadru înghețat + ștampila „DIAGNOSTIC” → Doc pe tot ecranul
+  spune poanta, cu subtitrări cuvânt cu cuvânt. La final: „Următorul pacient!” + îndemn.
+- **Zonele sigure** de pe Instagram sunt respectate (textul doar în x 70–930, y 290–1240). `--safe` le arată cu roșu.
+- Planul (`reels/*.json`) îl scrie Claude după ce se uită la clipuri: momentele, ștampilele și poantele în EN și RO.
+- Ce merge și de ce: `research/findings.md` (analiză pe 1.148 de clipuri reale de la 20 de creatori).
+- Remotion e gratuit pentru persoane fizice și firme de până la 3 angajați; peste, cere licență de firmă.
+
 ## Nișe
 
 | Nișă | Personaj | Fișier |

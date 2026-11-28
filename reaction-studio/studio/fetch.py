@@ -56,7 +56,8 @@ def fetch(cfg: dict, limit: int | None = None, ids: list[str] | None = None) -> 
     raw = data_dir(cfg, "raw")
     todo = [lib.items[i] for i in ids] if ids else (
         lib.by_status("found") + [it for it in lib.by_status("failed") if it.get("tries", 0) < 2])
-    todo.sort(key=lambda it: -(it.get("views") or 0))
+    # întâi clipurile care au mers mult peste media contului lor (publicul le-a validat), apoi după vizualizări
+    todo.sort(key=lambda it: (-(it.get("rel") or 0), -(it.get("views") or 0)))
     limit = limit or cfg.get("fetch", {}).get("per_run", 12)
     ok = 0
     for it in todo[:limit]:

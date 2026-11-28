@@ -35,7 +35,9 @@ def cmd_doctor(cfg, a):
     pack = ROOT / cfg.get("character", {}).get("pack", "characters/nea-costel")
     print(f"{ok((pack / 'character.json').exists())} personaj: {pack.relative_to(ROOT)}")
     print(f"{ok(env('APIFY_TOKEN'))} APIFY_TOKEN (TikTok / Instagram / Facebook)")
-    print(f"{ok(env('FAL_KEY'))} FAL_KEY (doar pentru personajul generat cu AI)")
+    print(f"{ok(env('FAL_KEY'))} FAL_KEY (vocea ElevenLabs; în cloud cheia o pune proxy-ul)")
+    print(f"{ok((ROOT / 'voices' / 'en_US-joe-medium.onnx').exists())} voci locale Piper (python rs.py voices)")
+    print(f"{ok((ROOT / 'remotion' / 'node_modules').exists())} Remotion (cd remotion && npm install)")
     if a.net:
         r = run(ytdlp_cmd() + ["--flat-playlist", "-J", "ytsearch1:construction fail"], timeout=120)
         print(f"{ok(r.returncode == 0)} căutare YouTube")
@@ -139,6 +141,33 @@ def cmd_run(cfg, a):
     print("\n".join(str(o) for o in outs))
 
 
+VOICE_FILES = {
+    "en_US-joe-medium": "en/en_US/joe/medium/en_US-joe-medium",
+    "ro_RO-mihai-medium": "ro/ro_RO/mihai/medium/ro_RO-mihai-medium",
+}
+
+
+def cmd_voices(cfg, a):
+    """Descarcă vocile locale gratuite (Piper) de pe HuggingFace, ~60 MB fiecare."""
+    import urllib.request
+    d = ROOT / "voices"
+    d.mkdir(exist_ok=True)
+    for name, path in VOICE_FILES.items():
+        for ext in (".onnx", ".onnx.json"):
+            f = d / f"{name}{ext}"
+            if not f.exists():
+                log(f"  descarc {f.name} …")
+                urllib.request.urlretrieve(f"https://huggingface.co/rhasspy/piper-voices/resolve/main/{path}{ext}", f)
+    log("Vocile sunt gata.")
+
+
+def cmd_reel(cfg, a):
+    from studio.reel import build
+    langs = a.langs.split(",") if a.langs else None
+    for o in build(cfg, Path(a.plan), langs, a.engine, a.safe):
+        print(o)
+
+
 def cmd_status(cfg, a):
     lib = Library(cfg)
     counts = {}
@@ -201,6 +230,14 @@ def main():
     p = sp.add_parser("run"); p.add_argument("--clips", type=int); p.add_argument("--layout", choices=["cut", "split"])
     p.add_argument("--videos", type=int, default=1); p.add_argument("--no-find", action="store_true")
     p.set_defaults(fn=cmd_run)
+
+    p = sp.add_parser("voices", help="descarcă vocile gratuite (Piper) pentru EN și RO"); p.set_defaults(fn=cmd_voices)
+
+    p = sp.add_parser("reel", help="montaj top cu Remotion: Doc Max vorbește, subtitrări, ștampile (EN + RO)")
+    p.add_argument("plan"); p.add_argument("--langs", help="ex: en,ro (implicit toate limbile nișei)")
+    p.add_argument("--engine", default="auto", choices=["auto", "elevenlabs", "piper"], help="vocea (auto = ElevenLabs, altfel Piper)")
+    p.add_argument("--safe", action="store_true", help="desenează zonele acoperite de Instagram (pentru verificare)")
+    p.set_defaults(fn=cmd_reel)
 
     p = sp.add_parser("status"); p.set_defaults(fn=cmd_status)
 
