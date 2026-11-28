@@ -31,6 +31,12 @@ ELEVEN_VOICES = {"en": "Charlie", "ro": "Charlie"}
 
 _whisper = None
 
+NUMBER_WORDS = {
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "hundred", "thousand", "percent",
+    "unu", "una", "doi", "doua", "trei", "patru", "cinci", "sase", "sapte", "opt", "noua", "zece", "suta", "sute", "mie",
+    "procent", "la",
+}
+
 
 def _norm(w: str) -> str:
     w = unicodedata.normalize("NFKD", w.lower())
@@ -197,6 +203,12 @@ def _align(script: str, heard: list[dict], total: float) -> tuple[list[dict], fl
             times[i] = (prev_end, max(prev_end + 0.12, min(nxt, prev_end + 0.4)))
     # cât de clar s-a auzit: asemănare pe litere (mai corect decât pe cuvinte întregi, mai ales în română)
     match = difflib.SequenceMatcher(a="".join(a), b="".join(b), autojunk=False).ratio() if a else 1.0
+    # Whisper scrie numerele cu cifre („100 %”); nu le socotim greșeli de pronunție
+    if any(any(ch.isdigit() for ch in w) for w in b):
+        a2 = [w for w in a if w not in NUMBER_WORDS]
+        b2 = [w for w in b if not any(ch.isdigit() for ch in w)]
+        if a2:
+            match = max(match, difflib.SequenceMatcher(a="".join(a2), b="".join(b2), autojunk=False).ratio())
     return [{"text": w, "start": round(t[0], 3), "end": round(t[1], 3)} for w, t in zip(words, times)], match
 
 
