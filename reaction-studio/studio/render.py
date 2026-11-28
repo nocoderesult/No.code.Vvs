@@ -35,6 +35,11 @@ def _ff(args: list[str], what: str):
 def _text_png(text: str, out: Path, y: int, size: int = 76, box: bool = True, w: int = W, h: int = H) -> Path:
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+    # micșorează puțin fontul dacă așa încape pe un singur rând (arată mai curat decât un rând rupt)
+    for sz in range(size, int(size * 0.78) - 1, -2):
+        if d.textlength(text, font=font(sz)) <= w - 150:
+            size = sz
+            break
     f = font(size)
     words, lines, cur = text.split(), [], ""
     for wd in words:
@@ -187,14 +192,42 @@ def _slug(s: str) -> str:
     return s[:40] or "reactie"
 
 
-def render(cfg: dict, plan_path: Path, out: Path | None = None, mark: bool = True) -> Path:
+def _variants(cfg: dict, plan: dict) -> list[dict]:
+    """O variantă pe limbă (EN, RO …): același montaj, alte texte. Planurile vechi au un singur `title`."""
+    langs = cfg.get("languages", {})
+    if plan.get("texts"):
+        out = []
+        for lang, t in plan["texts"].items():
+            L = langs.get(lang, {})
+            out.append({"lang": lang, "title": t.get("title", ""), "cta": t.get("cta", ""),
+                        "watermark": t.get("watermark", L.get("watermark", "")), "hashtags": L.get("hashtags", []),
+                        "credit": L.get("credit", "🎥 {credits}")})
+        return out
+    v = cfg.get("video", {})
+    return [{"lang": "", "title": plan.get("title", ""), "cta": "", "watermark": v.get("watermark", ""),
+             "hashtags": [], "credit": "🎥 {credits}"}]
+
+
+def _credit_names(plan: dict) -> list[str]:
+    names = []
+    for s in plan["segments"]:
+        a = (s.get("credit") or {}).get("author") or ""
+        if a and a not in names:
+            names.append(a if a.startswith("@") or " " in a else f"@{a}")
+    return names
+
+
+def render(cfg: dict, plan_path: Path, out: Path | None = None, mark: bool = True) -> list[Path]:
     plan = json.loads(Path(plan_path).read_text())
     pack = ROOT / plan.get("character", cfg.get("character", {}).get("pack", "characters/nea-costel"))
     meta = json.loads((pack / "character.json").read_text()) if (pack / "character.json").exists() else {}
     layout = plan.get("layout", "cut")
     v = cfg.get("video", {})
+    variants = _variants(cfg, plan)
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
-    out = Path(out) if out else data_dir(cfg, "renders") / f"{stamp}-{_slug(plan.get('title') or layout)}.mp4"
+    base = Path(out) if out else data_dir(cfg, "renders") / f"{stamp}-{_slug(plan.get('niche') or variants[0]['title'] or layout)}.mp4"
+    base.parent.mkdir(parents=True, exist_ok=True)
+    outs = []
     with tempfile.TemporaryDirectory(prefix="rs_") as td:
         tmp = Path(td)
         parts, total = [], 0.0
@@ -211,38 +244,45 @@ def render(cfg: dict, plan_path: Path, out: Path | None = None, mark: bool = Tru
                 parts += [p1, p2]
         lst = tmp / "list.txt"
         lst.write_text("".join(f"file '{p}'\n" for p in parts))
-
-        inputs = ["-f", "concat", "-safe", "0", "-i", str(lst)]
-        fc, vl, idx = [], "0:v", 1
-        if plan.get("title"):
-            png = _text_png(plan["title"], tmp / "title.png", v.get("title_y", 80), v.get("title_size", 58))
-            inputs += ["-i", str(png)]
-            fc.append(f"[{vl}][{idx}:v]overlay=0:0[vt]")
-            vl, idx = "vt", idx + 1
-        if v.get("watermark"):
-            png = _text_png(v["watermark"], tmp / "wm.png", H - 190, 44, box=False)
-            inputs += ["-i", str(png)]
-            fc.append(f"[{vl}][{idx}:v]overlay=0:0[vw]")
-            vl, idx = "vw", idx + 1
-        fc.append(f"[{vl}]format=yuv420p[v]")
         music = _pick_music(cfg, plan.get("music"))
-        if music:
-            inputs += ["-stream_loop", "-1", "-i", str(music)]
-            mv = v.get("music_volume", 0.16)
-            fc.append(f"[{idx}:a]{AFMT},volume={mv},atrim=0:{total:.3f},afade=t=out:st={max(0, total - 1):.2f}:d=1[m]")
-            fc.append("[0:a][m]amix=inputs=2:duration=first:normalize=0[mix]")
-            fc.append("[mix]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]")
-        else:
-            fc.append("[0:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]")
-        _ff([*inputs, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
-             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", *AENC,
-             "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)], "montaj final")
+
+        for var in variants:
+            target = base if len(variants) == 1 and not var["lang"] else \
+                base.with_name(f"{base.stem}-{var['lang']}{base.suffix}")
+            inputs = ["-f", "concat", "-safe", "0", "-i", str(lst)]
+            fc, vl, idx = [], "0:v", 1
+            if var["title"]:
+                png = _text_png(var["title"], tmp / f"title_{var['lang']}.png", v.get("title_y", 80), v.get("title_size", 58))
+                inputs += ["-i", str(png)]
+                fc.append(f"[{vl}][{idx}:v]overlay=0:0[vt]")
+                vl, idx = "vt", idx + 1
+            if var["watermark"]:
+                png = _text_png(var["watermark"], tmp / f"wm_{var['lang']}.png", H - 190, 44, box=False)
+                inputs += ["-i", str(png)]
+                fc.append(f"[{vl}][{idx}:v]overlay=0:0[vw]")
+                vl, idx = "vw", idx + 1
+            fc.append(f"[{vl}]format=yuv420p[v]")
+            if music:
+                inputs += ["-stream_loop", "-1", "-i", str(music)]
+                mv = v.get("music_volume", 0.16)
+                fc.append(f"[{idx}:a]{AFMT},volume={mv},atrim=0:{total:.3f},afade=t=out:st={max(0, total - 1):.2f}:d=1[m]")
+                fc.append("[0:a][m]amix=inputs=2:duration=first:normalize=0[mix]")
+                fc.append("[mix]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]")
+            else:
+                fc.append("[0:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]")
+            _ff([*inputs, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]",
+                 "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", *AENC,
+                 "-movflags", "+faststart", "-t", f"{total:.3f}", str(target)], f"montaj final {var['lang']}")
+            credit = var["credit"].format(credits=", ".join(_credit_names(plan)) or "—")
+            caption = "\n\n".join(x for x in [var["title"], var["cta"], credit, " ".join(var["hashtags"])] if x)
+            target.with_suffix(".caption.txt").write_text(caption + "\n")
+            outs.append(target)
+            log(f"Gata: {target.relative_to(ROOT) if target.is_relative_to(ROOT) else target}  ({total:.1f}s)")
 
     credits = [f"- {s['credit'].get('platform')}: {s['credit'].get('author') or '?'} — {s['credit'].get('url') or s['src']}"
                for s in plan["segments"] if s.get("credit")]
-    out.with_suffix(".credits.txt").write_text("Surse clipuri:\n" + "\n".join(credits) + "\n")
-    out.with_suffix(".plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2))
+    base.with_suffix(".credits.txt").write_text("Surse clipuri:\n" + "\n".join(credits) + "\n")
+    base.with_suffix(".plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2))
     if mark:
-        mark_used(cfg, plan, out)
-    log(f"Gata: {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}  ({total:.1f}s)")
-    return out
+        mark_used(cfg, plan, base)
+    return outs

@@ -47,7 +47,7 @@ def cmd_doctor(cfg, a):
 def cmd_character(cfg, a):
     from studio.character import build_pack
     pack = ROOT / (a.pack or cfg.get("character", {}).get("pack", "characters/nea-costel"))
-    look = cfg.get("character", {}).get("look", {})
+    look = dict(cfg.get("character", {}).get("look", {}))
     if a.name:
         look["name"] = a.name
     if a.badge:
@@ -62,6 +62,11 @@ def cmd_character(cfg, a):
         only = a.only.split(",") if a.only else None
         target = ROOT / (a.pack or cfg.get("ai", {}).get("pack", "characters/nea-costel-ai"))
         build_ai_pack(cfg, target, a.style, a.yes, only)
+    elif a.action == "avatar":
+        from studio.character import avatar
+        out = pack / "avatar.png"
+        avatar(out, look)
+        log(f"Poza de profil: {out.relative_to(ROOT)}")
     elif a.action == "list":
         meta = json.loads((pack / "character.json").read_text())
         print(f"{meta['name']} ({meta.get('kind')}):")
@@ -96,6 +101,11 @@ def cmd_scan(cfg, a):
     scan(cfg, a.id, a.force)
 
 
+def cmd_overview(cfg, a):
+    from studio.scan import overview
+    print(overview(cfg, a.per_clip))
+
+
 def cmd_plan(cfg, a):
     from studio.planner import auto_plan
     p = auto_plan(cfg, a.clips, a.layout, a.id, a.seed, a.title, a.per_source)
@@ -104,7 +114,8 @@ def cmd_plan(cfg, a):
 
 def cmd_render(cfg, a):
     from studio.render import render
-    print(render(cfg, Path(a.plan), Path(a.out) if a.out else None, mark=not a.no_mark))
+    for o in render(cfg, Path(a.plan), Path(a.out) if a.out else None, mark=not a.no_mark):
+        print(o)
 
 
 def cmd_run(cfg, a):
@@ -124,7 +135,7 @@ def cmd_run(cfg, a):
         except SystemExit as e:
             log(str(e))
             break
-        outs.append(render(cfg, plan))
+        outs += render(cfg, plan)
     print("\n".join(str(o) for o in outs))
 
 
@@ -135,6 +146,7 @@ def cmd_status(cfg, a):
         counts[it.get("status")] = counts.get(it.get("status"), 0) + 1
     free = sum(1 for it in lib.by_status("scanned") for s in it.get("shots", []) if not s.get("static")) - \
         sum(len(it.get("used_shots", [])) for it in lib.items.values())
+    print(f"Nișa activă: {cfg.get('niche')} — {cfg.get('niche_info', {}).get('label', '')}")
     print("Bibliotecă:", ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())) or "goală")
     print(f"Momente bune încă nefolosite: ~{max(free, 0)}")
     rd = data_dir(cfg, "renders")
@@ -148,13 +160,14 @@ def cmd_status(cfg, a):
 def main():
     ap = argparse.ArgumentParser(description="Reaction Studio")
     ap.add_argument("--config", help="alt fișier de configurare (implicit config.toml)")
+    ap.add_argument("--niche", help="profilul de nișă din niches/ (implicit cel din config.toml)")
     sp = ap.add_subparsers(dest="cmd", required=True)
 
     p = sp.add_parser("doctor"); p.add_argument("--net", action="store_true", help="testează și accesul la YouTube")
     p.set_defaults(fn=cmd_doctor)
 
     p = sp.add_parser("character")
-    p.add_argument("action", choices=["build", "ai", "list"])
+    p.add_argument("action", choices=["build", "ai", "list", "avatar"])
     p.add_argument("--pack"); p.add_argument("--only", help="ex: shock,notes")
     p.add_argument("--name"); p.add_argument("--badge"); p.add_argument("--style")
     p.add_argument("--yes", action="store_true", help="confirmă costul pentru pachetul AI")
@@ -173,6 +186,9 @@ def main():
     p = sp.add_parser("scan"); p.add_argument("--id", action="append"); p.add_argument("--force", action="store_true")
     p.set_defaults(fn=cmd_scan)
 
+    p = sp.add_parser("overview", help="o imagine cu cele mai bune momente din toate clipurile nefolosite")
+    p.add_argument("--per-clip", type=int, default=2); p.set_defaults(fn=cmd_overview)
+
     p = sp.add_parser("plan"); p.add_argument("--clips", type=int); p.add_argument("--layout", choices=["cut", "split"])
     p.add_argument("--id", action="append"); p.add_argument("--seed", type=int); p.add_argument("--title")
     p.add_argument("--per-source", type=int, help="câte clipuri maxim din același video sursă")
@@ -189,7 +205,7 @@ def main():
     p = sp.add_parser("status"); p.set_defaults(fn=cmd_status)
 
     a = ap.parse_args()
-    cfg = load_config(Path(a.config) if a.config else None)
+    cfg = load_config(Path(a.config) if a.config else None, a.niche)
     a.fn(cfg, a)
 
 

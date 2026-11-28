@@ -168,3 +168,43 @@ def scan(cfg: dict, ids: list[str] | None = None, force: bool = False) -> int:
     lib.save()
     log(f"Analizate: {n}")
     return n
+
+
+def overview(cfg: dict, per_clip: int = 2, out: Path | None = None) -> Path:
+    """O singură imagine cu cele mai bune momente din toate clipurile analizate și nefolosite (pentru alegere rapidă)."""
+    lib = Library(cfg)
+    items = [it for it in lib.by_status("scanned") if not it.get("used_in")]
+    tw, th, lab = 150, 266, 300
+    rows = []
+    for it in items:
+        for k, s in enumerate([x for x in it.get("shots", []) if not x.get("static")][:per_clip]):
+            rows.append((it, k, s))
+    sheet = Image.new("RGB", (tw * 3 + lab, max(1, len(rows)) * (th + 8)), (18, 18, 22))
+    d = ImageDraw.Draw(sheet)
+    tmp = data_dir(cfg, "scan") / "_ov.jpg"
+    for r, (it, k, s) in enumerate(rows):
+        y = r * (th + 8)
+        for c, t in enumerate([s["start"], s["peak"], max(s["start"], s["end"] - 0.15)]):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(ROOT / it["path"]), "-frames:v", "1",
+                            "-vf", f"scale={tw}:{th}:force_original_aspect_ratio=decrease,pad={tw}:{th}:(ow-iw)/2:(oh-ih)/2",
+                            str(tmp)], capture_output=True)
+            if tmp.exists():
+                sheet.paste(Image.open(tmp).convert("RGB"), (c * tw, y))
+        d.text((3 * tw + 10, y + 8), it["id"][-8:] + f" #{k}", font=font(22), fill=(255, 210, 60))
+        d.text((3 * tw + 10, y + 40), (it.get("author") or "")[:20], font=font(18), fill=(235, 235, 235))
+        d.text((3 * tw + 10, y + 66), f"{s['start']:.1f}–{s['end']:.1f}s vârf {s['peak']:.1f}", font=font(18), fill=(200, 200, 200))
+        d.text((3 * tw + 10, y + 92), f"scor {s['score']:.2f}", font=font(18), fill=(160, 220, 160))
+        words, line, yy = (it.get("title") or "").split(), "", y + 124
+        for w in words:
+            if d.textlength(line + " " + w, font=font(16)) > lab - 20:
+                d.text((3 * tw + 10, yy), line, font=font(16), fill=(170, 170, 170)); yy += 20; line = w
+                if yy > y + th - 24:
+                    break
+            else:
+                line = (line + " " + w).strip()
+        if yy <= y + th - 24:
+            d.text((3 * tw + 10, yy), line, font=font(16), fill=(170, 170, 170))
+    tmp.unlink(missing_ok=True)
+    out = out or data_dir(cfg, "scan") / "overview.jpg"
+    sheet.save(out, quality=82)
+    return out

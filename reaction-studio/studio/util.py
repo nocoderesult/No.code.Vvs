@@ -32,16 +32,49 @@ def log(msg: str):
     print(msg, file=sys.stderr, flush=True)
 
 
-def load_config(path: Path | None = None) -> dict:
+def _merge(base: dict, over: dict) -> dict:
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def load_config(path: Path | None = None, niche: str | None = None) -> dict:
     path = Path(path or ROOT / "config.toml")
     with open(path, "rb") as f:
         cfg = tomllib.load(f)
+    niche = niche or cfg.get("niche")
+    if niche:
+        npath = ROOT / "niches" / f"{niche}.toml"
+        if not npath.exists():
+            raise SystemExit(f"Nu există profilul de nișă {npath.relative_to(ROOT)}")
+        with open(npath, "rb") as f:
+            prof = tomllib.load(f)
+        cfg = _merge(cfg, prof)
+        cfg["niche_info"] = prof.get("niche", {}) if isinstance(prof.get("niche"), dict) else {}
+        cfg["niche"] = niche
     cfg["_root"] = str(ROOT)
     return cfg
 
 
+def used_path(cfg: dict) -> Path:
+    p = ROOT / cfg.get("paths", {}).get("used", "state/used.json")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def load_used(cfg: dict) -> dict:
+    p = used_path(cfg)
+    return json.loads(p.read_text()) if p.exists() else {"shots": [], "clips": {}}
+
+
+def save_used(cfg: dict, used: dict):
+    used_path(cfg).write_text(json.dumps(used, ensure_ascii=False, indent=1))
+
+
 def data_dir(cfg: dict, *parts) -> Path:
-    p = ROOT / cfg.get("paths", {}).get("data", "data")
+    """Fiecare nișă își ține separat clipurile, analizele și video-urile: data/<nișă>/…"""
+    p = ROOT / cfg.get("paths", {}).get("data", "data") / (cfg.get("niche") or "default")
     p = p.joinpath(*parts)
     p.mkdir(parents=True, exist_ok=True)
     return p

@@ -1,11 +1,23 @@
-# Reaction Studio — Nea Costel reacționează
+# Reaction Studio — personaje animate care reacționează la clipuri amuzante
 
-Fabrică de conținut scurt: caută clipuri cu greșeli de pe șantier, le descarcă, găsește momentul-cheie
-și face un video vertical în care personajul animat **Nea Costel, șef de șantier** reacționează la fiecare clip.
+Fabrică de conținut scurt pentru o nișă: caută clipuri amuzante, le descarcă, găsește momentul-cheie și face
+video-uri verticale în care personajul nișei reacționează la fiecare clip — câte o versiune pe limbă (EN + RO).
 
 ```
-clip (2–4 s) ─► Nea Costel reacționează (2–3 s) ─► clip ─► reacție ─► …   → MP4 1080x1920, gata de Reels/TikTok/Shorts
+clip (2–4 s) ─► personajul reacționează (2–3 s) ─► clip ─► reacție ─► …   → MP4 1080x1920 + textul postării, pe limbă
 ```
+
+## Nișe
+
+| Nișă | Personaj | Fișier |
+| --- | --- | --- |
+| **pets** (activă) | Doc Max, veterinarul — ochelari, halat, stetoscop | `niches/pets.toml` |
+| santier | Nea Costel, șeful de șantier | `niches/santier.toml` |
+
+Nișa activă se alege în `config.toml` (`niche = "pets"`) sau per comandă: `python rs.py --niche santier run`.
+Fișierul nișei are tot: aspectul personajului, conturile și căutările de unde vin clipurile, titlurile, îndemnurile și
+hashtag-urile pe limbi, ghidul de reacții și ce evităm. O nișă nouă = copiezi `pets.toml`, îl modifici, apoi
+`python rs.py --niche <nume> character build`.
 
 ## Ce face, pe scurt
 
@@ -13,12 +25,13 @@ clip (2–4 s) ─► Nea Costel reacționează (2–3 s) ─► clip ─► rea
 | --- | --- | --- |
 | Caută | `python rs.py find` | clipuri noi în `data/library.json` (YouTube, TikTok, Instagram, Facebook, linkuri, inbox) |
 | Descarcă | `python rs.py fetch` | video-uri în `data/raw/` |
-| Analizează | `python rs.py scan` | scene, momentul de vârf, foaie de contact `data/scan/<id>.jpg` |
-| Plan | `python rs.py plan` | `data/plans/plan-*.json` (clipuri + reacții, editabil) |
-| Montaj | `python rs.py render <plan>` | `data/renders/*.mp4` + creditele surselor |
-| Tot odată | `python rs.py run --videos 2` | 2 video-uri noi, din clipuri nefolosite |
+| Analizează | `python rs.py scan` | scene, momentul de vârf, foaie de contact `data/<nișă>/scan/<id>.jpg` |
+| Privire de ansamblu | `python rs.py overview` | o imagine cu cele mai bune momente din toate clipurile |
+| Plan | `python rs.py plan` | `data/<nișă>/plans/plan-*.json` (clipuri, reacții, texte pe limbi — editabil) |
+| Montaj | `python rs.py render <plan>` | `data/<nișă>/renders/*-en.mp4`, `*-ro.mp4` + `.caption.txt` pentru fiecare |
+| Tot odată | `python rs.py run --videos 2` | 2 video-uri noi × fiecare limbă, din clipuri nefolosite |
 
-Clipurile folosite sunt ținute minte, deci fiecare video iese cu clipuri noi.
+Clipurile folosite sunt ținute minte în `state/used.json` (intră în git), deci nu se repetă nici între calculatoare.
 
 ## Instalare (pe calculatorul tău)
 
@@ -29,11 +42,13 @@ Clipurile folosite sunt ținute minte, deci fiecare video iese cu clipuri noi.
    pip install -r requirements.txt
    python rs.py doctor --net
    ```
-3. Personajul e deja inclus (`characters/nea-costel/`). Dacă îi schimbi aspectul în `config.toml`, refă-l cu
-   `python rs.py character build` (~4 minute, gratuit).
+3. Personajele sunt deja incluse (`characters/doc-max/`, `characters/nea-costel/`). Dacă schimbi aspectul în fișierul
+   nișei, refă-l cu `python rs.py character build` (~5 minute, gratuit) și poza de profil cu `python rs.py character avatar`.
 
 ## Surse de clipuri
 
+- **Conturi TikTok** din nișă (`[search] tiktok_accounts`): ultimele clipuri ale fiecărui cont, sortate după vizualizări.
+  Merge și din cloud, fără cont sau token. Reclamele și postările triste sunt sărite automat.
 - **YouTube**: merge direct (căutare + descărcare) de pe calculatorul tău. Dacă cere login, exportă cookies din browser
   (`cookies_from_browser = "chrome"` în `config.toml`).
 - **TikTok, Instagram, Facebook**: prin [Apify](https://apify.com) (are un plan gratuit lunar). Pune tokenul în variabila
@@ -47,9 +62,11 @@ Serverele din cloud sunt blocate de YouTube și Instagram, așa că acolo merg d
 
 ## Personajul
 
-10 reacții + o animație „privește” (pentru layout-ul split): `shock`, `worried`, `notes`, `disappointed`, `facepalm`,
-`laugh`, `approve`, `cringe`, `angry`, `confused`. Fiecare are efectul ei sonor, sintetizat din cod (fără drepturi de plătit).
-Vezi lista cu `python rs.py character list` și toate fețele în `characters/nea-costel/preview.jpg`.
+12 reacții + o animație „privește” (pentru layout-ul split): `shock`, `worried`, `notes`, `disappointed`, `facepalm`,
+`laugh`, `approve`, `cringe`, `angry`, `confused`, `aww` (ochi-inimioare, pentru animale drăguțe) și `smile`.
+Fiecare are efectul ei sonor, sintetizat din cod (fără drepturi de plătit).
+Vezi lista cu `python rs.py character list`, toate fețele în `characters/<nume>/preview.jpg` și poza de profil în
+`characters/<nume>/avatar.png`.
 
 **Varianta 3D cu AI** (opțional, se plătește o singură dată la fal.ai): `python rs.py character ai` arată costul estimat;
 cu `--yes` generează aceleași reacții în stil de film animat, pornind de la desenul nostru. Apoi pui
@@ -71,7 +88,7 @@ pe fundal. Pe TikTok/Reels e de obicei mai bine să pui sunetul la modă direct 
 
 **Pe calculatorul tău** (descărcarea de pe YouTube merge cel mai bine de aici). Linux/macOS, `crontab -e`, în fiecare zi la 7:40:
 ```
-40 7 * * * cd /calea/spre/reaction-studio && /usr/bin/python3 rs.py run --videos 2 >> data/run.log 2>&1
+40 7 * * * cd /calea/spre/reaction-studio && /usr/bin/python3 rs.py run --videos 1 >> data/run.log 2>&1
 ```
 Pe Windows: Task Scheduler → acțiune `python rs.py run --videos 2`, cu folderul de pornire `reaction-studio`.
 

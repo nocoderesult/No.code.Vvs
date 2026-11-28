@@ -169,8 +169,18 @@ def whoosh():
     return _norm(x * e, 0.5)
 
 
+def sparkle():
+    t = _t(1.3)
+    x = np.zeros(len(t))
+    for i, f in enumerate((1047, 1319, 1568, 2093, 2637)):
+        k = int(SR * i * 0.07)
+        tt = t[: len(t) - k]
+        x[k:] += 0.6 * _sine(f, tt) * _env(len(tt), 0.002, 0.25) + 0.2 * _sine(f * 2, tt) * _env(len(tt), 0.002, 0.1)
+    return _norm(x, 0.55)
+
+
 LIBRARY = {f.__name__: f for f in (boom, gulp, scribble, hmm, sad_trombone, slap, laugh, ding, crunch,
-                                   steam, boing, whoosh)}
+                                   steam, boing, whoosh, sparkle)}
 
 
 def write_wav(path: Path, mono: np.ndarray):

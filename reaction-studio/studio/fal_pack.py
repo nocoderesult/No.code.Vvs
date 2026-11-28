@@ -30,6 +30,8 @@ PROMPTS = {
     "cringe": "cringes in sympathetic pain, teeth clenched, eyes squeezed, pulls head back",
     "angry": "gets angry, face turns red, frowns hard and shouts silently",
     "confused": "raises one eyebrow, tilts head, looks confused and suspicious",
+    "aww": "melts at something adorable, hands on cheeks, big warm smile, blushing",
+    "smile": "smiles warmly and nods, pleased",
     "idle": "calmly watches something slightly above the camera, blinks, subtle breathing",
 }
 
@@ -73,6 +75,7 @@ def build_ai_pack(cfg: dict, pack_dir: Path, style: str | None, yes: bool, only:
     ai = cfg.get("ai", {})
     style = style or ai.get("style", "high-quality 3D animated movie character, soft studio lighting")
     names = only or list(PROMPTS)
+    subject = ai.get("subject", "cartoon character")
     img_model, vid_model = ai.get("image_model"), ai.get("video_model")
     est = ai.get("cost_image_usd", 0.05) + len(names) * ai.get("cost_video_usd", 0.35)
     log(f"Pachet AI: {len(names)} clipuri cu {vid_model}, referință cu {img_model}.")
@@ -87,12 +90,10 @@ def build_ai_pack(cfg: dict, pack_dir: Path, style: str | None, yes: bool, only:
 
     ref_path = pack_dir / "reference.png"
     if not ref_path.exists():
-        base = Character().frame("idle", 0.6)
-        prompt = (f"Redraw this exact character as a {style}. Keep the same identity and outfit: white hard hat with "
-                  "an orange badge, orange hi-vis vest with silver reflective stripes, blue plaid shirt, thick dark "
-                  "mustache, light stubble, friendly middle-aged site manager. Chest-up framing, centered, looking at "
-                  "the camera with a neutral expression, plain soft blue-grey background, vertical 9:16 portrait. "
-                  "No text, no extra people.")
+        base = Character(cfg.get("character", {}).get("look", {})).frame("smile", 1.2)
+        prompt = (f"Redraw this exact character as a {style}. Keep the same identity, face and outfit: {subject}. "
+                  "Chest-up framing, centered, looking at the camera with a friendly neutral expression, plain soft "
+                  "background in the same colors, vertical 9:16 portrait. No text, no extra people.")
         res = fal(img_model, {"prompt": prompt, "image_urls": [_data_uri(base)], "num_images": 1,
                               "output_format": "png", "aspect_ratio": "9:16"})
         _download(res["images"][0]["url"], ref_path)
@@ -106,7 +107,7 @@ def build_ai_pack(cfg: dict, pack_dir: Path, style: str | None, yes: bool, only:
         out = pack_dir / "reactions" / f"{name}.mp4"
         if out.exists():
             continue
-        prompt = (f"The construction site manager {PROMPTS[name]}. Exaggerated, expressive, comedic reaction. "
+        prompt = (f"The {subject} {PROMPTS[name]}. Exaggerated, expressive, comedic reaction. "
                   "Static locked-off camera, no zoom, plain background, no text.")
         log(f"  generez „{name}”…")
         res = fal(vid_model, {"prompt": prompt, "image_url": ref_uri, "duration": "5",

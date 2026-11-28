@@ -40,6 +40,19 @@ DEFAULT_LOOK = {
     "reflect": [222, 228, 232],
     "bg_top": [176, 208, 228],
     "bg_bottom": [236, 241, 244],
+    # variante: headwear = hardhat | none ; outfit = hivis | vet ; background = crane | clinic | plain
+    "headwear": "hardhat",
+    "outfit": "hivis",
+    "background": "crane",
+    "glasses": False,
+    "mustache": True,
+    "stubble": True,
+    "helmet_logo": "NC",
+    "badge_color": [200, 40, 30],
+    "coat": [248, 250, 251],
+    "coat_shade": [212, 221, 228],
+    "scrubs": [38, 166, 154],
+    "scrubs_dark": [22, 118, 110],
 }
 
 # ---------------------------------------------------------------- emoții
@@ -180,6 +193,28 @@ EMOTIONS: dict[str, dict] = {
             (3.00, dict(head_angle=11)),
         ],
     },
+    "aww": {
+        "label": "se topește (ochi-inimioare, roșește)",
+        "use": "animale drăguțe, pui, momente tandre",
+        "sfx": [("sparkle", 0.2)],
+        "keys": [
+            (0.00, dict()),
+            (0.22, dict(eye_style="heart", m_open=0.3, m_curve=0.9, m_width=1.0, blush=1.0, brow_tilt=0.5,
+                        brow_raise=14, head_angle=-6, headshake=0.35, mark="hearts", mark_in=1.0), "out"),
+            (3.00, dict(head_angle=-8)),
+        ],
+    },
+    "smile": {
+        "label": "zâmbește mulțumit",
+        "use": "momente simpatice, final liniștit; și poza de profil",
+        "sfx": [],
+        "keys": [
+            (0.00, dict()),
+            (0.25, dict(m_open=0.22, m_curve=0.85, brow_raise=8, blush=0.35, nod=0.4)),
+            (3.00, dict()),
+        ],
+        "blinks": [1.6],
+    },
     "idle": {
         "label": "privește (pentru layout split / pip)",
         "use": "intern: așteptarea dinaintea reacției",
@@ -278,6 +313,24 @@ def thick_line(d: ImageDraw.ImageDraw, pts, width, fill):
         d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=fill)
 
 
+def heart_pts(cx: float, cy: float, size: float, n: int = 40):
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        x = 16 * math.sin(a) ** 3
+        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
+        pts.append((cx + x * size / 32, cy - y * size / 32))
+    return pts
+
+
+def paw(d: ImageDraw.ImageDraw, x: float, y: float, r: float, fill, ang: float = 0):
+    c = (x, y)
+    d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.9], fill=fill)
+    for dx, dy, rr in ((-0.95, -1.0, 0.36), (-0.35, -1.45, 0.38), (0.35, -1.45, 0.38), (0.95, -1.0, 0.36)):
+        px, py = rot((x + dx * r, y + dy * r), c, ang)
+        d.ellipse([px - rr * r, py - rr * r * 1.15, px + rr * r, py + rr * r * 1.15], fill=fill)
+
+
 def outline_of(mask: Image.Image, px: int) -> Image.Image:
     size = px * 2 + 1
     grown = mask.filter(ImageFilter.MaxFilter(size if size % 2 else size + 1))
@@ -303,6 +356,7 @@ class Character:
     def __init__(self, look: dict | None = None):
         self.c = {**DEFAULT_LOOK, **(look or {})}
         self.c = {k: tuple(v) if isinstance(v, list) else v for k, v in self.c.items()}
+        self.sleeve = self.c["coat"] if self.c.get("outfit") == "vet" else self.c["shirt"]
         self.bg = self._background()
         self.body = self._body()
         self.head_base, self.helmet, self.face_mask = self._head_base()
@@ -319,6 +373,11 @@ class Character:
         vign = 1 - 0.18 * (((xx - W / 2) / W) ** 2 + ((yy - H * 0.45) / H) ** 2) * 2.2
         arr = np.clip(arr * vign[..., None], 0, 255).astype(np.uint8)
         img = Image.fromarray(arr, "RGB").convert("RGBA")
+        kind = self.c.get("background", "crane")
+        if kind == "clinic":
+            return self._bg_clinic(img)
+        if kind != "crane":
+            return img
         # silueta unei macarale, discret
         sil = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(sil)
@@ -337,8 +396,97 @@ class Character:
         img.alpha_composite(sil)
         return img
 
-    # -- trunchi static (cămașă în carouri + vestă reflectorizantă)
+    def _bg_clinic(self, img: Image.Image) -> Image.Image:
+        """Perete de cabinet veterinar: urme de lăbuțe și o cruce discretă."""
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        col = tuple(int(v * 0.88) for v in self.c["bg_top"]) + (120,)
+        rnd = np.random.default_rng(3)
+        for i in range(26):
+            x, y = rnd.uniform(40, W - 40), rnd.uniform(120, 1500)
+            if 260 < x < 820 and 300 < y < 1300:
+                continue
+            paw(d, x, y, rnd.uniform(22, 40), col, rnd.uniform(-40, 40))
+        cx, cy, a = 900, 330, 46
+        d.rounded_rectangle([cx - a / 3, cy - a, cx + a / 3, cy + a], radius=8, fill=col)
+        d.rounded_rectangle([cx - a, cy - a / 3, cx + a, cy + a / 3], radius=8, fill=col)
+        img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(1.2)))
+        return img
+
+    # -- trunchi static
     def _body(self) -> Image.Image:
+        if self.c.get("outfit") == "vet":
+            return self._body_vet()
+        return self._body_hivis()
+
+    def _neck(self, d, S):
+        s = SS
+        neck = [(462, 1000), (618, 1000), (630, 1215), (450, 1215)]
+        d.polygon(S(neck), fill=self.c["skin"])
+        d.polygon(S([(462, 1000), (618, 1000), (622, 1090), (458, 1090)]), fill=self.c["skin_shade"])
+        d.line(S([(462, 1000), (450, 1215)]), fill=self.c["outline"], width=5 * s)
+        d.line(S([(618, 1000), (630, 1215)]), fill=self.c["outline"], width=5 * s)
+
+    def _body_vet(self) -> Image.Image:
+        """Medic veterinar: bluză de uniformă, halat alb, stetoscop, ecuson cu lăbuță."""
+        s = SS
+        size = (W * s, H * s)
+        o = self.c["outline"]
+        layer = Image.new("RGBA", size, (0, 0, 0, 0))
+        S = lambda pts: [(x * s, y * s) for x, y in pts]
+        d = ImageDraw.Draw(layer)
+        self._neck(d, S)
+        torso = catmull([(-40, 1960), (10, 1500), (70, 1330), (200, 1235), (420, 1175), (540, 1165),
+                         (660, 1175), (880, 1235), (1010, 1330), (1070, 1500), (1120, 1960)], n=10, closed=False)
+        tmask = Image.new("L", size, 0)
+        ImageDraw.Draw(tmask).polygon(S(torso), fill=255)
+        layer.paste(Image.new("RGBA", size, self.c["scrubs"] + (255,)), (0, 0), tmask)
+        # decolteu în V
+        d.polygon(S([(470, 1178), (610, 1178), (540, 1300)]), fill=self.c["skin"], outline=o, width=5 * s)
+        d.line(S([(470, 1178), (540, 1300), (610, 1178)]), fill=self.c["scrubs_dark"], width=10 * s)
+        # halatul
+        cmask = Image.new("L", size, 0)
+        cd = ImageDraw.Draw(cmask)
+        cd.polygon(S(torso), fill=255)
+        cd.polygon(S([(452, 1140), (628, 1140), (720, 1960), (360, 1960)]), fill=0)
+        coat = Image.new("RGBA", size, self.c["coat"] + (255,))
+        cv = ImageDraw.Draw(coat)
+        cv.polygon(S([(-40, 1960), (10, 1500), (70, 1330), (130, 1280), (110, 1500), (90, 1960)]), fill=self.c["coat_shade"])
+        cv.polygon(S([(1120, 1960), (1070, 1500), (1010, 1330), (950, 1280), (970, 1500), (990, 1960)]),
+                   fill=self.c["coat_shade"])
+        layer.paste(coat, (0, 0), cmask)
+        layer.paste(Image.new("RGBA", size, o + (255,)), (0, 0), outline_of(cmask, 5 * s))
+        # reverele
+        for side in (-1, 1):
+            pts = [(540 + side * 88, 1150), (540 + side * 230, 1200), (540 + side * 160, 1330), (540 + side * 135, 1480)]
+            d.polygon(S(pts), fill=self.c["coat_shade"], outline=o, width=5 * s)
+        # buzunar cu pixuri
+        d.rectangle(S([(196, 1470), (346, 1580)]), fill=self.c["coat"], outline=o, width=4 * s)
+        for x, col in ((225, (40, 90, 210)), (258, (220, 50, 50)), (291, (40, 40, 40))):
+            d.rounded_rectangle(S([(x - 7, 1400), (x + 7, 1480)]), radius=5 * s, fill=col, outline=o, width=3 * s)
+        # ecuson
+        bx, by = 720, 1440
+        d.rounded_rectangle(S([(bx, by), (bx + 150, by + 66)]), radius=12 * s, fill=(255, 255, 255), outline=o, width=4 * s)
+        paw(d, (bx + 32) * s, (by + 34) * s, 22 * s, tuple(self.c["scrubs"]) + (255,), 0)
+        f = font(34 * s)
+        badge = str(self.c.get("badge", ""))[:6]
+        d.text(((bx + 60) * s, (by + 14) * s), badge, font=f, fill=tuple(self.c["badge_color"]))
+        # stetoscop
+        tube = (52, 56, 64)
+        for side in (-1, 1):
+            pts = catmull([(540 + side * 70, 1150), (540 + side * 105, 1290), (540 + side * 70, 1430),
+                           (540 + side * 10, 1500)], n=10, closed=False)
+            thick_line(d, S(pts), 16 * s, o)
+            thick_line(d, S(pts), 10 * s, tube)
+        thick_line(d, S([(540, 1500), (556, 1590)]), 16 * s, o)
+        thick_line(d, S([(540, 1500), (556, 1590)]), 10 * s, tube)
+        d.ellipse(S([(520, 1580), (592, 1652)]), fill=(205, 212, 220), outline=o, width=5 * s)
+        d.ellipse(S([(538, 1598), (574, 1634)]), fill=(150, 160, 172))
+        layer.paste(Image.new("RGBA", size, o + (255,)), (0, 0), outline_of(tmask, 5 * s))
+        return layer.resize((W, H), Image.LANCZOS)
+
+    # -- cămașă în carouri + vestă reflectorizantă
+    def _body_hivis(self) -> Image.Image:
         s = SS
         size = (W * s, H * s)
         layer = Image.new("RGBA", size, (0, 0, 0, 0))
@@ -410,7 +558,7 @@ class Character:
         f = font(40 * s)
         badge = str(self.c.get("badge", ""))[:8]
         tw = d.textlength(badge, font=f)
-        d.text(((bx + 62) * s - tw / 2, (by + 10) * s), badge, font=f, fill=(200, 40, 30))
+        d.text(((bx + 62) * s - tw / 2, (by + 10) * s), badge, font=f, fill=tuple(self.c["badge_color"]))
         d.rounded_rectangle(S([(812, 1335), (828, 1440)]), radius=6 * s, fill=(30, 70, 200),
                             outline=self.c["outline"], width=3 * s)
         d.rectangle(S([(806, 1336), (834, 1350)]), fill=(200, 200, 205), outline=self.c["outline"], width=2 * s)
@@ -446,14 +594,15 @@ class Character:
         img.paste(Image.new("RGBA", size, self.c["skin"] + (255,)), (0, 0), face_mask)
 
         # barbă nerasă pe falcă
-        st = Image.new("L", size, 0)
-        ImageDraw.Draw(st).ellipse(E(cx - 205, 590, cx + 205, 800), fill=70)
-        st = st.filter(ImageFilter.GaussianBlur(18 * s))
-        st = Image.fromarray(np.minimum(np.asarray(st), np.asarray(face_mask)))
-        img.paste(Image.new("RGBA", size, (95, 100, 120, 255)), (0, 0), st)
+        if self.c.get("stubble", True):
+            st = Image.new("L", size, 0)
+            ImageDraw.Draw(st).ellipse(E(cx - 205, 590, cx + 205, 800), fill=70)
+            st = st.filter(ImageFilter.GaussianBlur(18 * s))
+            st = Image.fromarray(np.minimum(np.asarray(st), np.asarray(face_mask)))
+            img.paste(Image.new("RGBA", size, (95, 100, 120, 255)), (0, 0), st)
 
-        # perciuni
-        for side in (-1, 1):
+        # perciuni (doar sub cască)
+        for side in ((-1, 1) if self.c.get("headwear") == "hardhat" else ()):
             x0 = cx + side * 200
             pts = [(x0, 330), (x0 - side * 34, 330), (x0 - side * 30, 470), (x0 - side * 6, 480)]
             d.polygon([(x * s, y * s) for x, y in pts], fill=self.c["hair"])
@@ -461,10 +610,13 @@ class Character:
         ol = outline_of(face_mask, 5 * s)
         img.paste(Image.new("RGBA", size, o + (255,)), (0, 0), ol)
 
-        # casca (strat separat, peste trăsături)
+        # casca sau părul (strat separat, peste trăsături)
         img_face = img
         img = Image.new("RGBA", size, (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
+        if self.c.get("headwear") != "hardhat":
+            self._hair(img, d)
+            return img_face, img, face_mask
         hel, sh = self.c["helmet"], self.c["helmet_shade"]
         dome = Image.new("L", size, 0)
         ImageDraw.Draw(dome).pieslice(E(cx - 242, 120, cx + 242, 520), 180, 360, fill=255)
@@ -477,9 +629,25 @@ class Character:
         d.ellipse(E(cx - 240, 300, cx + 240, 334), fill=sh)
         d.ellipse(E(cx - 52, 222, cx + 52, 282), fill=(255, 120, 30), outline=o, width=4 * s)
         f = font(34 * s)
-        tw = d.textlength("NC", font=f)
-        d.text((cx * s - tw / 2, 230 * s), "NC", font=f, fill=(255, 255, 255))
+        logo = str(self.c.get("helmet_logo", ""))[:3]
+        tw = d.textlength(logo, font=f)
+        d.text((cx * s - tw / 2, 230 * s), logo, font=f, fill=(255, 255, 255))
         return img_face, img, face_mask
+
+    def _hair(self, img: Image.Image, d: ImageDraw.ImageDraw):
+        """Păr scurt cu un mic tupeu, linia părului deasupra sprâncenelor."""
+        s = SS
+        o = self.c["outline"]
+        hair = self.c["hair"]
+        outer = [(168, 480), (156, 380), (176, 280), (232, 205), (318, 160), (360, 128), (430, 124), (498, 150),
+                 (560, 205), (600, 290), (606, 390), (594, 480)]
+        line = [(574, 480), (552, 400), (512, 330), (460, 304), (380, 306), (300, 312), (244, 340), (206, 400), (188, 480)]
+        pts = catmull(outer, 8, closed=False) + catmull(line, 8, closed=False)
+        d.polygon([(x * s, y * s) for x, y in pts], fill=hair, outline=o, width=5 * s)
+        light = tuple(min(255, int(v * 1.45)) for v in hair)
+        for a, b, c in (((300, 200), (380, 160), (460, 168)), ((250, 260), (330, 220), (420, 215)),
+                        ((470, 230), (530, 250), (565, 300))):
+            thick_line(d, [(x * s, y * s) for x, y in quad(a, b, c, 12)], 7 * s, light)
 
     # -- trăsăturile feței pentru un cadru
     def _head(self, st: dict, t: float) -> Image.Image:
@@ -510,6 +678,13 @@ class Character:
             if st["eye_style"] == "happy":
                 pts = quad((ex - 48, eye_y + 12), (ex, eye_y - 46), (ex + 48, eye_y + 12))
                 thick_line(d, P(pts), 13 * s, o)
+                continue
+            if st["eye_style"] == "heart":
+                k = 1 + 0.13 * math.sin(t * 11)
+                pts = heart_pts(ex, eye_y + 4, 58 * k)
+                d.polygon(P(pts), fill=(232, 40, 70), outline=o, width=5 * s)
+                d.ellipse([(ex - 30 * k) * s, (eye_y - 24 * k) * s, (ex - 14 * k) * s, (eye_y - 8 * k) * s],
+                          fill=(255, 200, 210))
                 continue
             if st["eye_style"] == "squeeze":
                 inner = ex - side * 40
@@ -563,7 +738,7 @@ class Character:
 
         # gura
         mx = cx + st["m_shift"]
-        my = 688
+        my = 688 if self.c.get("mustache", True) else 668
         hw = 78 * st["m_width"]
         op = max(st["m_open"], 0.0)
         cur = st["m_curve"]
@@ -611,7 +786,7 @@ class Character:
 
         # mustață (se ridică puțin când gura e deschisă)
         mdy = -op * 10
-        for side in (-1, 1):
+        for side in ((-1, 1) if self.c.get("mustache", True) else ()):
             pts = [(cx, 600 + mdy), (cx + side * 52, 590 + mdy), (cx + side * 104, 612 + mdy),
                    (cx + side * 128, 650 + mdy), (cx + side * 96, 646 + mdy), (cx + side * 54, 640 + mdy),
                    (cx, 646 + mdy)]
@@ -619,6 +794,14 @@ class Character:
         # nas
         d.ellipse([(cx - 40) * s, 528 * s, (cx + 40) * s, 600 * s], fill=self.c["skin_shade"], outline=o, width=5 * s)
         d.ellipse([(cx - 20) * s, 540 * s, (cx - 2) * s, 556 * s], fill=(255, 225, 205))
+        if self.c.get("glasses"):
+            for side in (-1, 1):
+                gx = cx + side * 95
+                d.ellipse([(gx - 76) * s, 412 * s, (gx + 76) * s, 560 * s], outline=o, width=9 * s)
+                d.line([((gx - 40) * s, 450 * s), ((gx - 10) * s, 425 * s)], fill=(255, 255, 255), width=6 * s)
+            d.line([((cx - 19) * s, 478 * s), ((cx + 19) * s, 478 * s)], fill=o, width=9 * s)
+            for side in (-1, 1):
+                d.line([((cx + side * 171) * s, 470 * s), ((cx + side * 214) * s, 462 * s)], fill=o, width=9 * s)
         img.alpha_composite(self.helmet)
         d = ImageDraw.Draw(img)
 
@@ -694,7 +877,7 @@ class Character:
             # mâna care îl ține
             hc = rot((c[0] + 175, c[1] + 120), c, ang)
             sleeve = [(hc[0] + 40, hc[1] + 60), (hc[0] - 50, hc[1] + 50), (hc[0] - 120, 1960), (hc[0] + 120, 1960)]
-            d.polygon(T(sleeve), fill=self.c["shirt"], outline=o, width=5 * s)
+            d.polygon(T(sleeve), fill=self.sleeve, outline=o, width=5 * s)
             d.ellipse(T([(hc[0] - 55, hc[1] - 55), (hc[0] + 55, hc[1] + 60)]), fill=self.c["skin"], outline=o, width=5 * s)
             d.rounded_rectangle(T([(hc[0] - 70, hc[1] - 40), (hc[0] - 10, hc[1] - 5)]), radius=14 * s,
                                 fill=self.c["skin"], outline=o, width=4 * s)
@@ -707,7 +890,7 @@ class Character:
             dy = (1 - k) * 1000 + 4 * math.sin(t * 3)
             pc = (575, 800 + dy)
             sleeve = [(pc[0] + 20, pc[1] + 95), (pc[0] + 140, pc[1] + 70), (930, 1960), (770, 1960)]
-            d.polygon(T(sleeve), fill=self.c["shirt"], outline=o, width=5 * s)
+            d.polygon(T(sleeve), fill=self.sleeve, outline=o, width=5 * s)
             d.polygon(T([(pc[0] + 30, pc[1] + 110), (pc[0] + 140, pc[1] + 85), (pc[0] + 150, pc[1] + 125),
                          (pc[0] + 40, pc[1] + 150)]), fill=(222, 232, 245), outline=o, width=4 * s)
             for i in range(4):
@@ -729,7 +912,7 @@ class Character:
             dy = (1 - k) * 700 + 8 * math.sin(t * 6)
             fc = (830, 1380 + dy)
             sleeve = [(fc[0] - 80, fc[1] + 70), (fc[0] + 80, fc[1] + 70), (fc[0] + 170, 1960), (fc[0] - 120, 1960)]
-            d.polygon(T(sleeve), fill=self.c["shirt"], outline=o, width=5 * s)
+            d.polygon(T(sleeve), fill=self.sleeve, outline=o, width=5 * s)
             thumb = [(fc[0] - 40, fc[1] - 40), (fc[0] - 40, fc[1] - 150)]
             thick_line(d, T(thumb), 66 * s, o)
             thick_line(d, T(thumb), 56 * s, self.c["skin"])
@@ -757,6 +940,16 @@ class Character:
             f = font(int(210 * k))
             y = 300 + 12 * math.sin(t * 3)
             d.text((760, y), "?", font=f, fill=(40, 90, 220), stroke_width=10, stroke_fill=(255, 255, 255))
+        elif mk == "hearts":
+            for i in range(7):
+                ph = (t * 0.45 + i / 7) % 1.0
+                x = 160 + (i * 137) % 760 + 30 * math.sin(t * 3 + i)
+                y = 1250 - 900 * ph
+                r = (26 + 10 * (i % 3)) * min(k, 1.0)
+                a = int(255 * min(1.0, (1 - ph) * 1.6))
+                ov = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+                ImageDraw.Draw(ov).polygon(heart_pts(x, y, r), fill=(240, 60, 90, a))
+                frame.alpha_composite(ov)
         elif mk == "stars":
             for i, (x, y) in enumerate([(220, 420), (870, 360), (930, 620), (160, 700)]):
                 r = (22 + 14 * math.sin(t * 8 + i * 1.7)) * min(k, 1.0)
@@ -900,6 +1093,13 @@ def build_pack(pack_dir: Path, look: dict | None = None, only: list[str] | None 
     })
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2))
     return pack_dir
+
+
+def avatar(out: Path, look: dict | None = None, emotion: str = "smile", t: float = 1.2):
+    """Poza de profil: fața personajului, încadrată pentru cercul de pe Instagram."""
+    fr = Character(look).frame(emotion, t)
+    fr.crop((50, 290, 1030, 1270)).resize((1080, 1080), Image.LANCZOS).save(out)
+    return out
 
 
 def still(emotion: str, t: float, out: Path, look: dict | None = None):

@@ -12,6 +12,11 @@ from .util import ROOT, Library, data_dir, env, log, run, ytdlp_cmd
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
 
+# reclame și postări triste/comemorative nu intră într-un video amuzant
+SKIP_WORDS = ["#ad ", "#ad\n", "#sponsored", "#partner", "paid partnership", "use code", "link in bio", "giveaway",
+              "rip ", "r.i.p", "rest in peace", "passed away", "crossed the rainbow", "rainbow bridge", "in heaven",
+              "miss you", "🕯", "broken heart", "funeral", "cancer", "surgery", "euthan"]
+
 
 def _uid(prefix: str, key: str) -> str:
     return f"{prefix}_{hashlib.sha1(key.encode()).hexdigest()[:10]}"
@@ -65,7 +70,30 @@ def youtube(query: str, limit: int, cfg: dict) -> list[dict]:
         out.append({
             "id": f"yt_{e['id']}", "platform": "youtube", "url": url, "title": e.get("title") or "",
             "author": e.get("channel") or e.get("uploader") or "", "duration": e.get("duration"),
+            "channel_url": e.get("channel_url") or "",
             "views": e.get("view_count"), "query": query,
+        })
+    return out
+
+
+# ------------------------------------------------------------------ conturi TikTok (fără Apify, merge și din cloud)
+def tiktok_account(handle: str, limit: int, cfg: dict) -> list[dict]:
+    handle = handle.lstrip("@")
+    r = run(ytdlp_cmd() + ["--flat-playlist", "-J", "--no-warnings", "--playlist-end", str(limit),
+                           f"https://www.tiktok.com/@{handle}"], timeout=180)
+    try:
+        data = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        log(f"  TikTok @{handle}: nu am putut citi contul ({(r.stderr or '').strip()[-160:]})")
+        return []
+    out = []
+    for e in data.get("entries") or []:
+        if not e or not e.get("id"):
+            continue
+        out.append({
+            "id": f"tt_{e['id']}", "platform": "tiktok", "url": e.get("url") or f"https://www.tiktok.com/@{handle}/video/{e['id']}",
+            "title": (e.get("title") or e.get("description") or "")[:300], "author": f"@{handle}",
+            "duration": e.get("duration"), "views": e.get("view_count"), "query": f"@{handle}",
         })
     return out
 
@@ -174,6 +202,9 @@ def find(cfg: dict, queries: list[str] | None = None, sources: list[str] | None 
         if src == "youtube":
             for q in queries:
                 found += youtube(q, limit, cfg)
+        elif src == "tiktok_accounts":
+            for h in s.get("tiktok_accounts", []):
+                found += tiktok_account(h, s.get("per_account", 6), cfg)
         elif src in APIFY:
             if not env("APIFY_TOKEN") and not cfg.get("apify", {}).get("proxy_token", False):
                 log(f"  {src}: lipsește APIFY_TOKEN — sar peste (vezi README, secțiunea Apify).")
@@ -186,8 +217,12 @@ def find(cfg: dict, queries: list[str] | None = None, sources: list[str] | None 
             found += from_inbox(ROOT / src_cfg.get("inbox_dir", "inbox"), cfg)
     mn, mx = s.get("min_duration", 3), s.get("max_duration", 90)
     allow_long = s.get("allow_compilations", False)
+    skip = [w.lower() for w in SKIP_WORDS + s.get("skip_words", [])]
     added = 0
     for it in found:
+        text = (it.get("title") or "").lower()
+        if any(w in text for w in skip):
+            continue
         d = it.get("duration")
         if isinstance(d, (int, float)) and (d < mn or (d > mx and not allow_long)):
             continue

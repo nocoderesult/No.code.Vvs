@@ -1,33 +1,20 @@
-# Reaction Studio — setări. Schimbă doar ce te interesează; restul are valori bune implicite.
+# Reaction Studio — setări generale.
+# Nișa activă își are setările ei în niches/<nișă>.toml (personaj, căutări, titluri, limbi) și le suprascrie pe cele de aici.
 
-[character]
-pack = "characters/nea-costel"        # pachetul de reacții folosit la montaj
-
-[character.look]                       # aspectul personajului desenat (după schimbare: rs.py character build)
-name = "Nea Costel"
-badge = "ȘEF"                          # scris pe ecusonul de pe vestă
-# helmet = [250, 250, 246]             # culori RGB: helmet, vest, shirt, skin, hair, bg_top, bg_bottom …
+niche = "pets"                         # pets | santier  (sau rulează cu: python rs.py --niche santier …)
 
 [search]
-# Ce caută pe YouTube / Facebook (cuvinte) și pe TikTok / Instagram (hashtag-uri).
-queries = [
-  "construction fail shorts",
-  "construction worker fail",
-  "excavator fail",
-  "crane fail",
-  "worker skill level 100 shorts",
-  "brick worker skills",
-]
-hashtags = ["constructionfail", "constructionfails", "workfail", "osha", "constructionlife"]
 per_query = 8
+per_account = 6
 min_duration = 3
 max_duration = 90                      # secunde; mai lung = sărit (în afară de compilații)
 allow_compilations = false             # true = acceptă și compilații lungi (scena devine clip)
 youtube_recent = false                 # true = cele mai noi, nu cele mai relevante
 
 [sources]                              # ce surse se folosesc la `find` și `run`
-youtube = true
-tiktok = false                         # cere APIFY_TOKEN
+youtube = true                         # căutare pe YouTube (descărcarea merge doar de pe calculatorul tău)
+tiktok_accounts = false                # ultimele clipuri ale conturilor din nișă (merge și din cloud)
+tiktok = false                         # căutare după hashtag — cere APIFY_TOKEN
 instagram = false                      # cere APIFY_TOKEN
 facebook = false                       # cere APIFY_TOKEN
 links = true                           # linkuri puse de tine în inbox/links.txt
@@ -53,15 +40,13 @@ min_shot = 1.2
 clip_max = 4.5                         # lungimea maximă a unui clip în video-ul final
 
 [video]
-title = "Prima zi ca șef de șantier"   # textul de sus; "" = fără titlu
 title_y = 80
 title_size = 58
-watermark = ""                         # ex: "@neacostel" jos pe ecran
 layout = "cut"                         # cut (clip → reacție) sau split (clip sus, personaj jos)
 clips_per_video = 4
 reaction_len = 2.2                     # secunde de reacție după fiecare clip
 max_clips_per_source = 2
-end_on_disappointment = true           # ultimul clip se termină cu dezamăgire / facepalm / notițe
+end_on_disappointment = false
 clip_volume = 1.0
 music = "auto"                         # "auto" = o melodie la întâmplare din music/; "" = fără muzică
 music_volume = 0.16
@@ -69,9 +54,9 @@ music_volume = 0.16
 [paths]
 data = "data"
 music = "music"
+used = "state/used.json"               # ce clipuri au fost deja folosite (intră în git, ca să nu se repete)
 
 [ai]                                   # doar pentru `rs.py character ai` (personaj generat cu fal.ai)
-pack = "characters/nea-costel-ai"
 style = "high-quality 3D animated movie character, soft studio lighting"
 image_model = "fal-ai/nano-banana/edit"                       # verifică numele actual pe fal.ai
 video_model = "fal-ai/kling-video/v2.1/standard/image-to-video"
