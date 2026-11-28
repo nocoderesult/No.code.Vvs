@@ -143,7 +143,7 @@ export const ARMS_R: Record<ArmPoseName, ArmPose> = Object.fromEntries(
 // Câteva ajustări pentru brațul drept (pixul scrie pe clipboard-ul din stânga).
 ARMS_R.pen = { e: [830, 1700], w: [560, 1600], hand: "pen", rot: -65, front: false };
 ARMS_R.facepalm = { e: [860, 1470], w: [610, 1150], hand: "palm", rot: -6, front: true };
-ARMS_R.cover = { e: [800, 1560], w: [590, 1340], hand: "palm", rot: -38, front: true };
+ARMS_R.cover = { e: [830, 1520], w: [600, 1290], hand: "palm", rot: -22, front: true };
 ARMS_R.chin = { e: [820, 1620], w: [620, 1420], hand: "fist", rot: 10, front: true };
 ARMS_R.slap = { e: [900, 1700], w: [790, 1790], hand: "open", rot: -100, front: false };
 
