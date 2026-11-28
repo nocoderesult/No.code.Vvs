@@ -3,6 +3,8 @@ import { CalculateMetadataFunction, Composition, Folder } from "remotion";
 import { CharacterFull, CharacterSheet } from "./CharacterSheet";
 import { SheetV3 } from "./max/SheetV3";
 import { MotionV3 } from "./max/MotionV3";
+import { CoolFull, SheetCool } from "./cool/SheetCool";
+import { MotionCool } from "./cool/MotionCool";
 import { Countdown, CountdownProps, countdownTimeline } from "./reel/Countdown";
 import { Reel } from "./reel/Reel";
 import { ReelProps, timeline } from "./reel/types";
@@ -35,6 +37,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Countdown" component={Countdown} fps={30} width={1080} height={1920} durationInFrames={1800} defaultProps={countdownDefaults} calculateMetadata={countdownMeta} />
     <Composition id="Reel" component={Reel} fps={30} width={1080} height={1920} durationInFrames={300} defaultProps={defaults} calculateMetadata={reelMeta} />
     <Folder name="verificare">
+      <Composition id="MotionCool" component={MotionCool} durationInFrames={426} fps={30} width={1080} height={1920} defaultProps={{ talk: emptySpeech }} />
+      <Composition id="SheetCool" component={SheetCool} durationInFrames={120} fps={30} width={2800} height={1660} defaultProps={{ at: 0.8 }} />
+      <Composition id="CoolFull" component={CoolFull} durationInFrames={120} fps={30} width={1080} height={1920} defaultProps={{ expr: "idle" as const, at: 0.8 }} />
       <Composition id="MotionV3" component={MotionV3} durationInFrames={390} fps={30} width={1080} height={1920} defaultProps={{ talk: emptySpeech }} />
       <Composition id="SheetV3" component={SheetV3} durationInFrames={120} fps={30} width={2400} height={1800} defaultProps={{ at: 0.7 }} />
       <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={90} fps={30} width={2000} height={1500} defaultProps={{ at: 0.6 }} />
