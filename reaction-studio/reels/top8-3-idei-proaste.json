@@ -59,11 +59,11 @@
   {
    "clip": "tt_7605298788403563789",
    "start": 5.5,
-   "end": 10.6,
+   "end": 10.35,
    "peak": 9.0,
    "react": "proud",
    "sfx": "ding",
-   "crop_top": 0.12,
+   "crop_top": 0.21,
    "replay": {
     "at": 9.0,
     "expr": "smug",
@@ -71,7 +71,8 @@
      "en": "A pill hidden in a cream puff. Sneaky. I respect it.",
      "ro": "Pastila, ascunsă într-o prăjitură. Foarte șmecher. Îl respect."
     }
-   }
+   },
+   "crop_bottom": 0.15
   },
   {
    "clip": "tt_6745496196103539974",
@@ -81,12 +82,13 @@
    "react": "horror",
    "sfx": "record_scratch",
    "replay": {
-    "at": 10.5,
+    "at": 12.8,
     "expr": "deadpan",
     "line": {
-     "en": "The chef is proud. The cookies did not survive.",
-     "ro": "Bucătarul e mândru. Fursecurile n-au supraviețuit."
-    }
+     "en": "The cookies did not survive. But the chef is very proud.",
+     "ro": "Fursecurile n-au supraviețuit. Bucătarul? Foarte mândru."
+    },
+    "speed": 1.0
    }
   },
   {

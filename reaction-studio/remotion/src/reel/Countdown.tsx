@@ -4,7 +4,7 @@ import { DocMax } from "../character/DocMax";
 import { ExprName, SpeechTrack } from "../character/types";
 import { RUBIK } from "../fonts";
 import { ExprCue, FPS } from "./types";
-import { Captions, Clinic, Desk, HookText, SAFE, SAFE_W, SafeOverlay } from "./ui";
+import { Captions, Clinic, Desk, Flash, HookText, SAFE, SAFE_W, SafeOverlay } from "./ui";
 
 // Format „TOP 8”: teaser cu #1 → #8 … #1 (clip întreg: pregătire + poantă, Doc reacționează live în bulă) →
 // la fazele cele mai bune, reluare cu încetinitorul în care Doc comentează exact ce se vede → final cu întrebare.
@@ -17,7 +17,7 @@ export type Moment = {
   credit: string;
   react: ExprName;
   sfx: string | null;
-  replay: { clip: string; frames: number; speech: SpeechTrack; expr: ExprName; cues: ExprCue[] } | null;
+  replay: { clip: string; frames: number; speech: SpeechTrack; expr: ExprName; cues: ExprCue[]; speed?: number } | null;
 };
 
 export type CountdownProps = {
@@ -239,7 +239,8 @@ const ReplayScene: React.FC<{ m: Moment; label: string; seed: number }> = ({ m, 
           boxShadow: "0 8px 0 rgba(0,0,0,0.25)",
         }}
       >
-        ⏪ {label} · 0.5x
+        ⏪ {label}
+        {(r.speed ?? 0.5) < 0.99 ? ` · ${r.speed ?? 0.5}x` : ""}
       </div>
       <Captions words={r.speech.words} y={SAFE.top + 150} />
       <Bubble expr={cur.expr} prev={cur.prev} exprStart={cur.start} talk={r.speech} talkStart={0} size={400} seed={seed} />
@@ -267,12 +268,11 @@ const Teaser: React.FC<{ t: CountdownProps["teaser"]; hook: string }> = ({ t, ho
 const Outro: React.FC<{ o: CountdownProps["outro"] }> = ({ o }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 260 } });
   const cur = cueAt(o.cues, o.expr, frame, fps);
   const ctaFrom = talkLen(o.speech) - 8;
   const k = frame >= ctaFrom ? spring({ frame: frame - ctaFrom, fps, config: { damping: 10, stiffness: 220 } }) : 0;
   return (
-    <AbsoluteFill style={{ transform: `translateX(${(1 - enter) * 1080}px)` }}>
+    <AbsoluteFill>
       <Clinic />
       <AbsoluteFill style={{ transform: `scale(${interpolate(frame, [0, 90], [1, 1.04], { extrapolateRight: "clamp" })})`, transformOrigin: "50% 62%" }}>
         <DocMax expr={cur.expr} prevExpr={cur.prev} exprStart={cur.start} talk={o.speech} talkStart={0} seed={31} view="full" />
@@ -320,6 +320,7 @@ const Outro: React.FC<{ o: CountdownProps["outro"] }> = ({ o }) => {
       ) : null}
       <Audio src={staticFile(o.speech.audio)} />
       <Sfx at={0} name="swoosh_in" volume={0.5} />
+      <Flash dur={6} />
     </AbsoluteFill>
   );
 };

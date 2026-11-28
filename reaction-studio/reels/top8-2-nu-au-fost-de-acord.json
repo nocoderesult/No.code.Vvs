@@ -97,10 +97,10 @@
    "sfx": "gulp",
    "replay": {
     "at": 2.5,
-    "expr": "horror",
+    "expr": "deadpan",
     "line": {
-     "en": "Sir... that is not your face.",
-     "ro": "Domnule... asta nu e fața ta."
+     "en": "Face jail. He ate half the garden. Fair sentence.",
+     "ro": "E în arest. A mâncat jumătate din grădină."
     }
    }
   }

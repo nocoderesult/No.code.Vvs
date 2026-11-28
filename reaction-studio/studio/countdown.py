@@ -30,11 +30,11 @@ FPS = 30
 REPLAY = {"en": "REPLAY", "ro": "RELUARE"}
 
 
-def _slowmo(src: Path, start: float, length: float, out: Path):
-    """Reluare la jumătate de viteză (fără sunet), deja 1080x1920 din clipul pregătit."""
+def _slowmo(src: Path, start: float, length: float, out: Path, speed: float = 0.5):
+    """Reluarea (fără sunet), deja 1080x1920 din clipul pregătit; speed 0.5 = încetinitor."""
     r = run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0, start):.3f}", "-t", f"{length:.3f}", "-i", str(src),
-             "-vf", "setpts=2.0*PTS,fps=30,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-             str(out)], timeout=300)
+             "-vf", f"setpts={1 / speed:.3f}*PTS,fps=30,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "veryfast",
+             "-crf", "18", str(out)], timeout=300)
     if r.returncode != 0:
         raise RuntimeError(r.stderr[-500:])
 
@@ -67,7 +67,7 @@ def build(cfg: dict, plan_path: Path, langs: list[str] | None = None, engine: st
     for i, m in enumerate(moments):
         it = lib.items[m["clip"]]
         clip = job / f"m{i}.mp4"
-        _prep_clip(ROOT / it["path"], m["start"], m["end"], clip, m.get("crop_top", 0.0))
+        _prep_clip(ROOT / it["path"], m["start"], m["end"], clip, m.get("crop_top", 0.0), m.get("crop_bottom", 0.0))
         prepared.append((it, clip))
         log(f"  #{n - i}: {it.get('author', '')} {m['start']}–{m['end']}s (vârf {m['peak']}) → {m['react']}")
     # teaser: poanta de la #1, ~1,6 s
@@ -75,7 +75,8 @@ def build(cfg: dict, plan_path: Path, langs: list[str] | None = None, engine: st
     top = moments[-1]
     teaser = job / "teaser.mp4"
     t0 = max(top["start"], top["peak"] - 1.1)
-    _prep_clip(ROOT / top_it["path"], t0, min(top["end"], t0 + 1.6), teaser, top.get("crop_top", 0.0))
+    _prep_clip(ROOT / top_it["path"], t0, min(top["end"], t0 + 1.6), teaser, top.get("crop_top", 0.0),
+               top.get("crop_bottom", 0.0))
     teaser_frames = int(round((min(top["end"], t0 + 1.6) - t0) * FPS))
 
     outs = []
@@ -90,12 +91,14 @@ def build(cfg: dict, plan_path: Path, langs: list[str] | None = None, engine: st
                 rp = m["replay"]
                 sp = _speech(rp["line"][lang], lang, job, engine)
                 need = sp["duration"] + 0.35  # reluarea ține cât vorbește Doc
-                src_len = need / 2.0
+                speed = float(rp.get("speed", 0.5))
+                src_len = need * speed
                 at = rp.get("at", m["peak"]) - m["start"]
                 st = min(max(0.0, at - src_len * 0.6), max(0.0, (m["end"] - m["start"]) - src_len))
                 rclip = job / f"r{i}-{lang}.mp4"
-                _slowmo(clip, st, src_len + 0.05, rclip)
+                _slowmo(clip, st, src_len + 0.05, rclip, speed)
                 replay = {"clip": f"render/{job.name}/{rclip.name}", "frames": int(round(need * FPS)), "speech": sp,
+                          "speed": speed,
                           "expr": rp.get("expr", "talk"), "cues": _cues(sp, rp.get("expr", "talk"))}
             props_moments.append({
                 "rank": n - i,
