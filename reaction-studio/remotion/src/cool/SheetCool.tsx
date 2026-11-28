@@ -6,8 +6,8 @@ import { COOL_EXPRS, Cool, CoolExpr, K } from "./Cool";
 // Fișa personajului „Max” (tipul cool): toate gesturile, paleta — referința pentru consistență.
 const RO: Record<CoolExpr, string> = {
   idle: "repaus", talk: "vorbește", pointUp: "arată în sus", pointBoard: "arată la tablă", cross: "brațe încrucișate",
-  sideeye: "peste ochelari", shock: "șoc", laugh: "râde", facepalm: "palma pe față", shrug: "ridică din umeri",
-  thumbs: "like", think: "se gândește", aww: "aww", hip: "mâini în șold", wave: "salută",
+  skeptic: "sceptic", shock: "șoc", laugh: "râde", facepalm: "palma pe față", shrug: "ridică din umeri",
+  thumbs: "like", think: "se gândește", aww: "aww (mâna pe inimă)", cringe: "jenă 😬", hip: "mâini în șold", wave: "salută",
 };
 export const SheetCool: React.FC<{ at: number; exprs?: CoolExpr[]; cols?: number }> = ({ at, exprs, cols = 7 }) => {
   const frame = useCurrentFrame();
@@ -31,7 +31,7 @@ export const SheetCool: React.FC<{ at: number; exprs?: CoolExpr[]; cols?: number
           <div key={c} style={{ width: 80, height: 80, borderRadius: 20, background: c, border: "4px solid #fff", boxShadow: "0 4px 12px rgba(0,0,0,0.12)" }} />
         ))}
         <div style={{ fontSize: 30, fontWeight: 700, color: "#1B2430", lineHeight: 1.3 }}>
-          MAX · ~20 ani · șapcă corai cu lăbuță · ochelari de soare care urcă/coboară · hanorac turcoaz · lănțișor cu os
+          MAX · ~20 ani · șapcă corai cu lăbuță · ochelari de soare mereu pe ochi · hanorac turcoaz · lănțișor cu os
         </div>
       </div>
     </AbsoluteFill>

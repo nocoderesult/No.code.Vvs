@@ -3,15 +3,17 @@ import { spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SpeechTrack, Viseme } from "../character/types";
 
 // „Max” — tipul cool (~20 ani) care comentează clipurile cu animale. Personaj întreg, contur gros, culori plate,
-// gest nou pe fiecare frază. Semnături: șapcă corai cu lăbuță, ochelari de soare care alunecă pe nas (privire peste
-// ochelari) sau sar pe șapcă la șoc, bucle care ies de sub șapcă, hanorac turcoaz, lănțișor cu os.
+// gest nou pe fiecare frază. Ochelarii de soare stau MEREU pe ochi (cerința utilizatorului): emoția vine din
+// sprâncenele de deasupra lor, din gură și din corp. Gesturi de om, nimic care să semene cu un câine.
+// Semnături: șapcă corai cu lăbuță (sare la șoc), bucle care se leagănă, hanorac turcoaz, lănțișor cu os.
 
 export type CoolExpr =
-  | "idle" | "talk" | "pointUp" | "pointBoard" | "cross" | "sideeye" | "shock" | "laugh" | "facepalm"
-  | "shrug" | "thumbs" | "think" | "aww" | "hip" | "wave";
+  | "idle" | "talk" | "pointUp" | "pointBoard" | "cross" | "skeptic" | "shock" | "laugh" | "facepalm"
+  | "shrug" | "thumbs" | "think" | "aww" | "cringe" | "hip" | "wave";
 
 export const COOL_EXPRS: CoolExpr[] = [
-  "idle", "talk", "pointUp", "pointBoard", "cross", "sideeye", "shock", "laugh", "facepalm", "shrug", "thumbs", "think", "aww", "hip", "wave",
+  "idle", "talk", "pointUp", "pointBoard", "cross", "skeptic", "shock", "laugh", "facepalm", "shrug", "thumbs", "think",
+  "aww", "cringe", "hip", "wave",
 ];
 
 export const K = {
@@ -23,15 +25,15 @@ export const K = {
   jeans: "#6F90C6", jeansDark: "#5675A8", cuff: "#A8C0E6",
   shoe: "#FFFFFF", shoeShade: "#DCE3EA",
   chain: "#E6EBF0", lens: "#16171D", mouth: "#6B1E2E", tongue: "#F0727F",
-  white: "#FFFFFF", iris: "#5A3420", blush: "#FF7A6B", tear: "#8FD3FF",
+  white: "#FFFFFF", blush: "#FF7A6B",
 };
 const OUT = K.out;
 const SW = 8; // grosimea conturului
 
 type ArmName =
-  | "pocket" | "down" | "hip" | "pointUp" | "pointBoard" | "talk" | "cross" | "crossTop" | "head" | "facepalm"
-  | "shrug" | "thumb" | "chin" | "belly" | "wave" | "clasp";
-type HandType = "hidden" | "open" | "relax" | "point" | "fist" | "thumb";
+  | "pocket" | "hip" | "pointUp" | "pointBoard" | "talk" | "cross" | "crossTop" | "facepalm" | "shrug" | "thumb"
+  | "chin" | "belly" | "wave" | "whoa" | "heart" | "neck";
+type HandType = "hidden" | "open" | "point" | "fist" | "thumb";
 type Arm = {
   e: [number, number]; w: [number, number]; hand: HandType; rot: number;
   layer?: "back" | "pocket" | "front"; follow?: boolean;
@@ -40,21 +42,24 @@ type Arm = {
 // brațul din stânga ecranului (mâna dreaptă a personajului); umărul e la (398, 945)
 const ARM_L: Record<ArmName, Arm> = {
   pocket: { e: [356, 1110], w: [470, 1218], hand: "hidden", rot: 0, layer: "pocket" },
-  down: { e: [350, 1115], w: [360, 1278], hand: "relax", rot: 0 },
   hip: { e: [280, 1082], w: [372, 1214], hand: "fist", rot: -10 },
   pointUp: { e: [232, 902], w: [228, 738], hand: "point", rot: 0 },
   pointBoard: { e: [300, 800], w: [196, 680], hand: "point", rot: 0 },
   talk: { e: [318, 1102], w: [292, 962], hand: "open", rot: -28 },
   cross: { e: [366, 1098], w: [690, 1040], hand: "hidden", rot: 0, layer: "front" },
   crossTop: { e: [372, 1150], w: [640, 1130], hand: "fist", rot: 0, layer: "front" },
-  head: { e: [232, 846], w: [392, 668], hand: "open", rot: 2, layer: "front", follow: true },
   facepalm: { e: [334, 1024], w: [478, 812], hand: "open", rot: 4, layer: "front", follow: true },
   shrug: { e: [288, 1062], w: [198, 962], hand: "open", rot: -48 },
   thumb: { e: [290, 1078], w: [298, 918], hand: "thumb", rot: 0 },
   chin: { e: [372, 1112], w: [502, 926], hand: "fist", rot: 0, layer: "front", follow: true },
   belly: { e: [350, 1112], w: [470, 1178], hand: "open", rot: 40, layer: "front" },
   wave: { e: [246, 880], w: [232, 712], hand: "open", rot: -6 },
-  clasp: { e: [380, 1108], w: [516, 948], hand: "fist", rot: 14, layer: "front" },
+  // „uau!”: mâinile ridicate, palmele spre noi
+  whoa: { e: [276, 1050], w: [240, 888], hand: "open", rot: -10 },
+  // mâna pe inimă (momentele drăguțe)
+  heart: { e: [372, 1120], w: [560, 1050], hand: "open", rot: -45, layer: "front" },
+  // mâna la ceafă (jenă, „au…”)
+  neck: { e: [262, 860], w: [448, 802], hand: "hidden", rot: 0 },
 };
 const mirror = (a: Arm): Arm => ({ ...a, e: [1080 - a.e[0], a.e[1]], w: [1080 - a.w[0], a.w[1]], rot: -a.rot });
 const ARM_R = Object.fromEntries(Object.entries(ARM_L).map(([k, v]) => [k, mirror(v)])) as Record<ArmName, Arm>;
@@ -63,7 +68,6 @@ type Pose = {
   armL: ArmName; armR: ArmName;
   tilt: number; hx: number; hy: number; lean: number; sway: number; squash: number;
   glasses: number; capLift: number;
-  open: number; wide: number; pupil: number; lookX: number; lookY: number; eyes: "normal" | "happy" | "sparkle";
   browL: number; browR: number; tilt2: number;
   mOpen: number; mWidth: number; mSmile: number; mRound: number; mAsym: number; mTeeth: number; mTongue: number;
   blush: number;
@@ -71,7 +75,7 @@ type Pose = {
 
 const BASE: Pose = {
   armL: "pocket", armR: "pocket", tilt: 0, hx: 0, hy: 0, lean: 0, sway: 0, squash: 1, glasses: 0, capLift: 0,
-  open: 0.95, wide: 1, pupil: 1, lookX: 0, lookY: 0, eyes: "normal", browL: 0, browR: 0, tilt2: 0,
+  browL: 0, browR: 0, tilt2: 0,
   mOpen: 0, mWidth: 1, mSmile: 0.45, mRound: 0, mAsym: 0, mTeeth: 0, mTongue: 0, blush: 0.25,
 };
 
@@ -80,15 +84,16 @@ const EXPR: Record<CoolExpr, Partial<Pose>> = {
   talk: { armL: "talk", mSmile: 0.5, browL: 4, browR: 4 },
   pointUp: { armL: "pointUp", armR: "hip", browL: 12, browR: 12, mSmile: 0.35, tilt: -3 },
   pointBoard: { armL: "pointBoard", armR: "pocket", tilt: -7, hx: -10, mSmile: 0.25, browL: 6, browR: 6 },
-  cross: { armL: "cross", armR: "crossTop", glasses: 46, open: 0.55, browL: 18, browR: -4, mSmile: 0.1, mAsym: 22, mWidth: 0.85, tilt: 4 },
-  sideeye: { armL: "pocket", armR: "pocket", glasses: 46, open: 0.5, lookX: -0.85, lookY: 0.1, browL: -6, browR: 6, mSmile: -0.1, mWidth: 0.75, mAsym: -14, tilt: 3 },
-  shock: { armL: "head", armR: "head", glasses: -168, capLift: 34, wide: 1.22, pupil: 0.45, open: 1, browL: 24, browR: 24, mOpen: 0.95, mRound: 0.9, mWidth: 0.82, mSmile: -0.1, hy: -16, squash: 1.03, blush: 0 },
+  cross: { armL: "cross", armR: "crossTop", browL: 22, browR: -4, tilt2: -0.2, mSmile: 0.15, mAsym: 22, mWidth: 0.85, tilt: 4 },
+  skeptic: { armL: "pocket", armR: "pocket", browL: 24, browR: -6, mSmile: -0.1, mWidth: 0.78, mAsym: -16, tilt: 6, hx: 6 },
+  shock: { armL: "whoa", armR: "whoa", capLift: 30, glasses: -6, browL: 28, browR: 28, mOpen: 0.9, mRound: 0.7, mWidth: 1.0, mTeeth: 0.4, mTongue: 0.4, mSmile: -0.1, hy: -14, squash: 1.03, blush: 0 },
   laugh: { armL: "belly", armR: "pointBoard", mOpen: 0.75, mWidth: 1.14, mSmile: 1, mTeeth: 1, mTongue: 0.6, tilt: -7, lean: -3, blush: 0.7, browL: 14, browR: 14, tilt2: 0.5 },
   facepalm: { armL: "facepalm", armR: "hip", mSmile: -0.55, mWidth: 0.85, tilt: -9, hy: 14, browL: 4, browR: 8, tilt2: 0.7 },
-  shrug: { armL: "shrug", armR: "shrug", browL: 20, browR: 20, tilt2: 0.5, mSmile: -0.2, mAsym: 18, mWidth: 0.85, glasses: 18, open: 0.85, tilt: 7, hy: 8 },
+  shrug: { armL: "shrug", armR: "shrug", browL: 20, browR: 20, tilt2: 0.5, mSmile: -0.2, mAsym: 18, mWidth: 0.85, tilt: 7, hy: 8 },
   thumbs: { armL: "thumb", armR: "hip", mOpen: 0.25, mSmile: 1, mTeeth: 1, mWidth: 1.06, tilt: -5, blush: 0.55, browL: 10, browR: 10 },
-  think: { armL: "chin", armR: "cross", glasses: 46, open: 0.72, browL: 22, browR: -2, lookX: 0.35, lookY: -0.5, mSmile: -0.1, mAsym: 16, mWidth: 0.8, tilt: 8 },
-  aww: { armL: "clasp", armR: "clasp", glasses: -168, eyes: "sparkle", wide: 1.1, open: 1, pupil: 1.2, browL: 14, browR: 14, tilt2: 0.6, mOpen: 0.22, mSmile: 1, blush: 1.25, tilt: 9 },
+  think: { armL: "chin", armR: "cross", browL: 24, browR: -2, mSmile: -0.1, mAsym: 16, mWidth: 0.8, tilt: 8 },
+  aww: { armL: "heart", armR: "pocket", browL: 12, browR: 12, tilt2: 0.75, mSmile: 1, mWidth: 0.9, blush: 1.2, tilt: 10, hx: 6 },
+  cringe: { armL: "neck", armR: "pocket", mOpen: 0.2, mTeeth: 1, mWidth: 1.25, mSmile: -0.25, tilt2: 0.85, browL: 10, browR: 10, hy: 12, tilt: -6 },
   hip: { armL: "hip", armR: "hip", mSmile: 0.6, browL: 6, browR: 6, tilt: -3 },
   wave: { armL: "wave", armR: "pocket", mOpen: 0.3, mSmile: 1, mTeeth: 1, blush: 0.45, tilt: -4, browL: 10, browR: 10 },
 };
@@ -131,12 +136,12 @@ const poseAt = (frame: number, fps: number, p: CoolProps) => {
   const k = local <= 0 ? 0 : spring({ frame: local, fps, config: { damping: 14, stiffness: 150, mass: 0.85 } });
   const pose: Pose = { ...b };
   for (const key of NUM) (pose as any)[key] = lerp(a[key] as number, b[key] as number, k);
-  pose.eyes = k > 0.4 ? b.eyes : a.eyes;
   // brațele ajung puțin mai târziu decât capul (acțiune suprapusă)
   const armK = local <= 1 ? 0 : spring({ frame: local - 1, fps, config: { damping: 13, stiffness: 160, mass: 0.8 } });
   const seed = p.seed ?? 1;
   const T = frame / fps;
   let shake = 0;
+  // o mică lăsare în genunchi la fiecare gest nou (greutate)
   if (local > 0 && t < 0.22 && p.prev && p.prev !== p.expr) {
     const d = Math.sin((Math.PI * t) / 0.22);
     pose.hy += 7 * d;
@@ -149,9 +154,9 @@ const poseAt = (frame: number, fps: number, p: CoolProps) => {
   let beat = 0;
   if (p.expr === "laugh") {
     const bb = Math.abs(Math.sin(t * Math.PI * 4.2));
-    pose.hy -= 7 * bb; pose.mOpen = 0.62 + 0.3 * bb; pose.squash += 0.014 * bb; pose.glasses += 5 * bb;
+    pose.hy -= 7 * bb; pose.mOpen = 0.62 + 0.3 * bb; pose.squash += 0.014 * bb; pose.glasses += 3 * bb;
   }
-  if (p.expr === "cross" && t < 1.2) pose.browL += 7 * Math.sin(t * Math.PI * 2 * 2.4);
+  if ((p.expr === "cross" || p.expr === "skeptic") && t < 1.2) pose.browL += 7 * Math.sin(t * Math.PI * 2 * 2.4);
   if (p.expr === "wave") beat = Math.sin(t * Math.PI * 2 * 1.9);
   // viață: respirație, greutatea de pe un picior pe altul, capul care se leagănă
   pose.squash += 0.008 * Math.sin((T * Math.PI * 2) / 3.3);
@@ -159,9 +164,6 @@ const poseAt = (frame: number, fps: number, p: CoolProps) => {
   pose.tilt += 1.8 * wob(T * 0.9, seed + 2);
   pose.hx += 3.5 * wob(T * 0.8, seed + 5);
   pose.hy += 2.5 * wob(T * 1.2, seed + 9);
-  const period = 3.2 + (seed % 3) * 0.4;
-  const bt = (T + seed * 0.53) % period;
-  if (bt < 0.14 && pose.eyes !== "happy") pose.open = Math.min(pose.open, Math.abs(bt / 0.07 - 1));
   let amp = 0;
   if (p.talk && p.talkStart !== undefined) {
     const tf = frame - p.talkStart;
@@ -183,51 +185,48 @@ const poseAt = (frame: number, fps: number, p: CoolProps) => {
       }
       pose.hy -= 6 * amp;
       pose.tilt += 2 * amp * Math.sin(tt * 6.3);
-      pose.browL += 7 * amp;
-      pose.browR += 7 * amp;
+      // sprâncenele „vorbesc” și ele (ochii nu se văd, deci ele duc emoția)
+      pose.browL += 9 * amp;
+      pose.browR += 9 * amp;
       beat += amp * Math.sin(tt * 9);
     }
   }
   return { pose, k, armK, shake, t, amp, beat, a, b };
 };
 
-// ------------------------------------------------------------------ mâini (încheietura în 0,0, degetele spre -y)
+// ------------------------------------------------------------------ mâini de om (încheietura în 0,0, degetele spre -y)
+// degetele: [centru x, vârf y, înclinare] — de la degetul mic la arătător; degetul mare e spre +x
+const FINGERS: [number, number, number][] = [[-28, -132, -10], [-9.5, -148, -3], [9.5, -152, 3], [28, -144, 9]];
 const handParts = (type: HandType) => {
   if (type === "point") return (
     <>
-      <rect x={-36} y={-70} width={72} height={74} rx={30} />
-      <rect x={-30} y={-148} width={24} height={96} rx={12} />
-      <rect x={18} y={-62} width={26} height={44} rx={13} transform="rotate(-28 31 -40)" />
+      <rect x={-34} y={-70} width={68} height={76} rx={24} />
+      <rect x={10} y={-160} width={20} height={110} rx={10} />
+      <rect x={-34} y={-40} width={46} height={22} rx={11} />
     </>
   );
   if (type === "fist") return (
     <>
-      <rect x={-38} y={-74} width={76} height={80} rx={32} />
-      <rect x={-34} y={-46} width={50} height={24} rx={12} />
+      <rect x={-36} y={-72} width={72} height={78} rx={24} />
+      <rect x={-30} y={-44} width={46} height={22} rx={11} />
     </>
   );
   if (type === "thumb") return (
     <>
-      <rect x={-40} y={-78} width={70} height={86} rx={26} />
+      <rect x={-40} y={-78} width={70} height={86} rx={24} />
       {[-70, -50, -30, -10].map((fy) => (
         <rect key={fy} x={4} y={fy} width={44} height={22} rx={11} />
       ))}
       <rect x={-38} y={-150} width={30} height={92} rx={15} transform="rotate(-8 -23 -104)" />
     </>
   );
-  if (type === "relax") return (
-    <>
-      <rect x={-34} y={-104} width={68} height={110} rx={32} />
-      <rect x={22} y={-66} width={24} height={50} rx={12} transform="rotate(-18 34 -40)" />
-    </>
-  );
   return (
     <>
-      <rect x={-38} y={-76} width={76} height={82} rx={32} />
-      {[-25.5, -8.5, 8.5, 25.5].map((fx, i) => (
-        <rect key={i} x={fx - 8.5} y={-134 + Math.abs(i - 1.5) * 9 + (i === 0 ? 6 : 0)} width={17} height={74} rx={8.5} />
+      <rect x={-36} y={-80} width={72} height={86} rx={22} />
+      {FINGERS.map(([cx, top, ang], i) => (
+        <rect key={i} x={cx - 8} y={top} width={16} height={-56 - top} rx={8} transform={`rotate(${ang} ${cx} -66)`} />
       ))}
-      <rect x={26} y={-64} width={24} height={56} rx={12} transform="rotate(-38 38 -36)" />
+      <rect x={26} y={-72} width={20} height={60} rx={10} transform="rotate(40 36 -14)" />
     </>
   );
 };
@@ -236,12 +235,13 @@ const Hand: React.FC<{ type: HandType; x: number; y: number; angle: number; flip
   if (type === "hidden") return null;
   const a = type === "thumb" ? angle * 0.25 : angle;
   return (
-    <g transform={`translate(${x} ${y}) rotate(${a}) scale(${flip * 1.14} 1.14)`}>
+    <g transform={`translate(${x} ${y}) rotate(${a}) scale(${flip * 1.12} 1.12)`}>
       <g fill={OUT} stroke={OUT} strokeWidth={SW * 2} strokeLinejoin="round">{handParts(type)}</g>
       <g fill={K.skin}>{handParts(type)}</g>
-      {type === "fist" ? (
-        <path d="M -22 -52 L -22 -34 M 0 -56 L 0 -36" stroke={K.skinShade} strokeWidth={5} strokeLinecap="round" />
+      {type === "fist" || type === "point" ? (
+        <path d="M -20 -54 L -20 -40 M 0 -58 L 0 -42" stroke={K.skinShade} strokeWidth={5} strokeLinecap="round" />
       ) : null}
+      {type === "open" ? <path d="M -14 -30 Q 0 -20 16 -34" stroke={K.skinShade} strokeWidth={5} fill="none" strokeLinecap="round" /> : null}
     </g>
   );
 };
@@ -317,48 +317,6 @@ export const Cool: React.FC<CoolProps> = (props) => {
   };
 
   // ------------------------------------------------ fața (coordonate locale: 0,0 = mijlocul feței)
-  const eye = (side: -1 | 1) => {
-    const ex = side * 58;
-    const ey = -8;
-    if (pose.eyes === "happy") {
-      return <path key={side} d={`M ${ex - 30} ${ey + 10} Q ${ex} ${ey - 26} ${ex + 30} ${ey + 10}`} stroke={OUT} strokeWidth={10} fill="none" strokeLinecap="round" />;
-    }
-    const rx = 34 * pose.wide;
-    const ry = 38 * pose.wide;
-    const ir = 20 * pose.wide * (0.45 + 0.55 * Math.min(pose.pupil, 1)) * (pose.eyes === "sparkle" ? 1.2 : 1);
-    const ix = ex + pose.lookX * (rx - ir - 5);
-    const iy = ey + pose.lookY * (ry - ir - 5);
-    const top = ey - ry;
-    const lid = top + 2 * ry * (1 - clamp(pose.open, 0, 1)) - 3;
-    return (
-      <g key={side}>
-        <defs>
-          <clipPath id={`${id}e${side}`}>
-            <ellipse cx={ex} cy={ey} rx={rx} ry={ry} />
-          </clipPath>
-        </defs>
-        <ellipse cx={ex} cy={ey} rx={rx} ry={ry} fill={K.white} />
-        <g clipPath={`url(#${id}e${side})`}>
-          <circle cx={ix} cy={iy} r={ir} fill={K.iris} />
-          <circle cx={ix} cy={iy} r={ir * 0.52 * Math.min(1.2, pose.pupil)} fill="#120B07" />
-          <circle cx={ix - ir * 0.35} cy={iy - ir * 0.38} r={Math.max(4, ir * 0.3)} fill="#fff" />
-          {pose.eyes === "sparkle" ? (
-            <>
-              <circle cx={ix + ir * 0.38} cy={iy + ir * 0.32} r={ir * 0.17} fill="#fff" />
-              <path d={`M ${ix + ir * 0.4} ${iy - ir * 0.95} l 4 10 l 10 4 l -10 4 l -4 10 l -4 -10 l -10 -4 l 10 -4 Z`} fill="#fff" />
-            </>
-          ) : null}
-          {pose.open < 0.995 ? (
-            <>
-              <path d={`M ${ex - rx - 6} ${top - 8} L ${ex + rx + 6} ${top - 8} L ${ex + rx + 6} ${lid} Q ${ex} ${lid + 12} ${ex - rx - 6} ${lid} Z`} fill={K.skin} />
-              <path d={`M ${ex + rx + 6} ${lid} Q ${ex} ${lid + 12} ${ex - rx - 6} ${lid}`} stroke={OUT} strokeWidth={6} fill="none" />
-            </>
-          ) : null}
-        </g>
-        <ellipse cx={ex} cy={ey} rx={rx} ry={ry} fill="none" stroke={OUT} strokeWidth={6} />
-      </g>
-    );
-  };
   const o = clamp(pose.mOpen, 0, 1.1);
   const mw = 46 * pose.mWidth * (1 - 0.38 * pose.mRound);
   const my = 96;
@@ -369,46 +327,22 @@ export const Cool: React.FC<CoolProps> = (props) => {
   const up = my - s * 4 - o * 6 - pose.mRound * o * 10;
   const low = my + o * 58 + Math.max(0, s) * 16 + pose.mRound * o * 10 + 3;
   const mouthD = `M ${mx - mw} ${Ly} C ${mx - mw * 0.6} ${up} ${mx + mw * 0.6} ${up} ${mx + mw} ${Ry} C ${mx + mw * 0.7} ${low} ${mx - mw * 0.7} ${low} ${mx - mw} ${Ly} Z`;
-  const gl = pose.glasses;
-  const onCap = gl < -90;
+  const gritted = pose.mTeeth > 0.5 && o < 0.35;
   // sclipirea care trece peste lentile din când în când
   const gp = ((frame / fps + (props.seed ?? 1) * 0.7) % 4.6) / 0.55;
   const glintX = -170 + 340 * clamp(gp, 0, 1);
   const lens = (sd: -1 | 1) => `M ${sd * 12} -40 L ${sd * 112} -44 Q ${sd * 122} -6 ${sd * 106} 20 Q ${sd * 70} 34 ${sd * 26} 22 Q ${sd * 8} 0 ${sd * 12} -40 Z`;
-  const glasses = (
-    <g transform={`translate(0 ${gl}) scale(${onCap ? 0.92 : 1})`}>
-      <defs>
-        <clipPath id={`${id}lens`}>
-          <path d={lens(-1)} />
-          <path d={lens(1)} />
-        </clipPath>
-      </defs>
-      <path d="M -16 -32 Q 0 -42 16 -32" stroke={OUT} strokeWidth={9} fill="none" />
-      {!onCap ? ([-1, 1] as const).map((sd) => (
-        <line key={sd} x1={sd * 112} y1={-38} x2={sd * 128} y2={-24} stroke={OUT} strokeWidth={8} strokeLinecap="round" />
-      )) : null}
-      {([-1, 1] as const).map((sd) => (
-        <path key={sd} d={lens(sd)} fill={K.lens} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-      ))}
-      <g clipPath={`url(#${id}lens)`}>
-        {([-1, 1] as const).map((sd) => (
-          <path key={sd} d={`M ${sd * 34} -36 L ${sd * 58} -38 L ${sd * 34} 8 Z`} fill="#fff" opacity={0.16} />
-        ))}
-        {gp <= 1 ? <rect x={glintX - 16} y={-80} width={26} height={160} fill="#fff" opacity={0.42} transform={`rotate(24 ${glintX} 0)`} /> : null}
-      </g>
-    </g>
-  );
   const curlsBack = (sd: -1 | 1) =>
     [[-118, -96, 30], [-138, -66, 28], [-146, -34, 25], [-142, -4, 21], [-104, -112, 26]].map(([cx, cy, r], i) => (
       <circle key={`${sd}${i}`} cx={sd * -cx} cy={cy} r={r} />
     ));
   const brow = (sd: -1 | 1) => {
     const raise = sd === -1 ? pose.browL : pose.browR;
-    const tl = pose.tilt2 * 14;
+    const tl = pose.tilt2 * 15;
     const base = -58 - raise;
-    const inner: Pt = [sd * 24, base - tl];
-    const outer: Pt = [sd * 98, base + tl * 0.5 + 4];
-    return <path key={sd} d={`M ${inner[0]} ${inner[1]} Q ${sd * 62} ${base - 13} ${outer[0]} ${outer[1]}`} stroke={OUT} strokeWidth={17} fill="none" strokeLinecap="round" />;
+    const inner: Pt = [sd * 22, base - tl];
+    const outer: Pt = [sd * 100, base + tl * 0.5 + 4];
+    return <path key={sd} d={`M ${inner[0]} ${inner[1]} Q ${sd * 62} ${base - 14} ${outer[0]} ${outer[1]}`} stroke={OUT} strokeWidth={19} fill="none" strokeLinecap="round" />;
   };
 
   return (
@@ -418,6 +352,10 @@ export const Cool: React.FC<CoolProps> = (props) => {
           <stop offset="0" stopColor={K.blush} stopOpacity="0.75" />
           <stop offset="1" stopColor={K.blush} stopOpacity="0" />
         </radialGradient>
+        <clipPath id={`${id}lens`}>
+          <path d={lens(-1)} />
+          <path d={lens(1)} />
+        </clipPath>
       </defs>
       <ellipse cx={540 + bx * 0.3} cy={1834} rx={250} ry={24} fill="#000" opacity={0.13} />
       {/* ---------------- blugi + adidași */}
@@ -513,8 +451,6 @@ export const Cool: React.FC<CoolProps> = (props) => {
           {([-1, 1] as const).map((sd) => (
             <ellipse key={sd} cx={sd * 80} cy={58} rx={34} ry={20} fill={`url(#${id}bl)`} opacity={clamp(pose.blush, 0, 1.3) / 1.1} />
           ))}
-          {eye(-1)}
-          {eye(1)}
           {/* nasul */}
           <path d="M 4 26 C -14 48 -12 62 8 62" stroke={OUT} strokeWidth={7} fill="none" strokeLinecap="round" />
           {/* gura */}
@@ -531,11 +467,35 @@ export const Cool: React.FC<CoolProps> = (props) => {
               <g clipPath={`url(#${id}m)`}>
                 {pose.mTeeth > 0.05 ? <rect x={mx - mw - 6} y={up - 30} width={mw * 2 + 12} height={30 + 14 * pose.mTeeth} rx={6} fill="#fff" /> : null}
                 {pose.mTongue > 0.05 ? <ellipse cx={mx} cy={low - 4} rx={mw * 0.6} ry={12 + 20 * o * pose.mTongue} fill={K.tongue} /> : null}
+                {gritted ? (
+                  <>
+                    <rect x={mx - mw - 6} y={(up + low) / 2} width={mw * 2 + 12} height={40} fill="#fff" />
+                    <line x1={mx - mw} y1={(up + low) / 2} x2={mx + mw} y2={(up + low) / 2} stroke={K.shoeShade} strokeWidth={4} />
+                    {[-0.5, 0, 0.5].map((f) => (
+                      <line key={f} x1={mx + f * mw} y1={up - 4} x2={mx + f * mw} y2={low + 4} stroke={K.shoeShade} strokeWidth={3} />
+                    ))}
+                  </>
+                ) : null}
               </g>
               <path d={mouthD} fill="none" stroke={OUT} strokeWidth={7} strokeLinejoin="round" />
             </g>
           )}
-          {!onCap ? glasses : null}
+          {/* ochelarii de soare: stau mereu pe ochi */}
+          <g transform={`translate(0 ${pose.glasses})`}>
+            <path d="M -16 -32 Q 0 -42 16 -32" stroke={OUT} strokeWidth={9} fill="none" />
+            {([-1, 1] as const).map((sd) => (
+              <line key={sd} x1={sd * 112} y1={-38} x2={sd * 128} y2={-24} stroke={OUT} strokeWidth={8} strokeLinecap="round" />
+            ))}
+            {([-1, 1] as const).map((sd) => (
+              <path key={sd} d={lens(sd)} fill={K.lens} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
+            ))}
+            <g clipPath={`url(#${id}lens)`}>
+              {([-1, 1] as const).map((sd) => (
+                <path key={sd} d={`M ${sd * 34} -36 L ${sd * 58} -38 L ${sd * 34} 8 Z`} fill="#fff" opacity={0.16} />
+              ))}
+              {gp <= 1 ? <rect x={glintX - 16} y={-80} width={26} height={160} fill="#fff" opacity={0.42} transform={`rotate(24 ${glintX} 0)`} /> : null}
+            </g>
+          </g>
           {/* șapca: sare puțin la șoc */}
           <g transform={`translate(0 ${-pose.capLift}) rotate(${-pose.capLift * 0.12} 0 -90)`}>
             <path d="M -132 -86 C -140 -196 -80 -252 0 -254 C 80 -252 140 -196 132 -86 Z" fill={K.cap} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
@@ -552,7 +512,6 @@ export const Cool: React.FC<CoolProps> = (props) => {
               </g>
             </g>
           </g>
-          {onCap ? <g transform={`translate(0 ${-pose.capLift})`}>{glasses}</g> : null}
           {brow(-1)}
           {brow(1)}
         </g>
