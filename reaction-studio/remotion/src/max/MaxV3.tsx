@@ -54,7 +54,7 @@ type Pose = {
   tilt: number; dx: number; dy: number; squash: number; turn: number;
   bodyDy: number; bodySquash: number; lean: number;
   openL: number; openR: number; wide: number; pupil: number; lookX: number; lookY: number;
-  eyes: "normal" | "happy" | "closed" | "heart" | "squint";
+  eyes: "normal" | "happy" | "closed" | "sparkle" | "squint";
   browL: number; browR: number; tiltL: number; tiltR: number; squeeze: number;
   mOpen: number; mWidth: number; mSmile: number; mRound: number; mAsym: number; mTeeth: number; mTongue: number;
   mouth: "normal" | "grimace" | "wavy";
@@ -76,7 +76,7 @@ const EXPR: Record<MaxExpr, Partial<Pose>> = {
   talk: { browL: 6, browR: 6, mSmile: 0.4, openL: 0.95, openR: 0.95 },
   shock: { wide: 1.32, pupil: 0.45, openL: 1, openR: 1, browL: 42, browR: 42, tiltL: 0.15, tiltR: 0.15, mOpen: 0.95, mRound: 0.9, mWidth: 0.8, mSmile: -0.1, glassesLift: 60, earPerk: 1, dy: -26, squash: 1.05, blush: 0 },
   laugh: { eyes: "happy", mOpen: 0.75, mWidth: 1.12, mSmile: 1, mTeeth: 1, mTongue: 0.6, browL: 14, browR: 14, blush: 0.9, tilt: -4, earPerk: 0.4 },
-  aww: { eyes: "heart", wide: 1.1, mOpen: 0.28, mSmile: 1, mWidth: 0.92, mTongue: 0.3, browL: 16, browR: 16, tiltL: 0.5, tiltR: 0.5, blush: 1.3, tilt: 7, hand: "cheeks", earPerk: 0.3 },
+  aww: { eyes: "sparkle", wide: 1.12, pupil: 1.25, openL: 1, openR: 1, mOpen: 0.28, mSmile: 1, mWidth: 0.92, mTongue: 0.3, browL: 16, browR: 16, tiltL: 0.5, tiltR: 0.5, blush: 1.3, tilt: 7, hand: "cheeks", earPerk: 0.3 },
   cringe: { eyes: "squint", mouth: "grimace", mOpen: 0.4, mWidth: 1.15, browL: -6, browR: -6, tiltL: 0.7, tiltR: 0.7, squeeze: 1, tilt: 10, dx: 20, pale: 0.3, blush: 0, earPerk: -0.4, bodySquash: 0.96 },
   deadpan: { openL: 0.4, openR: 0.4, pupil: 0.85, browL: -4, browR: -4, mSmile: 0, mWidth: 0.72, glassesSlide: 28, blush: 0, earPerk: -0.2 },
   confused: { browL: 34, browR: -2, tiltL: -0.1, tiltR: 0.25, wide: 0.95, lookX: 0.35, lookY: -0.3, mSmile: -0.15, mAsym: 26, mWidth: 0.8, tilt: 11, openR: 0.7 },
@@ -190,7 +190,7 @@ const poseAt = (frame: number, fps: number, p: MaxProps) => {
   if (p.look) {
     pose.lookX = lerp(pose.lookX, p.look.x, 0.85);
     pose.lookY = lerp(pose.lookY, p.look.y, 0.85);
-  } else if (pose.eyes === "normal") {
+  } else if (pose.eyes === "normal" || pose.eyes === "sparkle") {
     // priviri scurte (sacade): țintă nouă la ~1,3 s, mutare rapidă
     const slot = Math.floor((T + seed) / 1.3);
     const rnd = (n: number) => Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453 % 1;
@@ -201,7 +201,7 @@ const poseAt = (frame: number, fps: number, p: MaxProps) => {
   }
   const period = 3.1 + (seed % 3) * 0.45;
   const bt = (T + seed * 0.53) % period;
-  if (bt < 0.14 && pose.eyes === "normal" && p.expr !== "deadpan" && p.expr !== "shock") {
+  if (bt < 0.14 && (pose.eyes === "normal" || pose.eyes === "sparkle") && p.expr !== "deadpan" && p.expr !== "shock") {
     const c = Math.abs(bt / 0.07 - 1);
     pose.openL = Math.min(pose.openL, c);
     pose.openR = Math.min(pose.openR, c);
@@ -242,9 +242,6 @@ const poseAt = (frame: number, fps: number, p: MaxProps) => {
 // ------------------------------------------------------------------ desen
 const FACE = "M 0 -310 C 178 -310 302 -198 306 -40 C 310 124 250 252 150 306 C 94 334 -94 334 -150 306 C -250 252 -310 124 -306 -40 C -302 -198 -178 -310 0 -310 Z";
 
-const heart = (s: number) =>
-  `M 0 ${0.9 * s} C ${-1.2 * s} ${0.1 * s} ${-1.05 * s} ${-0.95 * s} ${-0.45 * s} ${-0.9 * s} C ${-0.15 * s} ${-0.88 * s} 0 ${-0.65 * s} 0 ${-0.45 * s} C 0 ${-0.65 * s} ${0.15 * s} ${-0.88 * s} ${0.45 * s} ${-0.9 * s} C ${1.05 * s} ${-0.95 * s} ${1.2 * s} ${0.1 * s} 0 ${0.9 * s} Z`;
-
 const Eye: React.FC<{ pose: Pose; side: -1 | 1; id: string; t: number }> = ({ pose, side, id, t }) => {
   const cx = side * 128 + pose.turn * 26;
   const cy = 12;
@@ -262,20 +259,10 @@ const Eye: React.FC<{ pose: Pose; side: -1 | 1; id: string; t: number }> = ({ po
       <path d={`M ${cx - o * 52} ${cy - 40} L ${cx + o * 40} ${cy} L ${cx - o * 52} ${cy + 40}`} stroke={P.hair} strokeWidth={17} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     );
   }
-  if (pose.eyes === "heart") {
-    const pulse = 1 + 0.15 * Math.abs(Math.sin(t * Math.PI * 2 * 1.7));
-    return (
-      <g transform={`translate(${cx} ${cy}) scale(${pulse * pose.wide})`}>
-        <path d={heart(70)} fill="#FF4F7B" />
-        <path d={heart(70)} fill="none" stroke="#D93360" strokeWidth={5} />
-        <ellipse cx={-26} cy={-30} rx={15} ry={10} fill="#fff" opacity={0.85} transform="rotate(-30 -26 -30)" />
-      </g>
-    );
-  }
   const open = clamp(side === -1 ? pose.openL : pose.openR, 0, 1);
   const rx = 78 * pose.wide;
   const ry = 92 * pose.wide;
-  const ir = 45 * pose.wide * (0.42 + 0.58 * pose.pupil);
+  const ir = 45 * pose.wide * (0.42 + 0.58 * Math.min(pose.pupil, 1)) * (pose.eyes === "sparkle" ? 1.18 : 1);
   const pr = 22 * pose.wide * pose.pupil;
   const ix = cx + pose.lookX * (rx - ir - 10);
   const iy = cy + pose.lookY * (ry - ir - 12);
@@ -299,6 +286,16 @@ const Eye: React.FC<{ pose: Pose; side: -1 | 1; id: string; t: number }> = ({ po
         <circle cx={ix} cy={iy} r={pr} fill="#1A110B" />
         <circle cx={ix - ir * 0.34} cy={iy - ir * 0.38} r={Math.max(6, ir * 0.3)} fill="#fff" />
         <circle cx={ix + ir * 0.32} cy={iy + ir * 0.3} r={Math.max(3, ir * 0.13)} fill="#fff" opacity={0.9} />
+        {pose.eyes === "sparkle" ? (
+          <g fill="#fff">
+            <circle cx={ix + ir * 0.38} cy={iy - ir * 0.42} r={ir * 0.12} opacity={0.6 + 0.4 * Math.abs(Math.sin(t * 5 + side))} />
+            <circle cx={ix - ir * 0.42} cy={iy + ir * 0.36} r={ir * 0.09} opacity={0.5 + 0.5 * Math.abs(Math.sin(t * 4 - side))} />
+            <path
+              d={`M ${ix + ir * 0.1} ${iy - ir * 0.72} l ${ir * 0.07} ${ir * 0.16} l ${ir * 0.16} ${ir * 0.07} l ${-ir * 0.16} ${ir * 0.07} l ${-ir * 0.07} ${ir * 0.16} l ${-ir * 0.07} ${-ir * 0.16} l ${-ir * 0.16} ${-ir * 0.07} l ${ir * 0.16} ${-ir * 0.07} Z`}
+              opacity={0.85}
+            />
+          </g>
+        ) : null}
         {/* pleoapa: o formă curbă din piele, nu un dreptunghi */}
         {open < 0.995 ? (
           <path
