@@ -54,12 +54,15 @@ export const computePose = (frame: number, fps: number, p: CharacterProps) => {
     g.tuft = 40 * Math.exp(-t * 2.5) * Math.cos(t * 18);
   }
   if (expr === "laugh") {
-    const b = Math.abs(Math.sin(t * Math.PI * 2 * 3.1));
-    pose.headDy -= 16 * b;
-    pose.bodyDy += 9 * b;
-    pose.headTilt += 4 * Math.sin(t * Math.PI * 2 * 1.5);
-    g.slapDy = -60 * b;
-    g.tuft = 14 * Math.sin(t * Math.PI * 2 * 3.1);
+    // „ha-ha-ha” ~4,5 pe secundă: umerii și capul săltă puțin, gura respiră, capul se leagănă lent
+    const b = Math.abs(Math.sin(t * Math.PI * 4.4));
+    const fade = t < 0.15 ? t / 0.15 : 1;
+    pose.bodyDy += 6 * b * fade;
+    pose.headDy -= 7 * b * fade;
+    pose.headTilt += 2.5 * Math.sin(t * Math.PI * 2 * 0.9);
+    pose.mouthOpen = 0.66 + 0.26 * b;
+    g.explainDy = 0;
+    g.tuft = 7 * Math.sin(t * Math.PI * 4.4);
   }
   if (expr === "aww") {
     pose.headTilt += 6 * Math.sin(t * Math.PI * 2 * 0.7);
@@ -124,7 +127,9 @@ export const computePose = (frame: number, fps: number, p: CharacterProps) => {
       };
       speaking = amp;
       const open = shape.open * (0.35 + 0.95 * amp);
-      if (pose.mouthType === "normal") {
+      if (expr === "laugh") {
+        pose.mouthOpen = Math.max(pose.mouthOpen, 0.6 + 0.35 * amp);
+      } else if (pose.mouthType === "normal") {
         pose.mouthOpen = Math.max(open, pose.mouthOpen * 0.35);
         pose.mouthWidth = lerp(pose.mouthWidth, shape.width, 0.7);
         pose.mouthRound = shape.round;
@@ -152,7 +157,8 @@ const Eye: React.FC<{ pose: Pose; side: -1 | 1; id: string; t: number }> = ({ po
   if (pose.eyeType === "happy") {
     return (
       <g>
-        <path d={`M ${cx - 58} ${cy + 16} Q ${cx} ${cy - 62} ${cx + 58} ${cy + 16}`} stroke={C.outline} strokeWidth={17} fill="none" strokeLinecap="round" />
+        <path d={`M ${cx - 56} ${cy + 14} Q ${cx} ${cy - 54} ${cx + 56} ${cy + 14}`} stroke={C.outline} strokeWidth={16} fill="none" strokeLinecap="round" />
+        <path d={`M ${cx - 38} ${cy + 46} Q ${cx} ${cy + 60} ${cx + 38} ${cy + 46}`} stroke={C.skinShade} strokeWidth={9} fill="none" strokeLinecap="round" />
       </g>
     );
   }
@@ -392,23 +398,13 @@ const Head: React.FC<{ pose: Pose; id: string; t: number; tuft: number; expr: Ex
       </g>
       <Brows pose={pose} />
       {/* lacrimi de râs, picături de transpirație, linii de groază, sclipire pe ochelari */}
-      {expr === "laugh" && pose.eyeType === "happy"
-        ? ([-1, 1] as const).map((s) => {
-            const ph = (t * 2.2) % 1;
-            return (
-              <g key={s}>
-                <path
-                  d={`M ${s * 170} ${10} q ${s * 60} ${-30} ${s * 110} ${10}`}
-                  stroke={C.tear}
-                  strokeWidth={20}
-                  fill="none"
-                  strokeLinecap="round"
-                  opacity={0.9}
-                />
-                <circle cx={s * (290 + 80 * ph)} cy={40 + 160 * ph * ph} r={14} fill={C.tear} stroke={C.outline} strokeWidth={4} opacity={1 - ph} />
-              </g>
-            );
-          })
+      {expr === "laugh" && pose.eyeType === "happy" && t > 0.5
+        ? ([-1, 1] as const).map((s) => (
+            <g key={s} transform={`translate(${s * 176} ${8 + 3 * Math.sin(t * 9 + s)})`}>
+              <path d="M 0 -16 C 9 -4 12 3 12 8 C 12 15 6 20 0 20 C -6 20 -12 15 -12 8 C -12 3 -9 -4 0 -16 Z" fill={C.tear} stroke={C.outline} strokeWidth={4} />
+              <circle cx={-3} cy={6} r={3} fill="#fff" />
+            </g>
+          ))
         : null}
       {pose.pale > 0.5 ? (
         <g clipPath={`url(#${id}-face)`} opacity={(pose.pale - 0.5) * 2}>

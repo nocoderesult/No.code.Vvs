@@ -1,0 +1,120 @@
+{
+ "hook": {
+  "en": "Top 8 pets with terrible ideas — wait for #1 🦄",
+  "ro": "Top 8 animale cu idei proaste — așteaptă #1 🦄"
+ },
+ "caption": {
+  "en": "Doc Max reviews today's worst ideas 🩺 #1 did his own research 🦄",
+  "ro": "Doc Max analizează cele mai proaste idei de azi 🩺 #1 s-a documentat singur 🦄"
+ },
+ "moments": [
+  {
+   "clip": "tt_7203557315767717163",
+   "start": 0.5,
+   "end": 4.9,
+   "peak": 3.1,
+   "react": "aww",
+   "sfx": "sparkle"
+  },
+  {
+   "clip": "tt_6669374970088393990",
+   "start": 5.0,
+   "end": 9.5,
+   "peak": 6.8,
+   "react": "laugh",
+   "sfx": null
+  },
+  {
+   "clip": "tt_7210022582358265131",
+   "start": 0.0,
+   "end": 4.9,
+   "peak": 4.5,
+   "react": "cringe",
+   "sfx": null
+  },
+  {
+   "clip": "tt_7688849800950762783",
+   "start": 20.0,
+   "end": 25.5,
+   "peak": 24.8,
+   "react": "confused",
+   "sfx": "boing",
+   "replay": {
+    "at": 24.8,
+    "expr": "deadpan",
+    "line": {
+     "en": "She's not drowning. She's investigating.",
+     "ro": "Nu se îneacă. Investighează."
+    }
+   }
+  },
+  {
+   "clip": "tt_7702523913955249422",
+   "start": 7.2,
+   "end": 12.8,
+   "peak": 12.2,
+   "react": "laugh",
+   "sfx": null
+  },
+  {
+   "clip": "tt_7605298788403563789",
+   "start": 5.5,
+   "end": 10.6,
+   "peak": 9.0,
+   "react": "proud",
+   "sfx": "ding",
+   "crop_top": 0.12,
+   "replay": {
+    "at": 9.0,
+    "expr": "smug",
+    "line": {
+     "en": "A pill hidden in a cream puff. Sneaky. I respect it.",
+     "ro": "Pastilă ascunsă în prăjitură. Șmecher. Respect."
+    }
+   }
+  },
+  {
+   "clip": "tt_6745496196103539974",
+   "start": 8.0,
+   "end": 14.5,
+   "peak": 10.5,
+   "react": "horror",
+   "sfx": "record_scratch",
+   "replay": {
+    "at": 10.5,
+    "expr": "deadpan",
+    "line": {
+     "en": "The chef is proud. The cookies did not survive.",
+     "ro": "Bucătarul e mândru. Fursecurile n-au supraviețuit."
+    }
+   }
+  },
+  {
+   "clip": "tt_6663194648690822405",
+   "start": 3.6,
+   "end": 11.0,
+   "peak": 9.2,
+   "react": "shock",
+   "sfx": "boom",
+   "replay": {
+    "at": 9.2,
+    "expr": "smug",
+    "line": {
+     "en": "He googled if unicorns exist. Now he IS the proof.",
+     "ro": "A căutat pe Google dacă există unicorni. Acum el e dovada."
+    }
+   }
+  }
+ ],
+ "outro": {
+  "expr": "proud",
+  "line": {
+   "en": "Worst idea of the day? Drop the number!",
+   "ro": "Cea mai proastă idee de azi? Scrie numărul!"
+  },
+  "cta": {
+   "en": "💬 Comment the number!\nFollow for part 2 👉",
+   "ro": "💬 Scrie numărul!\nUrmărește pentru partea 2 👉"
+  }
+ }
+}

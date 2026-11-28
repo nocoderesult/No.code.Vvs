@@ -1,10 +1,13 @@
 # Ce am învățat de la creatori reali (nov. 2026)
 
 ## Date
-- **1.148 de clipuri** de la **20 de creatori** din nișa animale (TikTok), ultimele ~60 de clipuri ale fiecăruia:
-  vizualizări, durată, titlu. Scriptul: `analyze.py` (rezultatele în `videos.json`).
+- **1.910 clipuri** de la **49 de creatori** din nișa animale (TikTok): ultimele 40–60 de clipuri ale fiecăruia —
+  vizualizări, durată, titlu. Scriptul: `analyze.py` (rezultatele în `videos.json`). Creatorii noi au fost găsiți
+  pornind de la cele mai vizionate YouTube Shorts cu animale (`discover.py`) și căutați apoi pe TikTok.
+- Apoi am verificat cadru cu cadru 85 de clipuri candidate și am ales 32 de faze cu pregătire + poantă
+  (benzile de cadre: `strips.py`, `windows.py`).
 - Ca să compar corect conturi mari cu conturi mici, fiecare clip e măsurat față de **mediana contului lui**
-  („de câte ori a mers peste media lui”). Clipurile de 3×+ sunt „outlieri”: 243 din 1.148.
+  („de câte ori a mers peste media lui”). Clipurile de 3×+ sunt „outlieri”: 338 din 1.910.
 - Am privit apoi cadru cu cadru cele mai bune clipuri, ca să văd ce anume e amuzant.
 
 ## Concluzii

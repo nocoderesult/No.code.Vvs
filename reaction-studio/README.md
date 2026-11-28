@@ -7,7 +7,17 @@ video-uri verticale în care personajul nișei reacționează la fiecare clip �
 clip (2–4 s) ─► personajul reacționează (2–3 s) ─► clip ─► reacție ─► …   → MP4 1080x1920 + textul postării, pe limbă
 ```
 
-## Montajul top: Doc Max vorbește (Remotion)
+## TOP 8 de 1 minut (formatul principal)
+
+```bash
+python rs.py top reels/top8-1-haos.json            # → data/pets/renders/top8-1-haos-ro.mp4 și -en.mp4 (+ textul postării)
+```
+
+Teaser cu #1 și text-cârlig → #8 … #1, fiecare fază întreagă (pregătire + poantă), Doc reacționează în bulă exact la
+momentul-cheie → la 4 faze, reluare cu încetinitorul în care Doc comentează ce se vede → final „Scrie numărul!”.
+Planurile `reels/top8-*.json` arată cum se scrie un video (faze, reacții, efecte, replici EN + RO).
+
+## Montajul cu ștampile: Doc Max vorbește (Remotion)
 
 ```bash
 python rs.py voices                               # o dată: vocile gratuite EN + RO

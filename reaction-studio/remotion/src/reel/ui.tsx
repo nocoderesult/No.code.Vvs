@@ -50,7 +50,7 @@ export const Captions: React.FC<{ words: Word[]; y?: number }> = ({ words, y = S
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: "4px 34px",
+          gap: "4px 42px",
           transform: `scale(${0.85 + 0.15 * pageIn})`,
         }}
       >
@@ -70,7 +70,7 @@ export const Captions: React.FC<{ words: Word[]; y?: number }> = ({ words, y = S
                 color: active ? "#FFE14D" : "#FFFFFF",
                 opacity: said ? 1 : 0.55,
                 display: "inline-block",
-                transform: `scale(${active ? 1 + 0.12 * pop : 1}) rotate(${active ? -2 : 0}deg)`,
+                transform: `scale(${active ? 1 + 0.08 * pop : 1}) rotate(${active ? -2 : 0}deg)`,
                 textShadow: "0 8px 0 rgba(0,0,0,0.35)",
                 ...stroke(13),
               }}

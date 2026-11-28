@@ -5,6 +5,13 @@ description: Face video-uri scurte (Reels/TikTok/Shorts) în care Doc Max, veter
 
 # Video de reacție cu Doc Max (montaj Remotion)
 
+**Formatul principal: „TOP 8” de ~1 minut** (`python rs.py top reels/<plan>.json`): teaser cu #1 + text-cârlig →
+#8 … #1 (fiecare fază are pregătirea ȘI poanta, Doc reacționează în bulă exact la momentul-cheie, cu efect sonor) →
+la 4 faze, reluare cu încetinitorul în care Doc comentează exact ce se vede → final cu „Scrie numărul!”.
+Exemple de planuri: `reels/top8-*.json`. Regula de aur a utilizatorului: **video-ul trebuie să aibă logică** —
+replica lui Doc descrie ce e pe ecran în acel moment; fără tăieturi fără pregătire; fiecare video cu clipuri diferite
+(planurile verifică să nu se repete un clip). Formatul mai vechi, cu ștampile și Doc pe tot ecranul, e `rs.py reel`.
+
 Unealta e în `reaction-studio/`. Fluxul „top” e `python rs.py reel <plan.json>`: Doc Max animat în Remotion, cu voce,
 buze sincronizate, ștampile și subtitrări. (Montajul vechi, simplu, `rs.py run/render`, rămâne doar ca rezervă.)
 Citește la început `niches/<nișă>.toml` (nișa activă e în `config.toml`) și `research/findings.md` (ce merge și de ce).
@@ -24,6 +31,12 @@ Vocea: `--engine auto` încearcă ElevenLabs v4 prin fal.ai (cea mai bună: râd
 
 ## 2. Clipuri amuzante (validate de public)
 
+YouTube: căutarea merge de oriunde, dar descărcarea e blocată pe serverele din cloud („nu ești robot”) — nu încerca
+să ocolești verificarea. Variante legitime: rulează pe calculatorul utilizatorului (cere atașarea unui folder prin
+Remote Control) sau primește de la el linkuri/fișiere (`python rs.py add <fișier>`). Din cloud, sursa care merge e TikTok
+(conturile din nișă + creatorii găsiți prin `research/discover.py`, care pornește de la cele mai vizionate YouTube Shorts).
+Evită conturile care licențiază clipuri (FailArmy, The Dodo, The Pet Collective, Newsflare) — dau claim-uri.
+
 ```bash
 python rs.py find && python rs.py fetch && python rs.py scan
 ```
@@ -33,7 +46,12 @@ pe care publicul i-a găsit amuzanți. Reia analiza cu conturi noi când vrei (v
 Apoi `python rs.py overview` și, pentru fiecare candidat, o bandă de cadre la 0,5 s ca să găsești exact momentul:
 `ffmpeg -ss <s> -t 8 -i <clip> -vf "fps=2,scale=120:-1,tile=8x2" -frames:v 1 banda.jpg` (Read pe imagine).
 
-Alege 3 cazuri (video de ~25–30 s). Primul = cel mai puternic (cârligul). Sari peste: reclame, clipuri triste/bolnavi,
+Pentru TOP 8 alege 8 faze pe video; benzile de verificare: `research/strips.py` (10 cadre pe tot clipul) și
+`research/windows.py` (12 cadre în fereastra aleasă). Fiecare fază: 3–7 s, cu pregătire + poantă, `peak` = poanta.
+Câmp opțional `crop_top` (ex. 0.12) taie titlurile arse sus în clip. Reacțiile din bulă: `shock`, `laugh`, `aww`,
+`confused`, `horror`, `gasp`, `cringe`, `deadpan`, `smug`, `proud`; efecte: `boom`, `boing`, `gulp`, `sparkle`,
+`ding`, `record_scratch`. Fără râs „vorbit” cu vocea Piper (sună robotic) — râsul e doar desenat.
+Pentru formatul vechi (`reel`) alege 3 cazuri (video de ~25–30 s). Primul = cel mai puternic (cârligul). Sari peste: reclame, clipuri triste/bolnavi,
 droguri, animale în pericol real, conținut cu filigran de licențiere când e pentru postare reală (spune-i utilizatorului).
 
 ## 3. Planul și poantele (aici e umorul)

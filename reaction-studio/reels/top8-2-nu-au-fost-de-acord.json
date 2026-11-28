@@ -1,0 +1,119 @@
+{
+ "hook": {
+  "en": "Top 8 pets who did NOT agree to this — wait for #1 💀",
+  "ro": "Top 8 animale care NU au fost de acord — așteaptă #1 💀"
+ },
+ "caption": {
+  "en": "Doc Max reviews 8 patients who did not sign the consent form 🩺💀",
+  "ro": "Doc Max consultă 8 pacienți care n-au semnat acordul 🩺💀"
+ },
+ "moments": [
+  {
+   "clip": "tt_7211300789518814510",
+   "start": 0.0,
+   "end": 4.6,
+   "peak": 3.1,
+   "react": "laugh",
+   "sfx": null
+  },
+  {
+   "clip": "tt_7201507394575224110",
+   "start": 0.0,
+   "end": 4.9,
+   "peak": 4.0,
+   "react": "confused",
+   "sfx": "boing"
+  },
+  {
+   "clip": "tt_6672049149430467846",
+   "start": 10.5,
+   "end": 15.0,
+   "peak": 13.6,
+   "react": "laugh",
+   "sfx": null,
+   "replay": {
+    "at": 13.6,
+    "expr": "deadpan",
+    "line": {
+     "en": "That's not a costume anymore. That's a salad.",
+     "ro": "Ăsta nu mai e costum. E salată."
+    }
+   }
+  },
+  {
+   "clip": "tt_7269067745474415914",
+   "start": 2.0,
+   "end": 7.5,
+   "peak": 4.6,
+   "react": "aww",
+   "sfx": "sparkle"
+  },
+  {
+   "clip": "tt_6663521476886416646",
+   "start": 5.5,
+   "end": 10.5,
+   "peak": 8.9,
+   "react": "confused",
+   "sfx": null,
+   "replay": {
+    "at": 8.9,
+    "expr": "diagnose",
+    "line": {
+     "en": "Species: beagle. Costume: monkey. Confidence: one hundred percent.",
+     "ro": "Specie: beagle. Costum: maimuță. Încredere: sută la sută."
+    }
+   }
+  },
+  {
+   "clip": "tt_7694008984742808853",
+   "start": 3.0,
+   "end": 9.0,
+   "peak": 8.3,
+   "react": "laugh",
+   "sfx": null,
+   "replay": {
+    "at": 8.3,
+    "expr": "deadpan",
+    "line": {
+     "en": "And the patient has left the appointment.",
+     "ro": "Și pacientul a părăsit consultația."
+    }
+   }
+  },
+  {
+   "clip": "tt_7510286415108885802",
+   "start": 0.8,
+   "end": 6.8,
+   "peak": 4.5,
+   "react": "gasp",
+   "sfx": "boom"
+  },
+  {
+   "clip": "tt_7681119968846613781",
+   "start": 0.0,
+   "end": 6.0,
+   "peak": 2.5,
+   "react": "horror",
+   "sfx": "gulp",
+   "replay": {
+    "at": 2.5,
+    "expr": "horror",
+    "line": {
+     "en": "Sir... that is not your face.",
+     "ro": "Domnule... asta nu e fața ta."
+    }
+   }
+  }
+ ],
+ "outro": {
+  "expr": "proud",
+  "line": {
+   "en": "Which patient needs help the most? Comment the number!",
+   "ro": "Care pacient are cea mai mare nevoie de ajutor? Scrie numărul!"
+  },
+  "cta": {
+   "en": "💬 Comment the number!\nFollow for part 2 👉",
+   "ro": "💬 Scrie numărul!\nUrmărește pentru partea 2 👉"
+  }
+ }
+}

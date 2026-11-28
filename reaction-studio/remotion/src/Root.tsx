@@ -1,6 +1,7 @@
 import React from "react";
 import { CalculateMetadataFunction, Composition, Folder } from "remotion";
 import { CharacterFull, CharacterSheet } from "./CharacterSheet";
+import { Countdown, CountdownProps, countdownTimeline } from "./reel/Countdown";
 import { Reel } from "./reel/Reel";
 import { ReelProps, timeline } from "./reel/types";
 import "./fonts";
@@ -15,9 +16,21 @@ const defaults: ReelProps = {
 };
 
 const reelMeta: CalculateMetadataFunction<ReelProps> = ({ props }) => ({ durationInFrames: Math.max(30, timeline(props).total) });
+const countdownMeta: CalculateMetadataFunction<CountdownProps> = ({ props }) => ({
+  durationInFrames: Math.max(30, countdownTimeline(props).total),
+});
+const countdownDefaults: CountdownProps = {
+  lang: "ro",
+  hook: "",
+  teaser: { clip: "sfx/pop.wav", frames: 30, react: "shock" },
+  moments: [],
+  replayLabel: "REPLAY",
+  outro: { speech: emptySpeech, expr: "proud", cues: [], cta: "", handle: "" },
+};
 
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="Countdown" component={Countdown} fps={30} width={1080} height={1920} durationInFrames={1800} defaultProps={countdownDefaults} calculateMetadata={countdownMeta} />
     <Composition id="Reel" component={Reel} fps={30} width={1080} height={1920} durationInFrames={300} defaultProps={defaults} calculateMetadata={reelMeta} />
     <Folder name="verificare">
       <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={90} fps={30} width={2000} height={1500} defaultProps={{ at: 0.6 }} />

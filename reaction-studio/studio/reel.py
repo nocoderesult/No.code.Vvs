@@ -33,11 +33,16 @@ FPS = 30
 CASE_LABEL = {"en": "CASE", "ro": "CAZUL"}
 
 
-def _prep_clip(src: Path, start: float, end: float, out: Path):
+def _prep_clip(src: Path, start: float, end: float, out: Path, crop_top: float = 0.0):
+    """Taie [start, end] și aduce clipul la 1080x1920. `crop_top` taie o bandă de sus (ex. titluri arse în clip)."""
     info = probe(src)
-    aspect = (info["w"] / info["h"]) if info["h"] else 9 / 16
+    w, h = info["w"], info["h"]
+    if crop_top > 0 and h:
+        h = int(h * (1 - crop_top))
+    aspect = (w / h) if h else 9 / 16
     dur = end - start
-    fc = [_fit_filter("0:v", 1080, 1920, "v0", aspect), "[v0]format=yuv420p[v]"]
+    pre = f"[0:v]crop=iw:ih*{1 - crop_top:.3f}:0:ih*{crop_top:.3f}[c0];" if crop_top > 0 else ""
+    fc = [pre + _fit_filter("c0" if crop_top > 0 else "0:v", 1080, 1920, "v0", aspect), "[v0]format=yuv420p[v]"]
     args = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(src)]
     if info["has_audio"]:
         fc.append("[0:a]aresample=44100,aformat=channel_layouts=stereo,afade=t=in:d=0.04[a]")

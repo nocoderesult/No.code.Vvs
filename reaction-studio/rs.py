@@ -168,6 +168,13 @@ def cmd_reel(cfg, a):
         print(o)
 
 
+def cmd_top(cfg, a):
+    from studio.countdown import build
+    langs = a.langs.split(",") if a.langs else None
+    for o in build(cfg, Path(a.plan), langs, a.engine, a.safe):
+        print(o)
+
+
 def cmd_status(cfg, a):
     lib = Library(cfg)
     counts = {}
@@ -238,6 +245,11 @@ def main():
     p.add_argument("--engine", default="auto", choices=["auto", "elevenlabs", "piper"], help="vocea (auto = ElevenLabs, altfel Piper)")
     p.add_argument("--safe", action="store_true", help="desenează zonele acoperite de Instagram (pentru verificare)")
     p.set_defaults(fn=cmd_reel)
+
+    p = sp.add_parser("top", help="video de ~1 min „TOP 8” cu Doc Max (teaser, faze, reluări comentate, final)")
+    p.add_argument("plan"); p.add_argument("--langs"); p.add_argument("--safe", action="store_true")
+    p.add_argument("--engine", default="auto", choices=["auto", "elevenlabs", "piper"])
+    p.set_defaults(fn=cmd_top)
 
     p = sp.add_parser("status"); p.set_defaults(fn=cmd_status)
 

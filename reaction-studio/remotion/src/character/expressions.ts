@@ -47,8 +47,8 @@ export const EXPRESSIONS: Record<ExprName, Partial<Pose>> = {
     headDy: -30, blush: 0, armL: "shrug", armR: "shrug",
   },
   laugh: {
-    eyeType: "happy", mouthOpen: 1, mouthWidth: 1.25, mouthSmile: 1, mouthTongue: 1, mouthTeeth: 1,
-    headTilt: -9, headDy: -10, browRaise: 22, blush: 1, armR: "slap", armL: "down", glassesLift: 12,
+    eyeType: "happy", mouthOpen: 0.8, mouthWidth: 1.12, mouthSmile: 1, mouthTongue: 0.55, mouthTeeth: 1,
+    headTilt: -5, headDy: -6, browRaise: 16, blush: 0.8, armR: "belly", armL: "down", glassesLift: 4,
   },
   aww: {
     eyeType: "heart", eyeSize: 1.15, mouthOpen: 0.35, mouthSmile: 1, mouthWidth: 0.9, mouthTongue: 0.3,
@@ -126,6 +126,7 @@ export const ARMS_L: Record<ArmPoseName, ArmPose> = {
   scratch: { e: [130, 1330], w: [230, 1040], hand: "claw", rot: 25, front: true },
   cover: { e: [300, 1560], w: [500, 1330], hand: "palm", rot: 35, front: true },
   hip: { e: [170, 1640], w: [265, 1760], hand: "fist", rot: 150, front: false },
+  belly: { e: [200, 1640], w: [430, 1730], hand: "open", rot: -20, front: false },
 };
 
 const mirror = (p: ArmPose): ArmPose => ({
@@ -146,5 +147,6 @@ ARMS_R.facepalm = { e: [860, 1470], w: [610, 1150], hand: "palm", rot: -6, front
 ARMS_R.cover = { e: [830, 1520], w: [600, 1290], hand: "palm", rot: -22, front: true };
 ARMS_R.chin = { e: [820, 1620], w: [620, 1420], hand: "fist", rot: 10, front: true };
 ARMS_R.slap = { e: [900, 1700], w: [790, 1790], hand: "open", rot: -100, front: false };
+ARMS_R.belly = { e: [880, 1640], w: [650, 1730], hand: "open", rot: 20, front: false };
 
 export type { ArmPose };

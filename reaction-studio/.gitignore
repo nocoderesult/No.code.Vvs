@@ -19,3 +19,5 @@ remotion/out/
 research/meta_*.json
 voices/cache/
 research/fetch.log
+research/analyze.out
+research/discover.log

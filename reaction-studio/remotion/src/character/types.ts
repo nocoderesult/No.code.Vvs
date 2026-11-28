@@ -44,7 +44,8 @@ export type ArmPoseName =
   | "chin"
   | "scratch"
   | "cover"
-  | "hip";
+  | "hip"
+  | "belly";
 
 export type EyeType = "open" | "happy" | "closed" | "heart" | "squeeze" | "dots";
 export type MouthType = "normal" | "grimace" | "wobble";

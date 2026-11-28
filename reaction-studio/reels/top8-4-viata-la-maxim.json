@@ -1,0 +1,119 @@
+{
+ "hook": {
+  "en": "Top 8 pets living their best life — wait for #1 🎉",
+  "ro": "Top 8 animale care trăiesc la maxim — așteaptă #1 🎉"
+ },
+ "caption": {
+  "en": "Doc Max's prescription for today: more of THIS 🩺🎉",
+  "ro": "Rețeta de azi de la Doc Max: mai mult din ASTA 🩺🎉"
+ },
+ "moments": [
+  {
+   "clip": "tt_7193694002170858758",
+   "start": 0.0,
+   "end": 4.5,
+   "peak": 2.0,
+   "react": "aww",
+   "sfx": "sparkle"
+  },
+  {
+   "clip": "tt_7539211040823725326",
+   "start": 0.6,
+   "end": 6.6,
+   "peak": 5.1,
+   "react": "laugh",
+   "sfx": null,
+   "replay": {
+    "at": 5.1,
+    "expr": "talk",
+    "line": {
+     "en": "She said Timmy fell in the well. He's already on his way.",
+     "ro": "I-a zis că Timmy a căzut în fântână. El deja e pe drum."
+    }
+   }
+  },
+  {
+   "clip": "tt_7201572204960681259",
+   "start": 0.5,
+   "end": 4.9,
+   "peak": 4.0,
+   "react": "aww",
+   "sfx": null
+  },
+  {
+   "clip": "tt_7647577647677066509",
+   "start": 2.8,
+   "end": 7.8,
+   "peak": 5.5,
+   "react": "smug",
+   "sfx": null
+  },
+  {
+   "clip": "tt_6712111666454088966",
+   "start": 7.0,
+   "end": 12.6,
+   "peak": 9.9,
+   "react": "horror",
+   "sfx": "gulp",
+   "replay": {
+    "at": 9.9,
+    "expr": "horror",
+    "line": {
+     "en": "The experiment worked. Unfortunately.",
+     "ro": "Experimentul a reușit. Din păcate."
+    }
+   }
+  },
+  {
+   "clip": "tt_6688362172117945606",
+   "start": 8.0,
+   "end": 14.0,
+   "peak": 12.5,
+   "react": "proud",
+   "sfx": "ding"
+  },
+  {
+   "clip": "tt_7564440970046033166",
+   "start": 9.0,
+   "end": 14.5,
+   "peak": 12.0,
+   "react": "laugh",
+   "sfx": null,
+   "replay": {
+    "at": 12.0,
+    "expr": "diagnose",
+    "line": {
+     "en": "Diagnosis: he's an eggplant now. Nothing we can do.",
+     "ro": "Diagnostic: acum e vânătă. Nu mai e nimic de făcut."
+    }
+   }
+  },
+  {
+   "clip": "tt_6685783914566388998",
+   "start": 6.4,
+   "end": 12.4,
+   "peak": 9.8,
+   "react": "laugh",
+   "sfx": "boing",
+   "replay": {
+    "at": 9.8,
+    "expr": "proud",
+    "line": {
+     "en": "Prescription: one ball pit. Every single day.",
+     "ro": "Rețetă: o piscină cu bile. În fiecare zi."
+    }
+   }
+  }
+ ],
+ "outro": {
+  "expr": "proud",
+  "line": {
+   "en": "Who lived the best life today? Comment the number!",
+   "ro": "Cine a trăit cel mai frumos azi? Scrie numărul!"
+  },
+  "cta": {
+   "en": "💬 Comment the number!\nFollow for part 2 👉",
+   "ro": "💬 Scrie numărul!\nUrmărește pentru partea 2 👉"
+  }
+ }
+}
