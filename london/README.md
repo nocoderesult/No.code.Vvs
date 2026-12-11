@@ -1,0 +1,92 @@
+# London Coffee Pub: meniul digital
+
+Meniu pentru telefon, deschis din codul QR de pe masă:
+
+- intrare 3D cu sticla London; bulele care ies din sticlă devin categoriile;
+- recomandările casei, schimbate după ora din zi;
+- câte un card cu poză, preț și descriere pentru fiecare produs, căutare și filtrul „Fără alcool”;
+- două butoane: **Cheamă ospătarul** și **Cere nota** (card sau cash, apoi link de recenzie Google).
+
+Chemarea ajunge pe telefonul de la bar ca notificare, prin aplicația gratuită **ntfy**.
+
+## Structura
+
+```
+london/
+  public/               ce se publică
+    index.html          pagina și designul (culori în :root)
+    app.js              logica: carduri, căutare, fișa produsului, chemarea, nota
+    menu.js             produsele, prețurile, recomandările  ← aici se schimbă meniul
+    intro3d.js          intrarea cu sticla (folosește vendor/three.min.js)
+    img/                pozele produselor și ale categoriilor
+    fonts/              Cinzel, Cormorant Garamond, Inter (găzduite local)
+    _headers            cache și reguli de securitate
+  worker/index.js       serverul: /api/chemare trimite notificarea, /api/stare spune dacă e configurat
+  wrangler.jsonc        setările Cloudflare
+```
+
+## Codurile QR
+
+Fiecare masă are linkul ei: `ADRESA/?masa=i1` … `i7` (interior) și `ADRESA/?masa=t1` … `t6` (terasă).
+Fără cod, clientul alege masa înainte să cheme ospătarul.
+
+## Publicare pe Cloudflare (o singură dată)
+
+Proiect separat de site-ul RA, publicat automat de pe ramura `main`.
+
+1. Cloudflare → **Workers & Pages** → **Create** → **Import a repository** → `nocoderesult/No.code.Vvs`.
+2. Project name: `london-coffee-pub` (identic cu `name` din `wrangler.jsonc`) · Build command: gol ·
+   Deploy command: `npx wrangler deploy` · **Advanced settings** → Path: `london` ·
+   **Builds for non-production branches: oprit** → **Deploy**.
+3. Proiect → **Settings** → **Variables and Secrets** → **Add** → tip **Secret**, nume `NTFY_TOPIC`,
+   valoarea = topicul ntfy al localului → **Deploy**. Topicul nu se pune în GitHub.
+4. Verificare: `ADRESA/api/stare` trebuie să arate `"chemare":true`.
+
+Opțional: `NTFY_TOKEN` (secret), dacă topicul e rezervat pe un cont ntfy, și `NTFY_URL` (text),
+pentru alt server ntfy decât ntfy.sh.
+
+Fără `NTFY_TOPIC`, meniul merge normal, iar la chemare clientul vede „Fă-i semn ospătarului”.
+
+## Telefonul de la bar
+
+1. Instalează **ntfy** (App Store sau Google Play).
+2. **+** → **Subscribe to topic** → topicul de la pasul 3 (server: ntfy.sh, cel implicit).
+3. Lasă notificările pornite. Pe Android, bifează și **Instant delivery**.
+
+Notificările arată masa și cererea: „Masa 3 · Cheamă ospătarul”, „Terasa, masa 2 · Comandă: Mojito”,
+„Masa 5 · Cere nota (card)”. Același topic se poate abona pe mai multe telefoane.
+
+## Protecții
+
+- Topicul stă doar în Cloudflare: nu apare în pagină și nici în GitHub.
+- Serverul acceptă doar mese existente (i1–i7, t1–t6), cererile „ospătar” sau „notă”, plata card sau cash
+  și nume scurte de produs. Cererile vin doar de pe pagina meniului.
+- Aceeași masă: o chemare la 2 minute pe telefonul clientului, cel mult una la 15 secunde pe server
+  și un plafon de 40 de notificări pe minut.
+- Pagina nu încarcă nimic din afară (Content-Security-Policy în `_headers`).
+
+## Adrese utile
+
+- `ADRESA/?demo=1`: arăți meniul cuiva fără să sune la bar.
+- `ADRESA/?verifica=1`: arată notițele „De verificat” de lângă produse.
+
+## De confirmat cu localul
+
+- prețul la Dublu espresso (20 lei?);
+- porțiile la spirtoase (ml);
+- prețurile la gustări (panini, sandvișuri);
+- recomandările casei (în `menu.js`, la `recomandari`);
+- linkul direct de recenzie Google (acum `app.js` deschide căutarea pe Google Maps).
+
+## Local
+
+```
+cd london && npx wrangler dev
+```
+
+Pentru chemări în local, pune `NTFY_TOPIC=...` într-un fișier `london/.dev.vars` (ignorat de git).
+
+## Surse
+
+Pozele sunt decupate din meniul tipărit al localului și corectate color. three.js (MIT) e în `public/vendor/`.
+Fonturile au licența SIL Open Font License.

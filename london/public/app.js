@@ -1,0 +1,336 @@
+// Meniul London Coffee Pub: categorii, carduri, căutare, fișa produsului, chemarea ospătarului și nota.
+(function () {
+"use strict";
+/* ---- setări ---- */
+var CFG = {
+  api: "/api/chemare",                               /* serverul (worker/index.js) trimite mai departe la telefonul de la bar */
+  review: "https://www.google.com/maps/search/?api=1&query=London%20Coffee%20Pub%20Salonta",
+  cooldown: 120000                                   /* aceeași cerere de la aceeași masă: o dată la 2 minute */
+};
+var TABLES = { i: { n: 7, l: "Masa" }, t: { n: 6, l: "Terasa, masa" } };   /* la fel în worker/index.js */
+var PAIR = { cafea: ["Croissante"], ceai: ["Croissante"], gustari: ["Cappuccino", "Latte"] };   /* „merge bine cu” */
+var M = window.LONDON_MENU || { categorii: [] };
+var demo = /[?&]demo=1(&|$)/.test(location.search);   /* ?demo=1: arăți meniul cuiva fără să suni la bar */
+
+function $(id) { return document.getElementById(id); }
+function h(tag, attrs) {
+  var el = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) { var v = attrs[k]; if (v == null || v === false) return;
+    if (k === "class") el.className = v; else if (k === "text") el.textContent = v; else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v); else el.setAttribute(k, v === true ? "" : v); });
+  for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, c) { if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(function (x) { add(el, x); }); return; } el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+function store(kind) { var s = null; try { s = window[kind]; s.setItem("_t", "1"); s.removeItem("_t"); } catch (e) { s = null; } return {
+  get: function (k) { try { return s ? s.getItem("lp-" + k) : null; } catch (e) { return null; } },
+  set: function (k, v) { try { if (s) s.setItem("lp-" + k, v); } catch (e) {} } }; }
+var ls = store("localStorage"), ss = store("sessionStorage");
+function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function pl(n) { return n === 1 ? "1 sortiment" : (n % 100 >= 20 || (n >= 20 && n % 100 === 0) ? n + " de sortimente" : n + " sortimente"); }
+function two(n) { return (n < 10 ? "0" : "") + n; }
+
+/* poze: lazy, apar lin când s-au încărcat */
+function pic(key, cls, eager) {
+  var el = document.createElement("img");
+  el.className = "lz" + (cls ? " " + cls : ""); el.alt = ""; el.decoding = "async"; el.width = 560; el.height = 560;
+  el.setAttribute("loading", eager ? "eager" : "lazy");
+  el.addEventListener("load", function () { el.classList.add("ok"); });
+  el.addEventListener("error", function () { el.classList.add("ok"); el.style.visibility = "hidden"; });
+  el.src = "img/" + key + ".webp";
+  return el;
+}
+var ICONS = {
+  panini: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 35c0-9 11-15 25-15s25 6 25 15"/><path d="M7 35h50v4c0 3-2 5-5 5H12c-3 0-5-2-5-5z"/><path d="M10 44c2 4 6 6 11 6h22c5 0 9-2 11-6"/><path d="M20 27l5-4M30 26l5-4M40 27l5-4"/></svg>',
+  sandvis: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 22c0-5 10-9 24-9s24 4 24 9v2H8z"/><path d="M6 30c4-3 8 3 13 0s8 3 13 0 8 3 13 0 9 3 13 0"/><path d="M9 36h46"/><path d="M8 42h48v3c0 3-2 5-5 5H13c-3 0-5-2-5-5z"/></svg>'
+};
+function icon(k) { var s = h("span"); s.innerHTML = ICONS[k] || ICONS.sandvis; return s.firstChild; }
+var X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>';
+function svg(str) { var s = h("span"); s.innerHTML = str; return s.firstChild; }
+function price(p) { return p != null ? h("span", { class: "pr" }, String(p), h("small", { text: "lei" })) : h("span", { class: "pr na", text: "Preț la cerere" }); }
+
+/* ---- masa (din codul QR: ?masa=i3 sau ?masa=t2) ---- */
+var params = new URLSearchParams(location.search);
+if (params.get("verifica") === "1") document.body.classList.add("review");
+function validTable(t) { var m = /^([it])(\d{1,2})$/.exec(String(t || "").toLowerCase()); return m && +m[2] >= 1 && +m[2] <= TABLES[m[1]].n ? m[1] + (+m[2]) : null; }
+function tableLabel(t) { return TABLES[t[0]].l + " " + t.slice(1); }
+var table = validTable(params.get("masa")) || validTable(ss.get("masa"));
+if (table) ss.set("masa", table);
+function showTable() {
+  $("tableTxt").textContent = table ? tableLabel(table) : "Alege masa";
+  $("helloK").textContent = table ? tableLabel(table) + (table[0] === "i" ? " · Interior" : "") : "London Coffee Pub · Salonta";
+}
+
+/* ---- ora din zi: salutul, recomandările și bula evidențiată ---- */
+var hr = new Date().getHours();
+var mood = hr < 11 ? { g: "Bună dimineața", s: "Cafeaua e gata.", cat: "cafea", key: "dimineata", when: "dimineața asta" }
+  : hr < 18 ? { g: "Bună ziua", s: "O cafea bună sau un ceai cald?", cat: "cafea", key: "zi", when: "după-amiaza asta" }
+  : { g: "Bună seara", s: "Cocktailurile te așteaptă.", cat: "cocktail", key: "seara", when: "seara asta" };
+$("helloH").textContent = mood.g + ".";
+
+/* ---- intrarea: sticla 3D, bulele devin categoriile ---- */
+var secs = [];
+function runIntro() {
+  var intro = $("intro"); if (!intro) return;
+  $("greet").textContent = mood.g; $("greetSub").textContent = mood.s;
+  if (ss.get("intro") === "1") { intro.remove(); document.body.classList.add("ready"); return; }
+  document.body.classList.add("lock", "intro-on");
+  var finished = false, ctl = null, bubbles = [];
+  function done() {
+    if (finished) return; finished = true; ss.set("intro", "1");
+    document.body.classList.add("ready"); intro.classList.add("fade");
+    setTimeout(function () { if (ctl) ctl.stop(); intro.remove(); bubbles.forEach(function (b) { b.remove(); }); document.body.classList.remove("lock", "intro-on"); document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("pop"); }); window.scrollTo(0, 0); revealNow(); }, 800);
+  }
+  function fallback() { setTimeout(done, 1200); }
+  $("skip").addEventListener("click", function (e) { e.stopPropagation(); done(); });
+  if (reduced || !window.LondonIntro) { fallback(); return; }
+  /* bulele ies din gura sticlei, se așază în fagure, apoi zboară fiecare la categoria ei din bara de sus */
+  function spawn(origin) {
+    var cats = M.categorii.filter(function (c) { return c.id !== mood.cat; }).concat(M.categorii.filter(function (c) { return c.id === mood.cat; }));
+    var W = innerWidth, H = innerHeight, n = cats.length, cx = W / 2;
+    var step = Math.min(98, (W - 32) / 4), rows = [], left = n, r = 0;
+    while (left > 0) { var k = Math.min(left, r % 2 ? 4 : 3); rows.push(k); left -= k; r++; }
+    var slots = [], top = Math.max(110, H * 0.4 - (rows.length - 1) * step * 0.87 / 2);
+    rows.forEach(function (k, ri) { for (var j = 0; j < k; j++) slots.push([cx + (j - (k - 1) / 2) * step, top + ri * step * 0.87]); });
+    var mid = Math.floor(rows.length / 2), midStart = rows.slice(0, mid).reduce(function (a, b) { return a + b; }, 0), center = midStart + Math.floor((rows[mid] - 1) / 2);
+    var order = slots.map(function (_, i) { return i; }).filter(function (i) { return i !== center; }); order.push(center);
+    cats.forEach(function (c, i) {
+      var sl = slots[order[i]], tx = sl[0], ty = sl[1];
+      var isNow = c.id === mood.cat;
+      var b = h("div", { class: "cb" + (isNow ? " now" : ""), "data-id": c.id, style: "opacity:0;width:" + (step - 6) + "px;height:" + (step - 6) + "px;margin:" + (-(step - 6) / 2) + "px 0 0 " + (-(step - 6) / 2) + "px" }, c.titlu); document.body.append(b); bubbles.push(b);
+      b._x = tx; b._y = ty;
+      b.animate([{ transform: "translate(" + origin.x + "px," + origin.y + "px) scale(.15)", opacity: 0 }, { transform: "translate(" + tx + "px," + ty + "px) scale(" + (isNow ? 1.18 : 1) + ")", opacity: 1 }],
+        { duration: 1000, delay: i * 70, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+    });
+    setTimeout(toTabs, 1000 + n * 70 + 450);
+  }
+  function toTabs() {
+    document.body.classList.add("ready"); intro.classList.add("fade");
+    bubbles.forEach(function (b, i) {
+      var tab = document.querySelector('.tab[data-id="' + b.getAttribute("data-id") + '"]'); if (!tab) return;
+      var r = tab.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2, s = r.height / b.offsetWidth, isNow = b.classList.contains("now");
+      var delay = isNow ? 520 : i * 45;
+      b.animate([{ transform: "translate(" + b._x + "px," + b._y + "px) scale(" + (isNow ? 1.18 : 1) + ")", opacity: 1 }, { transform: "translate(" + tx + "px," + ty + "px) scale(" + s + ")", opacity: 0 }],
+        { duration: 700, delay: delay, easing: "cubic-bezier(.65,0,.35,1)", fill: "both" });
+      setTimeout(function () { tab.classList.add("pop"); }, delay + 520);
+    });
+    setTimeout(done, 1500);
+  }
+  ctl = window.LondonIntro.start({ root: intro, hint: $("hint"), skip: $("skip"), table: table ? tableLabel(table) : null,
+    onReady: function () { setTimeout(function () { $("pre").classList.add("off"); }, 120); }, onBubbles: spawn, fallback: fallback });
+  setTimeout(function () { if (!finished && $("pre") && !$("pre").classList.contains("off")) $("pre").classList.add("off"); }, 5000);
+}
+
+/* ---- meniul ---- */
+var tabs = $("tabs"), menu = $("menu"), ITEMS = [], BYNAME = {};
+function reg(el, pr, cat, grp) {
+  var it = { el: el, pr: pr, cat: cat, grp: grp || null, s: norm([pr.n, pr.d, pr.t, cat.titlu, grp && grp.titlu].join(" ")) };
+  ITEMS.push(it); BYNAME[pr.n] = it; return it;
+}
+function card(pr, cat, grp, small) {
+  var main = pr.t || pr.d;
+  var el = h("button", { type: "button", class: "card rv" + (small ? " sm" : ""), "aria-label": pr.n + (pr.p != null ? ", " + pr.p + " lei" : "") },
+    h("span", { class: "ph" + (pr.img ? "" : " ico") }, pr.img ? pic(pr.img) : icon(pr.icon)),
+    h("span", { class: "cbody" },
+      h("span", { class: "cn", text: pr.n }),
+      !small && main ? h("span", { class: pr.t ? "ct" : "cd", text: main }) : null,
+      h("span", { class: "cp" }, price(pr.p), !small ? h("span", { class: "plus", "aria-hidden": "true", text: "+" }) : null),
+      !small && pr.v ? pr.v.map(function (x) { return h("span", { class: "cv" }, x[0] + " · ", h("b", { text: x[1] + " lei" })); }) : null,
+      pr.nota ? h("span", { class: "chk", text: "De verificat: " + pr.nota }) : null));
+  var it = reg(el, pr, cat, grp);
+  el.addEventListener("click", function () { openItem(it); });
+  return el;
+}
+M.categorii.forEach(function (c, ci) {
+  var count = 0, body;
+  if (c.stil === "grupuri") {
+    body = h("div", { class: "grps" }, c.grupuri.map(function (g) {
+      var lis = g.produse.map(function (pr) {
+        count++;
+        var b = h("button", { type: "button", class: "gi" }, h("span", { class: "gn", text: pr.n }), h("span", { class: "dots", "aria-hidden": "true" }), price(pr.p));
+        var li = h("li", null, b, pr.nota ? h("span", { class: "chk", text: "De verificat: " + pr.nota }) : null);
+        var it = reg(li, pr, c, g); b.addEventListener("click", function () { openItem(it); });
+        return li;
+      });
+      var gc = h("div", { class: "grpc rv" }, h("div", { class: "gh" }, pic(g.img), h("h3", { text: g.titlu }), h("span", { text: pl(g.produse.length) })), h("ul", null, lis));
+      gc._lis = lis; return gc;
+    }));
+  } else {
+    var small = c.stil === "mic";
+    body = h("div", { class: "grid" + (small ? " g3" : "") });
+    if (c.produse) c.produse.forEach(function (pr) { count++; body.append(card(pr, c, null, small)); });
+    else c.grupuri.forEach(function (g) { g.produse.forEach(function (pr) { count++; body.append(card(pr, c, g, small)); }); });
+  }
+  var sec = h("section", { class: "sec", id: "s-" + c.id, "aria-labelledby": "h-" + c.id },
+    h("div", { class: "bn rv" }, pic(c.img), h("div", { class: "bt" }, h("span", { class: "bk", text: pl(count) }), h("h2", { id: "h-" + c.id, text: c.titlu }), c.sub ? h("p", { text: c.sub }) : null)),
+    body,
+    c.extra ? h("div", { class: "extra rv" }, h("h3", { text: c.extra.titlu }), c.extra.text ? h("p", { text: c.extra.text }) : null, h("div", { class: "chips" }, c.extra.lista.map(function (x) { return h("span", { text: x }); }))) : null,
+    c.nota ? h("p", { class: "chk", text: "De verificat: " + c.nota }) : null);
+  sec._cat = c; sec._bk = sec.querySelector(".bk"); secs.push(sec); menu.append(sec);
+  var tb = h("button", { type: "button", class: "tab", "data-id": c.id }, pic("t/" + c.tab, null, true), c.titlu);
+  tb.addEventListener("click", function () { var t = $("s-" + c.id); if (t) t.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
+  sec._tab = tb; tabs.append(tb);
+});
+
+/* recomandările casei */
+var picks = $("picks"), PICKS = [];
+$("picksS").textContent = "Alese pentru " + mood.when;
+((M.recomandari || {})[mood.key] || []).forEach(function (n, i) {
+  var it = BYNAME[n]; if (!it) return;
+  var pr = it.pr;
+  var b = h("button", { type: "button", class: "pk", "aria-label": pr.n + ", " + pr.p + " lei" },
+    pic(pr.img, null, i < 2), h("span", { class: "no", text: "Nº " + two(i + 1) }),
+    h("span", { class: "pt" }, h("span", { class: "k", text: it.cat.titlu }), h("span", { class: "n", text: pr.n }), pr.t ? h("span", { class: "t", text: pr.t }) : null,
+      h("span", { class: "pp" }, String(pr.p), h("small", { text: "lei" }))));
+  b.addEventListener("click", function () { openItem(it); });
+  b._it = it; PICKS.push(b); picks.append(b);
+});
+
+/* căutare și filtrul fără alcool */
+var noAlc = false;
+function filter() {
+  var words = norm($("q").value).split(/\s+/).filter(Boolean), any = 0;
+  ITEMS.forEach(function (it) { it.el.hidden = (noAlc && it.cat.alcool) || !words.every(function (w) { return it.s.indexOf(w) >= 0; }); });
+  secs.forEach(function (sec) {
+    var n = 0;
+    sec.querySelectorAll(".grpc").forEach(function (g) { var v = g._lis.filter(function (li) { return !li.hidden; }).length; g.hidden = v === 0; n += v; });
+    ITEMS.forEach(function (it) { if (it.cat === sec._cat && !it.el.hidden && it.el.tagName !== "LI") n++; });
+    var ex = sec.querySelector(".extra"); if (ex) ex.hidden = words.length > 0;
+    sec._bk.textContent = words.length ? (n === 1 ? "1 rezultat" : n + " rezultate") : pl(n);
+    sec.hidden = n === 0; sec._tab.hidden = n === 0; any += n;
+  });
+  var vis = 0; PICKS.forEach(function (b) { b.hidden = noAlc && b._it.cat.alcool; if (!b.hidden) vis++; });
+  $("picksW").hidden = words.length > 0 || vis === 0;
+  $("empty").hidden = any > 0;
+  revealNow();
+}
+$("q").addEventListener("input", filter);
+$("q").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+$("fa").addEventListener("click", function () { noAlc = !noAlc; this.setAttribute("aria-pressed", noAlc ? "true" : "false"); filter(); });
+
+/* bara de categorii urmărește secțiunea de pe ecran */
+function headerH() { return $("hd").getBoundingClientRect().height; }
+function setHd() { document.documentElement.style.setProperty("--hd", Math.round(headerH() + 6) + "px"); }
+function current(sec) {
+  secs.forEach(function (s) { s._tab.removeAttribute("aria-current"); });
+  if (!sec) return;
+  var t = sec._tab; t.setAttribute("aria-current", "true");
+  var x = t.offsetLeft - (tabs.clientWidth - t.offsetWidth) / 2;
+  tabs.scrollTo({ left: Math.max(0, x), behavior: reduced ? "auto" : "smooth" });
+}
+var ticking = false, lastSec = null;
+function onScroll() {
+  if (ticking) return; ticking = true;
+  requestAnimationFrame(function () {
+    ticking = false;
+    var line = headerH() + 24, cur = null;
+    for (var i = 0; i < secs.length; i++) { if (secs[i].hidden) continue; if (secs[i].getBoundingClientRect().top <= line) cur = secs[i]; else break; }
+    if (cur !== lastSec) { lastSec = cur; current(cur); }
+  });
+}
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", function () { setHd(); onScroll(); });
+
+/* apariția lină a cardurilor */
+var io = null;
+if ("IntersectionObserver" in window && !reduced) {
+  io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px" });
+  document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+} else document.querySelectorAll(".rv").forEach(function (el) { el.classList.add("in"); });
+function revealNow() { if (!io) return; var vh = innerHeight; document.querySelectorAll(".rv:not(.in)").forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) el.classList.add("in"); }); }
+
+/* ---- fereastra de jos ---- */
+var scrim = $("scrim"), sheet = $("sheet"), toastT = null, closing = null;
+function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, 3800); }
+function openSheet(children, cls) {
+  clearTimeout(closing); scrim.classList.remove("out");
+  sheet.className = "sheet" + (cls ? " " + cls : ""); sheet.style.transform = ""; sheet.textContent = ""; add(sheet, children);
+  scrim.hidden = false; sheet.scrollTop = 0; document.body.classList.add("lock");
+  var f = sheet.querySelector("button, a"); if (f) f.focus({ preventScroll: true });
+}
+function closeSheet() {
+  if (scrim.hidden) return;
+  scrim.classList.add("out");
+  closing = setTimeout(function () { scrim.hidden = true; scrim.classList.remove("out"); sheet.style.transform = ""; if (!document.body.classList.contains("intro-on")) document.body.classList.remove("lock"); }, reduced ? 0 : 260);
+}
+scrim.addEventListener("click", function (e) { if (e.target === scrim) closeSheet(); });
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !scrim.hidden) closeSheet(); });
+/* tragi fereastra în jos ca s-o închizi */
+(function () {
+  var y0 = null, dy = 0;
+  sheet.addEventListener("touchstart", function (e) { if (sheet.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+  sheet.addEventListener("touchmove", function (e) { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { sheet.style.transition = "none"; sheet.style.transform = "translateY(" + dy + "px)"; } }, { passive: true });
+  sheet.addEventListener("touchend", function () { if (y0 == null) return; sheet.style.transition = ""; if (dy > 110) closeSheet(); else sheet.style.transform = ""; y0 = null; });
+})();
+
+function closeBtn() { var b = h("button", { type: "button", class: "x", "aria-label": "Închide", onclick: closeSheet }); b.append(svg(X_ICON)); return b; }
+function openItem(it) {
+  var pr = it.pr, cat = it.cat, grp = it.grp, im = pr.img || (grp && grp.img);
+  var rows = [h("div", { class: "prow" }, h("span", { text: pr.v ? (cat.id === "vin" ? "Sticlă" : "Simplu") : (cat.id === "spirtoase" ? "Porție" : "Preț") }), h("span", { class: "dots", "aria-hidden": "true" }), price(pr.p))];
+  (pr.v || []).forEach(function (x) { rows.push(h("div", { class: "prow" }, h("span", { text: x[0][0].toUpperCase() + x[0].slice(1) }), h("span", { class: "dots", "aria-hidden": "true" }), price(x[1]))); });
+  var syr = cat.extra && pr.v && /sirop/.test(pr.v[0][0]) ? cat.extra : null;
+  var pairs = (PAIR[cat.id] || []).map(function (n) { return BYNAME[n]; }).filter(function (x) { return x && x !== it && !(noAlc && x.cat.alcool); });
+  var order = h("button", { type: "button", class: "btn-gold" }); order.append(svg(BELL), document.createTextNode("Cheamă ospătarul să comanzi"));
+  order.addEventListener("click", function () { send("call", "", function () { closeSheet(); toast((demo ? "Demo: " : "") + "Am anunțat ospătarul. Vine la " + tableLabel(table).toLowerCase() + " pentru " + pr.n + "."); }, pr.n); });
+  openSheet([
+    im ? h("div", { class: "dph" }, pic(im, null, true)) : h("div", { class: "dph ico" }, icon(pr.icon)),
+    closeBtn(),
+    h("div", { class: "db" },
+      h("span", { class: "dk", text: cat.titlu + (grp && grp.titlu !== cat.titlu ? " · " + grp.titlu : "") }),
+      h("h3", { id: "sheetT", text: pr.n }),
+      pr.t ? h("p", { class: "dtg", text: pr.t }) : null,
+      pr.d ? h("p", { class: "dd", text: pr.d }) : null,
+      h("div", { class: "prices" }, rows),
+      syr ? h("p", { class: "pl", text: "Siropuri la alegere" }) : null,
+      syr ? h("div", { class: "chips" }, syr.lista.map(function (x) { return h("span", { text: x }); })) : null,
+      pairs.length ? h("p", { class: "pl", text: "Merge bine cu" }) : null,
+      pairs.length ? h("div", { class: "pairs" }, pairs.map(function (x) {
+        var b = h("button", { type: "button", class: "pi" }, x.pr.img ? pic(x.pr.img, null, true) : null, h("span", null, h("b", { text: x.pr.n }), h("small", { text: x.pr.p != null ? x.pr.p + " lei" : "Preț la cerere" })), h("span", { class: "arr", "aria-hidden": "true", text: "→" }));
+        b.addEventListener("click", function () { openItem(x); }); return b; })) : null,
+      pr.nota ? h("p", { class: "chk", text: "De verificat: " + pr.nota }) : null,
+      cat.nota ? h("p", { class: "chk", text: "De verificat: " + cat.nota }) : null,
+      order)
+  ], "dt");
+}
+
+/* ---- ospătarul și nota ---- */
+function pickTable(then) {
+  function grid(k) { var out = [h("span", { class: "tl", text: k === "i" ? "Interior" : "Terasă" })]; for (var i = 1; i <= TABLES[k].n; i++) (function (id) { out.push(h("button", { type: "button", "aria-pressed": table === id ? "true" : "false", onclick: function () { table = id; ss.set("masa", id); showTable(); closeSheet(); if (then) setTimeout(then, 280); } }, String(id.slice(1)))); })(k + i); return out; }
+  openSheet([h("h3", { id: "sheetT", text: "La ce masă ești?" }), h("p", { text: "Numărul e pe codul de pe masă." }), h("div", { class: "tables" }, grid("i"), grid("t")), h("button", { type: "button", class: "btn-ghost", onclick: closeSheet }, "Închide")]);
+}
+$("tableBadge").addEventListener("click", function () { pickTable(); });
+var busy = false;
+function send(kind, how, done, what) {
+  if (busy) return;
+  if (!table) { pickTable(function () { send(kind, how, done, what); }); return; }
+  var key = "cd-" + kind + "-" + table, last = +(ls.get(key) || 0), left = CFG.cooldown - (Date.now() - last);
+  if (left > 0) { toast("Am anunțat deja ospătarul. Poți trimite din nou în " + Math.ceil(left / 1000) + " s."); return; }
+  var body = JSON.stringify({ masa: table, cerere: kind === "call" ? "ospatar" : "nota", plata: how || null, produs: what || null });
+  var bs = [$("callBtn"), $("billBtn")]; bs.forEach(function (b) { b.disabled = true; }); busy = true;
+  var go = demo ? Promise.resolve({ ok: true }) : fetch(CFG.api, { method: "POST", headers: { "Content-Type": "application/json" }, body: body });
+  go.then(function (r) {
+      if (r.ok) { ls.set(key, String(Date.now())); done(); return; }
+      if (r.status === 429) { ls.set(key, String(Date.now())); toast("Ospătarul a fost deja anunțat pentru " + tableLabel(table).toLowerCase() + ". Vine imediat."); return; }
+      throw r.status;
+    })
+    .catch(function () { toast("Nu s-a putut trimite. Fă-i semn ospătarului, te rugăm."); })
+    .then(function () { busy = false; bs.forEach(function (b) { b.disabled = false; }); });
+}
+$("callBtn").addEventListener("click", function () {
+  send("call", "", function () { toast((demo ? "Demo: " : "") + "Am anunțat ospătarul. Vine la " + tableLabel(table).toLowerCase() + "."); });
+});
+$("billBtn").addEventListener("click", function () {
+  function choose(how) { send("bill", how, function () {
+    openSheet([h("span", { class: "okmark", "aria-hidden": "true", text: "✓" }), h("h3", { id: "sheetT", text: "Nota vine imediat" }), h("p", { text: (demo ? "Demo. " : "") + "Ospătarul aduce nota la " + tableLabel(table).toLowerCase() + ", plată " + how + ". Mulțumim că ai fost la London!" }),
+      h("a", { class: "btn-gold", href: CFG.review, target: "_blank", rel: "noopener" }, "Lasă-ne o recenzie pe Google"), h("button", { type: "button", class: "btn-ghost", onclick: closeSheet }, "Închide")]);
+  }); }
+  openSheet([h("h3", { id: "sheetT", text: "Cum plătești?" }), h("p", { text: table ? tableLabel(table) : "Alegi masa la pasul următor." }),
+    h("div", { class: "opts2" }, h("button", { type: "button", class: "btn-gold", onclick: function () { choose("card"); } }, "Card"), h("button", { type: "button", class: "btn-gold", onclick: function () { choose("cash"); } }, "Cash")),
+    h("button", { type: "button", class: "btn-ghost", onclick: closeSheet }, "Renunț")]);
+});
+
+showTable(); filter(); setHd();
+var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("600 64px Cinzel"), document.fonts.load("500 32px Inter"), document.fonts.load("600 32px 'Cormorant Garamond'")]).catch(function () {}) : Promise.resolve();
+Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1500); })]).then(function () { setHd(); runIntro(); });
+})();

@@ -1,0 +1,14 @@
+// Cloudflare Workers: meniul London Coffee Pub (public/) + chemarea ospătarului la /api/chemare
+{
+  "name": "london-coffee-pub",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  // păstrează variabilele puse din panoul Cloudflare la fiecare publicare (secretele rămân oricum)
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
