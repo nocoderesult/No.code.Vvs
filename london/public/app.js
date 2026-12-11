@@ -25,7 +25,7 @@ function store(kind) { var s = null; try { s = window[kind]; s.setItem("_t", "1"
   get: function (k) { try { return s ? s.getItem("lp-" + k) : null; } catch (e) { return null; } },
   set: function (k, v) { try { if (s) s.setItem("lp-" + k, v); } catch (e) {} } }; }
 var ls = store("localStorage"), ss = store("sessionStorage");
-function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function pl(n) { return n === 1 ? "1 sortiment" : (n % 100 >= 20 || (n >= 20 && n % 100 === 0) ? n + " de sortimente" : n + " sortimente"); }
 function two(n) { return (n < 10 ? "0" : "") + n; }
