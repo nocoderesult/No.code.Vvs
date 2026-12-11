@@ -69,56 +69,81 @@ var mood = hr < 11 ? { g: "Bună dimineața", s: "Cafeaua e gata.", cat: "cafea"
   : { g: "Bună seara", s: "Cocktailurile te așteaptă.", cat: "cocktail", key: "seara", when: "seara asta" };
 $("helloH").textContent = mood.g + ".";
 
-/* ---- intrarea: sticla 3D, bulele devin categoriile ---- */
+/* ---- intrarea: sticla 3D; bulele cu categoriile ies din sticlă și devin iconițele din bara de sus ---- */
 var secs = [];
 function runIntro() {
   var intro = $("intro"); if (!intro) return;
   $("greet").textContent = mood.g; $("greetSub").textContent = mood.s;
   if (ss.get("intro") === "1") { intro.remove(); document.body.classList.add("ready"); return; }
   document.body.classList.add("lock", "intro-on");
-  var finished = false, ctl = null, bubbles = [];
+  var finished = false, faded = false, ctl = null, bubbles = [];
+  function cleanup() {
+    if (ctl) ctl.stop(); intro.remove(); bubbles.forEach(function (b) { b.remove(); });
+    document.body.classList.remove("lock", "intro-on");
+    document.querySelectorAll(".tab.land").forEach(function (t) { t.classList.remove("land"); });
+    window.scrollTo(0, 0); revealNow();
+  }
   function done() {
     if (finished) return; finished = true; ss.set("intro", "1");
+    if (faded) { cleanup(); return; }
     document.body.classList.add("ready"); intro.classList.add("fade");
-    setTimeout(function () { if (ctl) ctl.stop(); intro.remove(); bubbles.forEach(function (b) { b.remove(); }); document.body.classList.remove("lock", "intro-on"); document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("pop"); }); window.scrollTo(0, 0); revealNow(); }, 800);
+    setTimeout(cleanup, reduced ? 0 : 460);
   }
-  function fallback() { setTimeout(done, 1200); }
+  function fallback() { setTimeout(done, 900); }
   $("skip").addEventListener("click", function (e) { e.stopPropagation(); done(); });
   if (reduced || !window.LondonIntro) { fallback(); return; }
-  /* bulele ies din gura sticlei, se așază în fagure, apoi zboară fiecare la categoria ei din bara de sus */
+
+  /* bulele ies din gura sticlei și urcă într-un fagure; categoria momentului e în centru, puțin mai mare */
   function spawn(origin) {
+    if (finished) return;
     var cats = M.categorii.filter(function (c) { return c.id !== mood.cat; }).concat(M.categorii.filter(function (c) { return c.id === mood.cat; }));
-    var W = innerWidth, H = innerHeight, n = cats.length, cx = W / 2;
-    var step = Math.min(98, (W - 32) / 4), rows = [], left = n, r = 0;
+    var W = innerWidth, H = innerHeight, n = cats.length;
+    var size = Math.round(Math.min(88, (W - 44) / 4.05)), step = size + 9, rows = [], left = n, r = 0;
     while (left > 0) { var k = Math.min(left, r % 2 ? 4 : 3); rows.push(k); left -= k; r++; }
-    var slots = [], top = Math.max(110, H * 0.4 - (rows.length - 1) * step * 0.87 / 2);
-    rows.forEach(function (k, ri) { for (var j = 0; j < k; j++) slots.push([cx + (j - (k - 1) / 2) * step, top + ri * step * 0.87]); });
+    var rowH = step * 0.87, span = (rows.length - 1) * rowH;
+    var cy = Math.max(Math.min(H * 0.4, origin.y - 120 - span / 2), 138 + span / 2);  /* deasupra gurii sticlei, sub antet */
+    var slots = [];
+    rows.forEach(function (k, ri) { for (var j = 0; j < k; j++) slots.push([W / 2 + (j - (k - 1) / 2) * step, cy - span / 2 + ri * rowH]); });
     var mid = Math.floor(rows.length / 2), midStart = rows.slice(0, mid).reduce(function (a, b) { return a + b; }, 0), center = midStart + Math.floor((rows[mid] - 1) / 2);
     var order = slots.map(function (_, i) { return i; }).filter(function (i) { return i !== center; }); order.push(center);
     cats.forEach(function (c, i) {
-      var sl = slots[order[i]], tx = sl[0], ty = sl[1];
-      var isNow = c.id === mood.cat;
-      var b = h("div", { class: "cb" + (isNow ? " now" : ""), "data-id": c.id, style: "opacity:0;width:" + (step - 6) + "px;height:" + (step - 6) + "px;margin:" + (-(step - 6) / 2) + "px 0 0 " + (-(step - 6) / 2) + "px" }, c.titlu); document.body.append(b); bubbles.push(b);
-      b._x = tx; b._y = ty;
-      b.animate([{ transform: "translate(" + origin.x + "px," + origin.y + "px) scale(.15)", opacity: 0 }, { transform: "translate(" + tx + "px," + ty + "px) scale(" + (isNow ? 1.18 : 1) + ")", opacity: 1 }],
-        { duration: 1000, delay: i * 70, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+      var sl = slots[order[i]], isNow = c.id === mood.cat, sc = isNow ? 1.14 : 1;
+      var glass = h("i"), img = h("img", { src: "img/t/" + c.tab + ".webp", alt: "", decoding: "async" }), lbl = h("b", { text: c.titlu });
+      if (c.titlu.length > 9) lbl.style.fontSize = "13.5px";
+      var b = h("div", { class: "cb" + (isNow ? " now" : ""), "data-id": c.id, "aria-hidden": "true" }, glass, img, lbl);
+      b.style.width = b.style.height = size + "px"; b.style.margin = (-size / 2) + "px 0 0 " + (-size / 2) + "px";
+      b._x = sl[0]; b._y = sl[1]; b._s = sc; b._size = size; b._glass = glass; b._img = img; b._lbl = lbl;
+      document.body.append(b); bubbles.push(b);
+      b.animate([{ transform: "translate(" + origin.x + "px," + origin.y + "px) scale(.2)", opacity: 0 }, { opacity: 1, offset: .3 },
+        { transform: "translate(" + sl[0] + "px," + sl[1] + "px) scale(" + sc + ")", opacity: 1 }],
+        { duration: 560, delay: i * 28, easing: "cubic-bezier(.3,1.3,.5,1)", fill: "both" });
     });
-    setTimeout(toTabs, 1000 + n * 70 + 450);
+    setTimeout(toTabs, 560 + (n - 1) * 28 + 120);
   }
+  /* fiecare bulă zboară în bara de sus și se micșorează exact peste poza categoriei ei */
   function toTabs() {
-    document.body.classList.add("ready"); intro.classList.add("fade");
+    if (finished) return;
+    faded = true; document.body.classList.add("ready"); intro.classList.add("fade");
+    var end = 0, dur = 520;
     bubbles.forEach(function (b, i) {
       var tab = document.querySelector('.tab[data-id="' + b.getAttribute("data-id") + '"]'); if (!tab) return;
-      var r = tab.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2, s = r.height / b.offsetWidth, isNow = b.classList.contains("now");
-      var delay = isNow ? 520 : i * 45;
-      b.animate([{ transform: "translate(" + b._x + "px," + b._y + "px) scale(" + (isNow ? 1.18 : 1) + ")", opacity: 1 }, { transform: "translate(" + tx + "px," + ty + "px) scale(" + s + ")", opacity: 0 }],
-        { duration: 700, delay: delay, easing: "cubic-bezier(.65,0,.35,1)", fill: "both" });
-      setTimeout(function () { tab.classList.add("pop"); }, delay + 520);
+      var r = (tab.querySelector("img") || tab).getBoundingClientRect(), s = r.width / b._size;
+      var delay = b.classList.contains("now") ? (bubbles.length - 1) * 22 + 60 : i * 22, o = { duration: dur, delay: delay, fill: "both" };
+      b.animate([{ transform: "translate(" + b._x + "px," + b._y + "px) scale(" + b._s + ")" }, { transform: "translate(" + (r.left + r.width / 2) + "px," + (r.top + r.height / 2) + "px) scale(" + s + ")" }],
+        { duration: dur, delay: delay, easing: "cubic-bezier(.55,0,.2,1)", fill: "both" });
+      b._lbl.animate([{ opacity: 1 }, { opacity: 0, offset: .3 }, { opacity: 0 }], o);
+      b._img.animate([{ opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1, offset: .85 }, { opacity: 1 }], o);
+      b._glass.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], o);
+      setTimeout(function () { tab.classList.add("land"); }, delay + dur - 60);
+      setTimeout(function () { b.style.visibility = "hidden"; }, delay + dur + 220);
+      end = Math.max(end, delay + dur + 240);
     });
-    setTimeout(done, 1500);
+    setTimeout(done, end);
   }
-  ctl = window.LondonIntro.start({ root: intro, hint: $("hint"), skip: $("skip"), table: table ? tableLabel(table) : null,
-    onReady: function () { setTimeout(function () { $("pre").classList.add("off"); }, 120); }, onBubbles: spawn, fallback: fallback });
+  ctl = window.LondonIntro.start({ root: intro, hint: $("hint"), skip: $("skip"), table: table ? tableLabel(table) : null, clock: window.__lpClock,
+    onReady: function () { requestAnimationFrame(function () { $("pre").classList.add("off"); }); },
+    onOpen: function () { $("skip").classList.add("off"); },
+    onBubbles: spawn, fallback: fallback });
   setTimeout(function () { if (!finished && $("pre") && !$("pre").classList.contains("off")) $("pre").classList.add("off"); }, 5000);
 }
 
