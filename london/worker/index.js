@@ -18,7 +18,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/chemare') return chemare(request, env, url);
-    if (url.pathname === '/api/stare') return json({ ok: true, chemare: Boolean(env.NTFY_TOPIC) });
+    if (url.pathname === '/api/stare') return json({ ok: true, chemare: Boolean(env.NTFY_TOPIC), cont: Boolean(env.NTFY_TOKEN) });
     return env.ASSETS.fetch(request);
   },
 };
@@ -72,10 +72,15 @@ async function chemare(request, env, url) {
       }),
       signal: AbortSignal.timeout(8000),
     });
-  } catch {
+  } catch (e) {
+    console.warn('ntfy indisponibil:', String(e));
     return json({ ok: false, eroare: 'ntfy' }, 502);
   }
-  if (!r.ok) return json({ ok: false, eroare: 'ntfy' }, 502);
+  if (!r.ok) {
+    // 429 = s-a atins limita zilnică ntfy (250 de mesaje pe zi pe planul gratuit)
+    console.warn('ntfy a refuzat:', r.status);
+    return json({ ok: false, eroare: 'ntfy' }, 502);
+  }
 
   ultimele.set(cheie, acum);
   minut.n++;

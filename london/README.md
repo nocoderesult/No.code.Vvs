@@ -38,19 +38,26 @@ Proiect separat de site-ul RA, publicat automat de pe ramura `main`.
 2. Project name: `london-coffee-pub` (identic cu `name` din `wrangler.jsonc`) · Build command: gol ·
    Deploy command: `npx wrangler deploy` · **Advanced settings** → Path: `london` ·
    **Builds for non-production branches: oprit** → **Deploy**.
-3. Proiect → **Settings** → **Variables and Secrets** → **Add** → tip **Secret**, nume `NTFY_TOPIC`,
-   valoarea = topicul ntfy al localului → **Deploy**. Topicul nu se pune în GitHub.
-4. Verificare: `ADRESA/api/stare` trebuie să arate `"chemare":true`.
+3. Cont gratuit pe ntfy.sh: **Sign up** → **Account** → **Access tokens** → **Create access token** (fără expirare).
+4. Proiect → **Settings** → **Variables and Secrets** → **Add** → tip **Secret**:
+   `NTFY_TOPIC` = topicul ntfy al localului și `NTFY_TOKEN` = tokenul de la pasul 3 (`tk_…`) → **Deploy**.
+   Nu se pun în GitHub.
+5. Verificare: `ADRESA/api/stare` trebuie să arate `"chemare":true` și `"cont":true`.
 
-Opțional: `NTFY_TOKEN` (secret), dacă topicul e rezervat pe un cont ntfy, și `NTFY_URL` (text),
-pentru alt server ntfy decât ntfy.sh.
+De ce contul: fără el, ntfy.sh numără mesajele după IP, iar Cloudflare trimite de pe IP-uri folosite
+în comun cu alte site-uri, deci limita de 250 de mesaje pe zi se poate consuma de alții. Cu tokenul,
+cele 250 de mesaje pe zi sunt doar ale localului. Dacă devin prea puține, planul Supporter
+(6 $/lună) dă 2.500 pe zi și permite rezervarea topicului.
+
+Opțional: `NTFY_URL` (text), pentru alt server ntfy decât ntfy.sh.
 
 Fără `NTFY_TOPIC`, meniul merge normal, iar la chemare clientul vede „Fă-i semn ospătarului”.
+Dacă ntfy refuză (de exemplu, limita zilnică), apare în **Observability → Logs** al proiectului.
 
 ## Telefonul de la bar
 
 1. Instalează **ntfy** (App Store sau Google Play).
-2. **+** → **Subscribe to topic** → topicul de la pasul 3 (server: ntfy.sh, cel implicit).
+2. **+** → **Subscribe to topic** → topicul de la pasul 4 (server: ntfy.sh, cel implicit).
 3. Lasă notificările pornite. Pe Android, bifează și **Instant delivery**.
 
 Notificările arată masa și cererea: „Masa 3 · Cheamă ospătarul”, „Terasa, masa 2 · Comandă: Mojito”,
