@@ -95,6 +95,22 @@ def _sigh() -> np.ndarray:
     return (n * env * 0.6).astype(np.float32)
 
 
+_KOKORO = None
+
+
+def _kokoro_synth(text: str, voice: str = "af_heart", speed: float = 1.0) -> np.ndarray:
+    """Kokoro-82M (Apache 2.0) prin ONNX: voce engleză naturală, gratuită, pe procesor."""
+    global _KOKORO
+    from kokoro_onnx import Kokoro  # import târziu: pachet opțional
+
+    if _KOKORO is None:
+        d = ROOT / "voices" / "kokoro"
+        _KOKORO = Kokoro(str(d / "kokoro-v1.0.onnx"), str(d / "voices-v1.0.bin"))
+    samples, sr = _KOKORO.create(text, voice=voice, speed=speed, lang="en-us")
+    y = np.asarray(samples, dtype=np.float32)
+    return np.interp(np.linspace(0, len(y) - 1, int(len(y) * SR / sr)), np.arange(len(y)), y).astype(np.float32)
+
+
 def _piper_synth(text: str, lang: str, length_scale: float = 0.93) -> tuple[np.ndarray, int]:
     from piper import PiperVoice, SynthesisConfig  # import târziu: pachet opțional
 
@@ -288,6 +304,9 @@ def speak(text: str, lang: str, out_dir: Path, engine: str = "auto", voice: str 
                 raise
             log(f"    ElevenLabs indisponibil ({str(e)[:90]}) → folosesc vocea gratuită Piper")
             used = "piper"
+    if engine == "kokoro":
+        used = "kokoro"
+        y = _kokoro_synth(text, voice or "af_heart")
     if used in ("piper", "auto"):
         used = "piper"
         # Piper citește cuvintele scrise cu majuscule literă cu literă; accentul rămâne doar în subtitrări

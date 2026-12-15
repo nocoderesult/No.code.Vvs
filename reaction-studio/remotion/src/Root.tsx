@@ -6,6 +6,7 @@ import { MotionV3 } from "./max/MotionV3";
 import { CoolFull, SheetCool } from "./cool/SheetCool";
 import { MotionCool } from "./cool/MotionCool";
 import { GuessEpisode, GuessProps, guessTimeline } from "./kids/GuessEpisode";
+import { ShadowGame, ShadowProps, shadowTimeline } from "./kids/ShadowGame";
 import { Max25Still, Max25Test } from "./max25/Max25Test";
 import { Countdown, CountdownProps, countdownTimeline } from "./reel/Countdown";
 import { Reel } from "./reel/Reel";
@@ -36,8 +37,23 @@ const countdownDefaults: CountdownProps = {
 
 const guessMeta: CalculateMetadataFunction<GuessProps> = ({ props }) => ({ durationInFrames: guessTimeline(props).total });
 
+const shadowMeta: CalculateMetadataFunction<ShadowProps> = ({ props }) => ({ durationInFrames: Math.max(30, shadowTimeline(props).total) });
+const emptyTrack = { audio: "sfx/pop.wav", duration: 0.5, words: [], visemes: [], amp: [] };
+const shadowDefaults: ShadowProps = {
+  lang: "en",
+  items: [],
+  hook: emptyTrack,
+  what: emptyTrack,
+  listen: emptyTrack,
+  peek: emptyTrack,
+  last: emptyTrack,
+  outro: emptyTrack,
+  text: { title: "GUESS THE SHADOW!", what: "WHAT IS IT?", listen: "LISTEN!", peek: "TAKE A PEEK!", last: "LAST ONE!", outro: "HOW MANY DID YOU GET?", no: "NO!" },
+};
+
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="ShadowGame" component={ShadowGame} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={shadowDefaults} calculateMetadata={shadowMeta} />
     <Composition id="GuessEpisode" component={GuessEpisode} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={{ lang: "ro" as const, rounds: ["truck", "banana", "dino", "rocket"] as GuessProps["rounds"] }} calculateMetadata={guessMeta} />
     <Composition id="Countdown" component={Countdown} fps={30} width={1080} height={1920} durationInFrames={1800} defaultProps={countdownDefaults} calculateMetadata={countdownMeta} />
     <Composition id="Reel" component={Reel} fps={30} width={1080} height={1920} durationInFrames={300} defaultProps={defaults} calculateMetadata={reelMeta} />

@@ -107,6 +107,23 @@ def confetti():
     return _norm(x, 0.4)
 
 
+def buzzer():
+    t = _t(0.55)
+    f = 155 + 6 * np.sin(2 * math.pi * 30 * t)
+    x = np.sign(_sine(f, t)) * 0.5 + 0.5 * _saw(f * 1.01, t)
+    x = _lp(x, 1800) * _env(len(t), 0.01) * np.minimum(1, (0.55 - t) / 0.06)
+    return _norm(x, 0.6)
+
+
+def riser():
+    t = _t(1.5)
+    f = 220 * 2 ** (t / 1.5 * 2)
+    x = 0.5 * _sine(f, t) + 0.3 * _sine(f * 1.5, t)
+    nz = _hp(rng.standard_normal(len(t)), 2500) * (t / 1.5) ** 2 * 0.6
+    x = (x + nz) * (t / 1.5) ** 1.5
+    return _norm(x, 0.5)
+
+
 def _note(f, dur, kind="pluck"):
     t = _t(dur)
     if kind == "bass":

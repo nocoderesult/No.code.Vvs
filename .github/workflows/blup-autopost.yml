@@ -1,0 +1,70 @@
+# Postează automat un episod nou „Ghicește umbra” cu Blup (EN + RO) la fiecare 4 ore, pe toate canalele configurate.
+# Secretele (Settings → Secrets and variables → Actions) sunt descrise în reaction-studio/docs/AUTOPOST.md.
+# Un canal fără secrete e sărit, deci poți porni treptat (ex. întâi doar YouTube).
+name: Blup autopost
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch: {}
+concurrency:
+  group: blup-autopost
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: reaction-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: reaction-studio/remotion/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unelte
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q requests
+      - name: Remotion
+        working-directory: reaction-studio/remotion
+        run: npm ci --no-audit --no-fund
+      - name: Episod nou + postare
+        env:
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+          YT_EN_CLIENT_ID: ${{ secrets.YT_EN_CLIENT_ID }}
+          YT_EN_CLIENT_SECRET: ${{ secrets.YT_EN_CLIENT_SECRET }}
+          YT_EN_REFRESH_TOKEN: ${{ secrets.YT_EN_REFRESH_TOKEN }}
+          YT_RO_CLIENT_ID: ${{ secrets.YT_RO_CLIENT_ID }}
+          YT_RO_CLIENT_SECRET: ${{ secrets.YT_RO_CLIENT_SECRET }}
+          YT_RO_REFRESH_TOKEN: ${{ secrets.YT_RO_REFRESH_TOKEN }}
+          IG_EN_USER_ID: ${{ secrets.IG_EN_USER_ID }}
+          IG_EN_TOKEN: ${{ secrets.META_EN_PAGE_TOKEN }}
+          IG_RO_USER_ID: ${{ secrets.IG_RO_USER_ID }}
+          IG_RO_TOKEN: ${{ secrets.META_RO_PAGE_TOKEN }}
+          FB_EN_PAGE_ID: ${{ secrets.FB_EN_PAGE_ID }}
+          FB_EN_TOKEN: ${{ secrets.META_EN_PAGE_TOKEN }}
+          FB_RO_PAGE_ID: ${{ secrets.FB_RO_PAGE_ID }}
+          FB_RO_TOKEN: ${{ secrets.META_RO_PAGE_TOKEN }}
+          TT_EN_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_EN_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_EN_REFRESH_TOKEN: ${{ secrets.TT_EN_REFRESH_TOKEN }}
+          TT_RO_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_RO_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_RO_REFRESH_TOKEN: ${{ secrets.TT_RO_REFRESH_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python -m studio.kids_autopost
+      - name: Salvează istoricul
+        if: always()
+        run: |
+          git config user.name "blup-bot"
+          git config user.email "blup-bot@users.noreply.github.com"
+          git add state/kids_history.json state/kids_posts.json || true
+          git commit -m "Blup: istoric postări $(date -u +%Y-%m-%dT%H:%M)" || exit 0
+          git push
