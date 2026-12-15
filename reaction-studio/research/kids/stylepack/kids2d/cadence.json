@@ -1,0 +1,161 @@
+{
+ "per_clip": [
+  {
+   "file": "bluey_7657945820230126880.mp4",
+   "dur": 27.8,
+   "fps": 25.0,
+   "threshold": 0.15,
+   "cuts": 26,
+   "cuts_per_min": 56.1,
+   "median_shot": 0.68,
+   "cuts_first_2s": 0,
+   "masked_text_pct": 5.3
+  },
+  {
+   "file": "bluey_7674310210072087841.mp4",
+   "dur": 29.44,
+   "fps": 25.0,
+   "threshold": 0.15,
+   "cuts": 30,
+   "cuts_per_min": 61.1,
+   "median_shot": 0.68,
+   "cuts_first_2s": 1,
+   "masked_text_pct": 7.0
+  },
+  {
+   "file": "bluey_7686179476476087585.mp4",
+   "dur": 24.92,
+   "fps": 25.0,
+   "threshold": 0.15,
+   "cuts": 5,
+   "cuts_per_min": 12.0,
+   "median_shot": 2.14,
+   "cuts_first_2s": 0,
+   "masked_text_pct": 30.9
+  },
+  {
+   "file": "heybearsensory_7498274341629611286.mp4",
+   "dur": 22.53,
+   "fps": 30.0,
+   "threshold": 0.2,
+   "cuts": 16,
+   "cuts_per_min": 42.6,
+   "median_shot": 0.9,
+   "cuts_first_2s": 1,
+   "masked_text_pct": 48.3
+  },
+  {
+   "file": "heybearsensory_7501317358305201430.mp4",
+   "dur": 19.56,
+   "fps": 23.98,
+   "threshold": 0.6,
+   "cuts": 0,
+   "cuts_per_min": 0.0,
+   "median_shot": 19.56,
+   "cuts_first_2s": 0,
+   "masked_text_pct": 4.8
+  },
+  {
+   "file": "heybearsensory_7578993960564231447.mp4",
+   "dur": 62.03,
+   "fps": 30.0,
+   "threshold": 0.15,
+   "cuts": 8,
+   "cuts_per_min": 7.7,
+   "median_shot": 4.07,
+   "cuts_first_2s": 0,
+   "masked_text_pct": 6.3
+  },
+  {
+   "file": "heyduggee_7591026445665815841.mp4",
+   "dur": 12.01,
+   "fps": 23.98,
+   "threshold": 0.15,
+   "cuts": 14,
+   "cuts_per_min": 69.9,
+   "median_shot": 0.46,
+   "cuts_first_2s": 1,
+   "masked_text_pct": 8.1
+  },
+  {
+   "file": "heyduggee_7634212340531055894.mp4",
+   "dur": 19.04,
+   "fps": 25.0,
+   "threshold": 0.6,
+   "cuts": 27,
+   "cuts_per_min": 85.1,
+   "median_shot": 0.4,
+   "cuts_first_2s": 0,
+   "masked_text_pct": 8.9
+  },
+  {
+   "file": "heyduggee_7674180833653116192.mp4",
+   "dur": 26.04,
+   "fps": 25.0,
+   "threshold": 0.15,
+   "cuts": 10,
+   "cuts_per_min": 23.0,
+   "median_shot": 1.04,
+   "cuts_first_2s": 1,
+   "masked_text_pct": 5.6
+  },
+  {
+   "file": "oggyandthecockroaches_7600451608211623190.mp4",
+   "dur": 44.52,
+   "fps": 25.0,
+   "threshold": 0.15,
+   "cuts": 21,
+   "cuts_per_min": 28.3,
+   "median_shot": 1.4,
+   "cuts_first_2s": 0,
+   "masked_text_pct": 34.1
+  },
+  {
+   "file": "oggyandthecockroaches_7620456448094375190.mp4",
+   "dur": 79.12,
+   "fps": 25.0,
+   "threshold": 0.15,
+   "cuts": 67,
+   "cuts_per_min": 50.8,
+   "median_shot": 0.74,
+   "cuts_first_2s": 3,
+   "masked_text_pct": 6.4
+  },
+  {
+   "file": "peppapig_7603367445520256286.mp4",
+   "dur": 28.86,
+   "fps": 23.98,
+   "threshold": 0.15,
+   "cuts": 16,
+   "cuts_per_min": 33.3,
+   "median_shot": 0.92,
+   "cuts_first_2s": 1,
+   "masked_text_pct": 17.6
+  },
+  {
+   "file": "peppapig_7655702511705279758.mp4",
+   "dur": 44.64,
+   "fps": 25.0,
+   "threshold": 0.15,
+   "cuts": 28,
+   "cuts_per_min": 37.6,
+   "median_shot": 0.88,
+   "cuts_first_2s": 1,
+   "masked_text_pct": 6.0
+  }
+ ],
+ "median_shot_s": 0.76,
+ "p25_shot_s": 0.38,
+ "p75_shot_s": 1.72,
+ "cuts_per_min_median": 37.6,
+ "cuts_first_2s_mean": 0.69,
+ "shot_hist_s": {
+  "0-0.5": 102,
+  "0.5-1": 60,
+  "1-2": 63,
+  "2-3": 25,
+  "3-5": 17,
+  "5-8": 7,
+  "8-999": 7
+ }
+}
