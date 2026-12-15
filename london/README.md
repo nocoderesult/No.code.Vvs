@@ -3,9 +3,12 @@
 Meniu pentru telefon, deschis din codul QR de pe masă:
 
 - intrare 3D cu sticla London; bulele care ies din sticlă devin categoriile;
-- recomandările casei, schimbate după ora din zi;
-- câte un card cu poză, preț și descriere pentru fiecare produs, căutare și filtrul „Fără alcool”;
+- o „carte de bar”: salut, cuprins, capitole numerotate (I–X), produse pe rânduri cu poză rotundă;
+- tema de zi (crem) și de seară (lemn închis și auriu), schimbată singură la apusul soarelui, cu buton soare/lună;
+- recomandările casei, schimbate după ora din zi; căutare și filtrul „Fără alcool”;
 - două butoane: **Cheamă ospătarul** și **Cere nota** (card sau cash, apoi link de recenzie Google).
+
+De ce arată așa și din ce surse: `DESIGN.md`.
 
 Chemarea ajunge pe telefonul de la bar ca notificare, prin aplicația gratuită **ntfy**.
 
@@ -14,11 +17,12 @@ Chemarea ajunge pe telefonul de la bar ca notificare, prin aplicația gratuită 
 ```
 london/
   public/               ce se publică
-    index.html          pagina și designul (culori în :root)
-    app.js              logica: carduri, căutare, fișa produsului, chemarea, nota
-    menu.js             produsele, prețurile, recomandările  ← aici se schimbă meniul
+    index.html          pagina și designul (culorile de zi în :root, cele de seară în [data-theme="dark"])
+    theme.js            alege tema zi/seară înainte să apară pagina (apusul la Salonta)
+    app.js              logica: cuprins, capitole, căutare, fișa produsului, chemarea, nota
+    menu.js             produsele, prețurile, cantitățile, alergenii, recomandările  ← aici se schimbă meniul
     intro3d.js          intrarea cu sticla (folosește vendor/three.min.js)
-    img/                pozele produselor și ale categoriilor
+    img/                pozele produselor și ale categoriilor (img/m/: variantele mici, rotunde)
     fonts/              Cinzel, Cormorant Garamond, Inter (găzduite local)
     _headers            cache și reguli de securitate
   worker/index.js       serverul: /api/chemare trimite notificarea, /api/stare spune dacă e configurat
@@ -75,10 +79,12 @@ Notificările arată masa și cererea: „Masa 3 · Cheamă ospătarul”, „Te
 ## Adrese utile
 
 - `ADRESA/?demo=1`: arăți meniul cuiva fără să sune la bar.
-- `ADRESA/?verifica=1`: arată notițele „De verificat” de lângă produse.
+- `ADRESA/?verifica=1`: arată notițele „De verificat” și câte cantități și alergeni lipsesc.
 
 ## De confirmat cu localul
 
+- cantitatea (ml sau g) și alergenii la fiecare produs, cerute de Ordinul ANPC 201/2022
+  (în `menu.js`, câmpurile `q` și `al`; până atunci meniul spune „îi afli de la ospătar”);
 - prețul la Dublu espresso (20 lei?);
 - porțiile la spirtoase (ml);
 - prețurile la gustări (panini, sandvișuri);

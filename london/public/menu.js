@@ -1,7 +1,12 @@
 /* Meniul London Coffee Pub, transcris din cele 13 pagini tipărite (dec. 2026).
    p = preț în lei; v = variante [nume, preț]; t = replica scurtă de pe meniul tipărit;
    img = poza din img/ (decupată din meniul tipărit); nota = de verificat cu proprietarul.
-   La categorii: img = poza de deschidere, stil = "mic" (grilă de 3, pentru sticle și doze) sau "grupuri" (spirtoase). */
+   q = cantitatea, cum o spune localul: "30 ml", "0,33 l", "150 g" (lipsește încă, o dă proprietarul);
+   al = alergenii, cu cheile: gluten, crustacee, oua, peste, arahide, soia, lapte, nuci, telina, mustar,
+        susan, sulfiti, lupin, moluste. Ex.: al: ["lapte"]; al: [] = fără alergeni majori. Lipsesc încă.
+   Ordinul ANPC 201/2022 cere cantitatea și alergenii la fiecare produs; până se completează, meniul spune
+   „îi afli de la ospătar”. Cu ?verifica=1 în adresă vezi câte lipsesc.
+   La categorii: img = poza de deschidere, stil = "mic" (răcoritoare: o linie pe marcă) sau "grupuri" (spirtoase: liste de text). */
 window.LONDON_MENU = {
   local: "London Coffee Pub",
   oras: "Salonta",
