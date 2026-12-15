@@ -1,4 +1,4 @@
-"""O rulare a automatizării: un episod nou „Ghicește umbra” (EN + RO) → postat pe fiecare canal configurat.
+"""O rulare a automatizării: un episod nou „Alege umbra” cu Blup (EN + RO) → postat pe fiecare canal configurat.
 Rulează la fiecare 3–4 ore din GitHub Actions (.github/workflows/blup-autopost.yml). Platformele fără secrete sunt
 sărite (nu e o eroare). Istoricul postărilor: state/kids_posts.json."""
 from __future__ import annotations
@@ -11,13 +11,13 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import kids_episode
+from . import kids_match
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "state" / "kids_posts.json"
-TAGS = {"en": ["guess the shadow", "kids games", "learning for kids", "toddler learning", "preschool", "Blup"],
-        "ro": ["ghicește umbra", "copii", "desene pentru copii", "jocuri pentru copii", "învățăm", "Blup"]}
+TAGS = {"en": ["find the shadow", "shadow game", "kids games", "learning for kids", "toddler learning", "preschool", "Blup"],
+        "ro": ["alege umbra", "umbre", "copii", "desene pentru copii", "jocuri pentru copii", "învățăm", "Blup"]}
 
 
 def ensure_assets():
@@ -40,7 +40,7 @@ def set_secret(name: str, value: str):
 
 def run(dry: bool = False) -> int:
     ensure_assets()
-    eps = kids_episode.make(("en", "ro"))
+    eps = kids_match.make(("en", "ro"))
     log = json.loads(POSTS.read_text()) if POSTS.exists() else []
     ok = fail = 0
     for m in eps:

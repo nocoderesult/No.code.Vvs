@@ -7,6 +7,7 @@ import { CoolFull, SheetCool } from "./cool/SheetCool";
 import { MotionCool } from "./cool/MotionCool";
 import { GuessEpisode, GuessProps, guessTimeline } from "./kids/GuessEpisode";
 import { ShadowGame, ShadowProps, shadowTimeline } from "./kids/ShadowGame";
+import { MatchProps, MatchShow, matchTimeline } from "./kids/MatchShow";
 import { Max25Still, Max25Test } from "./max25/Max25Test";
 import { Countdown, CountdownProps, countdownTimeline } from "./reel/Countdown";
 import { Reel } from "./reel/Reel";
@@ -51,8 +52,18 @@ const shadowDefaults: ShadowProps = {
   text: { title: "GUESS THE SHADOW!", what: "WHAT IS IT?", listen: "LISTEN!", peek: "TAKE A PEEK!", last: "LAST ONE!", outro: "HOW MANY DID YOU GET?", no: "NO!" },
 };
 
+const matchMeta: CalculateMetadataFunction<MatchProps> = ({ props }) => ({ durationInFrames: Math.max(30, matchTimeline(props).total) });
+const matchDefaults: MatchProps = {
+  lang: "en",
+  items: [],
+  music: { src: "kids/music/happy-bee.mp3", period: 0.4918, offset: 0.0368 },
+  lines: { hook: emptyTrack, last: emptyTrack, outro: emptyTrack, go: [emptyTrack], nope: [emptyTrack] },
+  text: { title: "FIND THE SHADOW!", outro: "GREAT JOB!" },
+};
+
 export const RemotionRoot: React.FC = () => (
   <>
+    <Composition id="MatchShow" component={MatchShow} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={matchDefaults} calculateMetadata={matchMeta} />
     <Composition id="ShadowGame" component={ShadowGame} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={shadowDefaults} calculateMetadata={shadowMeta} />
     <Composition id="GuessEpisode" component={GuessEpisode} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={{ lang: "ro" as const, rounds: ["truck", "banana", "dino", "rocket"] as GuessProps["rounds"] }} calculateMetadata={guessMeta} />
     <Composition id="Countdown" component={Countdown} fps={30} width={1080} height={1920} durationInFrames={1800} defaultProps={countdownDefaults} calculateMetadata={countdownMeta} />

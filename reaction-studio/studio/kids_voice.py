@@ -108,3 +108,19 @@ def build_extra(langs=("en", "ro")):
             out[f"wrong{i}"] = tr
         (OUT / lang / "extra.json").write_text(json.dumps(out, ensure_ascii=False))
         print(lang, "extra", len(out), [(k, v["match"]) for k, v in out.items() if v["match"] < 0.7])
+
+
+# „Alege umbra” (v4): replicile fixe ale lui Blup
+MATCH = {
+    "en": {"hook": "Can you find the right shadow?", "last": "Last one! The trickiest!", "outro": "You found them all! Bravo!",
+           "go0": "This one!", "go1": "Here!", "go2": "Hmm... this one?", "nope0": "Nope!", "nope1": "Oops!", "nope2": "Oh no!"},
+    "ro": {"hook": "Găsești umbra potrivită?", "last": "Ultima! Cea mai grea!", "outro": "Le-ai găsit pe toate! Bravo!",
+           "go0": "Asta!", "go1": "Hop, aici!", "go2": "Hmm... asta?", "nope0": "Nu!", "nope1": "Ups!", "nope2": "Oh, nu!"},
+}
+
+
+def build_match(langs=("en",)):
+    for lang in langs:
+        out = {k: line(t, lang, f"m_{k}") for k, t in MATCH[lang].items()}
+        (OUT / lang / "match.json").write_text(json.dumps(out, ensure_ascii=False))
+        print(lang, "match", len(out), [(k, v["match"], v.get("heard")) for k, v in out.items()])

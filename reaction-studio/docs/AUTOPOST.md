@@ -1,7 +1,7 @@
 # Postare automată Blup: ce trebuie să faci tu, o singură dată
 
 Automatizarea face asta la fiecare 4 ore:
-1. generează un episod nou „Ghicește umbra”, cu 5 obiecte nefolosite recent;
+1. generează un episod nou „Alege umbra” cu Blup, cu 5 obiecte nefolosite recent;
 2. îl randează în engleză și în română;
 3. îl postează pe toate canalele pentru care există autorizare;
 4. ține minte ce a postat.
@@ -14,6 +14,22 @@ Token-urile le pui tu în GitHub, la **Settings → Secrets and variables → Ac
 criptate și nu le vede nimeni, nici eu.
 
 Un canal fără token e sărit, deci poți porni treptat.
+
+## Cel mai simplu: asistentul de configurare (toate platformele, o singură trecere)
+
+Pe calculatorul tău, din folderul repo-ului:
+
+```bash
+bash reaction-studio/scripts/blup-setup.sh
+```
+
+Are 12 pași: GitHub → Meta (Instagram + Facebook, EN și RO) → YouTube EN → YouTube RO → TikTok EN → TikTok RO →
+GH_PAT → primul test. La fiecare pas îți deschide pagina potrivită, îți spune exact ce să apeși și ce să copiezi,
+apoi pune singur valorile în GitHub Secrets (cu `gh`). Token-urile Paginilor și ID-urile Instagram le află singur.
+Te loghezi doar tu, în browser. Dacă te oprești (Ctrl-C), îl pornești din nou și ține minte ce ai completat.
+Ai nevoie de GitHub CLI (`gh`) și `curl`; `jq` sau `python3` ajută, dar nu sunt obligatorii.
+
+Pașii de mai jos sunt aceiași, descriși de mână, dacă vrei să-i faci fără asistent.
 
 ## Ce merge imediat și ce cere aprobare
 

@@ -36,3 +36,6 @@ research/kids/*.out
 research/kids/collect.log
 remotion/public/kids/obj512/
 voices/kokoro/
+
+# valorile locale ale vrăjitorului de configurare (token-uri); nu se urcă niciodată
+.env.blup

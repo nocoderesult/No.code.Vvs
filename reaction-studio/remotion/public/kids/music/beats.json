@@ -1,0 +1,32 @@
+{
+ "happy-bee.mp3": {
+  "bpm": 122.001,
+  "period": 0.4918,
+  "offset": 0.0368
+ },
+ "pixel-peeker-polka---faster.mp3": {
+  "bpm": 145.04,
+  "period": 0.41368,
+  "offset": 0.2437
+ },
+ "monkeys-spinning-monkeys.mp3": {
+  "bpm": 143.88,
+  "period": 0.41701,
+  "offset": 0.0153
+ },
+ "merry-go.mp3": {
+  "bpm": 131.999,
+  "period": 0.45455,
+  "offset": 0.1538
+ },
+ "fluffing-a-duck.mp3": {
+  "bpm": 121.981,
+  "period": 0.49188,
+  "offset": 0.0522
+ },
+ "carefree.mp3": {
+  "bpm": 96.0,
+  "period": 0.625,
+  "offset": 0.3464
+ }
+}

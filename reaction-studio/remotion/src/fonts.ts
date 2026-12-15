@@ -28,3 +28,27 @@ if (typeof document !== "undefined") {
       continueRender(handle);
     });
 }
+
+// Baloo 2: font rotunjit, prietenos, pentru episoadele cu Blup (are ă, ș, ț). Licență OFL, în public/fonts.
+const BALOO_FACE = "Baloo 2";
+export const BALOO = "'Baloo 2', 'Rubik', sans-serif";
+if (typeof document !== "undefined") {
+  const handle = delayRender("Încarc fontul Baloo 2");
+  const sets: [string, string, string][] = [];
+  for (const w of ["700", "800"]) {
+    sets.push([w, "latin", files[0][2]]);
+    sets.push([w, "latin-ext", files[1][2]]);
+  }
+  Promise.all(
+    sets.map(([w, subset, range]) => {
+      const f = new FontFace(BALOO_FACE, `url(${staticFile(`fonts/baloo2-${w}-${subset}.woff2`)}) format('woff2')`, { weight: w, unicodeRange: range });
+      document.fonts.add(f);
+      return f.load();
+    }),
+  )
+    .then(() => continueRender(handle))
+    .catch((e) => {
+      console.error(e);
+      continueRender(handle);
+    });
+}

@@ -1,4 +1,4 @@
-# Postează automat un episod nou „Ghicește umbra” cu Blup (EN + RO) la fiecare 4 ore, pe toate canalele configurate.
+# Postează automat un episod nou „Alege umbra” cu Blup (EN + RO) la fiecare 4 ore, pe toate canalele configurate.
 # Secretele (Settings → Secrets and variables → Actions) sunt descrise în reaction-studio/docs/AUTOPOST.md.
 # Un canal fără secrete e sărit, deci poți porni treptat (ex. întâi doar YouTube).
 name: Blup autopost
@@ -31,7 +31,7 @@ jobs:
       - name: Unelte
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q requests
+          pip install -q requests numpy pillow
       - name: Remotion
         working-directory: reaction-studio/remotion
         run: npm ci --no-audit --no-fund
