@@ -52,8 +52,8 @@ export const Blup3D: React.FC<Blup3DProps> = (p) => {
   for (const fi of p.impacts ?? []) {
     const d = frame - fi;
     if (d >= 0 && d < 26) {
-      jig = Math.max(jig, 14 * Math.exp(-d / 7));
-      squash += 0.17 * Math.exp(-d / 5) * Math.cos(d * 0.8);
+      jig = Math.max(jig, 7 * Math.exp(-d / 7));
+      squash += 0.1 * Math.exp(-d / 5) * Math.cos(d * 0.8);
     }
   }
   const breathe = 0.018 * Math.sin((frame / fps) * Math.PI * 1.2);
@@ -68,8 +68,8 @@ export const Blup3D: React.FC<Blup3DProps> = (p) => {
   });
   const d = smooth(pts);
   const ground = 178;
-  const sy = 1 - squash + breathe - pop * 0.5;
-  const sx = 1 + squash * 0.8 - breathe + pop;
+  const sy = 1 - squash + breathe - pop * 0.4;
+  const sx = 1 + squash * 0.7 - breathe + pop * 0.6;
   // vorbirea
   let amp = 0;
   if (p.talk && p.talkStart !== undefined) {
@@ -172,7 +172,7 @@ export const Blup3D: React.FC<Blup3DProps> = (p) => {
       </defs>
       {/* umbra de contact */}
       <ellipse cx={0} cy={ground + 10 + (p.hop ?? 0) / p.scale} rx={150 * (1 - Math.min(0.4, (p.hop ?? 0) / 400))} ry={26} fill="#5A0A2A" opacity={0.22} filter={`url(#${id}blur14)`} />
-      <g transform={`translate(0 ${ground}) scale(${f1(sx)} ${f1(sy)}) translate(0 ${-ground})`}>
+      <g transform={`translate(0 ${ground}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(0 ${-ground})`}>
         {/* brațele, în spatele corpului */}
         {([-1, 1] as const).map((sd) => (
           <g key={sd} transform={`translate(${sd * 158} 36) rotate(${armAng(sd)})`}>

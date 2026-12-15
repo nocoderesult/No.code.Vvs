@@ -39,3 +39,7 @@ voices/kokoro/
 
 # valorile locale ale vrăjitorului de configurare (token-uri); nu se urcă niciodată
 .env.blup
+
+# ieșirile brute OmniVoice (banca finală e în remotion/public/kids/v); referința vocii se păstrează
+voices/omni/*.wav
+voices/omni/lot_*.json

@@ -303,11 +303,21 @@ const Confetti: React.FC<{ at: number; seed: number }> = ({ at, seed }) => {
   );
 };
 
-const Word: React.FC<{ text: string; at: number; out: number; y: number; size: number; color?: string; stroke?: string }> = ({ text, at, out, y, size, color = "#FFFFFF", stroke = INK }) => {
+const Word: React.FC<{ text: string; at: number; out: number; y: number; size: number; color?: string; stroke?: string; whole?: boolean }> = ({ text, at, out, y, size, color = "#FFFFFF", stroke = INK, whole }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (f < at || f >= out) return null;
   const gone = interpolate(f, [out - 6, out], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (whole) {
+    const k = sp(f - at, fps, 8, 240, 0.5);
+    return (
+      <div style={{ position: "absolute", left: 30, right: 30, top: y - size * 0.62, display: "flex", justifyContent: "center", opacity: gone }}>
+        <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: size, lineHeight: 1.1, color, WebkitTextStroke: `${Math.round(size / 6.5)}px ${stroke}`, paintOrder: "stroke fill", display: "inline-block", whiteSpace: "pre", transform: `scale(${(0.3 + 0.7 * k) * (0.85 + 0.15 * gone)}) rotate(${-4 * (1 - k)}deg)`, textShadow: `0 ${Math.round(size / 11)}px 0 ${stroke}, 0 ${Math.round(size / 6)}px ${Math.round(size / 8)}px rgba(20,12,50,0.35)` }}>
+          {text}
+        </span>
+      </div>
+    );
+  }
   const chars = Array.from(text);
   return (
     <div style={{ position: "absolute", left: 30, right: 30, top: y - size * 0.62, display: "flex", justifyContent: "center", opacity: gone, transform: `scale(${0.8 + 0.2 * gone})` }}>
@@ -448,11 +458,11 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     let d = 99;
     for (const [s, t] of voices) {
       const e = s + t.duration * fps;
-      if (g >= s - 2 && g <= e + 2) return 0.11;
+      if (g >= s - 2 && g <= e + 2) return 0.16;
       d = Math.min(d, g < s ? s - g : g - e);
     }
     const fade = interpolate(g, [total - 24, total], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    return (0.11 + (0.3 - 0.11) * clamp01((d - 2) / 7)) * fade;
+    return (0.16 + (0.55 - 0.16) * clamp01((d - 2) / 7)) * fade;
   };
 
   // —— cartonașele ——
@@ -506,7 +516,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
         {/* titlul doar la început, apoi progresul */}
         {f < R.think1 && ri === 0 ? <Word text={p.text.title} at={-30} out={rs[0].think1} y={318} size={92} /> : pips}
         {!inOutro ? cards.map((c) => <Card key={`${ri}-${c.k}`} {...c} />) : null}
-        {!inOutro && f >= R.win + 3 ? <Word text={it.word.toUpperCase()} at={R.win + 3} out={R.end} y={786} size={it.word.length > 12 ? 84 : it.word.length > 8 ? 100 : 122} /> : null}
+        {!inOutro && f >= R.win + 3 ? <Word text={it.word.toUpperCase()} at={R.win + 3} out={R.end} y={786} size={it.word.length > 16 ? 72 : it.word.length > 12 ? 84 : it.word.length > 8 ? 100 : 122} whole /> : null}
         {/* finalul: toate obiectele găsite, în culori */}
         {inOutro ? (
           <div style={{ position: "absolute", left: 60, right: 60, top: 360, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "26px 38px" }}>
@@ -516,7 +526,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
             })}
           </div>
         ) : null}
-        {inOutro ? <Word text={p.text.outro} at={outro + 10} out={total + 10} y={1012} size={118} color="#FFD93B" /> : null}
+        {inOutro ? <Word text={p.text.outro} at={outro + 10} out={total + 10} y={1012} size={118} color="#FFD93B" whole /> : null}
         {/* obiectul în mâinile lui Blup sau în zbor */}
         {obj.show ? (
           <div style={{ position: "absolute", left: obj.x - obj.s / 2, top: obj.y - obj.s / 2, width: obj.s, height: obj.s, transform: `rotate(${obj.rot}deg) scale(${obj.sx}, ${obj.sy})` }}>

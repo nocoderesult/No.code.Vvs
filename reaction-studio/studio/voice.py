@@ -30,6 +30,17 @@ PIPER_VOICES = {"en": "en_US-joe-medium", "ro": "ro_RO-mihai-medium"}
 ELEVEN_VOICES = {"en": "Charlie", "ro": "Charlie"}
 
 _whisper = None
+# modelul care verifică ce s-a auzit; „large-v3-turbo” e mult mai sigur pe română (mai lent)
+WHISPER_MODEL = __import__("os").environ.get("WHISPER_MODEL", "small")
+
+# OmniVoice (Apache 2.0, k2-fsa): rulează în mediul lui separat (torch), în loturi, prin studio/omni_batch.py.
+# speak(engine="omni") doar citește fișierul generat dinainte și face restul (cuvinte, vizeme, volum).
+OMNI_DIR = ROOT / "voices" / "omni"
+
+
+def omni_path(text: str, lang: str, voice: str = "blup") -> Path:
+    key = hashlib.sha1(f"omni|{lang}|{voice}|{text}".encode()).hexdigest()[:12]
+    return OMNI_DIR / f"{lang}_{voice}_{key}.wav"
 
 NUMBER_WORDS = {
     "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "hundred", "thousand", "percent",
@@ -188,7 +199,7 @@ def _whisper_words(y: np.ndarray, lang: str) -> list[dict]:
     from faster_whisper import WhisperModel
 
     if _whisper is None:
-        _whisper = WhisperModel("small", device="cpu", compute_type="int8")
+        _whisper = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
     x16 = np.interp(np.linspace(0, len(y) - 1, int(len(y) * 16000 / SR)), np.arange(len(y)), y).astype(np.float32)
     segs, _ = _whisper.transcribe(x16, language=lang, word_timestamps=True, vad_filter=False)
     return [{"text": w.word.strip(), "start": float(w.start), "end": float(w.end)} for s in segs for w in s.words]
@@ -307,6 +318,12 @@ def speak(text: str, lang: str, out_dir: Path, engine: str = "auto", voice: str 
     if engine == "kokoro":
         used = "kokoro"
         y = _kokoro_synth(text, voice or "af_heart")
+    if engine == "omni":
+        used = "omni"
+        src = omni_path(text, lang, voice or "blup")
+        if not src.exists():
+            raise FileNotFoundError(f"lipsește {src.name}: rulează întâi studio/omni_batch.py pentru replica „{text}”")
+        y = _trim(_read_mono(src))
     if used in ("piper", "auto"):
         used = "piper"
         # Piper citește cuvintele scrise cu majuscule literă cu literă; accentul rămâne doar în subtitrări

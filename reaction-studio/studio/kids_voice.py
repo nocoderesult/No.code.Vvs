@@ -28,19 +28,23 @@ SFX_FILE = {"splash": "kids/m/splash.wav", "whoosh": "sfx/whoosh.wav", "helicopt
             "tada": "kids/tada.wav", "sparkle": "sfx/sparkle.wav", "boing": "sfx/boing.wav", "pop": "sfx/pop.wav", "chomp": "kids/chomp.wav",
             "ding": "sfx/ding.wav", "boom": "sfx/boom.wav", "strum": "kids/m/correct.wav", "drum": "kids/m/roll.wav", "bells": "kids/m/correct.wav",
             "snip": "sfx/pop.wav", "scribble": "sfx/scribble.wav", "click": "sfx/pop.wav", "horn": "kids/honk.wav"}
-PITCH = {"ro": 1.19, "en": 1.12}
+# EN: Kokoro (af_heart), puțin mai subțire. RO: OmniVoice, vocea lui Blup clonată din voices/omni/ref/blup_ro.wav
+# (o voce generată de model, nu a unei persoane reale), fără schimbare de ton: e deja luminoasă și naturală.
+ENGINE = {"en": ("kokoro", "af_heart"), "ro": ("omni", "blup")}
+PITCH = {"ro": 1.0, "en": 1.12}
 
 
 def line(text: str, lang: str, key: str) -> dict:
-    eng, model = ("kokoro", "af_heart") if lang == "en" else ("piper", None)
+    eng, model = ENGINE[lang]
     tr = voice.speak(text, lang, ROOT / "voices" / "cache", engine=eng, voice=model)
     src = ROOT / "voices" / "cache" / tr["audio"]
-    dst = OUT / lang / f"{key}.wav"
+    dst = OUT / lang / f"{key}.mp3"
     dst.parent.mkdir(parents=True, exist_ok=True)
     if not dst.exists():
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", f"rubberband=pitch={PITCH[lang]}:formant=preserved,volume=1.15", str(dst)], check=True)
+        af = f"rubberband=pitch={PITCH[lang]}:formant=preserved,volume=1.15" if PITCH[lang] != 1.0 else "volume=1.15"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", af, "-ac", "1", "-b:a", "96k", str(dst)], check=True)
     out = dict(tr)
-    out["audio"] = f"kids/v/{lang}/{key}.wav"
+    out["audio"] = f"kids/v/{lang}/{key}.mp3"
     return out
 
 
@@ -115,7 +119,7 @@ MATCH = {
     "en": {"hook": "Can you find the right shadow?", "last": "Last one! The trickiest!", "outro": "You found them all! Bravo!",
            "go0": "This one!", "go1": "Here!", "go2": "Hmm... this one?", "nope0": "Nope!", "nope1": "Oops!", "nope2": "Oh no!"},
     "ro": {"hook": "Găsești umbra potrivită?", "last": "Ultima! Cea mai grea!", "outro": "Le-ai găsit pe toate! Bravo!",
-           "go0": "Asta!", "go1": "Hop, aici!", "go2": "Hmm... asta?", "nope0": "Nu!", "nope1": "Ups!", "nope2": "Oh, nu!"},
+           "go0": "Asta!", "go1": "Hop, aici!", "go2": "Hmm... asta?", "nope0": "Nu!", "nope1": "Hopa!", "nope2": "Oh, nu!"},
 }
 
 
@@ -124,3 +128,38 @@ def build_match(langs=("en",)):
         out = {k: line(t, lang, f"m_{k}") for k, t in MATCH[lang].items()}
         (OUT / lang / "match.json").write_text(json.dumps(out, ensure_ascii=False))
         print(lang, "match", len(out), [(k, v["match"], v.get("heard")) for k, v in out.items()])
+
+
+def ro_lines() -> list[tuple[str, str]]:
+    """Toate replicile RO de care au nevoie episoadele: fixe (v3 + v4), numele și sunetele obiectelor."""
+    bank = json.loads((ROOT / "remotion" / "public" / "kids" / "obj" / "bank.json").read_text())
+    out = [(k, t) for k, t in LINES["ro"].items()] + [(f"m_{k}", t) for k, t in MATCH["ro"].items()]
+    for o in bank:
+        out.append((f"n_{o['slug']}", o.get("ro_say") or o["ro"][0].upper() + o["ro"][1:] + "!"))
+        snd = "rooster" if o["slug"] == "rooster" else o["sfx"]
+        if snd in SOUND["ro"]:
+            out.append((f"s_{o['slug']}", SOUND["ro"][snd]))
+    return out
+
+
+def build_ro_omni(omni_py: str = "/home/user/omni-venv/bin/python"):
+    """Banca RO cu OmniVoice: 1) generează în lot fișierele lipsă (mediul cu torch), 2) le transformă în SpeechTrack."""
+    import os
+    voice.WHISPER_MODEL = "large-v3-turbo"
+    items = ro_lines()
+    lot = [{"text": t, "lang": "ro", "voice": "blup", "out": str(voice.omni_path(t, "ro").relative_to(ROOT))} for _, t in items]
+    lot_file = ROOT / "voices" / "omni" / "lot_ro.json"
+    lot_file.parent.mkdir(parents=True, exist_ok=True)
+    lot_file.write_text(json.dumps(lot, ensure_ascii=False, indent=0))
+    py = os.environ.get("OMNI_PY", omni_py)
+    subprocess.run([py, str(ROOT / "studio" / "omni_batch.py"), str(lot_file)], check=True, cwd=ROOT)
+    tracks, match = {}, {}
+    for k, t in items:
+        tr = line(t, "ro", k)
+        (match if k.startswith("m_") else tracks)[k[2:] if k.startswith("m_") else k] = tr
+    (OUT / "ro" / "tracks.json").write_text(json.dumps(tracks, ensure_ascii=False))
+    (OUT / "ro" / "match.json").write_text(json.dumps(match, ensure_ascii=False))
+    weak = [(k, v["match"], v.get("heard")) for k, v in {**tracks, **match}.items() if v["match"] < 0.7 and not k.startswith("s_")]
+    print("ro", len(tracks) + len(match), "replici; neclare:", len(weak))
+    for w in weak:
+        print("   ", w)
