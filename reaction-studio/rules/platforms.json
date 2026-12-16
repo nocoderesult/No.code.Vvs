@@ -1,0 +1,25 @@
+{
+  "_despre": "Regulile după care posteaza automatizarea. Le actualizează strategul zilnic din sursele oficiale (rules/sources.json). Orice schimbare se notează în _istoric.",
+  "_actualizat": "2026-12-16",
+  "_istoric": [
+    "2026-12-16: prima versiune. Instagram: max 5 hashtag-uri (anunțat dec. 2025). API Instagram: 100 postări/24 h (noi facem mult mai puține). YouTube: politica de conținut „inautentic” (iulie 2026) penalizează videoclipurile generice din șabloane → variație obligatorie. TikTok: aplicația neauditată postează doar privat și doar pe conturi private."
+  ],
+  "ramp": {
+    "_despre": "Conturile noi pornesc cu puține postări pe zi și cresc treptat (conturile noi care postează mult prin API sunt marcate ca spam). [zile de la prima postare, postări pe zi]",
+    "steps": [[0, 3], [7, 4], [14, 6]]
+  },
+  "slots_utc": {
+    "_despre": "Orele (UTC) ale rulărilor, în ordinea preferinței pentru fiecare limbă. Când limita zilnică e mică, se postează doar la primele ore. RO = Europe/Bucharest (UTC+2); EN = publicul american: 00 UTC = 19:00 pe coasta de est / 16:00 pe cea de vest, 20 UTC = după-amiaza, 12 UTC = dimineața pe coasta de est.",
+    "ro": [16, 4, 8, 12, 20, 0],
+    "en": [0, 20, 12, 16, 4, 8]
+  },
+  "min_gap_h": 2.5,
+  "backoff_h": {"rate_limit": 24, "spam": 72, "policy": 168, "auth": 12, "unaudited": 168, "quota": 24, "other": 6},
+  "platforms": {
+    "youtube": {"max_hashtags": 3, "title_max": 100, "caption_max": 4900, "made_for_kids": true},
+    "instagram": {"max_hashtags": 5, "caption_max": 2200},
+    "facebook": {"max_hashtags": 5, "caption_max": 2200},
+    "tiktok": {"max_hashtags": 5, "caption_max": 2200}
+  },
+  "interzis_in_text": ["subscribe", "abonează-te", "follow for", "link in bio", "giveaway", "free", "gratis", "click"]
+}

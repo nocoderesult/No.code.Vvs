@@ -226,7 +226,7 @@ if ! gh auth status >/dev/null 2>&1; then
 fi
 command -v curl >/dev/null 2>&1 || { warn "Lipsește curl. Instalează-l și pornește din nou."; exit 1; }
 have_json || warn "N-am găsit nici jq, nici python3: unele valori le vei copia de mână (îți spun exact ce)."
-gh repo view "$GH_REPO" >/dev/null 2>&1 && say "✓ Am acces la $GH_REPO." || { warn "Nu văd repo-ul $GH_REPO cu contul logat în gh."; exit 1; }
+if gh repo view "$GH_REPO" >/dev/null 2>&1; then say "✓ Am acces la $GH_REPO."; else warn "Nu văd repo-ul $GH_REPO cu contul logat în gh."; exit 1; fi
 pause "Apasă Enter ca să începem cu Instagram și Facebook."
 
 # ── 2 ───────────────────────────────────────────────────────────────────────
@@ -248,7 +248,8 @@ pause
 stage "Meta: token-urile Paginilor EN și RO"
 open_url "https://developers.facebook.com/tools/explorer/"
 step "Sus în dreapta alegi aplicația ta (Meta App) și la User or Page: Get User Access Token."
-step "Bifezi: instagram_basic, instagram_content_publish, pages_show_list, pages_read_engagement, pages_manage_posts, business_management."
+step "Bifezi: instagram_basic, instagram_content_publish, instagram_manage_insights, pages_show_list, pages_read_engagement,"
+step "pages_manage_posts, read_insights, business_management (statisticile sunt pentru învățarea automată)."
 step "Generate Access Token → te loghezi cu contul de Facebook care administrează AMBELE Pagini → bifezi Paginile EN și RO."
 step "Copiezi token-ul din câmpul Access Token."
 ask_secret META_SHORT_TOKEN "Token-ul din Graph API Explorer:"
@@ -302,6 +303,8 @@ yt_project() { # yt_project EN|RO
   step "Creezi proiectul „blup-$(tr '[:upper:]' '[:lower:]' <<< "$L")” și îl selectezi sus în bară."
   open_url "https://console.cloud.google.com/apis/library/youtube.googleapis.com"
   step "Enable pentru YouTube Data API v3."
+  open_url "https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com"
+  step "Enable și pentru YouTube Analytics API (din el învață automatizarea ce clipuri merg)."
   open_url "https://console.cloud.google.com/auth/overview"
   step "Google Auth Platform → Get started: nume aplicație „Blup $L”, emailul tău, Audience: External."
   step "La Audience apasă Publish app (In production). În Testing, autorizarea expiră după 7 zile."
@@ -320,7 +323,7 @@ yt_auth() { # yt_auth EN|RO
   stage "YouTube $L: autorizarea canalului"
   say "Se deschide pagina Google de autorizare. Alege contul și CANALUL $L (dacă ai mai multe canale, Google te întreabă)."
   say "Dacă apare „Google hasn't verified this app”: Advanced → Go to Blup $L (unsafe). E aplicația ta."
-  open_url "https://accounts.google.com/o/oauth2/v2/auth?client_id=${!id}&redirect_uri=${LOOPBACK}&response_type=code&scope=https://www.googleapis.com/auth/youtube.upload&access_type=offline&prompt=consent"
+  open_url "https://accounts.google.com/o/oauth2/v2/auth?client_id=${!id}&redirect_uri=${LOOPBACK}&response_type=code&scope=https://www.googleapis.com/auth/youtube.upload%20https://www.googleapis.com/auth/youtube.readonly%20https://www.googleapis.com/auth/yt-analytics.readonly&access_type=offline&prompt=consent"
   step "După Allow, browserul ajunge la o pagină care „nu se poate încărca” (127.0.0.1). E normal."
   step "Copiezi TOT linkul din bara de adrese (conține code=...)."
   local back code resp rt
@@ -345,7 +348,8 @@ yt_auth RO
 stage "TikTok: aplicația de dezvoltator"
 open_url "https://developers.tiktok.com/apps/"
 step "Connect an app / Create app (te loghezi cu contul tău de dezvoltator TikTok)."
-step "Adaugi produsele Login Kit și Content Posting API (activezi Direct Post). Scope: video.publish."
+step "Adaugi produsele Login Kit, Content Posting API (activezi Direct Post) și Display API."
+step "Scope-uri: user.info.basic, video.publish, video.list (ultimul citește statisticile clipurilor)."
 step "La Login Kit → Redirect URI pui o adresă HTTPS a ta, de ex. https://example.com/blup (doar trebuie să fie aceeași)."
 step "Până la aprobarea aplicației lucrezi în Sandbox: în pagina aplicației → Sandbox → Create sandbox,"
 step "apoi la Target users adaugi conturile TikTok EN și RO (altfel autorizarea e refuzată)."
@@ -356,7 +360,8 @@ ask_secret TT_CLIENT_SECRET "Client secret:"
 ask TT_REDIRECT "Redirect URI (exact cum l-ai scris):"
 write_env TT_CLIENT_KEY "$TT_CLIENT_KEY"; write_env TT_CLIENT_SECRET "$TT_CLIENT_SECRET"; write_env TT_REDIRECT "$TT_REDIRECT"
 set_secret TT_CLIENT_KEY "$TT_CLIENT_KEY"; set_secret TT_CLIENT_SECRET "$TT_CLIENT_SECRET"
-note "Până la auditul aplicației (cerut din portal), TikTok publică doar privat (SELF_ONLY)."
+note "Până la auditul aplicației (cerut din portal: App review, apoi Content Posting API audit), TikTok publică doar"
+note "privat (SELF_ONLY) și doar pe conturi setate ca private. Automatizarea pune TikTok pe pauză până treci auditul."
 pause
 
 tt_auth() { # tt_auth EN|RO
@@ -366,7 +371,7 @@ tt_auth() { # tt_auth EN|RO
   open_url "https://www.tiktok.com/login"
   pause "Ești logat cu contul $L? Enter"
   enc=$(printf '%s' "$TT_REDIRECT" | sed 's/:/%3A/g; s#/#%2F#g')
-  open_url "https://www.tiktok.com/v2/auth/authorize/?client_key=${TT_CLIENT_KEY}&scope=video.publish&response_type=code&redirect_uri=${enc}&state=blup${L}"
+  open_url "https://www.tiktok.com/v2/auth/authorize/?client_key=${TT_CLIENT_KEY}&scope=user.info.basic,video.publish,video.list&response_type=code&redirect_uri=${enc}&state=blup${L}"
   step "Apeși Authorize/Continue. Browserul te duce la $TT_REDIRECT?code=... (pagina poate să nu existe; e normal)."
   step "Copiezi TOT linkul din bara de adrese."
   ask_secret "_TT_BACK" "Linkul din bara de adrese:"

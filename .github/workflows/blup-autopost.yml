@@ -1,6 +1,7 @@
-# Postează automat un episod nou „Alege umbra” cu Blup (EN + RO) la fiecare 4 ore, pe toate canalele configurate.
-# Secretele (Settings → Secrets and variables → Actions) sunt descrise în reaction-studio/docs/AUTOPOST.md.
-# Un canal fără secrete e sărit, deci poți porni treptat (ex. întâi doar YouTube).
+# Blup, la fiecare 4 ore: măsoară postările de până acum, învață din ele, verifică regulile platformelor
+# (reaction-studio/rules/platforms.json) și postează un episod nou „Alege umbra” pe canalele care au voie acum.
+# Secretele (Settings → Secrets and variables → Actions) le pune asistentul reaction-studio/scripts/blup-setup.sh.
+# Un canal fără secrete e sărit. Pornirea manuală (Run workflow) postează imediat, fără să aștepte ora bună.
 name: Blup autopost
 on:
   schedule:
@@ -14,7 +15,7 @@ permissions:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     defaults:
       run:
         working-directory: reaction-studio
@@ -59,12 +60,14 @@ jobs:
           TT_RO_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
           TT_RO_REFRESH_TOKEN: ${{ secrets.TT_RO_REFRESH_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
+          JITTER_MAX_MIN: "20"
+          FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python -m studio.kids_autopost
       - name: Salvează istoricul
         if: always()
         run: |
           git config user.name "blup-bot"
           git config user.email "blup-bot@users.noreply.github.com"
-          git add state/kids_history.json state/kids_posts.json || true
-          git commit -m "Blup: istoric postări $(date -u +%Y-%m-%dT%H:%M)" || exit 0
-          git push
+          git add state/ || true
+          git commit -m "Blup: istoric postări și rezultate $(date -u +%Y-%m-%dT%H:%M)" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && break; sleep $((i * 5)); done

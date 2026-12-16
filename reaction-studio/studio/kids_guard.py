@@ -1,0 +1,148 @@
+"""Paza conturilor: postăm doar cum permit regulile platformelor, ca să nu luăm flag sau ban.
+
+- regulile vin din rules/platforms.json (le actualizează strategul din sursele oficiale);
+- conturile noi pornesc cu puține postări pe zi și cresc treptat (ramp), cu o pauză minimă între postări;
+- când limita zilnică e mică, se postează la orele cele mai bune pentru publicul fiecărei limbi (slots_utc);
+- textul e potrivit pe fiecare platformă (câte hashtag-uri, ce lungime);
+- o eroare de la platformă (limită, spam, politică, token) oprește doar acel canal, pentru un timp care crește dacă
+  eroarea se repetă; restul canalelor merg mai departe. Starea: state/kids_guard.json.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import random
+import re
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RULES = ROOT / "rules" / "platforms.json"
+GUARD = ROOT / "state" / "kids_guard.json"
+
+
+def rules() -> dict:
+    return json.loads(RULES.read_text())
+
+
+def _now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def _t(s: str) -> dt.datetime:
+    return dt.datetime.fromisoformat(s)
+
+
+def _state() -> dict:
+    try:
+        return json.loads(GUARD.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def _save(st: dict):
+    GUARD.parent.mkdir(parents=True, exist_ok=True)
+    GUARD.write_text(json.dumps(st, ensure_ascii=False, indent=1))
+
+
+def daily_cap(platform: str, lang: str, posts: list[dict], now: dt.datetime | None = None) -> int:
+    """Câte postări pe zi are voie canalul acum, după vârsta lui (zile de la prima postare reușită)."""
+    now = now or _now()
+    mine = [p for p in posts if p.get("ok") and p.get("platform") == platform and p.get("lang") == lang and p.get("id") != "dry-run"]
+    age_d = (now - min(_t(p["time"]) for p in mine)).days if mine else 0
+    cap = 1
+    for days, n in rules()["ramp"]["steps"]:
+        if age_d >= days:
+            cap = n
+    return cap
+
+
+def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, now: dt.datetime | None = None) -> tuple[bool, str]:
+    """Are voie canalul (platformă + limbă) să posteze în rularea asta? Întoarce (da/nu, motivul)."""
+    now = now or _now()
+    R = rules()
+    st = _state().get(f"{platform}:{lang}", {})
+    if st.get("paused_until") and _t(st["paused_until"]) > now and not (forced and st.get("reason") == "unaudited"):
+        # pornirea manuală (Run workflow) reîncearcă doar canalele oprite pentru lipsa auditului, nu pe cele cu probleme reale
+        return False, f"în pauză până la {st['paused_until']} ({st.get('reason', '')})"
+    mine = [p for p in posts if p.get("ok") and p.get("platform") == platform and p.get("lang") == lang and p.get("id") != "dry-run"]
+    last24 = [p for p in mine if now - _t(p["time"]) < dt.timedelta(hours=24)]
+    cap = daily_cap(platform, lang, posts, now)
+    if len(last24) >= cap:
+        return False, f"limita zilnică atinsă ({len(last24)}/{cap} în 24 h)"
+    if mine:
+        gap = (now - max(_t(p["time"]) for p in mine)).total_seconds() / 3600
+        if gap < R["min_gap_h"]:
+            return False, f"ultima postare acum {gap:.1f} h (minim {R['min_gap_h']} h)"
+    if not forced:
+        slot = (now.hour // 4) * 4
+        prefer = R["slots_utc"].get(lang, [0, 4, 8, 12, 16, 20])[:cap]
+        if slot not in prefer:
+            return False, f"ora {slot:02d} UTC nu e printre cele mai bune {cap} ore pentru {lang.upper()} ({prefer})"
+    return True, "ok"
+
+
+def caption_for(platform: str, meta: dict) -> str:
+    """Descrierea potrivită pentru platformă: hashtag-uri câte permite, lungimea maximă."""
+    P = rules()["platforms"][platform]
+    tags = meta.get("hashtags", [])[: P["max_hashtags"]]
+    body = meta.get("body") or meta.get("caption", "")
+    text = f"{body}\n\n{' '.join(tags)}\n\n{meta.get('credit', '')}".strip()
+    if len(text) > P["caption_max"]:
+        text = text[: P["caption_max"] - 1].rstrip() + "…"
+    return text
+
+
+def title_for(meta: dict) -> str:
+    return meta["title"][: rules()["platforms"]["youtube"]["title_max"]]
+
+
+def classify(err: str) -> str:
+    e = err.lower()
+    if "unaudited" in e:
+        return "unaudited"
+    if any(k in e for k in ("spam", "blocked", "suspicious", "temporarily restricted")):
+        return "spam"
+    if any(k in e for k in ("policy", "violat", "community", "restricted", "not allowed")):
+        return "policy"
+    if any(k in e for k in ("quotaexceeded", "quota", "uploadlimitexceeded")):
+        return "quota"
+    if any(k in e for k in ("429", "rate limit", "rate_limit", "too many", "limit reached", "spam_risk")):
+        return "rate_limit"
+    if any(k in e for k in ("401", "invalid_grant", "oauth", "token", "permission", "scope", "403")):
+        return "auth"
+    return "other"
+
+
+def record_error(platform: str, lang: str, err: str) -> str:
+    """Pune canalul pe pauză; dacă aceeași problemă se repetă, pauza se dublează (până la 30 de zile)."""
+    kind = classify(err)
+    st = _state()
+    key = f"{platform}:{lang}"
+    cur = st.get(key, {})
+    streak = cur.get("streak", 0) + 1 if cur.get("reason") == kind else 1
+    hours = min(rules()["backoff_h"].get(kind, 6) * 2 ** (streak - 1), 720)
+    st[key] = {"paused_until": (_now() + dt.timedelta(hours=hours)).isoformat(timespec="seconds"), "reason": kind,
+               "streak": streak, "last_error": err[:300]}
+    _save(st)
+    return f"{kind}: pauză {hours} h"
+
+
+def record_ok(platform: str, lang: str):
+    st = _state()
+    key = f"{platform}:{lang}"
+    if key in st:
+        st[key] = {"streak": 0, "reason": "", "last_ok": _now().isoformat(timespec="seconds")}
+        _save(st)
+
+
+def jitter(max_min: float):
+    """Ora exactă variază puțin de la o zi la alta (nu postăm ca un ceas)."""
+    if max_min > 0:
+        time.sleep(random.uniform(0, max_min * 60))
+
+
+def lint(text: str) -> list[str]:
+    """Cuvinte de evitat în textele pentru copii (îndemnuri comerciale, momeală de click)."""
+    low = text.lower()
+    return [w for w in rules().get("interzis_in_text", []) if re.search(rf"(?<!\w){re.escape(w)}(?!\w)", low)]

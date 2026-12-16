@@ -20,7 +20,8 @@ def configured(prefix: str) -> bool:
     return all(os.environ.get(f"{prefix}_{k}") for k in ("CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN"))
 
 
-def upload(prefix: str, video: Path, title: str, description: str, lang: str, tags: list[str]) -> str:
+def upload(prefix: str, video: Path, title: str, description: str, lang: str, tags: list[str]) -> dict:
+    """Întoarce {"id", "privacy"}: proiectele neauditate primesc „private” chiar dacă cerem „public”."""
     tok = _token(prefix)
     meta = {
         "snippet": {"title": title[:100], "description": description[:4900], "tags": tags[:30], "categoryId": "27",
@@ -36,4 +37,5 @@ def upload(prefix: str, video: Path, title: str, description: str, lang: str, ta
     with open(video, "rb") as f:
         up = requests.put(r.headers["Location"], headers={"Authorization": f"Bearer {tok}", "Content-Type": "video/mp4"}, data=f, timeout=1800)
     up.raise_for_status()
-    return up.json()["id"]
+    j = up.json()
+    return {"id": j["id"], "privacy": j.get("status", {}).get("privacyStatus", "")}

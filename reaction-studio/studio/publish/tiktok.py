@@ -48,12 +48,24 @@ def upload(prefix: str, video: Path, caption: str) -> tuple[str, str]:
             up = requests.put(d["upload_url"], headers={"Content-Type": "video/mp4", "Content-Range": f"bytes {a}-{a + len(part) - 1}/{size}"},
                               data=part, timeout=1800)
             up.raise_for_status()
+    post_id = None
     for _ in range(60):
         st = requests.post(f"{API}/post/publish/status/fetch/", headers=h, json={"publish_id": d["publish_id"]}, timeout=60).json()
         s = st.get("data", {}).get("status")
         if s in ("PUBLISH_COMPLETE", "SEND_TO_USER_INBOX"):
+            ids = st.get("data", {}).get("publicaly_available_post_id") or []  # (sic) așa se numește câmpul în API
+            post_id = str(ids[0]) if ids else None
             break
         if s == "FAILED":
             raise RuntimeError(f"TikTok: {st}")
         time.sleep(10)
-    return f"{d['publish_id']} ({privacy})", new_refresh
+    return {"id": d["publish_id"], "privacy": privacy, "video_id": post_id}, new_refresh
+
+
+def post_id(prefix: str, publish_id: str) -> tuple[str | None, str]:
+    """Id-ul public al unei postări (apare după moderare; postările private nu au)."""
+    tok, new_refresh = _token(prefix)
+    h = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"}
+    st = requests.post(f"{API}/post/publish/status/fetch/", headers=h, json={"publish_id": publish_id}, timeout=60).json()
+    ids = st.get("data", {}).get("publicaly_available_post_id") or []
+    return (str(ids[0]) if ids else None), new_refresh
