@@ -159,6 +159,46 @@ def render(p: dict, out: Path, job: Path, comp: str = "MatchShow"):
     raw.unlink(missing_ok=True)
 
 
+EMOJI_NAME = {"motorcycle": "RACING MOTORCYCLE", "kick-scooter": "SCOOTER", "locomotive": "STEAM LOCOMOTIVE", "lion": "LION FACE",
+              "unicorn": "UNICORN FACE", "bear": "BEAR FACE", "panda": "PANDA FACE", "giraffe": "GIRAFFE FACE", "zebra": "ZEBRA FACE",
+              "camel": "DROMEDARY CAMEL", "frog": "FROG FACE", "fox": "FOX FACE", "ear-of-corn": "EAR OF MAIZE", "pizza": "SLICE OF PIZZA",
+              "basketball": "BASKETBALL AND HOOP", "drum": "DRUM WITH DRUMSTICKS", "wrapped-gift": "WRAPPED PRESENT", "robot": "ROBOT FACE",
+              "alien": "EXTRATERRESTRIAL ALIEN", "light-bulb": "ELECTRIC LIGHT BULB", "scissors": "BLACK SCISSORS", "house": "HOUSE BUILDING",
+              "castle": "EUROPEAN CASTLE", "sun": "BLACK SUN WITH RAYS", "umbrella": "UMBRELLA WITH RAIN DROPS"}
+
+
+def emoji(o: dict) -> str:
+    """Emoji-ul Unicode al obiectului (ilustrațiile sunt Fluent Emoji, deci numele lor sunt numele Unicode)."""
+    import unicodedata
+    try:
+        c = unicodedata.lookup(EMOJI_NAME.get(o["slug"], o["slug"].replace("-", " ").upper()))
+    except KeyError:
+        return EMOJI.get(o["cat"], "⭐")
+    return c + "\ufe0f" if ord(c) < 0x1F000 or c in "🏎🏍" else c
+
+
+def texts(objs: list[dict], lang: str, music: str) -> dict:
+    """Titlu YouTube cu obiectele episodului (căutări ca „taxi pentru copii”) + descriere cu lista lor și creditele."""
+    names = [o["en"] if lang == "en" else o.get("ro_show", o["ro"]) for o in objs]
+    emo = "".join(emoji(o) for o in objs[:3])
+    head = {"en": "Find the Right Shadow!", "ro": "Alege umbra potrivită!"}[lang]
+    tail = {"en": "| Kids Game #shorts", "ro": "| Joc pentru copii #shorts"}[lang]
+    more = {"en": "& more", "ro": "și altele"}[lang]
+    title = f"{head} {emo} {tail}"
+    for k in (3, 2, 1):
+        ns = [n.title() if lang == "en" else n for n in names[:k]]
+        if lang == "ro":
+            ns[0] = ns[0][0].upper() + ns[0][1:]
+        t = f"{head} {emo} {', '.join(ns)} {more} {tail}"
+        if len(t) <= 95:
+            title = t
+            break
+    cap, tags = CAPTION[lang]
+    inside = {"en": "In this episode: ", "ro": "În episod: "}[lang] + " · ".join(f"{n} {emoji(o)}" for n, o in zip(names, objs))
+    credit = CREDITS[lang].replace("Kevin MacLeod", f"„{TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{TRACK_TITLE[music]}\" Kevin MacLeod")
+    return {"title": title, "caption": f"{cap}\n{inside}\n\n{tags}\n\n{credit}"}
+
+
 def make(langs=("en", "ro"), seed: int | None = None) -> list[dict]:
     bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}
@@ -172,12 +212,8 @@ def make(langs=("en", "ro"), seed: int | None = None) -> list[dict]:
         p = props(objs, bank, lang, seed)
         out = OUT / f"{ep}-{lang}.mp4"
         render(p, out, job)
-        emoji = "".join(dict.fromkeys(EMOJI.get(o["cat"], "⭐") for o in objs))
-        cap, tags = CAPTION[lang]
         music = Path(p["music"]["src"]).name
-        credit = CREDITS[lang].replace("Kevin MacLeod", f"„{TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{TRACK_TITLE[music]}\" Kevin MacLeod")
-        meta = {"file": str(out), "lang": lang, "title": YT_TITLE[lang].format(emoji=emoji),
-                "caption": f"{cap}\n\n{tags}\n\n{credit}", "objects": [o["slug"] for o in objs], "music": music}
+        meta = {"file": str(out), "lang": lang, **texts(objs, lang, music), "objects": [o["slug"] for o in objs], "music": music}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         res.append(meta)
     hist["used"] += [o["slug"] for o in objs]

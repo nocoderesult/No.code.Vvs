@@ -23,7 +23,8 @@ def configured_fb(prefix: str) -> bool:
 def instagram_reel(prefix: str, video: Path, caption: str) -> str:
     uid, tok = os.environ[f"{prefix}_USER_ID"], os.environ[f"{prefix}_TOKEN"]
     r = requests.post(f"{G}/{uid}/media", data={"media_type": "REELS", "upload_type": "resumable", "caption": caption[:2200],
-                                                "share_to_feed": "true", "access_token": tok}, timeout=60)
+                                                "share_to_feed": "true", "thumb_offset": os.environ.get("COVER_MS", "1000"),
+                                                "access_token": tok}, timeout=60)
     r.raise_for_status()
     cid = r.json()["id"]
     size = video.stat().st_size

@@ -44,6 +44,12 @@ const BY = 1302;
 const BS = 1.05;
 const FL = 10; // zborul spre cartonaș
 const BACK = 9; // întoarcerea la Blup
+// muzica (normalizată la -20 LUFS): între replici ~8 dB sub voce, sub voce ~18 dB sub ea (voce clară, ritm viu)
+const MUSIC_BED = 0.85;
+const MUSIC_UNDER = 0.26;
+const OUTRO_BG = "#B9A4F0";
+const WIPE = 10; // cadre pentru tranziția-cerc dintre runde
+const WIPE_C = [540, 760]; // centrul cercului: între cartonașe și Blup
 const INK = "#241A4E";
 
 type Try = { slot: number; ok: boolean; t0: number; hit: number; back: number; catchF: number };
@@ -157,7 +163,7 @@ const rnd = (seed: number) => {
 const sp = (f: number, fps: number, damping = 11, stiffness = 190, mass = 0.6) => (f < 0 ? 0 : spring({ frame: f, fps, config: { damping, stiffness, mass } }));
 
 // —— fundalul de studio ——
-const Stage: React.FC<{ color: string; f: number }> = ({ color: base, f }) => {
+const Stage: React.FC<{ color: string; f: number; uid?: string }> = ({ color: base, f, uid = "s" }) => {
   const color = vivid(base, 0.28);
   const light = mix(color, "#FFFFFF", 0.58);
   const deep = mix(color, "#2A1F5C", 0.34);
@@ -168,27 +174,27 @@ const Stage: React.FC<{ color: string; f: number }> = ({ color: base, f }) => {
       <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 44%, ${light} 0%, ${color} 46%, ${deep} 100%)` }} />
       <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
         <defs>
-          <radialGradient id="stg-ray" cx="0.5" cy="0.5" r="0.5">
+          <radialGradient id={`stg-ray-${uid}`} cx="0.5" cy="0.5" r="0.5">
             <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
-          <mask id="stg-mask">
-            <circle cx={540} cy={800} r={900} fill="url(#stg-ray)" />
+          <mask id={`stg-mask-${uid}`}>
+            <circle cx={540} cy={800} r={900} fill={`url(#stg-ray-${uid})`} />
           </mask>
-          <linearGradient id="stg-floor" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`stg-floor-${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#fff" stopOpacity="0" />
             <stop offset="1" stopColor={deep} stopOpacity="0.55" />
           </linearGradient>
-          <linearGradient id="stg-pod" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`stg-pod-${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#FFFFFF" />
             <stop offset="1" stopColor={mix(color, "#FFFFFF", 0.55)} />
           </linearGradient>
-          <linearGradient id="stg-podside" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`stg-podside-${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={mix(color, "#2A1F5C", 0.15)} />
             <stop offset="1" stopColor={mix(color, "#2A1F5C", 0.45)} />
           </linearGradient>
         </defs>
-        <g mask="url(#stg-mask)" opacity={0.16}>
+        <g mask={`url(#stg-mask-${uid})`} opacity={0.16}>
           <g transform={`translate(540 800) rotate(${f * 0.22})`}>
             {Array.from({ length: 20 }).map((_, i) => {
               const a0 = (i / 20) * Math.PI * 2;
@@ -201,10 +207,10 @@ const Stage: React.FC<{ color: string; f: number }> = ({ color: base, f }) => {
           const y = ((b.y - f * b.v) % 2000 + 2000) % 2000 - 40;
           return <circle key={i} cx={b.x + 18 * Math.sin(f * 0.02 + i)} cy={y} r={b.r} fill="#fff" opacity={b.o} />;
         })}
-        <rect x={0} y={1380} width={1080} height={540} fill="url(#stg-floor)" />
+        <rect x={0} y={1380} width={1080} height={540} fill={`url(#stg-floor-${uid})`} />
         {/* podiumul lui Blup */}
-        <path d="M 250 1488 L 250 1548 Q 540 1622 830 1548 L 830 1488 Z" fill="url(#stg-podside)" />
-        <ellipse cx={540} cy={1488} rx={290} ry={56} fill="url(#stg-pod)" />
+        <path d="M 250 1488 L 250 1548 Q 540 1622 830 1548 L 830 1488 Z" fill={`url(#stg-podside-${uid})`} />
+        <ellipse cx={540} cy={1488} rx={290} ry={56} fill={`url(#stg-pod-${uid})`} />
         <ellipse cx={540} cy={1488} rx={290} ry={56} fill="none" stroke="#fff" strokeWidth={5} opacity={0.9} />
         <ellipse cx={540} cy={1486} rx={238} ry={40} fill="none" stroke={mix(color, "#FFFFFF", 0.3)} strokeWidth={4} opacity={0.7} />
       </svg>
@@ -344,10 +350,11 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
   const it = p.items[ri];
   const beatPhase = (((f - off) / beat) % 1 + 1) % 1;
 
-  // fundalul trece lin de la culoarea rundei trecute la cea nouă
-  const prevBg = ri > 0 ? p.items[ri - 1].bg : it.bg;
-  const bgK = clamp01((f - (R.r0 - 8)) / 16);
-  const bg = inOutro ? mix(it.bg, "#B9A4F0", clamp01((f - outro) / 14)) : mix(prevBg, it.bg, bgK);
+  // fundalul: fiecare rundă are culoarea ei; la schimbare, noua scenă se deschide ca un cerc (iris) pe „whoosh”
+  const segBg = (i: number) => (i < n ? p.items[i].bg : OUTRO_BG);
+  const seg = inOutro ? n : ri;
+  const wipeT = seg === 0 ? 1 : clamp01((f - (seg < n ? rs[seg].r0 : outro)) / WIPE);
+  const wipeR = 1340 * (1 - Math.pow(1 - wipeT, 3));
 
   // —— obiectul colorat: în mâinile lui Blup, în zbor, încercând o umbră sau în umbra lui ——
   const held = (): { x: number; y: number; s: number; rot: number; sx: number; sy: number } => ({ x: HOLD[0], y: HOLD[1] + 9 * Math.sin(f * 0.13), s: HOLD_S, rot: 4 * Math.sin(f * 0.07), sx: 1, sy: 1 });
@@ -458,11 +465,11 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     let d = 99;
     for (const [s, t] of voices) {
       const e = s + t.duration * fps;
-      if (g >= s - 2 && g <= e + 2) return 0.16;
+      if (g >= s - 2 && g <= e + 2) return MUSIC_UNDER;
       d = Math.min(d, g < s ? s - g : g - e);
     }
     const fade = interpolate(g, [total - 24, total], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    return (0.16 + (0.55 - 0.16) * clamp01((d - 2) / 7)) * fade;
+    return (MUSIC_UNDER + (MUSIC_BED - MUSIC_UNDER) * clamp01((d - 2) / 7)) * fade;
   };
 
   // —— cartonașele ——
@@ -512,7 +519,17 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `translateY(${camY}px) scale(${camS})` }}>
-        <Stage color={bg} f={f} />
+        {wipeT < 1 ? (
+          <>
+            <Stage color={segBg(seg - 1)} f={f} uid="a" />
+            <AbsoluteFill style={{ clipPath: `circle(${wipeR.toFixed(1)}px at ${WIPE_C[0]}px ${WIPE_C[1]}px)` }}>
+              <Stage color={segBg(seg)} f={f} uid="b" />
+            </AbsoluteFill>
+            <div style={{ position: "absolute", left: WIPE_C[0] - wipeR, top: WIPE_C[1] - wipeR, width: wipeR * 2, height: wipeR * 2, borderRadius: "50%", border: `${(16 * (1 - wipeT)).toFixed(1)}px solid rgba(255,255,255,${(0.9 * (1 - wipeT)).toFixed(3)})`, boxShadow: `0 0 ${(40 * (1 - wipeT)).toFixed(1)}px rgba(255,255,255,${(0.6 * (1 - wipeT)).toFixed(3)})` }} />
+          </>
+        ) : (
+          <Stage color={segBg(seg)} f={f} uid="b" />
+        )}
         {/* titlul doar la început, apoi progresul */}
         {f < R.think1 && ri === 0 ? <Word text={p.text.title} at={-30} out={rs[0].think1} y={318} size={92} /> : pips}
         {!inOutro ? cards.map((c) => <Card key={`${ri}-${c.k}`} {...c} />) : null}
@@ -593,6 +610,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
           </React.Fragment>
         );
       })}
+      <Sequence from={outro} layout="none"><Audio src={staticFile("sfx/whoosh.wav")} volume={0.3} /></Sequence>
       <Sequence from={outro} layout="none"><Audio src={staticFile("kids/sfx2/confirmation_002.wav")} volume={0.55} /></Sequence>
       <Sequence from={outro + 4} layout="none"><Audio src={staticFile("kids/confetti.wav")} volume={0.4} /></Sequence>
       <Sequence from={outro + 8} layout="none"><Audio src={staticFile("kids/sfx2/bell_02.wav")} volume={0.35} /></Sequence>

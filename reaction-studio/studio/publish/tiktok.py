@@ -36,7 +36,8 @@ def upload(prefix: str, video: Path, caption: str) -> tuple[str, str]:
     chunk = size if size <= 64 * 1024 * 1024 else 10 * 1024 * 1024
     total = math.ceil(size / chunk)
     init = requests.post(f"{API}/post/publish/video/init/", headers=h, json={
-        "post_info": {"title": caption[:2200], "privacy_level": privacy, "disable_comment": False, "disable_duet": False, "disable_stitch": False},
+        "post_info": {"title": caption[:2200], "privacy_level": privacy, "disable_comment": False, "disable_duet": False, "disable_stitch": False,
+                      "video_cover_timestamp_ms": int(os.environ.get("COVER_MS", "1000"))},
         "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": chunk, "total_chunk_count": total}}, timeout=60)
     init.raise_for_status()
     d = init.json()["data"]

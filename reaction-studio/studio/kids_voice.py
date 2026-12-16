@@ -1,5 +1,5 @@
-"""Vocile seriei „Ghicește umbra”: replicile fixe, numele fiecărui obiect și sunetul lui („Ham, ham!”), în RO și EN.
-EN: Kokoro (Apache 2.0). RO: Piper. Vocea lui Blup e puțin mai subțire (pitch în sus, cu formanții păstrați)."""
+"""Vocile seriilor cu Blup: replicile fixe, numele fiecărui obiect și sunetul lui („Ham, ham!”), în RO și EN.
+EN: Kokoro (Apache 2.0), puțin mai subțire (pitch în sus, cu formanții păstrați). RO: OmniVoice (Apache 2.0), vocea fixă a lui Blup."""
 from __future__ import annotations
 
 import json
@@ -16,7 +16,7 @@ LINES = {
 }
 SOUND = {
     "ro": {"woof": "Ham, ham!", "meow": "Miau!", "moo": "Muuu!", "oink": "Oinc, oinc!", "quack": "Mac, mac!", "cluck": "Cot, cot, cotcodac!",
-           "neigh": "Ihahaha!", "roar": "Raaar!", "ribbit": "Oac, oac!", "hoot": "Hu, hu!", "hiss": "Sssss!", "buzz": "Bzzzz!", "tweet": "Cip, cip!",
+           "neigh": "Ihahaha!", "roar": "Raaar!", "ribbit": "Oac, oac!", "hoot": "Hu, hu!", "hiss": "Sssss... sss!", "buzz": "Bzzzz!", "tweet": "Cip, cip!",
            "siren": "Nino, nino!", "honk": "Bip, bip!", "choo": "Ciu, ciu!", "vroom": "Vrum, vrum!", "bell": "Cling, cling!", "trumpet": "Tu, tuuu!",
            "boo": "Buuu!", "beep": "Bip, bop!", "ufo": "Uiii, uiii!", "rooster": "Cucurigu!"},
     "en": {"woof": "Woof, woof!", "meow": "Meow!", "moo": "Moo!", "oink": "Oink, oink!", "quack": "Quack, quack!", "cluck": "Cluck, cluck!",
@@ -163,3 +163,19 @@ def build_ro_omni(omni_py: str = "/home/user/omni-venv/bin/python"):
     print("ro", len(tracks) + len(match), "replici; neclare:", len(weak))
     for w in weak:
         print("   ", w)
+    # Whisper nu poate judeca un sâsâit sau un bâzâit; la sunete verificăm doar că se aude ceva destul de lung
+    short = [(k, round(active_sec(OUT / "ro" / f"{k}.mp3"), 2)) for k in tracks if k.startswith("s_")]
+    short = [x for x in short if x[1] < 0.3]
+    print("sunete prea scurte sau tăcute:", short or "niciunul")
+
+
+def active_sec(mp3: Path) -> float:
+    """Cât timp din fișier chiar se aude (RMS peste prag), în secunde."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
+    y = np.frombuffer(raw, np.float32)
+    n = len(y) // 256
+    if n == 0:
+        return 0.0
+    rms = np.sqrt((y[: n * 256].reshape(n, 256) ** 2).mean(1))
+    return float((rms > 0.02).sum() * 256 / 16000)
