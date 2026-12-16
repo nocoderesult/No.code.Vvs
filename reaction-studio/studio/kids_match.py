@@ -104,7 +104,9 @@ def pick(bank: list[dict], used: list[str], rng: random.Random, n: int = 5, wild
     out: list[dict] = []
     for c in plan:
         pool = [o for o in by.get(c, []) if o not in out] or [o for o in fresh if o not in out]
-        out.append(rng.choice(pool))
+        # două obiecte din aceeași categorie trebuie să arate clar diferit (nu „mașină de poliție” + „mașină”)
+        varied = [o for o in pool if all(iou(o["slug"], x["slug"]) < 0.55 for x in out)]
+        out.append(rng.choice(varied or pool))
     return out
 
 
