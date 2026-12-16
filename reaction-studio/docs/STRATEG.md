@@ -12,7 +12,7 @@ Toate căile de mai jos sunt relative la `reaction-studio/`. Cum merge postarea,
 
 - **Secretele** stau doar în GitHub Secrets. În cod, jurnale și rapoarte scrii doar numele lor (ex. `META_EN_PAGE_TOKEN`).
   Un token expirat sau o permisiune lipsă intră la „Ce trebuie să faci tu” în raport, cu pasul din asistent
-  (`bash reaction-studio/scripts/blup-setup.sh`).
+  (`scripts/blup-setup.sh`, cum se pornește: `docs/AUTOPOST.md`).
 - **Anti-ban.** Limitele din `rules/platforms.json` se strâng ori de câte ori o sursă arată un risc: creșterea treptată
   (`ramp`), pauza minimă, hashtag-urile, pauzele după erori. Le relaxezi doar când o sursă oficială o permite, cu linkul
   în `_istoric`. Sistemul doar postează, prin API-urile oficiale. Publicul vine organic: aprecierile, urmăririle,

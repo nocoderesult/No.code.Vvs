@@ -27,17 +27,25 @@ Un canal fără token e sărit, deci poți porni treptat. Ca să învețe, siste
 
 ## Cel mai simplu: asistentul de configurare (toate platformele, o singură trecere)
 
-Pe calculatorul tău, din folderul repo-ului:
+Pe calculatorul tău (Mac, Linux sau Windows cu WSL), în Terminal, din orice folder:
 
 ```bash
-bash reaction-studio/scripts/blup-setup.sh
+curl -fsSL https://raw.githubusercontent.com/nocoderesult/No.code.Vvs/main/reaction-studio/scripts/blup-setup.sh -o ~/blup-setup.sh
+bash ~/blup-setup.sh
 ```
 
-Are 12 pași: GitHub → Meta (Instagram + Facebook, EN și RO) → YouTube EN → YouTube RO → TikTok EN → TikTok RO →
-GH_PAT → primul test. La fiecare pas îți deschide pagina potrivită, îți spune exact ce să apeși și ce să copiezi,
-apoi pune singur valorile în GitHub Secrets (cu `gh`). Token-urile Paginilor și ID-urile Instagram le află singur.
-Te loghezi doar tu, în browser. Dacă te oprești (Ctrl-C), îl pornești din nou și ține minte ce ai completat.
-Ai nevoie de GitHub CLI (`gh`) și `curl`; `jq` sau `python3` ajută, dar nu sunt obligatorii.
+Nu ai nevoie de proiect pe calculator. Ai nevoie de GitHub CLI (`gh`):
+- pe Mac cu Homebrew: `brew install gh`;
+- altfel, descarci instalatorul de pe cli.github.com.
+
+Asistentul are 12 pași: GitHub → Meta (Instagram + Facebook, EN și RO) → YouTube EN → YouTube RO → TikTok EN → TikTok RO →
+GH_PAT → primul test.
+- La fiecare pas îți deschide pagina potrivită și îți spune exact ce să apeși și ce să copiezi.
+- Pune singur valorile în GitHub Secrets (cu `gh`). Token-urile Paginilor și ID-urile Instagram le află singur.
+- Te loghezi doar tu, în browser.
+- Dacă te oprești (Ctrl-C), îl pornești din nou cu aceeași comandă: pașii terminați îi păstrezi cu Enter.
+
+Valorile se țin minte în `~/.blup-setup.env`, un fișier citibil doar de tine, pe care îl poți șterge la final.
 
 Pașii de mai jos sunt aceiași, descriși de mână, dacă vrei să-i faci fără asistent.
 

@@ -185,29 +185,47 @@ finish() {
 # ──────────────────────────────────────────────────────────────────────────
 #
 # Blup: conectează toate conturile pentru postarea automată (YouTube, Instagram, Facebook, TikTok; EN + RO).
-# Rulează-l pe calculatorul tău, din folderul repo-ului:   bash reaction-studio/scripts/blup-setup.sh
+# Rulează-l pe calculatorul tău, din orice folder (nu ai nevoie de repo pe calculator):
+#   curl -fsSL https://raw.githubusercontent.com/nocoderesult/No.code.Vvs/main/reaction-studio/scripts/blup-setup.sh -o ~/blup-setup.sh
+#   bash ~/blup-setup.sh
 # Parolele nu trec niciodată prin script: te loghezi tu în browser, iar scriptul primește doar codurile/token-urile
 # pe care le dau platformele aplicației tale și le pune în GitHub Secrets (criptate).
 
 TOTAL_STAGES=12
 export GH_REPO="${GH_REPO:-nocoderesult/No.code.Vvs}"
-ENV_FILE="${ENV_FILE:-reaction-studio/.env.blup}"
+# Copia locală a valorilor (ca să poți relua scriptul de unde ai rămas): în folderul tău personal, în afara oricărui
+# repo, citibilă doar de tine. La final o poți șterge.
+ENV_FILE="${BLUP_ENV_FILE:-$HOME/.blup-setup.env}"
+touch "$ENV_FILE" && chmod 600 "$ENV_FILE"
 GRAPH="https://graph.facebook.com/v23.0"
 LOOPBACK="http://127.0.0.1:8765"
 
 # —— ajutoare pentru JSON și URL-uri (jq, apoi python3, apoi sed pentru câmpuri simple) ——
+# Unealta se alege o singură dată: pe macOS, python3 poate fi doar un „stub” care cere instalarea uneltelor Apple.
+JSON_TOOL=none
+if command -v jq >/dev/null 2>&1 && printf '{}' | jq . >/dev/null 2>&1; then JSON_TOOL=jq
+elif command -v python3 >/dev/null 2>&1 && python3 -c 'import json' >/dev/null 2>&1; then JSON_TOOL=py; fi
 json_get() { # json_get FIELD  < json   → valoarea unui câmp de pe primul nivel
   local f="$1" body; body=$(cat)
-  if command -v jq >/dev/null 2>&1; then printf '%s' "$body" | jq -r --arg f "$f" '.[$f] // empty'
-  elif command -v python3 >/dev/null 2>&1; then printf '%s' "$body" | python3 -c 'import sys,json; v=json.load(sys.stdin).get(sys.argv[1]); print("" if v is None else v)' "$f"
+  if [[ "$JSON_TOOL" == jq ]]; then printf '%s' "$body" | jq -r --arg f "$f" '.[$f] // empty'
+  elif [[ "$JSON_TOOL" == py ]]; then printf '%s' "$body" | python3 -c 'import sys,json; v=json.load(sys.stdin).get(sys.argv[1]); print("" if v is None else v)' "$f"
   else printf '%s' "$body" | sed -n "s/.*\"$f\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" | head -n1; fi
 }
-have_json() { command -v jq >/dev/null 2>&1 || command -v python3 >/dev/null 2>&1; }
+have_json() { [[ "$JSON_TOOL" != none ]]; }
 url_param() { # url_param NAME URL → valoarea parametrului din URL, decodată
   local v; v=$(printf '%s' "$2" | sed -n "s/.*[?&]$1=\\([^&#]*\\).*/\\1/p")
   v="${v//+/ }"; printf '%b' "${v//%/\\x}"
 }
 show_err() { warn "răspunsul platformei: $(printf '%s' "$1" | head -c 400)"; }
+# keep_saved "Ce" KEY... → la reluare: dacă pasul are deja toate valorile salvate și nu vrei să-l refaci,
+# le pune din nou în GitHub (pentru siguranță) și sare peste pas. Enter = păstrează.
+keep_saved() {
+  local what="$1" k v; shift
+  for k in "$@"; do v=$(_existing "$k" || true); [[ -n "$v" ]] || return 1; done
+  if confirm "$what e deja făcut(ă). Îl refaci? (Enter = păstrez ce e salvat)"; then return 1; fi
+  for k in "$@"; do v=$(_existing "$k" || true); set_secret "$k" "$v"; done
+  say "✓ Păstrat."
+}
 
 banner "Blup · conectarea conturilor pentru postare automată (EN + RO)"
 
@@ -216,8 +234,13 @@ stage "GitHub: unde salvăm secretele"
 say "Secretele ajung în repo-ul $GH_REPO (Settings → Secrets → Actions), criptate."
 say "Valorile se țin minte și local în $ENV_FILE, ca să poți relua scriptul (fișierul e ignorat de git)."
 if ! command -v gh >/dev/null 2>&1; then
-  warn "Lipsește GitHub CLI. Instalează-l de pe https://cli.github.com, apoi pornește din nou scriptul."
-  open_url "https://cli.github.com"
+  warn "Lipsește GitHub CLI (gh)."
+  if command -v brew >/dev/null 2>&1; then
+    step "Rulează: brew install gh   apoi pornește din nou scriptul."
+  else
+    step "Descarcă-l de pe https://cli.github.com (pe Mac: butonul Download for macOS), instalează-l, apoi pornește din nou scriptul."
+    open_url "https://cli.github.com"
+  fi
   exit 1
 fi
 if ! gh auth status >/dev/null 2>&1; then
@@ -246,6 +269,9 @@ pause
 
 # ── 3 ───────────────────────────────────────────────────────────────────────
 stage "Meta: token-urile Paginilor EN și RO"
+if keep_saved "Legarea Paginilor EN și RO" FB_EN_PAGE_ID IG_EN_USER_ID META_EN_PAGE_TOKEN FB_RO_PAGE_ID IG_RO_USER_ID META_RO_PAGE_TOKEN; then
+  pause
+else
 open_url "https://developers.facebook.com/tools/explorer/"
 step "Sus în dreapta alegi aplicația ta (Meta App) și la User or Page: Get User Access Token."
 step "Bifezi: instagram_basic, instagram_content_publish, instagram_manage_insights, pages_show_list, pages_read_engagement,"
@@ -260,7 +286,7 @@ if [[ -z "$META_LONG" ]]; then show_err "$resp"; warn "Nu am putut prelungi toke
 say "✓ Token prelungit. Caut Paginile tale..."
 pages=$(curl -s -G "$GRAPH/me/accounts" --data-urlencode "fields=name,id,access_token,instagram_business_account{id,username}" --data-urlencode "limit=100" --data-urlencode "access_token=$META_LONG" || true)
 if have_json; then
-  if command -v jq >/dev/null 2>&1; then
+  if [[ "$JSON_TOOL" == jq ]]; then
     list=$(printf '%s' "$pages" | jq -r '.data[] | [.id, .name, (.instagram_business_account.username // "-"), (.instagram_business_account.id // "")] | @tsv' 2>/dev/null || true)
   else
     list=$(printf '%s' "$pages" | python3 -c 'import sys,json
@@ -277,7 +303,7 @@ for p in json.load(sys.stdin).get("data",[]):
     row=$(sed -n "${!pick_var}p" <<< "$list")
     IFS=$'\t' read -r pid pname igu igid <<< "$row"
     if [[ -z "$igid" ]]; then warn "Pagina „$pname” nu are un cont Instagram Professional legat. Leagă-l și reia scriptul."; exit 1; fi
-    if command -v jq >/dev/null 2>&1; then ptok=$(printf '%s' "$pages" | jq -r --arg id "$pid" '.data[] | select(.id==$id) | .access_token')
+    if [[ "$JSON_TOOL" == jq ]]; then ptok=$(printf '%s' "$pages" | jq -r --arg id "$pid" '.data[] | select(.id==$id) | .access_token')
     else ptok=$(printf '%s' "$pages" | python3 -c 'import sys,json; d=json.load(sys.stdin)["data"]; print(next(p["access_token"] for p in d if p["id"]==sys.argv[1]))' "$pid"); fi
     write_env "FB_${L}_PAGE_ID" "$pid"; write_env "IG_${L}_USER_ID" "$igid"; write_env "META_${L}_PAGE_TOKEN" "$ptok"
     set_secret "FB_${L}_PAGE_ID" "$pid"; set_secret "IG_${L}_USER_ID" "$igid"; set_secret "META_${L}_PAGE_TOKEN" "$ptok"
@@ -293,6 +319,7 @@ else
 fi
 note "Token-urile de Pagină obținute dintr-un token prelungit nu expiră."
 pause
+fi
 
 # ── 4–7: YouTube, un proiect Google pentru fiecare canal (cota: 6 încărcări/zi/proiect) ──
 yt_project() { # yt_project EN|RO
@@ -321,6 +348,7 @@ yt_auth() { # yt_auth EN|RO
   local L="$1"
   local id="YT_${L}_CLIENT_ID" sec="YT_${L}_CLIENT_SECRET"
   stage "YouTube $L: autorizarea canalului"
+  if keep_saved "Autorizarea YouTube $L" "YT_${L}_REFRESH_TOKEN"; then pause; return; fi
   say "Se deschide pagina Google de autorizare. Alege contul și CANALUL $L (dacă ai mai multe canale, Google te întreabă)."
   say "Dacă apare „Google hasn't verified this app”: Advanced → Go to Blup $L (unsafe). E aplicația ta."
   open_url "https://accounts.google.com/o/oauth2/v2/auth?client_id=${!id}&redirect_uri=${LOOPBACK}&response_type=code&scope=https://www.googleapis.com/auth/youtube.upload%20https://www.googleapis.com/auth/youtube.readonly%20https://www.googleapis.com/auth/yt-analytics.readonly&access_type=offline&prompt=consent"
@@ -367,6 +395,7 @@ pause
 tt_auth() { # tt_auth EN|RO
   local L="$1" back code resp rt enc
   stage "TikTok $L: autorizarea contului"
+  if keep_saved "Autorizarea TikTok $L" "TT_${L}_REFRESH_TOKEN"; then pause; return; fi
   warn "În browser trebuie să fii logat pe tiktok.com cu contul $L (deloghează-te din celălalt înainte)."
   open_url "https://www.tiktok.com/login"
   pause "Ești logat cu contul $L? Enter"
@@ -405,7 +434,7 @@ pause
 
 # ── 12 ──────────────────────────────────────────────────────────────────────
 stage "Pornirea: primul test"
-say "Programarea la 4 ore merge doar după ce automatizarea e pe ramura main (pull request-ul #3 unit)."
+say "Automatizarea e pe ramura main și pornește singură la fiecare 4 ore, pe canalele conectate."
 if gh api "repos/$GH_REPO/contents/.github/workflows/blup-autopost.yml?ref=main" >/dev/null 2>&1; then
   if confirm "Pornesc acum o rulare de test (generează și postează un episod EN + RO)?"; then
     gh workflow run blup-autopost.yml --ref main && say "✓ Pornit. Urmărește: https://github.com/$GH_REPO/actions"
