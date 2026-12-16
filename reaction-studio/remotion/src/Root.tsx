@@ -1,0 +1,83 @@
+import React from "react";
+import { CalculateMetadataFunction, Composition, Folder } from "remotion";
+import { CharacterFull, CharacterSheet } from "./CharacterSheet";
+import { SheetV3 } from "./max/SheetV3";
+import { MotionV3 } from "./max/MotionV3";
+import { CoolFull, SheetCool } from "./cool/SheetCool";
+import { MotionCool } from "./cool/MotionCool";
+import { GuessEpisode, GuessProps, guessTimeline } from "./kids/GuessEpisode";
+import { ShadowGame, ShadowProps, shadowTimeline } from "./kids/ShadowGame";
+import { MatchProps, MatchShow, matchTimeline } from "./kids/MatchShow";
+import { Max25Still, Max25Test } from "./max25/Max25Test";
+import { Countdown, CountdownProps, countdownTimeline } from "./reel/Countdown";
+import { Reel } from "./reel/Reel";
+import { ReelProps, timeline } from "./reel/types";
+import "./fonts";
+
+const emptySpeech = { audio: "sfx/pop.wav", duration: 0.5, words: [], visemes: [], amp: [] };
+const defaults: ReelProps = {
+  lang: "en",
+  hook: "",
+  caseLabel: "CASE",
+  cases: [],
+  outro: { speech: emptySpeech, expr: "proud", cues: [], cta: "", handle: "" },
+};
+
+const reelMeta: CalculateMetadataFunction<ReelProps> = ({ props }) => ({ durationInFrames: Math.max(30, timeline(props).total) });
+const countdownMeta: CalculateMetadataFunction<CountdownProps> = ({ props }) => ({
+  durationInFrames: Math.max(30, countdownTimeline(props).total),
+});
+const countdownDefaults: CountdownProps = {
+  lang: "ro",
+  hook: "",
+  teaser: { clip: "sfx/pop.wav", frames: 30, react: "shock" },
+  moments: [],
+  replayLabel: "REPLAY",
+  outro: { speech: emptySpeech, expr: "proud", cues: [], cta: "", handle: "" },
+};
+
+const guessMeta: CalculateMetadataFunction<GuessProps> = ({ props }) => ({ durationInFrames: guessTimeline(props).total });
+
+const shadowMeta: CalculateMetadataFunction<ShadowProps> = ({ props }) => ({ durationInFrames: Math.max(30, shadowTimeline(props).total) });
+const emptyTrack = { audio: "sfx/pop.wav", duration: 0.5, words: [], visemes: [], amp: [] };
+const shadowDefaults: ShadowProps = {
+  lang: "en",
+  items: [],
+  hook: emptyTrack,
+  what: emptyTrack,
+  listen: emptyTrack,
+  peek: emptyTrack,
+  last: emptyTrack,
+  outro: emptyTrack,
+  text: { title: "GUESS THE SHADOW!", what: "WHAT IS IT?", listen: "LISTEN!", peek: "TAKE A PEEK!", last: "LAST ONE!", outro: "HOW MANY DID YOU GET?", no: "NO!" },
+};
+
+const matchMeta: CalculateMetadataFunction<MatchProps> = ({ props }) => ({ durationInFrames: Math.max(30, matchTimeline(props).total) });
+const matchDefaults: MatchProps = {
+  lang: "en",
+  items: [],
+  music: { src: "kids/music/happy-bee.mp3", period: 0.4918, offset: 0.0368 },
+  lines: { hook: emptyTrack, last: emptyTrack, outro: emptyTrack, go: [emptyTrack], nope: [emptyTrack] },
+  text: { title: "FIND THE SHADOW!", outro: "GREAT JOB!" },
+};
+
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Composition id="MatchShow" component={MatchShow} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={matchDefaults} calculateMetadata={matchMeta} />
+    <Composition id="ShadowGame" component={ShadowGame} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={shadowDefaults} calculateMetadata={shadowMeta} />
+    <Composition id="GuessEpisode" component={GuessEpisode} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={{ lang: "ro" as const, rounds: ["truck", "banana", "dino", "rocket"] as GuessProps["rounds"] }} calculateMetadata={guessMeta} />
+    <Composition id="Countdown" component={Countdown} fps={30} width={1080} height={1920} durationInFrames={1800} defaultProps={countdownDefaults} calculateMetadata={countdownMeta} />
+    <Composition id="Reel" component={Reel} fps={30} width={1080} height={1920} durationInFrames={300} defaultProps={defaults} calculateMetadata={reelMeta} />
+    <Folder name="verificare">
+      <Composition id="Max25Test" component={Max25Test} durationInFrames={240} fps={30} width={1080} height={1920} />
+      <Composition id="Max25Still" component={Max25Still} durationInFrames={120} fps={30} width={1080} height={1920} defaultProps={{ expr: "smirk" as const, at: 0.8 }} />
+      <Composition id="MotionCool" component={MotionCool} durationInFrames={426} fps={30} width={1080} height={1920} defaultProps={{ talk: emptySpeech }} />
+      <Composition id="SheetCool" component={SheetCool} durationInFrames={120} fps={30} width={2800} height={1660} defaultProps={{ at: 0.8 }} />
+      <Composition id="CoolFull" component={CoolFull} durationInFrames={120} fps={30} width={1080} height={1920} defaultProps={{ expr: "idle" as const, at: 0.8 }} />
+      <Composition id="MotionV3" component={MotionV3} durationInFrames={390} fps={30} width={1080} height={1920} defaultProps={{ talk: emptySpeech }} />
+      <Composition id="SheetV3" component={SheetV3} durationInFrames={120} fps={30} width={2400} height={1800} defaultProps={{ at: 0.7 }} />
+      <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={90} fps={30} width={2000} height={1500} defaultProps={{ at: 0.6 }} />
+      <Composition id="CharacterFull" component={CharacterFull} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{ expr: "shock" as const, at: 0.4 }} />
+    </Folder>
+  </>
+);

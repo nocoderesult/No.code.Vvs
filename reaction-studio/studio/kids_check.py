@@ -1,0 +1,182 @@
+"""Verificarea completă înainte de orice schimbare urcată (o rulează strategul și o poți rula oricând):
+
+- regulile (rules/platforms.json) sunt complete;
+- fiecare variantă pe care o poate alege învățarea există cu adevărat (muzică + ritm, tipar de greșeli, titlu, descriere);
+- toate textele, în toate combinațiile, respectă limitele fiecărei platforme și nu conțin cuvinte interzise;
+- banca de voci e completă în EN și RO (numele și sunetul fiecărui obiect, replicile jocului) și fișierele există;
+- paza și învățarea funcționează pe un istoric simulat.
+
+  python -m studio.kids_check            # iese cu cod 1 dacă ceva nu e în regulă
+  python -m studio.kids_check --render   # + randează un episod EN complet (durează câteva minute)
+"""
+from __future__ import annotations
+
+import datetime as dt
+import itertools
+import json
+import random
+import sys
+import tempfile
+from pathlib import Path
+
+from . import kids_guard as guard
+from . import kids_learn, kids_match
+
+ROOT = Path(__file__).resolve().parent.parent
+PUB = ROOT / "remotion" / "public"
+problems: list[str] = []
+
+
+def bad(msg: str):
+    problems.append(msg)
+    print("  ✗", msg)
+
+
+def check_rules():
+    R = guard.rules()
+    for k in ("ramp", "slots_utc", "min_gap_h", "backoff_h", "platforms"):
+        if k not in R:
+            bad(f"rules/platforms.json: lipsește „{k}”")
+    for plat in ("youtube", "instagram", "facebook", "tiktok"):
+        P = R.get("platforms", {}).get(plat, {})
+        for k in ("max_hashtags", "caption_max"):
+            if k not in P:
+                bad(f"rules: {plat} fără „{k}”")
+    if R.get("platforms", {}).get("youtube", {}).get("made_for_kids") is not True:
+        bad("rules: YouTube trebuie să rămână made_for_kids = true")
+
+
+def check_options():
+    beats = json.loads((PUB / "kids" / "music" / "beats.json").read_text())
+    for m in kids_learn.DIMS["music"]:
+        if not (PUB / "kids" / "music" / m).exists() or m not in beats:
+            bad(f"muzica {m}: lipsește fișierul sau ritmul din beats.json")
+        if m not in kids_match.TRACK_TITLE:
+            bad(f"muzica {m}: lipsește titlul pentru credite (TRACK_TITLE)")
+    for f in kids_learn.DIMS["fails"]:
+        if f not in kids_match.TRIES_PATTERNS:
+            bad(f"tiparul de greșeli „{f}” nu există în kids_match.TRIES_PATTERNS")
+    for lang in ("en", "ro"):
+        for t in kids_learn.DIMS["title"]:
+            if t not in kids_match.YT_TITLE[lang]:
+                bad(f"titlul „{t}” lipsește în {lang}")
+        for c in kids_learn.DIMS["caption"]:
+            if c not in kids_match.CAPTION[lang]:
+                bad(f"descrierea „{c}” lipsește în {lang}")
+    for w in kids_learn.DIMS["wild"]:
+        if w not in kids_match.WILD:
+            bad(f"categoria „{w}” nu e în kids_match.WILD")
+
+
+def check_bank():
+    from . import kids_objects, kids_voice
+    bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
+    if len({o["slug"] for o in bank}) != len(bank):
+        bad("banca de obiecte: slug-uri duplicate")
+    for o in bank:
+        for k in ("ro", "en", "cat", "sfx", "ro_say", "ro_show", "color", "theme"):
+            if not o.get(k):
+                bad(f"obiectul {o['slug']}: lipsește „{k}”")
+        if not (PUB / o["img"]).exists():
+            bad(f"obiectul {o['slug']}: lipsește ilustrația {o['img']}")
+        if o["sfx"] not in kids_voice.SOUND["en"] and o["sfx"] not in kids_voice.SFX_FILE:
+            bad(f"obiectul {o['slug']}: sunetul „{o['sfx']}” nu există în kids_voice.SOUND sau SFX_FILE")
+        if o.get("theme") not in kids_objects.THEMES:
+            bad(f"obiectul {o['slug']}: fundal necunoscut „{o.get('theme')}”")
+    if len(bank) < 60:
+        bad(f"banca are doar {len(bank)} obiecte: prea puține pentru episoade variate")
+
+
+def check_texts():
+    bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
+    R = guard.rules()
+    rng = random.Random(5)
+    for lang, t, c in itertools.product(("en", "ro"), kids_learn.DIMS["title"], kids_learn.DIMS["caption"]):
+        for n in kids_learn.DIMS["rounds"]:
+            objs = kids_match.pick(bank, [], rng, n=n)
+            m = kids_match.texts(objs, lang, kids_learn.DIMS["music"][0], t, c)
+            if len(guard.title_for(m)) > R["platforms"]["youtube"]["title_max"]:
+                bad(f"{lang} {t}: titlu prea lung")
+            for plat in R["platforms"]:
+                cap = guard.caption_for(plat, m)
+                if cap.count("#") > R["platforms"][plat]["max_hashtags"]:
+                    bad(f"{lang} {plat}: prea multe hashtag-uri")
+                if len(cap) > R["platforms"][plat]["caption_max"]:
+                    bad(f"{lang} {plat}: descriere prea lungă")
+            for w in guard.lint(m["title"] + " " + m["body"]):
+                bad(f"{lang} {t}/{c}: cuvânt de evitat „{w}”")
+
+
+def check_voices():
+    bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
+    for lang in ("en", "ro"):
+        tr = json.loads((PUB / "kids" / "v" / lang / "tracks.json").read_text())
+        ln = json.loads((PUB / "kids" / "v" / lang / "match.json").read_text())
+        for k in ("hook", "last", "outro", "go0", "go1", "go2", "nope0", "nope1", "nope2"):
+            if k not in ln or not (PUB / ln[k]["audio"]).exists():
+                bad(f"voce {lang}: lipsește replica jocului „{k}”")
+        missing = [o["slug"] for o in bank if f"n_{o['slug']}" not in tr or not (PUB / tr[f"n_{o['slug']}"]["audio"]).exists()]
+        if missing:
+            bad(f"voce {lang}: lipsesc numele pentru {len(missing)} obiecte (ex. {missing[:4]})")
+        from . import kids_voice
+        have = {**tr, **{f"m_{k}": v for k, v in ln.items()}}
+        want = kids_voice.ro_lines() if lang == "ro" else kids_voice.en_lines()
+        stale = [k for k, t in want if have.get(k, {}).get("text") != t or have.get(k, {}).get("engine") != kids_voice.ENGINE[lang][0]]
+        if stale:
+            bad(f"voce {lang}: {len(stale)} replici nu corespund textului din cod (ex. {stale[:4]}): rulează python -m studio.kids_voice {lang}")
+        weak = [k for k, v in tr.items() if k.startswith("n_") and v.get("match", 1) < 0.5]
+        if weak:
+            print(f"  ! voce {lang}: {len(weak)} nume neclare după Whisper (ex. {weak[:4]})")
+
+
+def check_logic():
+    """Paza și învățarea pe un istoric simulat, într-un folder temporar (nu atinge starea reală)."""
+    tmp = Path(tempfile.mkdtemp())
+    old_guard, guard.GUARD = guard.GUARD, tmp / "g.json"  # starea reală (pauze) nu trebuie să influențeze testul
+    now = dt.datetime(2026, 12, 20, 16, 30, tzinfo=dt.timezone.utc)
+    posts = [{"ok": True, "platform": "instagram", "lang": "ro", "id": "1", "time": (now - dt.timedelta(hours=h)).isoformat()} for h in (20, 30, 50)]
+    ok, why = guard.allowed("instagram", "ro", posts, now=now)
+    if not ok:
+        bad(f"paza: ar fi trebuit să permită postarea RO la 16 UTC ({why})")
+    posts.append({"ok": True, "platform": "instagram", "lang": "ro", "id": "2", "time": (now - dt.timedelta(hours=1)).isoformat()})
+    if guard.allowed("instagram", "ro", posts, now=now)[0]:
+        bad("paza: a permis o postare la o oră după cea precedentă")
+    real = dt.datetime.now(dt.timezone.utc)  # pauzele se pun față de ora reală
+    guard.record_error("youtube", "en", "unaudited: postat ca private")
+    if guard.allowed("youtube", "en", [], now=real)[0] or not guard.allowed("youtube", "en", [], forced=True, now=real)[0]:
+        bad("paza: pauza pentru lipsa auditului nu merge cum trebuie")
+    guard.record_error("instagram", "en", "(#368) action deemed abusive — spam")
+    if guard.allowed("instagram", "en", [], forced=True, now=real)[0]:
+        bad("paza: pornirea manuală a trecut peste o pauză de tip spam")
+    guard.GUARD = old_guard
+    old = kids_learn.HIST, kids_learn.METRICS
+    kids_learn.HIST, kids_learn.METRICS = tmp / "h.json", tmp / "m.json"
+    try:
+        ch = kids_learn.ensure_types(kids_learn.choose(random.Random(1)))
+        for d, v in ch.items():
+            if v not in kids_learn.DIMS[d]:
+                bad(f"învățarea a ales o variantă inexistentă: {d}={v}")
+    finally:
+        kids_learn.HIST, kids_learn.METRICS = old
+
+
+def main() -> int:
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("logică", check_logic)):
+        print(f"• {name}")
+        try:
+            fn()
+        except Exception as e:  # noqa: BLE001
+            bad(f"{name}: {type(e).__name__}: {e}")
+    if "--render" in sys.argv and not problems:
+        print("• randare de test (EN)")
+        bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
+        objs = kids_match.pick(bank, [], random.Random(7))
+        p = kids_match.props(objs, bank, "en", 7)
+        kids_match.render(p, ROOT / "data" / "kids" / "renders" / "check-en.mp4", PUB / "render" / "check")
+        print("  ✓ data/kids/renders/check-en.mp4")
+    print("\nTOTUL E ÎN REGULĂ" if not problems else f"\n{len(problems)} PROBLEME")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,119 @@
+{
+ "hook": {
+  "en": "Top 8 pets who chose chaos — wait for #1 ✈️",
+  "ro": "Top 8 animale care au ales haosul — așteaptă #1 ✈️"
+ },
+ "caption": {
+  "en": "Doc Max ranks today's patients 🩺 #1 does NOT have a pilot license ✈️",
+  "ro": "Doc Max clasează pacienții de azi 🩺 #1 NU are brevet de pilot ✈️"
+ },
+ "moments": [
+  {
+   "clip": "tt_7209243895597731115",
+   "start": 0.0,
+   "end": 3.0,
+   "peak": 0.9,
+   "react": "shock",
+   "sfx": "boing"
+  },
+  {
+   "clip": "tt_7539046327175482679",
+   "start": 0.0,
+   "end": 5.5,
+   "peak": 2.0,
+   "react": "laugh",
+   "sfx": null
+  },
+  {
+   "clip": "tt_6706427106944879877",
+   "start": 8.0,
+   "end": 14.0,
+   "peak": 13.2,
+   "react": "horror",
+   "sfx": "gulp",
+   "replay": {
+    "at": 13.2,
+    "expr": "deadpan",
+    "line": {
+     "en": "Sir. That bone belongs to the guest.",
+     "ro": "Domnule, osul ăla e al musafirului."
+    }
+   }
+  },
+  {
+   "clip": "tt_6892415277833735425",
+   "start": 1.5,
+   "end": 7.5,
+   "peak": 4.2,
+   "react": "aww",
+   "sfx": "sparkle"
+  },
+  {
+   "clip": "tt_7611293771099016479",
+   "start": 4.8,
+   "end": 10.0,
+   "peak": 6.8,
+   "react": "shock",
+   "sfx": "boom",
+   "replay": {
+    "at": 6.8,
+    "expr": "diagnose",
+    "line": {
+     "en": "Diagnosis: acute zoomies. Incurable.",
+     "ro": "Diagnostic: nebunia de la trei noaptea. Incurabilă."
+    }
+   }
+  },
+  {
+   "clip": "tt_7703081966463175956",
+   "start": 3.5,
+   "end": 8.6,
+   "peak": 7.1,
+   "react": "laugh",
+   "sfx": null,
+   "replay": {
+    "at": 7.1,
+    "expr": "deadpan",
+    "line": {
+     "en": "He agreed to the costume. Not to the dancing.",
+     "ro": "A acceptat costumul. La dans n-a semnat."
+    }
+   }
+  },
+  {
+   "clip": "tt_7658074519990734093",
+   "start": 5.2,
+   "end": 10.5,
+   "peak": 7.5,
+   "react": "deadpan",
+   "sfx": null
+  },
+  {
+   "clip": "tt_7707850089074593037",
+   "start": 4.5,
+   "end": 10.5,
+   "peak": 6.8,
+   "react": "shock",
+   "sfx": "boom",
+   "replay": {
+    "at": 6.8,
+    "expr": "smug",
+    "line": {
+     "en": "This is your captain speaking. I am a dog. Please stay calm.",
+     "ro": "Vă vorbește căpitanul. Sunt un câine. Păstrați calmul."
+    }
+   }
+  }
+ ],
+ "outro": {
+  "expr": "proud",
+  "line": {
+   "en": "Which one was your favorite? Drop the number!",
+   "ro": "Care ți-a plăcut cel mai mult? Scrie numărul!"
+  },
+  "cta": {
+   "en": "💬 Comment the number!\nFollow for part 2 👉",
+   "ro": "💬 Scrie numărul!\nUrmărește pentru partea 2 👉"
+  }
+ }
+}

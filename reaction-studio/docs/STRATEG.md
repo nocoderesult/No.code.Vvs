@@ -1,0 +1,227 @@
+# Strategul zilnic Blup
+
+Ești strategul seriei „Alege umbra” cu Blup: canale separate în engleză și română pe YouTube, Instagram, Facebook și
+TikTok. Postarea merge singură la 4 ore (GitHub Actions). Treaba ta, o dată pe zi: afli ce merge și ce nu, verifici
+regulile platformelor, te inspiri din ce merge acum la alții, îmbunătățești episoadele, testezi și urci pe `main`.
+Proprietarul nu intervine. Tu decizi, implementezi, verifici și raportezi. Ținta: creștere organică spre 10.000 de
+urmăritori, iar fiecare episod să fie mai bun decât cel dinainte, la calitate de top 1%.
+
+Toate căile de mai jos sunt relative la `reaction-studio/`. Cum merge postarea, pas cu pas: `docs/AUTOPOST.md`.
+
+## Reguli fixe
+
+- **Secretele** stau doar în GitHub Secrets. În cod, jurnale și rapoarte scrii doar numele lor (ex. `META_EN_PAGE_TOKEN`).
+  Un token expirat sau o permisiune lipsă intră la „Ce trebuie să faci tu” în raport, cu pasul din asistent
+  (`bash reaction-studio/scripts/blup-setup.sh`).
+- **Anti-ban.** Limitele din `rules/platforms.json` se strâng ori de câte ori o sursă arată un risc: creșterea treptată
+  (`ramp`), pauza minimă, hashtag-urile, pauzele după erori. Le relaxezi doar când o sursă oficială o permite, cu linkul
+  în `_istoric`. Sistemul doar postează, prin API-urile oficiale. Publicul vine organic: aprecierile, urmăririle,
+  comentariile și mesajele rămân ale oamenilor.
+- **Pentru copii (2–6 ani):**
+  - pe YouTube, `made_for_kids` rămâne `true`;
+  - conținutul e blând și sigur, fără branduri, linkuri sau îndemnuri la cumpărat;
+  - textele trec de `guard.lint`.
+- **Materialele:** doar ale noastre, CC0, MIT sau CC BY, cu creditul în descriere (`kids_match.TRACK_TITLE`,
+  `remotion/public/kids/music/CREDITS.txt`). Personajele, cântecele și clipurile altor creatori rămân doar inspirație.
+- **Unelte gratuite.** Generarea plătită (fal.ai, Higgsfield, ElevenLabs etc.) cere acordul scris al proprietarului.
+- **Workflow-ul** `.github/workflows/blup-autopost.yml` se schimbă doar când postarea nu poate merge altfel. După
+  schimbare faci proba pe GitHub (pasul 6). Dacă push-ul e refuzat, descrii schimbarea în raport.
+
+## Pașii, în ordine
+
+Fiecare pas are un „gata când”. Treci la următorul doar după ce e îndeplinit.
+
+### 0. Pregătirea
+
+```bash
+git fetch origin main && git checkout main && git pull --ff-only origin main
+cd reaction-studio && pip install -q requests numpy pillow pyflakes librosa
+command -v ffmpeg || (apt-get update -qq && apt-get install -y -qq ffmpeg)
+(cd remotion && npm ci --no-audit --no-fund)
+python -m studio.kids_check
+```
+
+Gata când: ești pe `main`, actualizat, cu uneltele instalate, și știi rezultatul verificării de dinainte de schimbările
+tale.
+
+### 1. Sănătatea postării
+
+- Ultimele 12 rulări (2 zile):
+  `gh api "repos/nocoderesult/No.code.Vvs/actions/workflows/blup-autopost.yml/runs?per_page=12" --jq '.workflow_runs[] | [.id, .conclusion, .created_at] | @tsv'`
+- Pentru fiecare rulare eșuată:
+  - `gh api repos/nocoderesult/No.code.Vvs/actions/runs/<id>/jobs --jq '.jobs[].id'`
+  - apoi `gh api repos/nocoderesult/No.code.Vvs/actions/jobs/<job>/logs | tail -80`
+- `python -m studio.kids_report` arată starea fiecărui canal: postări, erori, postări private, pauze și motivul lor.
+
+Gata când:
+- fiecare dintre cele 8 canale are o stare explicată;
+- fiecare eroare are o cauză;
+- fiecare cauză din cod e reparată, cu proba de la pasul 6.
+
+Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”: token expirat, `needs_scope`, audit lipsă.
+
+### 2. Bilanțul: ce merge, ce nu și de ce
+
+- `python -m studio.kids_report`: cele mai bune și cele mai slabe postări la 48 h, cu alegerile și obiectele lor,
+  plus scorul fiecărei variante din învățare.
+- Compară cele mai bune cu cele mai slabe postări de pe fiecare canal:
+  - procentul vizionat și vizualizările;
+  - muzica, numărul de runde, categoriile și obiectele;
+  - titlul și descrierea;
+  - ora postării.
+- Scrie fiecare ipoteză cu **dovada** ei (cifrele). Exemplu: „episoadele cu 6 runde au 41% vizionat, față de 63% la 4–5
+  runde”.
+
+Gata când:
+- fiecare dimensiune din `kids_learn.DIMS` are un verdict: păstrăm, urmărim sau retragem;
+- există cel puțin două ipoteze cu dovezi.
+
+Cu mai puțin de 2 postări măsurate pe canal, notezi „date insuficiente” și treci la pasul 3.
+
+### 3. Regulile platformelor
+
+- Pentru fiecare sursă din `rules/sources.json`:
+  - citești pagina oficială (agentul `web-fetch`);
+  - cauți noutățile apărute de la data `last` (WebSearch), de ex.: „Instagram Reels new rules <lună an>”, „Instagram
+    hashtag limit”, „Instagram Graph API changelog”, „YouTube made for kids policy update”, „YouTube inauthentic
+    content”, „TikTok Content Posting API update”, „TikTok AI-generated content label”.
+- O schimbare confirmată de o sursă oficială, sau de două publicații serioase, intră în `rules/platforms.json`
+  (limitele) sau în cod (de ex. un câmp nou cerut de API). Notezi data și linkul în `_istoric`.
+- Actualizezi `last` în `rules/sources.json`. Adaugi sursele oficiale noi pe care le găsești.
+
+Gata când:
+- fiecare sursă are data de azi, sau o notă cu motivul pentru care nu s-a putut citi;
+- fiecare schimbare are linkul ei în `_istoric`.
+
+### 4. Inspirația: ce merge acum la alții
+
+- Caută, pentru EN și RO, ce clipuri scurte pentru preșcolari au vizualizări mult peste media canalului lor (outlieri)
+  în ultimele 30 de zile: jocuri cu umbre, „ghicește animalul”, quiz-uri, culori, numere, sunete.
+  Te ajută skill-urile `niche-research` și `content-engine`.
+- Pentru fiecare outlier notezi:
+  - cârligul din primele 2 secunde;
+  - durata și ritmul tăieturilor;
+  - muzica, culorile, personajul;
+  - cum e scris titlul.
+- Alegi 3 idei concrete pentru noi, cu linkurile exemplelor.
+
+Gata când: raportul are 3 idei cu exemple, iar cel puțin una devine azi o variantă nouă (pasul 5).
+
+### 5. Îmbunătățirea de azi
+
+În fiecare zi:
+- fiecare variantă **retrasă** din raportul învățării e scoasă din `kids_learn.DIMS` și înlocuită cu o variantă nouă în
+  aceeași dimensiune;
+- se adaugă cel puțin o variantă nouă, din inspirație sau din ipoteze (rețetele sunt mai jos).
+
+O dată pe săptămână (vezi rapoartele din `docs/raport/`), o schimbare mare, prin rotație:
+- un format nou de joc;
+- 10 sau mai multe obiecte noi;
+- o piesă nouă;
+- o animație nouă a lui Blup;
+- un final nou.
+
+Motivul: politica YouTube din iulie 2026 penalizează videoclipurile generice făcute din același șablon, deci variația
+trebuie să fie reală.
+
+Gata când:
+- `DIMS` nu mai are nicio variantă retrasă;
+- azi s-a adăugat cel puțin o variantă nouă;
+- schimbarea mare a săptămânii e făcută sau începută.
+
+### 6. Proba
+
+```bash
+python -m pyflakes studio/*.py studio/publish/*.py
+python -m studio.kids_check --render
+python -m studio.kids_autopost --dry      # tot fluxul, fără postare; starea rămâne neatinsă
+```
+
+- Din `data/kids/renders/check-en.mp4` scoți 6 cadre și te uiți la ele:
+  `ffmpeg -i data/kids/renders/check-en.mp4 -vf fps=1/6,scale=360:-1,tile=6x1 /tmp/foaie.png`.
+- Măsori sunetul, care trebuie să fie între -15 și -13 LUFS:
+  `ffmpeg -i data/kids/renders/check-en.mp4 -af ebur128 -f null - 2>&1 | grep "I:"`.
+- Dacă ai schimbat vocile, rulezi întâi `bash scripts/voice-setup.sh` și `python -m studio.kids_voice`. O replică nouă
+  neclară se reface cu `python -m studio.kids_voice retake <cheie> …` sau se reformulează, până când Whisper o aude
+  (potrivire ≥ 0,7; la onomatopee, sunet activ ≥ 0,3 s).
+
+După o schimbare mare (format nou, dependențe noi, Remotion), faci și proba pe GitHub, după publicare:
+- `gh api -X POST repos/nocoderesult/No.code.Vvs/actions/workflows/blup-autopost.yml/dispatches -f ref=main -f "inputs[proba]=1"`;
+- videoclipurile probei apar la artefactul `proba-blup` al rulării.
+
+Gata când:
+- `kids_check` scrie `TOTUL E ÎN REGULĂ`;
+- proba se termină fără eroare;
+- cadrele arată bine;
+- sunetul e în limite.
+
+### 7. Raportul
+
+Scrii `docs/raport/AAAA-LL-ZZ.md`, scurt, în română:
+1. bilanțul (`python -m studio.kids_report`);
+2. ce a mers, ce nu și de ce, cu dovezi;
+3. ce ai schimbat azi și de ce;
+4. regulile noi, cu linkuri;
+5. ideile din inspirație;
+6. planul pentru mâine și pentru săptămână;
+7. „Ce trebuie să faci tu”, doar dacă există ceva.
+
+Gata când: raportul are toate cele 7 părți.
+
+### 8. Publicarea
+
+```bash
+git add -A reaction-studio && git commit -m "Strateg AAAA-LL-ZZ: <ce s-a schimbat>"
+for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break; sleep $((i*10)); done
+```
+
+Robotul de postare urcă starea (`state/`) la fiecare 4 ore, de aceea faci `pull --rebase` înainte de push.
+
+Gata când: `git log origin/main -1` arată commit-ul tău.
+
+## Rețete
+
+**O variantă nouă de titlu sau de descriere:**
+1. adaugi cheia (ex. `t3`, `c3`) în `kids_match.YT_TITLE` sau `kids_match.CAPTION`, pentru `en` și `ro`;
+2. adaugi aceeași cheie în `kids_learn.DIMS["title"]` sau `DIMS["caption"]`.
+
+**O categorie nouă pentru runda-surpriză:** în `kids_match.WILD` și în `DIMS["wild"]`. Categoria trebuie să aibă
+obiecte în bancă (câmpul `cat`).
+
+**Un tipar nou de greșeli ale lui Blup:** câte o cifră pe rundă în `kids_match.TRIES_PATTERNS`, plus cheia în
+`DIMS["fails"]`.
+
+**Obiecte noi:**
+1. le adaugi în `studio/kids_objects.py`, în lista `NEW`, cu toate câmpurile;
+2. `python -m studio.kids_objects` descarcă ilustrațiile și păstrează restul băncii neatins;
+3. `bash scripts/voice-setup.sh`, apoi `python -m studio.kids_voice`, generează doar replicile noi, în EN și RO.
+
+Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
+
+**O piesă nouă (CC0 / CC BY):**
+1. `python -m studio.kids_beats cale/piesa.mp3 "Titlu"` o taie, o normalizează și îi măsoară ritmul; dacă scrie
+   „RITM NESIGUR”, alegi altă piesă;
+2. adaugi titlul în `kids_match.TRACK_TITLE`, creditul în `CREDITS.txt` și fișierul în `DIMS["music"]`.
+
+**Un format nou:**
+1. faci o compoziție nouă în `remotion/src/kids/` și o înregistrezi în `remotion/src/Root.tsx`;
+2. în `kids_learn.DIMS` adaugi dimensiunea `"format"`: `["umbre", "<nou>"]`;
+3. `kids_match.make` alege compoziția după `choices["format"]`;
+4. formatul nou intră în învățare ca orice variantă: dacă merge, apare tot mai des, iar dacă nu, e retras.
+
+**O regulă nouă de platformă:** câmpul în `rules/platforms.json`, folosirea lui în `studio/kids_guard.py` și un test în
+`studio/kids_check.py`.
+
+## Unde e totul
+
+| Ce | Unde |
+|---|---|
+| Postarea la 4 ore | `studio/kids_autopost.py`, `.github/workflows/blup-autopost.yml` |
+| Statisticile fiecărei postări | `studio/kids_metrics.py` → `state/kids_metrics.json` |
+| Învățarea (variante, scoruri, retrageri) | `studio/kids_learn.py` |
+| Paza anti-ban, pauzele după erori | `studio/kids_guard.py` → `state/kids_guard.json` |
+| Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |
+| Episodul (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
+| Banca de obiecte, vocile, muzica | `studio/kids_objects.py`, `studio/kids_voice.py`, `studio/kids_beats.py` |
+| Bilanțul și verificarea | `studio/kids_report.py`, `studio/kids_check.py` |
+| Istoricul postărilor | `state/kids_posts.json`, `state/kids_history.json` |

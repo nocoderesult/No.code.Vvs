@@ -1,0 +1,8 @@
+Muzica episoadelor Blup (fiecare episod folosește o piesă; descrierea postării o creditează):
+
+"Happy Bee", "Pixel Peeker Polka - faster", "Monkeys Spinning Monkeys", "Merry Go", "Fluffing a Duck", "Carefree"
+Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Fișierele sunt tăiate la 75 s și normalizate la -20 LUFS. beats.json: tempo și prima bătaie (pentru sincronizare).

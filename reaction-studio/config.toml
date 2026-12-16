@@ -1,0 +1,64 @@
+# Reaction Studio — setări generale.
+# Nișa activă își are setările ei în niches/<nișă>.toml (personaj, căutări, titluri, limbi) și le suprascrie pe cele de aici.
+
+niche = "pets"                         # pets | santier  (sau rulează cu: python rs.py --niche santier …)
+
+[search]
+per_query = 8
+per_account = 6
+min_duration = 3
+max_duration = 90                      # secunde; mai lung = sărit (în afară de compilații)
+allow_compilations = false             # true = acceptă și compilații lungi (scena devine clip)
+youtube_recent = false                 # true = cele mai noi, nu cele mai relevante
+
+[sources]                              # ce surse se folosesc la `find` și `run`
+youtube = true                         # căutare pe YouTube (descărcarea merge doar de pe calculatorul tău)
+tiktok_accounts = false                # ultimele clipuri ale conturilor din nișă (merge și din cloud)
+tiktok = false                         # căutare după hashtag — cere APIFY_TOKEN
+instagram = false                      # cere APIFY_TOKEN
+facebook = false                       # cere APIFY_TOKEN
+links = true                           # linkuri puse de tine în inbox/links.txt
+inbox = true                           # video-uri puse de tine în folderul inbox/
+links_file = "inbox/links.txt"
+inbox_dir = "inbox"
+
+[apify]
+proxy_token = false                    # true doar în cloud, dacă tokenul e salvat ca secret de rețea
+# tiktok_actor = "clockworks~tiktok-hashtag-scraper"
+# instagram_actor = "apify~instagram-hashtag-scraper"
+# facebook_actor = "apify~facebook-video-search-scraper"
+
+[fetch]
+per_run = 12                           # câte clipuri descarcă la o rulare
+max_filesize_mb = 300
+cookies_file = ""                      # ex: "cookies.txt" (exportat din browser) dacă YouTube cere login
+cookies_from_browser = ""              # ex: "chrome" sau "firefox" (doar pe calculatorul tău)
+
+[scan]
+scene_threshold = 0.27                 # cât de ușor detectează tăieturile dintr-o compilație
+min_shot = 1.2
+clip_max = 4.5                         # lungimea maximă a unui clip în video-ul final
+
+[video]
+title_y = 80
+title_size = 58
+layout = "cut"                         # cut (clip → reacție) sau split (clip sus, personaj jos)
+clips_per_video = 4
+reaction_len = 2.2                     # secunde de reacție după fiecare clip
+max_clips_per_source = 2
+end_on_disappointment = false
+clip_volume = 1.0
+music = "auto"                         # "auto" = o melodie la întâmplare din music/; "" = fără muzică
+music_volume = 0.16
+
+[paths]
+data = "data"
+music = "music"
+used = "state/used.json"               # ce clipuri au fost deja folosite (intră în git, ca să nu se repete)
+
+[ai]                                   # doar pentru `rs.py character ai` (personaj generat cu fal.ai)
+style = "high-quality 3D animated movie character, soft studio lighting"
+image_model = "fal-ai/nano-banana/edit"                       # verifică numele actual pe fal.ai
+video_model = "fal-ai/kling-video/v2.1/standard/image-to-video"
+cost_image_usd = 0.04                  # estimări pentru mesajul de cost — actualizează-le
+cost_video_usd = 0.30

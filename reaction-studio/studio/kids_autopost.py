@@ -1,0 +1,161 @@
+"""O rulare a automatizării (la fiecare 4 ore, din GitHub Actions: .github/workflows/blup-autopost.yml):
+
+1. citește rezultatele postărilor de până acum (studio/kids_metrics.py);
+2. paza (studio/kids_guard.py + rules/platforms.json) decide ce canal are voie să posteze acum;
+3. învățarea (studio/kids_learn.py) alege muzica, categoriile, numărul de runde, titlul și descrierea episodului;
+4. episodul nou „Alege umbra” e randat și postat pe canalele permise, cu textul potrivit fiecărei platforme.
+
+Canalele fără secrete sunt sărite. Istoricul: state/kids_posts.json, state/kids_metrics.json, state/kids_guard.json.
+  python -m studio.kids_autopost --dry     # tot fluxul, fără să posteze nimic (pentru test)"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import traceback
+from pathlib import Path
+
+from . import kids_guard as guard
+from . import kids_learn, kids_match, kids_metrics
+from .publish import meta, tiktok, youtube
+
+ROOT = Path(__file__).resolve().parent.parent
+POSTS = ROOT / "state" / "kids_posts.json"
+TAGS = {"en": ["find the shadow", "shadow game", "kids games", "learning for kids", "toddler learning", "preschool", "Blup"],
+        "ro": ["alege umbra", "umbre", "copii", "desene pentru copii", "jocuri pentru copii", "învățăm", "Blup"]}
+
+
+def ensure_assets():
+    """Ilustrațiile 3D la 512 px (din originalele de 256 px) — se fac o dată, dacă lipsesc."""
+    src = ROOT / "remotion" / "public" / "kids" / "obj"
+    dst = ROOT / "remotion" / "public" / "kids" / "obj512"
+    dst.mkdir(exist_ok=True)
+    for p in src.glob("*.png"):
+        q = dst / p.name
+        if not q.exists():
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), "-vf", "scale=512:512:flags=lanczos,unsharp=5:5:0.5", str(q)], check=True)
+
+
+def set_secret(name: str, value: str):
+    """TikTok poate schimba token-ul de reîmprospătare: îl salvăm înapoi ca secret GitHub (doar dacă există GH_PAT)."""
+    if os.environ.get("GH_PAT") and os.environ.get("GITHUB_REPOSITORY") and value != os.environ.get(name):
+        subprocess.run(["gh", "secret", "set", name, "--body", value, "--repo", os.environ["GITHUB_REPOSITORY"]],
+                       env={**os.environ, "GH_TOKEN": os.environ["GH_PAT"]}, check=False, capture_output=True)
+
+
+def run(dry: bool = False) -> int:
+    """La proba (--dry) tot fluxul rulează, dar starea (istoric, postări, pauze) rămâne exact cum era."""
+    if not dry:
+        return _run(False)
+    state = ROOT / "state"
+    before = {f: f.read_bytes() for f in state.glob("*.json")} if state.exists() else {}
+    try:
+        return _run(True)
+    finally:
+        for f in state.glob("*.json"):
+            if f not in before:
+                f.unlink()
+        for f, b in before.items():
+            f.write_bytes(b)
+        print("(probă: starea din state/ a rămas neatinsă)")
+
+
+def _run(dry: bool) -> int:
+    """O rulare: măsoară postările vechi → învață → alege canalele care au voie acum → episod nou → postare."""
+    forced = dry or os.environ.get("FORCE_POST") == "1"
+    channels = {(plat, lang): ok(f"{pre}_{lang.upper()}") for lang in ("en", "ro")
+                for plat, pre, ok in (("youtube", "YT", youtube.configured), ("instagram", "IG", meta.configured_ig),
+                                      ("facebook", "FB", meta.configured_fb), ("tiktok", "TT", tiktok.configured))}
+    if not dry and not any(channels.values()):
+        print("Niciun canal conectat încă (rulează reaction-studio/scripts/blup-setup.sh). Nu randez nimic.")
+        return 0
+    guard.jitter(0 if forced else float(os.environ.get("JITTER_MAX_MIN", "0")))
+    tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in ("EN", "RO")}
+
+    # 1) rezultatele postărilor de până acum (din ele învață alegerile episodului nou)
+    try:
+        print("rezultate:", json.dumps(kids_metrics.refresh(), ensure_ascii=False))
+    except Exception:  # noqa: BLE001 — fără statistici, postarea merge oricum
+        traceback.print_exc()
+    posts = json.loads(POSTS.read_text()) if POSTS.exists() else []
+
+    # 2) paza: ce canal are voie să posteze acum (reguli, limită zilnică, ore bune, pauze după erori)
+    plan: dict[str, list[str]] = {}
+    for (plat, lang), ok in channels.items():
+        if not ok and not dry:
+            continue
+        a, why = guard.allowed(plat, lang, posts, forced=forced)
+        print(f"[{lang}] {plat}: {'DA' if a else 'nu'} — {why}")
+        if a:
+            plan.setdefault(lang, []).append(plat)
+    if not plan:
+        print("Nimic de postat în rularea asta.")
+        _save_tokens(tt_before)
+        return 0
+
+    # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
+    ensure_assets()
+    choices = kids_learn.ensure_types(kids_learn.choose())
+    print("alegeri:", json.dumps(choices, ensure_ascii=False))
+    eps = kids_match.make(tuple(plan), choices=choices)
+
+    # 4) postarea, cu textul potrivit fiecărei platforme
+    ok_n = fail = 0
+    for m in eps:
+        lang, video = m["lang"], Path(m["file"])
+        L = lang.upper()
+        for plat in plan[lang]:
+            rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
+                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": choices}
+            try:
+                if dry:
+                    rec["id"] = "dry-run"
+                    guard.caption_for(plat, m)
+                elif plat == "youtube":
+                    r = youtube.upload(f"YT_{L}", video, guard.title_for(m), guard.caption_for(plat, m), lang, TAGS[lang])
+                    rec.update({"id": r["id"], "privacy": r["privacy"]})
+                elif plat == "instagram":
+                    rec["id"] = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m))
+                elif plat == "facebook":
+                    rec["id"] = meta.facebook_reel(f"FB_{L}", video, guard.caption_for(plat, m))
+                else:
+                    r, new_refresh = tiktok.upload(f"TT_{L}", video, guard.caption_for(plat, m))
+                    os.environ[f"TT_{L}_REFRESH_TOKEN"] = new_refresh
+                    rec.update({"id": r["id"], "publish_id": r["id"], "privacy": r["privacy"], "video_id": r["video_id"]})
+                rec["ok"] = True
+                ok_n += 1
+                if rec.get("privacy") and rec["privacy"] not in ("public", "PUBLIC_TO_EVERYONE"):
+                    # a ieșit privat (aplicația/proiectul nu e auditat încă): nu-l măsurăm și nu mai postăm degeaba
+                    rec["private"] = True
+                    rec["guard"] = guard.record_error(plat, lang, f"unaudited: postat ca {rec['privacy']} (auditul API lipsește)")
+                    print(f"[{lang}] {plat}: postat PRIVAT ({rec['id']}) → {rec['guard']}")
+                else:
+                    if not dry:
+                        guard.record_ok(plat, lang)
+                    print(f"[{lang}] {plat}: postat ({rec['id']})")
+            except Exception as e:  # noqa: BLE001 — o platformă căzută nu le oprește pe celelalte
+                rec["ok"] = False
+                rec["error"] = f"{type(e).__name__}: {str(e)[:300]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip()
+                rec["guard"] = guard.record_error(plat, lang, rec["error"])
+                fail += 1
+                print(f"[{lang}] {plat}: EROARE {rec['error']} → {rec['guard']}")
+                traceback.print_exc()
+            posts.append(rec)
+    POSTS.parent.mkdir(parents=True, exist_ok=True)
+    POSTS.write_text(json.dumps(posts[-2000:], ensure_ascii=False, indent=1))
+    _save_tokens(tt_before)
+    return 1 if fail and not ok_n else 0
+
+
+def _save_tokens(before: dict):
+    """TikTok schimbă token-ul de reîmprospătare la folosire: îl salvăm înapoi ca secret (dacă există GH_PAT)."""
+    for L, old in before.items():
+        new = os.environ.get(f"TT_{L}_REFRESH_TOKEN")
+        if new and new != old:
+            set_secret(f"TT_{L}_REFRESH_TOKEN", new)
+
+
+if __name__ == "__main__":
+    sys.exit(run(dry="--dry" in sys.argv))

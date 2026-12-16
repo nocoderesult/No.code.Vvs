@@ -1,0 +1,46 @@
+# video-uri descărcate, analize și randări (mari, nu intră în git)
+data/
+inbox/*
+!inbox/README.md
+!inbox/links.txt
+music/*
+!music/README.md
+cookies.txt
+__pycache__/
+characters/*/reactions/_raw_*
+characters/*/sfx/_mix_*
+
+# modele de voce locale (mari) și dependințele Remotion
+voices/*.onnx
+voices/*.onnx.json
+remotion/node_modules/
+remotion/public/render/
+remotion/out/
+research/meta_*.json
+voices/cache/
+research/fetch.log
+research/analyze.out
+research/discover.log
+remotion/public/test/
+
+# cercetarea pentru copii: datele brute colectate și clipurile de referință descărcate nu intră în git
+research/kids/refs/
+research/kids/yt_search.json
+research/kids/yt_channels/
+research/kids/yt_videos/
+research/kids/tiktok/
+research/kids/tiktok_ranked.json
+research/kids/youtube_ranked.json
+research/kids/reddit_test.json
+research/kids/*.out
+research/kids/collect.log
+remotion/public/kids/obj512/
+voices/kokoro/
+
+# valorile locale ale vrăjitorului de configurare (token-uri); nu se urcă niciodată
+.env.blup
+
+# ieșirile brute OmniVoice (banca finală e în remotion/public/kids/v); referința vocii se păstrează
+voices/omni/*.wav
+voices/omni/lot_*.json
+voices/omni/takes/

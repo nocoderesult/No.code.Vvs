@@ -1,0 +1,113 @@
+# Nișa: animale amuzante — Doc Max, veterinarul, reacționează.
+# Tot ce e aici înlocuiește valorile din config.toml când niche = "pets".
+
+[niche]
+id = "pets"
+label = "Animale amuzante — Doc Max, veterinarul, reacționează"
+# Ce vindem mai târziu (pentru Claude, la texte și idei): produse pentru animale, recomandate de „doctor”.
+sell_later = "produse pentru câini și pisici (jucării, accesorii, îngrijire), recomandate de Doc Max"
+
+[character]
+pack = "characters/doc-max"
+
+[character.look]
+name = "Doc Max"
+badge = "VET"
+headwear = "none"
+outfit = "vet"
+background = "clinic"
+glasses = true
+mustache = false
+stubble = false
+hair = [92, 58, 38]
+bg_top = [178, 226, 218]
+bg_bottom = [238, 247, 244]
+badge_color = [22, 118, 110]
+
+[search]
+queries = ["funny dog shorts", "funny cat shorts", "dog fails shorts", "cat fails shorts", "dramatic husky", "dog zoomies funny"]
+hashtags = ["funnydogs", "funnycats", "funnypets", "dogsoftiktok", "catsoftiktok"]
+# Conturi TikTok de unde se iau ultimele clipuri (merge și din cloud). Verificate în nov. 2026.
+tiktok_accounts = [
+  "imbluethesiberiann", "tuckerbudzyn", "nimbus_siberian", "thatlittlepuff", "agirlandadoodle", "nala_cat",
+  "scout2015", "goldenchilaquil", "gusgusinthecity", "lifeofsterlingnewton", "maymothedog", "problyfake",
+]
+per_account = 8
+min_duration = 4
+max_duration = 75
+
+[sources]
+youtube = true
+tiktok_accounts = true
+
+[scan]
+clip_max = 5.0
+
+[video]
+clips_per_video = 4
+reaction_len = 2.0
+end_on_disappointment = false
+
+[planner]
+# ce reacții alege planul automat, după tipul momentului
+sudden = ["shock", "laugh", "cringe", "shock"]
+active = ["laugh", "confused", "shock", "approve"]
+calm = ["aww", "smile", "notes", "confused", "aww"]
+endings = ["facepalm", "aww", "laugh", "notes"]
+
+# Câte un cont pe limbă. Același video iese în ambele limbi, doar textele diferă.
+[languages.en]
+titles = [
+  "Vet reacts to pets being pets",
+  "POV: you're a vet and your patients do this",
+  "Doc Max watches your pets so you don't have to",
+  "Rating your pet's life choices as a vet",
+  "Vet reacts: who needs a check-up?",
+]
+watermark = "@docmax.reacts"
+hashtags = ["#funnypets", "#funnydogs", "#funnycats", "#vetreacts", "#petsofinstagram"]
+cta = [
+  "Which one got you: 1, 2, 3 or 4? 👇",
+  "Send this to someone whose pet does this 😂",
+  "Tag a pet parent who needs to see this 👇",
+  "Drop a 🐶 or a 🐱: who wins today?",
+]
+credit = "🎥 {credits} — DM us for credit or removal."
+
+[languages.ro]
+titles = [
+  "Veterinarul reacționează la animale",
+  "POV: ești veterinar și pacienții tăi fac asta",
+  "Doc Max se uită la animalele voastre",
+  "Ca veterinar, dau note animalelor voastre",
+  "Cine are nevoie de un control?",
+]
+watermark = "@docmax.ro"
+hashtags = ["#animaleamuzante", "#caini", "#pisici", "#veterinar", "#funnypets"]
+cta = [
+  "Care te-a dat gata: 1, 2, 3 sau 4? 👇",
+  "Trimite-l cuiva al cărui animal face exact asta 😂",
+  "Dă tag cuiva care are nevoie de asta azi 👇",
+  "🐶 sau 🐱: cine câștigă azi?",
+]
+credit = "🎥 {credits} — scrie-ne pentru credit sau ștergere."
+
+[ai]
+pack = "characters/doc-max-ai"
+subject = "friendly young veterinarian with round glasses, white lab coat over teal scrubs and a stethoscope"
+
+[guide]
+# Ghid de reacții pentru Claude (la planuri verificate manual)
+reactions = """
+animal drăguț, pui, moment tandru            → aww
+animal dramatic, „vorbește”, face scandal    → laugh sau confused
+cădere/alunecare comică, fără să se rănească → laugh sau shock
+sare/ fuge/ sperie pe cineva brusc           → shock
+se lovește ușor, „au”                         → cringe
+mănâncă ce nu trebuie, face prostii          → notes (diagnosticul doctorului) sau facepalm
+truc deștept, animal isteț                   → approve
+stăpânul face ceva prostesc                   → facepalm
+comportament ciudat, inexplicabil            → confused
+final liniștit                                → smile sau aww
+"""
+avoid = "animale rănite de-adevăratelea, sânge, cruzime, animale în pericol real, conținut cu copii mici fără context clar"
