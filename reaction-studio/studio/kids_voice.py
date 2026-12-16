@@ -147,12 +147,26 @@ def build_ro_omni(omni_py: str = "/home/user/omni-venv/bin/python"):
     import os
     voice.WHISPER_MODEL = "large-v3-turbo"
     items = ro_lines()
-    lot = [{"text": t, "lang": "ro", "voice": "blup", "out": str(voice.omni_path(t, "ro").relative_to(ROOT))} for _, t in items]
+    lot, seen = [], set()
+    for _, t in items:  # același sunet („Bip, bip!”) apare la mai multe obiecte: îl generăm o singură dată
+        out = str(voice.omni_path(t, "ro").relative_to(ROOT))
+        if out not in seen:
+            seen.add(out)
+            lot.append({"text": t, "lang": "ro", "voice": "blup", "out": out})
     lot_file = ROOT / "voices" / "omni" / "lot_ro.json"
     lot_file.parent.mkdir(parents=True, exist_ok=True)
     lot_file.write_text(json.dumps(lot, ensure_ascii=False, indent=0))
     py = os.environ.get("OMNI_PY", omni_py)
     subprocess.run([py, str(ROOT / "studio" / "omni_batch.py"), str(lot_file)], check=True, cwd=ROOT)
+    # mp3-urile rămase de la vocea veche sau de la un text schimbat se refac (line() nu suprascrie un mp3 existent)
+    prev = {}
+    for name, pre in (("tracks.json", ""), ("match.json", "m_")):
+        f = OUT / "ro" / name
+        if f.exists():
+            prev.update({pre + k: v for k, v in json.loads(f.read_text()).items()})
+    for k, t in items:
+        if prev.get(k, {}).get("engine") != "omni" or prev.get(k, {}).get("text") != t:
+            (OUT / "ro" / f"{k}.mp3").unlink(missing_ok=True)
     tracks, match = {}, {}
     for k, t in items:
         tr = line(t, "ro", k)
