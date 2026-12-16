@@ -219,11 +219,14 @@ def _judge(wav: Path, text: str, sound: bool) -> float:
     """Cât de bună e o variantă: la nume, cât de clar o aude Whisper; la sunete, cât timp chiar se aude."""
     import numpy as np
     y = voice._trim(voice._read_mono(wav))
-    if sound:
-        return float((np.abs(y) > 0.05).mean() * len(y) / voice.SR)
+    active = float((np.abs(y) > 0.05).mean() * len(y) / voice.SR)
     y = np.concatenate([np.zeros(int(voice.SR * 0.04), np.float32), (y / (np.max(np.abs(y)) or 1) * 0.89).astype(np.float32),
                         np.zeros(int(voice.SR * 0.12), np.float32)])
-    return voice._align(text, voice._whisper_words(y, "ro"), len(y) / voice.SR)[1]
+    heard = voice._whisper_words(y, "ro")
+    if sound:  # sunetul trebuie să se audă destul de lung și să înceapă cu litera potrivită („Muuu”, nu „Oooo”)
+        first = " ".join(w["text"] for w in heard).strip().lower()[:1]
+        return min(active, 0.6) + (0.5 if first and first == text.strip().lower()[:1] else 0.0)
+    return voice._align(text, heard, len(y) / voice.SR)[1]
 
 
 def retake(keys: list[str], n: int = 6, omni_py: str = "/home/user/omni-venv/bin/python"):
