@@ -46,6 +46,23 @@ def set_secret(name: str, value: str):
 
 
 def run(dry: bool = False) -> int:
+    """La proba (--dry) tot fluxul rulează, dar starea (istoric, postări, pauze) rămâne exact cum era."""
+    if not dry:
+        return _run(False)
+    state = ROOT / "state"
+    before = {f: f.read_bytes() for f in state.glob("*.json")} if state.exists() else {}
+    try:
+        return _run(True)
+    finally:
+        for f in state.glob("*.json"):
+            if f not in before:
+                f.unlink()
+        for f, b in before.items():
+            f.write_bytes(b)
+        print("(probă: starea din state/ a rămas neatinsă)")
+
+
+def _run(dry: bool) -> int:
     """O rulare: măsoară postările vechi → învață → alege canalele care au voie acum → episod nou → postare."""
     forced = dry or os.environ.get("FORCE_POST") == "1"
     channels = {(plat, lang): ok(f"{pre}_{lang.upper()}") for lang in ("en", "ro")

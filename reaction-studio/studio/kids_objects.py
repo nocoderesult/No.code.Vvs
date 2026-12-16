@@ -57,9 +57,20 @@ OBJ = [
  ("Microphone", "microfonul", "microphone", "muzică", "tada"), ("Headphone", "căștile", "headphones", "muzică", "tada"), ("Camera", "aparatul foto", "camera", "obiecte", "click"),
 ]
 
+# Obiecte adăugate după prima versiune (aici adaugă strategul), cu toate câmpurile scrise explicit:
+# (nume Fluent, română articulat, engleză, categorie, sunet, ce spune Blup în RO, forma afișată în RO, fundal)
+# Numele Fluent e folderul din github.com/microsoft/fluentui-emoji/tree/main/assets (ex. "Hot air balloon").
+# Sunetul: o cheie din kids_voice.SOUND (voce: woof, meow, …) sau din kids_voice.SFX_FILE (efect: whoosh, pop, …).
+# Fundal (pentru seria veche): city, wild, sea, food, sky, space, xmas.
+NEW: list[tuple[str, str, str, str, str, str, str, str]] = [
+]
+THEMES = {"city", "wild", "sea", "food", "sky", "space", "xmas"}
+
+
 def url(folder: str) -> str:
     file = folder.lower().replace(" ", "_")
     return CDN.format(folder=quote(folder), file=quote(file))
+
 
 def fetch(o, out: Path):
     folder = o[0]
@@ -70,15 +81,43 @@ def fetch(o, out: Path):
         if r.returncode != 0:
             dst.unlink(missing_ok=True)
             return None
-    return {"slug": slug, "img": f"kids/obj/{slug}.png", "ro": o[1], "en": o[2], "cat": o[3], "sfx": o[4]}
+    rec = {"slug": slug, "img": f"kids/obj/{slug}.png", "ro": o[1], "en": o[2], "cat": o[3], "sfx": o[4]}
+    if len(o) == 8:
+        rec.update({"ro_say": o[5], "ro_show": o[6], "theme": o[7]})
+    return rec
+
+
+def color_of(png: Path) -> str:
+    """Culoarea dominantă și vie a ilustrației (pentru eticheta cu numele)."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(Image.open(png).convert("RGBA").resize((64, 64))).reshape(-1, 4).astype(int)
+    px = a[a[:, 3] > 200][:, :3]
+    if not len(px):
+        return "#FFD93B"
+    score = (px.max(1) - px.min(1)) * 2 + px.sum(1) / 3
+    return "#{:02X}{:02X}{:02X}".format(*px[int(score.argmax())])
+
 
 def build(out: Path):
+    """Adaugă obiectele noi și păstrează neatinse câmpurile celor existente (culoare, ce spune Blup, fundal)."""
     out.mkdir(parents=True, exist_ok=True)
+    bank_file = out / "bank.json"
+    old = {o["slug"]: o for o in json.loads(bank_file.read_text())} if bank_file.exists() else {}
     with cf.ThreadPoolExecutor(8) as ex:
-        res = [r for r in ex.map(lambda o: fetch(o, out), OBJ) if r]
-    (out / "bank.json").write_text(json.dumps(res, ensure_ascii=False, indent=0))
-    missing = [o[0] for o in OBJ if o[0].lower().replace(" ", "-") not in {r["slug"] for r in res}]
-    print(f"{len(res)} obiecte descărcate; lipsă: {missing}")
+        got = [r for r in ex.map(lambda o: fetch(o, out), OBJ + NEW) if r]
+    res = []
+    for r in got:
+        rec = {**r, **old.get(r["slug"], {})}  # ce exista deja câștigă: a fost verificat
+        if "color" not in rec:
+            rec["color"] = color_of(out / f"{r['slug']}.png")
+        rec.setdefault("theme", "sky")
+        res.append(rec)
+    bank_file.write_text(json.dumps(res, ensure_ascii=False, indent=0))
+    missing = [o[0] for o in OBJ + NEW if o[0].lower().replace(" ", "-") not in {r["slug"] for r in res}]
+    added = [r["slug"] for r in res if r["slug"] not in old]
+    print(f"{len(res)} obiecte; noi: {added}; nu există în Fluent (verifică numele): {missing}")
+
 
 if __name__ == "__main__":
-    build(Path("remotion/public/kids/obj"))
+    build(Path(__file__).resolve().parent.parent / "remotion" / "public" / "kids" / "obj")

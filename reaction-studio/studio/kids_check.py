@@ -68,6 +68,25 @@ def check_options():
             bad(f"categoria „{w}” nu e în kids_match.WILD")
 
 
+def check_bank():
+    from . import kids_objects, kids_voice
+    bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
+    if len({o["slug"] for o in bank}) != len(bank):
+        bad("banca de obiecte: slug-uri duplicate")
+    for o in bank:
+        for k in ("ro", "en", "cat", "sfx", "ro_say", "ro_show", "color", "theme"):
+            if not o.get(k):
+                bad(f"obiectul {o['slug']}: lipsește „{k}”")
+        if not (PUB / o["img"]).exists():
+            bad(f"obiectul {o['slug']}: lipsește ilustrația {o['img']}")
+        if o["sfx"] not in kids_voice.SOUND["en"] and o["sfx"] not in kids_voice.SFX_FILE:
+            bad(f"obiectul {o['slug']}: sunetul „{o['sfx']}” nu există în kids_voice.SOUND sau SFX_FILE")
+        if o.get("theme") not in kids_objects.THEMES:
+            bad(f"obiectul {o['slug']}: fundal necunoscut „{o.get('theme')}”")
+    if len(bank) < 60:
+        bad(f"banca are doar {len(bank)} obiecte: prea puține pentru episoade variate")
+
+
 def check_texts():
     bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
     R = guard.rules()
@@ -136,7 +155,7 @@ def check_logic():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("texte", check_texts), ("voci", check_voices), ("logică", check_logic)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("logică", check_logic)):
         print(f"• {name}")
         try:
             fn()

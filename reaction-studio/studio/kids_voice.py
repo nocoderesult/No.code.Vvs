@@ -15,7 +15,7 @@ LINES = {
     "en": {"hook": "Can you guess the shadow?", "what": "What is it?", "last": "The last one is the hardest!", "outro": "How many did you get? Great job!"},
 }
 SOUND = {
-    "ro": {"woof": "Ham, ham!", "meow": "Miau!", "moo": "Muuu!", "oink": "Oinc, oinc!", "quack": "Mac, mac!", "cluck": "Cot, cot, cotcodac!",
+    "ro": {"woof": "Ham, ham!", "meow": "Miau!", "moo": "Muuuu!", "oink": "Oinc, oinc!", "quack": "Mac, mac!", "cluck": "Cot, cot, cotcodac!",
            "neigh": "Ihahaha!", "roar": "Raaar!", "ribbit": "Oac, oac!", "hoot": "Hu, hu!", "hiss": "Sssss... sss!", "buzz": "Bzzzz!", "tweet": "Cip, cip!",
            "siren": "Nino, nino!", "honk": "Bip, bip!", "choo": "Ciu, ciu!", "vroom": "Vrum, vrum!", "bell": "Cling, cling!", "trumpet": "Tu, tuuu!",
            "boo": "Buuu!", "beep": "Bip, bop!", "ufo": "Uiii, uiii!", "rooster": "Cucurigu!"},
@@ -32,6 +32,20 @@ SFX_FILE = {"splash": "kids/m/splash.wav", "whoosh": "sfx/whoosh.wav", "helicopt
 # (o voce generată de model, nu a unei persoane reale), fără schimbare de ton: e deja luminoasă și naturală.
 ENGINE = {"en": ("kokoro", "af_heart"), "ro": ("omni", "blup")}
 PITCH = {"ro": 1.0, "en": 1.12}
+
+
+def _prev(lang: str, name: str) -> dict:
+    f = OUT / lang / name
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def keep_or_make(prev: dict, text: str, lang: str, key: str) -> dict:
+    """Replica existentă rămâne neatinsă (sunetul ales și verificat); doar textele noi sau schimbate se generează."""
+    p = prev.get(key[2:] if key.startswith("m_") else key)
+    if p and p.get("text") == text and p.get("engine") == ENGINE[lang][0] and (OUT / lang / f"{key}.mp3").exists():
+        return p
+    (OUT / lang / f"{key}.mp3").unlink(missing_ok=True)
+    return line(text, lang, key)
 
 
 def line(text: str, lang: str, key: str) -> dict:
@@ -62,28 +76,26 @@ def en_name(word: str) -> str:
     return f"It's {art} {word}!"
 
 
-def build(langs=("en", "ro")):
+def build(langs=("en",)):
+    """Banca EN (Kokoro). Pentru RO folosește build_ro_omni (OmniVoice). Refolosește tot ce există deja."""
     bank = json.loads((ROOT / "remotion" / "public" / "kids" / "obj" / "bank.json").read_text())
     for lang in langs:
+        prev = _prev(lang, "tracks.json")
         tracks = {}
         for k, t in LINES[lang].items():
-            tracks[k] = line(t, lang, k)
+            tracks[k] = keep_or_make(prev, t, lang, k)
         for o in bank:
             word = o[lang]
             name = en_name(word) if lang == "en" else o.get("ro_say") or word[0].upper() + word[1:] + "!"
-            tracks[f"n_{o['slug']}"] = line(name, lang, f"n_{o['slug']}")
+            tracks[f"n_{o['slug']}"] = keep_or_make(prev, name, lang, f"n_{o['slug']}")
             snd = "rooster" if o["slug"] == "rooster" else o["sfx"]
             if snd in SOUND[lang]:
-                tracks[f"s_{o['slug']}"] = line(SOUND[lang][snd], lang, f"s_{o['slug']}")
+                tracks[f"s_{o['slug']}"] = keep_or_make(prev, SOUND[lang][snd], lang, f"s_{o['slug']}")
         weak = [(k, v["match"], v.get("heard")) for k, v in tracks.items() if v["match"] < 0.7 and k.startswith("n_")]
         (OUT / lang / "tracks.json").write_text(json.dumps(tracks, ensure_ascii=False))
         print(lang, len(tracks), "replici; neclare:", len(weak))
         for w in weak[:40]:
             print("   ", w)
-
-
-if __name__ == "__main__":
-    build()
 
 
 EXTRA = {
@@ -125,7 +137,8 @@ MATCH = {
 
 def build_match(langs=("en",)):
     for lang in langs:
-        out = {k: line(t, lang, f"m_{k}") for k, t in MATCH[lang].items()}
+        prev = _prev(lang, "match.json")
+        out = {k: keep_or_make(prev, t, lang, f"m_{k}") for k, t in MATCH[lang].items()}
         (OUT / lang / "match.json").write_text(json.dumps(out, ensure_ascii=False))
         print(lang, "match", len(out), [(k, v["match"], v.get("heard")) for k, v in out.items()])
 
@@ -143,44 +156,101 @@ def ro_lines() -> list[tuple[str, str]]:
 
 
 def build_ro_omni(omni_py: str = "/home/user/omni-venv/bin/python"):
-    """Banca RO cu OmniVoice: 1) generează în lot fișierele lipsă (mediul cu torch), 2) le transformă în SpeechTrack."""
+    """Banca RO cu OmniVoice, incremental: generează doar replicile noi sau cu text schimbat (în mediul cu torch),
+    apoi le transformă în SpeechTrack. Replicile existente și verificate rămân neatinse."""
     import os
     voice.WHISPER_MODEL = "large-v3-turbo"
     items = ro_lines()
+    prev = {**_prev("ro", "tracks.json"), **{f"m_{k}": v for k, v in _prev("ro", "match.json").items()}}
+
+    def fresh(k: str, t: str) -> bool:
+        p = prev.get(k, {})
+        return p.get("engine") == "omni" and p.get("text") == t and (OUT / "ro" / f"{k}.mp3").exists()
+
+    need = [(k, t) for k, t in items if not fresh(k, t)]
+    print(f"ro: {len(items) - len(need)} replici păstrate, {len(need)} de generat")
     lot, seen = [], set()
-    for _, t in items:  # același sunet („Bip, bip!”) apare la mai multe obiecte: îl generăm o singură dată
+    for _, t in need:  # același sunet („Bip, bip!”) apare la mai multe obiecte: îl generăm o singură dată
         out = str(voice.omni_path(t, "ro").relative_to(ROOT))
         if out not in seen:
             seen.add(out)
             lot.append({"text": t, "lang": "ro", "voice": "blup", "out": out})
-    lot_file = ROOT / "voices" / "omni" / "lot_ro.json"
-    lot_file.parent.mkdir(parents=True, exist_ok=True)
-    lot_file.write_text(json.dumps(lot, ensure_ascii=False, indent=0))
-    py = os.environ.get("OMNI_PY", omni_py)
-    subprocess.run([py, str(ROOT / "studio" / "omni_batch.py"), str(lot_file)], check=True, cwd=ROOT)
-    # mp3-urile rămase de la vocea veche sau de la un text schimbat se refac (line() nu suprascrie un mp3 existent)
-    prev = {}
-    for name, pre in (("tracks.json", ""), ("match.json", "m_")):
-        f = OUT / "ro" / name
-        if f.exists():
-            prev.update({pre + k: v for k, v in json.loads(f.read_text()).items()})
-    for k, t in items:
-        if prev.get(k, {}).get("engine") != "omni" or prev.get(k, {}).get("text") != t:
-            (OUT / "ro" / f"{k}.mp3").unlink(missing_ok=True)
+    if lot:
+        lot_file = ROOT / "voices" / "omni" / "lot_ro.json"
+        lot_file.parent.mkdir(parents=True, exist_ok=True)
+        lot_file.write_text(json.dumps(lot, ensure_ascii=False, indent=0))
+        py = os.environ.get("OMNI_PY", omni_py)
+        subprocess.run([py, str(ROOT / "studio" / "omni_batch.py"), str(lot_file)], check=True, cwd=ROOT)
     tracks, match = {}, {}
     for k, t in items:
-        tr = line(t, "ro", k)
+        if fresh(k, t):
+            tr = prev[k]
+        else:
+            (OUT / "ro" / f"{k}.mp3").unlink(missing_ok=True)
+            tr = line(t, "ro", k)
         (match if k.startswith("m_") else tracks)[k[2:] if k.startswith("m_") else k] = tr
     (OUT / "ro" / "tracks.json").write_text(json.dumps(tracks, ensure_ascii=False))
     (OUT / "ro" / "match.json").write_text(json.dumps(match, ensure_ascii=False))
-    weak = [(k, v["match"], v.get("heard")) for k, v in {**tracks, **match}.items() if v["match"] < 0.7 and not k.startswith("s_")]
-    print("ro", len(tracks) + len(match), "replici; neclare:", len(weak))
+    new_keys = {k for k, _ in need}
+    weak = [(k, v["match"], v.get("heard")) for k, v in {**tracks, **{f"m_{k}": v for k, v in match.items()}}.items()
+            if k in new_keys and v["match"] < 0.7 and not k.startswith("s_")]
+    print("ro", len(tracks) + len(match), "replici; neclare printre cele noi:", len(weak))
     for w in weak:
         print("   ", w)
     # Whisper nu poate judeca un sâsâit sau un bâzâit; la sunete verificăm doar că se aude ceva destul de lung
-    short = [(k, round(active_sec(OUT / "ro" / f"{k}.mp3"), 2)) for k in tracks if k.startswith("s_")]
+    short = [(k, round(active_sec(OUT / "ro" / f"{k}.mp3"), 2)) for k in tracks if k.startswith("s_") and k in new_keys]
     short = [x for x in short if x[1] < 0.3]
-    print("sunete prea scurte sau tăcute:", short or "niciunul")
+    print("sunete noi prea scurte sau tăcute:", short or "niciunul")
+
+
+def _judge(wav: Path, text: str, sound: bool) -> float:
+    """Cât de bună e o variantă: la nume, cât de clar o aude Whisper; la sunete, cât timp chiar se aude."""
+    import numpy as np
+    y = voice._trim(voice._read_mono(wav))
+    if sound:
+        return float((np.abs(y) > 0.05).mean() * len(y) / voice.SR)
+    y = np.concatenate([np.zeros(int(voice.SR * 0.04), np.float32), (y / (np.max(np.abs(y)) or 1) * 0.89).astype(np.float32),
+                        np.zeros(int(voice.SR * 0.12), np.float32)])
+    return voice._align(text, voice._whisper_words(y, "ro"), len(y) / voice.SR)[1]
+
+
+def retake(keys: list[str], n: int = 6, omni_py: str = "/home/user/omni-venv/bin/python"):
+    """Replicile RO neclare se generează din nou în n variante; rămâne cea pe care Whisper o aude cel mai clar
+    (la sunete: cea care se aude cel mai mult). Toate obiectele care folosesc același text primesc varianta nouă."""
+    import hashlib
+    import os
+    import shutil
+    voice.WHISPER_MODEL = "large-v3-turbo"
+    items = dict(ro_lines())
+    texts = sorted({items[k] for k in keys})
+    lot = [{"text": t, "lang": "ro", "voice": "blup", "seed": 300 + s,
+            "out": f"voices/omni/takes/{hashlib.sha1(t.encode()).hexdigest()[:10]}_{s}.wav"} for t in texts for s in range(n)]
+    for it in lot:
+        (ROOT / it["out"]).unlink(missing_ok=True)
+    lot_file = ROOT / "voices" / "omni" / "lot_retake.json"
+    lot_file.write_text(json.dumps(lot, ensure_ascii=False))
+    subprocess.run([os.environ.get("OMNI_PY", omni_py), str(ROOT / "studio" / "omni_batch.py"), str(lot_file)], check=True, cwd=ROOT)
+    tracks, match = _prev("ro", "tracks.json"), _prev("ro", "match.json")
+    for t in texts:
+        sound = all(k.startswith("s_") for k in keys if items[k] == t)
+        cands = [(_judge(ROOT / it["out"], t, sound), it["out"]) for it in lot if it["text"] == t]
+        score, best = max(cands)
+        print(f"„{t}”: {[round(c, 2) for c, _ in cands]} → aleasă {best} ({score:.2f})")
+        shutil.copy(ROOT / best, voice.omni_path(t, "ro"))
+        key = hashlib.sha1(f"omni|ro|blup|{t}".encode()).hexdigest()[:12]  # cache-ul lui voice.speak pentru textul ăsta
+        for f in (ROOT / "voices" / "cache").glob(f"v_ro_{key}.*"):
+            f.unlink()
+        for k, kt in items.items():
+            if kt == t:
+                (OUT / "ro" / f"{k}.mp3").unlink(missing_ok=True)
+                tr = line(t, "ro", k)
+                if k.startswith("m_"):
+                    match[k[2:]] = tr
+                else:
+                    tracks[k] = tr
+                print(f"   {k}: auzit „{tr['heard']}” ({tr['match']})")
+    (OUT / "ro" / "tracks.json").write_text(json.dumps(tracks, ensure_ascii=False))
+    (OUT / "ro" / "match.json").write_text(json.dumps(match, ensure_ascii=False))
 
 
 def active_sec(mp3: Path) -> float:
@@ -193,3 +263,15 @@ def active_sec(mp3: Path) -> float:
         return 0.0
     rms = np.sqrt((y[: n * 256].reshape(n, 256) ** 2).mean(1))
     return float((rms > 0.02).sum() * 256 / 16000)
+
+
+if __name__ == "__main__":  # python -m studio.kids_voice → EN + RO, doar replicile noi (după scripts/voice-setup.sh)
+    import sys
+    langs = sys.argv[1:2] if sys.argv[1:2] == ["retake"] else (sys.argv[1:] or ["en", "ro"])
+    if "en" in langs:
+        build(("en",))
+        build_match(("en",))
+    if "ro" in langs:
+        build_ro_omni()
+    if "retake" in langs:  # python -m studio.kids_voice retake n_crown n_violin … → variante noi pentru replicile neclare
+        retake([k for k in sys.argv[1:] if k != "retake"])

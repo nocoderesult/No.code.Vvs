@@ -29,7 +29,7 @@ def main(lot: str):
         if k not in prompts:
             ref = ROOT / "voices" / "omni" / "ref" / f"{it['voice']}_{it['lang']}"
             prompts[k] = m.create_voice_clone_prompt(ref_audio=str(ref.with_suffix(".wav")), ref_text=ref.with_suffix(".txt").read_text().strip())
-        torch.manual_seed(100 + i % 7)
+        torch.manual_seed(it.get("seed", 100 + i % 7))  # „seed” diferit = altă interpretare a aceleiași replici
         t = time.time()
         a = m.generate(text=it["text"], language=it["lang"], voice_clone_prompt=prompts[k], num_step=32)
         out = ROOT / it["out"]

@@ -43,3 +43,4 @@ voices/kokoro/
 # ieșirile brute OmniVoice (banca finală e în remotion/public/kids/v); referința vocii se păstrează
 voices/omni/*.wav
 voices/omni/lot_*.json
+voices/omni/takes/
