@@ -69,7 +69,7 @@ def _run(dry: bool) -> int:
                 for plat, pre, ok in (("youtube", "YT", youtube.configured), ("instagram", "IG", meta.configured_ig),
                                       ("facebook", "FB", meta.configured_fb), ("tiktok", "TT", tiktok.configured))}
     if not dry and not any(channels.values()):
-        print("Niciun canal conectat încă (rulează reaction-studio/scripts/blup-setup.sh). Nu randez nimic.")
+        print("Niciun canal conectat încă (rulează asistentul: reaction-studio/docs/AUTOPOST.md). Nu randez nimic.")
         return 0
     guard.jitter(0 if forced else float(os.environ.get("JITTER_MAX_MIN", "0")))
     tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in ("EN", "RO")}
