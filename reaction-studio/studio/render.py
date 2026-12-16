@@ -156,7 +156,7 @@ def _split_part(seg: dict, pack: Path, out: Path, meta: dict) -> float:
         f"[1:v]fps={FPS},trim=0:{p:.3f},setpts=PTS-STARTPTS[i]",
         f"[2:v]fps={FPS},tpad=stop_mode=clone:stop_duration={D:.2f},trim=0:{D - p:.3f},setpts=PTS-STARTPTS[r]",
         f"[i][r]concat=n=2:v=1:a=0,crop=1080:950:0:270,scale=910:{bot_h},pad={W}:{bot_h}:85:0:color={hexbg},setsar=1[bot]",
-        f"[top][bot]vstack=inputs=2,format=yuv420p[v]",
+        "[top][bot]vstack=inputs=2,format=yuv420p[v]",
     ]
     if info["has_audio"]:
         fc.append(f"[0:a]{AFMT},apad,atrim=0:{D:.3f}[ca]")

@@ -118,6 +118,12 @@ def check_voices():
         missing = [o["slug"] for o in bank if f"n_{o['slug']}" not in tr or not (PUB / tr[f"n_{o['slug']}"]["audio"]).exists()]
         if missing:
             bad(f"voce {lang}: lipsesc numele pentru {len(missing)} obiecte (ex. {missing[:4]})")
+        from . import kids_voice
+        have = {**tr, **{f"m_{k}": v for k, v in ln.items()}}
+        want = kids_voice.ro_lines() if lang == "ro" else kids_voice.en_lines()
+        stale = [k for k, t in want if have.get(k, {}).get("text") != t or have.get(k, {}).get("engine") != kids_voice.ENGINE[lang][0]]
+        if stale:
+            bad(f"voce {lang}: {len(stale)} replici nu corespund textului din cod (ex. {stale[:4]}): rulează python -m studio.kids_voice {lang}")
         weak = [k for k, v in tr.items() if k.startswith("n_") and v.get("match", 1) < 0.5]
         if weak:
             print(f"  ! voce {lang}: {len(weak)} nume neclare după Whisper (ex. {weak[:4]})")

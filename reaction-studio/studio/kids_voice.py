@@ -155,6 +155,18 @@ def ro_lines() -> list[tuple[str, str]]:
     return out
 
 
+def en_lines() -> list[tuple[str, str]]:
+    """Toate replicile EN, cu aceleași chei ca în tracks.json / match.json (match cu prefixul m_)."""
+    bank = json.loads((ROOT / "remotion" / "public" / "kids" / "obj" / "bank.json").read_text())
+    out = [(k, t) for k, t in LINES["en"].items()] + [(f"m_{k}", t) for k, t in MATCH["en"].items()]
+    for o in bank:
+        out.append((f"n_{o['slug']}", en_name(o["en"])))
+        snd = "rooster" if o["slug"] == "rooster" else o["sfx"]
+        if snd in SOUND["en"]:
+            out.append((f"s_{o['slug']}", SOUND["en"][snd]))
+    return out
+
+
 def build_ro_omni(omni_py: str = "/home/user/omni-venv/bin/python"):
     """Banca RO cu OmniVoice, incremental: generează doar replicile noi sau cu text schimbat (în mediul cu torch),
     apoi le transformă în SpeechTrack. Replicile existente și verificate rămân neatinse."""

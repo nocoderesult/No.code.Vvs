@@ -1,12 +1,18 @@
 # Blup, la fiecare 4 ore: măsoară postările de până acum, învață din ele, verifică regulile platformelor
 # (reaction-studio/rules/platforms.json) și postează un episod nou „Alege umbra” pe canalele care au voie acum.
 # Secretele (Settings → Secrets and variables → Actions) le pune asistentul reaction-studio/scripts/blup-setup.sh.
-# Un canal fără secrete e sărit. Pornirea manuală (Run workflow) postează imediat, fără să aștepte ora bună.
+# Un canal fără secrete e sărit. Pornirea manuală (Run workflow) postează imediat, fără să aștepte ora bună;
+# cu proba = 1 doar randează episodul (EN + RO), fără să posteze, și îl pune la Artifacts.
 name: Blup autopost
 on:
   schedule:
     - cron: "17 */4 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      proba:
+        description: "1 = probă: randează episodul EN + RO fără să posteze (videoclipurile apar la Artifacts)"
+        required: false
+        default: "0"
 concurrency:
   group: blup-autopost
   cancel-in-progress: false
@@ -62,7 +68,14 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
           JITTER_MAX_MIN: "20"
           FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
-        run: python -m studio.kids_autopost
+        run: python -m studio.kids_autopost ${{ inputs.proba == '1' && '--dry' || '' }}
+      - name: Videoclipurile probei
+        if: ${{ inputs.proba == '1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: proba-blup
+          path: reaction-studio/data/kids/renders/*.mp4
+          retention-days: 3
       - name: Salvează istoricul
         if: always()
         run: |

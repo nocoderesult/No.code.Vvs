@@ -36,7 +36,6 @@ def render(events, path: Path, programs: dict[int, int], bpm: int = 120, gain: f
         m.time = t - last
         last = t
         tr.append(m)
-    end = max((st + dur) for st, *_, dur in events) if events else 1
     tr.append(mido.MetaMessage("end_of_track", time=int(tail * bpm / 60 * TPB)))
     midp = path.with_suffix(".mid")
     mid.save(str(midp))

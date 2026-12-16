@@ -24,7 +24,8 @@ Toate căile de mai jos sunt relative la `reaction-studio/`. Cum merge postarea,
 - **Materialele:** doar ale noastre, CC0, MIT sau CC BY, cu creditul în descriere (`kids_match.TRACK_TITLE`,
   `remotion/public/kids/music/CREDITS.txt`). Personajele, cântecele și clipurile altor creatori rămân doar inspirație.
 - **Unelte gratuite.** Generarea plătită (fal.ai, Higgsfield, ElevenLabs etc.) cere acordul scris al proprietarului.
-- **Workflow-ul** `.github/workflows/blup-autopost.yml` rămâne cum e. Dacă trebuie schimbat, descrii schimbarea în raport.
+- **Workflow-ul** `.github/workflows/blup-autopost.yml` se schimbă doar când postarea nu poate merge altfel. După
+  schimbare faci proba pe GitHub (pasul 6). Dacă push-ul e refuzat, descrii schimbarea în raport.
 
 ## Pașii, în ordine
 
@@ -35,10 +36,13 @@ Fiecare pas are un „gata când”. Treci la următorul doar după ce e îndepl
 ```bash
 git fetch origin main && git checkout main && git pull --ff-only origin main
 cd reaction-studio && pip install -q requests numpy pillow pyflakes librosa
+command -v ffmpeg || (apt-get update -qq && apt-get install -y -qq ffmpeg)
+(cd remotion && npm ci --no-audit --no-fund)
 python -m studio.kids_check
 ```
 
-Gata când: ești pe `main`, actualizat, și știi rezultatul verificării de dinainte de schimbările tale.
+Gata când: ești pe `main`, actualizat, cu uneltele instalate, și știi rezultatul verificării de dinainte de schimbările
+tale.
 
 ### 1. Sănătatea postării
 
@@ -140,6 +144,10 @@ python -m studio.kids_autopost --dry      # tot fluxul, fără postare; starea r
 - Dacă ai schimbat vocile, rulezi întâi `bash scripts/voice-setup.sh` și `python -m studio.kids_voice`. O replică nouă
   neclară se reface cu `python -m studio.kids_voice retake <cheie> …` sau se reformulează, până când Whisper o aude
   (potrivire ≥ 0,7; la onomatopee, sunet activ ≥ 0,3 s).
+
+După o schimbare mare (format nou, dependențe noi, Remotion), faci și proba pe GitHub, după publicare:
+- `gh api -X POST repos/nocoderesult/No.code.Vvs/actions/workflows/blup-autopost.yml/dispatches -f ref=main -f "inputs[proba]=1"`;
+- videoclipurile probei apar la artefactul `proba-blup` al rulării.
 
 Gata când:
 - `kids_check` scrie `TOTUL E ÎN REGULĂ`;

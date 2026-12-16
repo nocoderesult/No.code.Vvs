@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 
 from . import voice
-from .reel import REMOTION, _cues, _freeze, _prep_clip
+from .reel import REMOTION, _cues, _prep_clip
 from .util import ROOT, Library, data_dir, log, run
 
 FPS = 30
