@@ -67,6 +67,7 @@ jobs:
           TT_RO_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
           TT_RO_REFRESH_TOKEN: ${{ secrets.TT_RO_REFRESH_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ github.token }}  # Instagram: adresa publică temporară (release „blup-media”) pentru video_url
           JITTER_MAX_MIN: "20"
           FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python -m studio.kids_autopost ${{ inputs.proba == '1' && '--dry' || '' }}
