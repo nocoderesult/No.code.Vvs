@@ -2,7 +2,8 @@
 
 - regulile vin din rules/platforms.json (le actualizează strategul din sursele oficiale);
 - conturile noi pornesc cu puține postări pe zi și cresc treptat (ramp), cu o pauză minimă între postări;
-- când limita zilnică e mică, se postează la orele cele mai bune pentru publicul fiecărei limbi (slots_utc);
+- automatizarea rulează la fiecare oră, dar postează doar la cele mai bune ore ale publicului fiecărei limbi
+  (slots_utc, câte o postare pe oră bună, în fereastra slot_window_h), câte permite limita zilei locale a publicului;
 - textul e potrivit pe fiecare platformă (câte hashtag-uri, ce lungime);
 - o eroare de la platformă (limită, spam, politică, token) oprește doar acel canal, pentru un timp care crește dacă
   eroarea se repetă; restul canalelor merg mai departe. Starea: state/kids_guard.json.
@@ -16,6 +17,7 @@ import random
 import re
 import time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES = ROOT / "rules" / "platforms.json"
@@ -58,6 +60,37 @@ def daily_cap(platform: str, lang: str, posts: list[dict], now: dt.datetime | No
     return cap
 
 
+def best_hours(lang: str, cap: int) -> list[int]:
+    """Primele `cap` ore bune (UTC) ale limbii, din slots_utc, la cel puțin min_gap_h una de alta (pe cerc, 24 h)."""
+    R = rules()
+    gap = R["min_gap_h"]
+    out: list[int] = []
+    for h in R["slots_utc"].get(lang, list(range(24))):
+        if len(out) >= cap:
+            break
+        if all(min(abs(h - x), 24 - abs(h - x)) >= gap for x in out):
+            out.append(int(h))
+    return out
+
+
+def due_slot(lang: str, cap: int, now: dt.datetime) -> dt.datetime | None:
+    """Ora bună (UTC) în a cărei fereastră suntem acum, sau None. Fereastra (slot_window_h, 3 h) acoperă întârzierile
+    rulărilor programate de GitHub, care pornesc uneori cu una–două ore mai târziu decât scrie în cron."""
+    win = dt.timedelta(hours=float(rules().get("slot_window_h", 3)))
+    for h in best_hours(lang, cap):
+        s = now.replace(hour=h, minute=0, second=0, microsecond=0)
+        if s > now:
+            s -= dt.timedelta(days=1)
+        if now - s < win:
+            return s
+    return None
+
+
+def local_day(t: dt.datetime, lang: str) -> dt.date:
+    """Ziua calendaristică a publicului limbii (RO: București, EN: New York): limita zilnică se numără pe ea."""
+    return t.astimezone(ZoneInfo(rules().get("day_tz", {}).get(lang, "UTC"))).date()
+
+
 def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, now: dt.datetime | None = None) -> tuple[bool, str]:
     """Are voie canalul (platformă + limbă) să posteze în rularea asta? Întoarce (da/nu, motivul)."""
     now = now or _now()
@@ -67,19 +100,20 @@ def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, n
         # pornirea manuală (Run workflow) reîncearcă doar canalele oprite pentru lipsa auditului, nu pe cele cu probleme reale
         return False, f"în pauză până la {st['paused_until']} ({st.get('reason', '')})"
     mine = [p for p in posts if p.get("ok") and p.get("platform") == platform and p.get("lang") == lang and p.get("id") != "dry-run"]
-    last24 = [p for p in mine if now - _t(p["time"]) < dt.timedelta(hours=24)]
+    today = [p for p in mine if local_day(_t(p["time"]), lang) == local_day(now, lang)]
     cap = daily_cap(platform, lang, posts, now)
-    if len(last24) >= cap:
-        return False, f"limita zilnică atinsă ({len(last24)}/{cap} în 24 h)"
+    if len(today) >= cap:
+        return False, f"limita zilei atinsă ({len(today)}/{cap} azi, ora publicului {lang.upper()})"
     if mine:
         gap = (now - max(_t(p["time"]) for p in mine)).total_seconds() / 3600
         if gap < R["min_gap_h"]:
             return False, f"ultima postare acum {gap:.1f} h (minim {R['min_gap_h']} h)"
     if not forced:
-        slot = (now.hour // 4) * 4
-        prefer = R["slots_utc"].get(lang, [0, 4, 8, 12, 16, 20])[:cap]
-        if slot not in prefer:
-            return False, f"ora {slot:02d} UTC nu e printre cele mai bune {cap} ore pentru {lang.upper()} ({prefer})"
+        slot = due_slot(lang, cap, now)
+        if slot is None:
+            return False, f"acum nu e o oră bună pentru {lang.upper()} (orele bune, UTC: {best_hours(lang, cap)})"
+        if any(_t(p["time"]) >= slot - dt.timedelta(hours=1) for p in mine):
+            return False, f"ora bună de la {slot:%H}:00 UTC a avut deja postarea ei"
     return True, "ok"
 
 

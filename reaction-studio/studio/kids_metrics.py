@@ -140,6 +140,25 @@ FETCH = {"youtube": (_youtube, "YT", yt_pub.configured), "instagram": (_instagra
          "facebook": (_facebook, "FB", meta_pub.configured_fb), "tiktok": (_tiktok, "TT", tt_pub.configured)}
 
 
+def due(now: dt.datetime | None = None) -> bool:
+    """Rularea de la fiecare oră măsoară doar când e nevoie: la cel mult 3 ore o dată și imediat ce o postare trece de
+    6 h / 48 h (vârstele din care învață automatizarea). Așa istoricul nu crește cu câte o măsurătoare pe oră."""
+    now = now or _now()
+    metrics = _load(METRICS, {})
+    last = max((s["t"] for r in metrics.values() for s in r.get("snaps", [])), default=None)
+    if not last or now - dt.datetime.fromisoformat(last) >= dt.timedelta(hours=3):
+        return True
+    for p in _load(POSTS, []):
+        vid = p.get("video_id") or (p.get("id") if p.get("platform") != "tiktok" else None)
+        if not p.get("ok") or not vid or vid == "dry-run" or p.get("private"):
+            continue
+        age_h = (now - dt.datetime.fromisoformat(p["time"])).total_seconds() / 3600
+        rec = metrics.get(f"{p['platform']}:{vid}", {})
+        if (6 <= age_h < 48 and "at6" not in rec) or (48 <= age_h < KEEP_DAYS * 24 and "at48" not in rec):
+            return True
+    return False
+
+
 def refresh() -> dict:
     """Măsoară postările din ultimele 8 zile. Întoarce un rezumat pentru jurnal."""
     posts = _load(POSTS, [])
@@ -198,6 +217,8 @@ def refresh() -> dict:
                 locked.add((plat, lang))
             snap = {"t": now.isoformat(timespec="seconds"), "age_h": round(x["age_h"], 1), **m}
             rec["snaps"] = (rec["snaps"] + [snap])[-40:]
+            if "at6" not in rec and x["age_h"] >= 6:  # semnalul timpuriu: din el învață automatizarea în primele zile
+                rec["at6"] = snap
             if "at48" not in rec and x["age_h"] >= 48:
                 rec["at48"] = snap
             n += 1

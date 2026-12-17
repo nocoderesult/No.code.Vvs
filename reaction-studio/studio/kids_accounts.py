@@ -148,6 +148,59 @@ def recent_posts(hours: float = 48) -> list[tuple[str, str, str, str]]:
     return rows
 
 
+LABELS = (("views", "vizualizări"), ("likes", "like-uri"), ("comments", "comentarii"), ("shares", "distribuiri"),
+          ("saves", "salvări"), ("subs", "abonați noi"))
+
+
+def numbers(hours: float = 72) -> list[tuple[str, str, str, str]]:
+    """Primele cifre ale postărilor recente, citite acum de la platforme: ce prinde și ce nu, fără să aștepte 48 h."""
+    import datetime as dt
+    import json
+    from pathlib import Path
+
+    from . import kids_guard as guard
+    from . import kids_metrics
+    f = Path(__file__).resolve().parent.parent / "state" / "kids_posts.json"
+    posts = json.loads(f.read_text()) if f.exists() else []
+    now = dt.datetime.now(dt.timezone.utc)
+    groups: dict[tuple[str, str], list[dict]] = {}
+    for rec in posts:
+        vid = rec.get("video_id") or (rec.get("id") if rec.get("platform") != "tiktok" else None)
+        if not rec.get("ok") or not vid or vid == "dry-run":
+            continue
+        if (now - dt.datetime.fromisoformat(rec["time"])).total_seconds() > hours * 3600:
+            continue
+        groups.setdefault((rec["platform"], rec["lang"]), []).append({**rec, "vid": str(vid)})
+    rows = []
+    for (plat, lang), recs in groups.items():
+        fn, pre, ok = kids_metrics.FETCH[plat]
+        prefix = f"{pre}_{lang.upper()}"
+        if not ok(prefix):
+            continue
+        err = ""
+        try:
+            got = fn(prefix, [r["vid"] for r in recs])
+        except Exception as e:  # noqa: BLE001 — o platformă fără permisiunea de statistici nu le oprește pe celelalte
+            got, err = {}, guard.redact(str(e) if isinstance(e, (RuntimeError, PermissionError)) else type(e).__name__)[:160]
+        for r in recs:
+            age = (now - dt.datetime.fromisoformat(r["time"])).total_seconds() / 3600
+            m = got.get(r["vid"])
+            if not m:
+                txt = f"✗ {err}" if err else "încă fără cifre"
+            else:
+                parts = [f"{m[k]} {name}" for k, name in LABELS if k in m]
+                if m.get("avg_watch_ms"):
+                    parts.append(f"vizionare medie {m['avg_watch_ms'] / 1000:.1f} s")
+                if m.get("avg_pct"):
+                    parts.append(f"văzut în medie {m['avg_pct']:.0f}%")
+                if m.get("public") is False:
+                    parts.append("✗ PRIVAT")
+                txt = " · ".join(parts)
+            rows.append((r["time"][:16].replace("T", " "), f"{plat} {lang}", f"{age:.1f} h", txt))
+    rows.sort()
+    return rows
+
+
 def save_rotated(before: dict):
     """TikTok poate schimba token-ul de reîmprospătare la fiecare folosire: îl punem înapoi în secrete (cu GH_PAT)."""
     repo, pat = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_PAT")
@@ -206,6 +259,15 @@ def main() -> int:
             with open(summary, "a", encoding="utf-8") as f:
                 f.write("\n### Postările din ultimele 48 h\n\n| Ora (UTC) | Canal | ID | Starea de acum |\n|---|---|---|---|\n")
                 f.writelines(f"| {a} | {b} | {c} | {d.replace('|', '/')} |\n" for a, b, c, d in posts)
+    nums = numbers()
+    if nums:
+        print("\nPrimele cifre (citite acum de la platforme):")
+        for r in nums:
+            print(f"{r[0]}  {r[1]:<13} {r[2]:>7}  {r[3]}")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write("\n### Primele cifre\n\n| Postat (UTC) | Canal | Vârsta | Cifre |\n|---|---|---|---|\n")
+                f.writelines(f"| {a} | {b} | {c} | {d.replace('|', '/')} |\n" for a, b, c, d in nums)
     return 1 if bad else 0
 
 
