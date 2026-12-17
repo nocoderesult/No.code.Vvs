@@ -3,6 +3,7 @@ Același token de Pagină servește ambele. Încărcare resumabilă (nu e nevoie
 from __future__ import annotations
 
 import os
+import subprocess
 import time
 from pathlib import Path
 
@@ -20,8 +21,22 @@ def configured_fb(prefix: str) -> bool:
     return bool(os.environ.get(f"{prefix}_PAGE_ID") and os.environ.get(f"{prefix}_TOKEN"))
 
 
+def ig_ready(video: Path) -> Path:
+    """Copia pentru Instagram, după specificația Reels a API-ului: H.264 fără B-frames și cu GOP închis, AAC 48 kHz
+    128 kbps, moov la început și FĂRĂ edit lists. Fișierul randat are edit lists (B-frames + întârzierea AAC), iar
+    serverul de încărcare Instagram îl respinge cu ProcessingFailedError; Facebook și YouTube îl primesc pe cel original."""
+    out = video.with_name(video.stem + "-ig.mp4")
+    if not out.exists() or out.stat().st_mtime < video.stat().st_mtime:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                        "-bf", "0", "-g", "60", "-keyint_min", "30", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
+                        "-profile:v", "high", "-level:v", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
+                        "-ac", "2", "-movflags", "+faststart", "-use_editlist", "0", str(out)], check=True)
+    return out
+
+
 def instagram_reel(prefix: str, video: Path, caption: str) -> str:
     uid, tok = os.environ[f"{prefix}_USER_ID"], os.environ[f"{prefix}_TOKEN"]
+    video = ig_ready(video)
     r = requests.post(f"{G}/{uid}/media", data={"media_type": "REELS", "upload_type": "resumable", "caption": caption[:2200],
                                                 "share_to_feed": "true", "thumb_offset": os.environ.get("COVER_MS", "1000"),
                                                 "access_token": tok}, timeout=60)
@@ -31,7 +46,9 @@ def instagram_reel(prefix: str, video: Path, caption: str) -> str:
     with open(video, "rb") as f:
         up = requests.post(f"https://rupload.facebook.com/ig-api-upload/{V}/{cid}",
                            headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(size)}, data=f, timeout=1800)
-    up.raise_for_status()
+    if not up.ok:  # starea containerului spune de obicei motivul exact (codul 2207xxx)
+        st = requests.get(f"{G}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60)
+        raise RuntimeError(f"Instagram a refuzat încărcarea ({up.status_code}): {up.text[:300]} | container: {st.text[:300]}")
     for _ in range(90):
         st = requests.get(f"{G}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60).json()
         if st.get("status_code") == "FINISHED":
