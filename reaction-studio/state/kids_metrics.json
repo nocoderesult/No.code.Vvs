@@ -4,41 +4,141 @@
   "lang": "en",
   "episode": "umbre-20261217-185216",
   "posted": "2026-12-17T18:54:59+00:00",
-  "snaps": []
+  "snaps": [
+   {
+    "t": "2026-12-17T21:42:04+00:00",
+    "age_h": 2.8,
+    "views": 2,
+    "likes": 0,
+    "comments": 0
+   }
+  ]
  },
  "facebook:1171937095748124": {
   "platform": "facebook",
   "lang": "en",
   "episode": "umbre-20261217-185216",
   "posted": "2026-12-17T18:55:06+00:00",
-  "snaps": []
+  "snaps": [
+   {
+    "t": "2026-12-17T21:42:04+00:00",
+    "age_h": 2.8,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
+   }
+  ]
  },
  "youtube:OOYHWtTQaJk": {
   "platform": "youtube",
   "lang": "ro",
   "episode": "umbre-20261217-185216",
   "posted": "2026-12-17T18:55:23+00:00",
-  "snaps": []
+  "snaps": [
+   {
+    "t": "2026-12-17T21:42:04+00:00",
+    "age_h": 2.8,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   }
+  ]
  },
  "facebook:3861417500680993": {
   "platform": "facebook",
   "lang": "ro",
   "episode": "umbre-20261217-185216",
   "posted": "2026-12-17T18:55:30+00:00",
-  "snaps": []
+  "snaps": [
+   {
+    "t": "2026-12-17T21:42:04+00:00",
+    "age_h": 2.8,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
+   }
+  ]
  },
  "instagram:18031463462937313": {
   "platform": "instagram",
   "lang": "en",
   "episode": "umbre-20261217-191702",
   "posted": "2026-12-17T19:19:28+00:00",
-  "snaps": []
+  "snaps": [
+   {
+    "t": "2026-12-17T21:42:04+00:00",
+    "age_h": 2.4,
+    "views": 6,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 1808.0
+   }
+  ]
  },
  "instagram:18164671921458950": {
   "platform": "instagram",
   "lang": "ro",
   "episode": "umbre-20261217-191702",
   "posted": "2026-12-17T19:20:22+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-17T21:42:04+00:00",
+    "age_h": 2.4,
+    "views": 18,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 7159.0
+   }
+  ]
+ },
+ "youtube:-c-nobvNKPE": {
+  "platform": "youtube",
+  "lang": "en",
+  "episode": "umbre-20261217-204554",
+  "posted": "2026-12-17T20:47:50+00:00",
+  "snaps": []
+ },
+ "instagram:18087017063343053": {
+  "platform": "instagram",
+  "lang": "en",
+  "episode": "umbre-20261217-204554",
+  "posted": "2026-12-17T20:47:52+00:00",
+  "snaps": []
+ },
+ "facebook:1185613530690337": {
+  "platform": "facebook",
+  "lang": "en",
+  "episode": "umbre-20261217-204554",
+  "posted": "2026-12-17T20:49:47+00:00",
+  "snaps": []
+ },
+ "youtube:aFDaODE6LVk": {
+  "platform": "youtube",
+  "lang": "ro",
+  "episode": "umbre-20261217-204554",
+  "posted": "2026-12-17T20:49:55+00:00",
+  "snaps": []
+ },
+ "instagram:17873515971659708": {
+  "platform": "instagram",
+  "lang": "ro",
+  "episode": "umbre-20261217-204554",
+  "posted": "2026-12-17T20:49:57+00:00",
+  "snaps": []
+ },
+ "facebook:1013077268083978": {
+  "platform": "facebook",
+  "lang": "ro",
+  "episode": "umbre-20261217-204554",
+  "posted": "2026-12-17T20:50:58+00:00",
   "snaps": []
  }
 }
