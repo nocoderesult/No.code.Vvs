@@ -222,8 +222,16 @@ show_err() { warn "răspunsul platformei: $(printf '%s' "$1" | head -c 400)"; }
 keep_saved() {
   local what="$1" k v; shift
   for k in "$@"; do v=$(_existing "$k" || true); [[ -n "$v" ]] || return 1; done
-  if confirm "$what e deja făcut(ă). Îl refaci? (Enter = păstrez ce e salvat)"; then return 1; fi
-  for k in "$@"; do v=$(_existing "$k" || true); set_secret "$k" "$v"; done
+  if confirm "${what} e deja făcut(ă). Îl refaci? (Enter = păstrez ce e salvat)"; then return 1; fi
+  for k in "$@"; do v=$(_existing "$k" || true); printf -v "$k" '%s' "$v"; set_secret "$k" "$v"; done
+  say "✓ Păstrat."
+}
+# keep_local "Ce" KEY... → la fel, pentru valori care stau doar local (nu merg în GitHub), de ex. aplicația Meta.
+keep_local() {
+  local what="$1" k v; shift
+  for k in "$@"; do v=$(_existing "$k" || true); [[ -n "$v" ]] || return 1; done
+  if confirm "${what} e deja făcut(ă). Îl refaci? (Enter = păstrez ce e salvat)"; then return 1; fi
+  for k in "$@"; do v=$(_existing "$k" || true); printf -v "$k" '%s' "$v"; done
   say "✓ Păstrat."
 }
 
@@ -254,6 +262,9 @@ pause "Apasă Enter ca să începem cu Instagram și Facebook."
 
 # ── 2 ───────────────────────────────────────────────────────────────────────
 stage "Meta (Instagram + Facebook): aplicația"
+if keep_local "Aplicația Meta (App ID și App secret)" META_APP_ID META_APP_SECRET; then
+  pause
+else
 say "Ai nevoie de: conturile Instagram EN și RO setate ca Professional, fiecare legat de Pagina lui de Facebook"
 say "(în Instagram: Setări → Tipul contului; apoi Setări → Centrul de conturi → legi Pagina)."
 say ""
@@ -278,6 +289,7 @@ write_env META_APP_ID "$META_APP_ID"
 write_env META_APP_SECRET "$META_APP_SECRET"
 note "Aplicația poate rămâne în modul Development: pentru conturile tale nu e nevoie de aprobarea Meta."
 pause
+fi
 
 # ── 3 ───────────────────────────────────────────────────────────────────────
 stage "Meta: token-urile Paginilor EN și RO"
@@ -314,12 +326,12 @@ for p in json.load(sys.stdin).get("data",[]):
     [[ "${!pick_var}" =~ ^[0-9]+$ ]] || { warn "Scrie doar numărul din listă. Reia scriptul."; exit 1; }
     row=$(sed -n "${!pick_var}p" <<< "$list")
     IFS=$'\t' read -r pid pname igu igid <<< "$row"
-    if [[ -z "$igid" ]]; then warn "Pagina „$pname” nu are un cont Instagram Professional legat. Leagă-l și reia scriptul."; exit 1; fi
+    if [[ -z "$igid" ]]; then warn "Pagina „${pname}” nu are un cont Instagram Professional legat. Leagă-l și reia scriptul."; exit 1; fi
     if [[ "$JSON_TOOL" == jq ]]; then ptok=$(printf '%s' "$pages" | jq -r --arg id "$pid" '.data[] | select(.id==$id) | .access_token')
     else ptok=$(printf '%s' "$pages" | python3 -c 'import sys,json; d=json.load(sys.stdin)["data"]; print(next(p["access_token"] for p in d if p["id"]==sys.argv[1]))' "$pid"); fi
     write_env "FB_${L}_PAGE_ID" "$pid"; write_env "IG_${L}_USER_ID" "$igid"; write_env "META_${L}_PAGE_TOKEN" "$ptok"
     set_secret "FB_${L}_PAGE_ID" "$pid"; set_secret "IG_${L}_USER_ID" "$igid"; set_secret "META_${L}_PAGE_TOKEN" "$ptok"
-    say "✓ $L: Pagina „$pname”, Instagram @$igu"
+    say "✓ ${L}: Pagina „${pname}”, Instagram @${igu}"
   done
 else
   step "În Explorer rulează: me/accounts?fields=name,id,access_token,instagram_business_account (cu token-ul prelungit de mai jos)."
@@ -337,6 +349,7 @@ fi
 yt_project() { # yt_project EN|RO
   local L="$1"
   stage "YouTube $L: proiectul Google și clientul OAuth"
+  if keep_saved "Proiectul Google pentru YouTube ${L}" "YT_${L}_CLIENT_ID" "YT_${L}_CLIENT_SECRET"; then pause; return; fi
   say "Fiecare canal are proiectul lui, din cauza cotei gratuite (exact 6 clipuri pe zi, adică unul la 4 ore)."
   open_url "https://console.cloud.google.com/projectcreate"
   step "Creezi proiectul „blup-$(tr '[:upper:]' '[:lower:]' <<< "$L")” și îl selectezi sus în bară."
@@ -345,7 +358,7 @@ yt_project() { # yt_project EN|RO
   open_url "https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com"
   step "Enable și pentru YouTube Analytics API (din el învață automatizarea ce clipuri merg)."
   open_url "https://console.cloud.google.com/auth/overview"
-  step "Google Auth Platform → Get started: nume aplicație „Blup $L”, emailul tău, Audience: External."
+  step "Google Auth Platform → Get started: nume aplicație „Blup ${L}”, emailul tău, Audience: External."
   step "La Audience apasă Publish app (In production). În Testing, autorizarea expiră după 7 zile."
   open_url "https://console.cloud.google.com/auth/clients"
   step "Create client → Application type: Desktop app → Create. Copiezi Client ID și Client secret."
