@@ -35,7 +35,7 @@ def bad(msg: str):
 
 def check_rules():
     R = guard.rules()
-    for k in ("ramp", "slots_utc", "min_gap_h", "backoff_h", "platforms"):
+    for k in ("ramp", "slots_utc", "slot_window_h", "day_tz", "min_gap_h", "backoff_h", "platforms"):
         if k not in R:
             bad(f"rules/platforms.json: lipsește „{k}”")
     for plat in ("youtube", "instagram", "facebook", "tiktok"):
@@ -45,6 +45,15 @@ def check_rules():
                 bad(f"rules: {plat} fără „{k}”")
     if R.get("platforms", {}).get("youtube", {}).get("made_for_kids") is not True:
         bad("rules: YouTube trebuie să rămână made_for_kids = true")
+    top = max(n for _, n in R.get("ramp", {}).get("steps", [[0, 1]]))
+    for lang in ("en", "ro"):
+        hours = guard.best_hours(lang, top)
+        if len(hours) < top:  # altfel limita zilei din ramp nu poate fi atinsă niciodată
+            bad(f"rules: slots_utc {lang} are doar {len(hours)} ore bune la {R.get('min_gap_h')} h una de alta, limita ajunge la {top}")
+        if any(not 0 <= h <= 23 for h in R.get("slots_utc", {}).get(lang, [])):
+            bad(f"rules: slots_utc {lang} trebuie să fie ore între 0 și 23")
+    if float(R.get("slot_window_h", 3)) > float(R.get("min_gap_h", 2.5)) + 0.5:
+        bad("rules: fereastra orei bune e mai mare decât intervalul minim (ar putea pune două postări pe aceeași oră bună)")
 
 
 def check_options():
@@ -134,14 +143,32 @@ def check_logic():
     """Paza și învățarea pe un istoric simulat, într-un folder temporar (nu atinge starea reală)."""
     tmp = Path(tempfile.mkdtemp())
     old_guard, guard.GUARD = guard.GUARD, tmp / "g.json"  # starea reală (pauze) nu trebuie să influențeze testul
-    now = dt.datetime(2026, 12, 20, 16, 30, tzinfo=dt.timezone.utc)
+    now = dt.datetime(2026, 12, 20, 17, 40, tzinfo=dt.timezone.utc)  # 19:40 la București, ora bună nr. 1 pentru RO
     posts = [{"ok": True, "platform": "instagram", "lang": "ro", "id": "1", "time": (now - dt.timedelta(hours=h)).isoformat()} for h in (20, 30, 50)]
     ok, why = guard.allowed("instagram", "ro", posts, now=now)
     if not ok:
-        bad(f"paza: ar fi trebuit să permită postarea RO la 16 UTC ({why})")
+        bad(f"paza: ar fi trebuit să permită postarea RO la 17:40 UTC ({why})")
+    if guard.allowed("instagram", "ro", posts, now=now.replace(hour=10))[0]:
+        bad("paza: a permis o postare RO la 12:40 la București, care nu e o oră bună")
+    late = now.replace(hour=19, minute=55)  # cron-ul GitHub întârziat: tot ora bună de la 17:00 UTC
+    if not guard.allowed("instagram", "ro", posts, now=late)[0]:
+        bad("paza: o rulare întârziată cu 2 ore a pierdut ora bună")
     posts.append({"ok": True, "platform": "instagram", "lang": "ro", "id": "2", "time": (now - dt.timedelta(hours=1)).isoformat()})
     if guard.allowed("instagram", "ro", posts, now=now)[0]:
         bad("paza: a permis o postare la o oră după cea precedentă")
+    if guard.allowed("instagram", "ro", posts, now=late)[0]:
+        bad("paza: a pus a doua postare pe aceeași oră bună")
+    if guard.best_hours("en", 3) != [0, 21, 18] or guard.best_hours("ro", 3) != [17, 5, 14]:
+        bad(f"paza: orele bune nu sunt cele așteptate ({guard.best_hours('en', 3)}, {guard.best_hours('ro', 3)})")
+    # limita zilei se numără pe ziua publicului: EN la 13:55, 16:40 și 19:40 la New York = 3 postări în aceeași zi
+    en = [{"ok": True, "platform": "youtube", "lang": "en", "id": str(i), "time": t}
+          for i, t in enumerate(("2026-12-20T18:55:00+00:00", "2026-12-20T21:40:00+00:00", "2026-12-21T00:40:00+00:00"))]
+    at = dt.datetime(2026, 12, 21, 3, 40, tzinfo=dt.timezone.utc)  # 22:40 la New York, tot 20 decembrie
+    a, why = guard.allowed("youtube", "en", en, now=at, forced=True)
+    if a or "limita zilei" not in why:
+        bad(f"paza: a patra postare EN în aceeași zi la New York nu a fost oprită ({why})")
+    if not guard.allowed("youtube", "en", en[:2], now=dt.datetime(2026, 12, 21, 0, 40, tzinfo=dt.timezone.utc))[0]:
+        bad("paza: a treia postare EN din zi (19:40 la New York) a fost oprită")
     real = dt.datetime.now(dt.timezone.utc)  # pauzele se pun față de ora reală
     guard.record_error("youtube", "en", "unaudited: postat ca private")
     if guard.allowed("youtube", "en", [], now=real)[0] or not guard.allowed("youtube", "en", [], forced=True, now=real)[0]:

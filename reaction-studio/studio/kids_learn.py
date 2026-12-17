@@ -47,12 +47,21 @@ def _load(p: Path, default):
 
 
 def post_scores() -> dict[str, list[float]]:
-    """Scorul fiecărei postări măsurate la 48 h, grupat pe episod. Comparăm cu vecinii în timp de pe același canal
+    """Scorul fiecărei postări, grupat pe episod: la 48 h când există, altfel semnalul timpuriu de la 6 h (ca învățarea
+    să pornească din prima zi, nu abia după două). Fiecare scor e calculat față de postările vecine măsurate la
+    aceeași vârstă, deci cele două feluri de scor sunt comparabile."""
+    out = _scores("at6")
+    out.update(_scores("at48"))  # unde există, scorul de la 48 h e mai sigur și îl înlocuiește pe cel timpuriu
+    return out
+
+
+def _scores(key: str) -> dict[str, list[float]]:
+    """Scorul postărilor măsurate la vârsta `key` (at6 / at48). Comparăm cu vecinii în timp de pe același canal
     (cele mai apropiate ~14 postări), ca o creștere generală a contului să nu fie pusă pe seama alegerilor recente."""
     metrics = _load(METRICS, {})
     by_chan: dict[str, list[tuple[str, str, dict]]] = {}
     for rec in metrics.values():
-        m = rec.get("at48")
+        m = rec.get(key)
         if not m or not rec.get("episode") or rec.get("private"):
             continue
         by_chan.setdefault(f"{rec['platform']}:{rec['lang']}", []).append((rec.get("posted", ""), rec["episode"], m))

@@ -1,12 +1,18 @@
 # Postare automată Blup: ce trebuie să faci tu, o singură dată
 
-Sistemul merge singur, fără aprobări. La fiecare 4 ore (GitHub Actions, `.github/workflows/blup-autopost.yml`):
-1. **măsoară** rezultatele postărilor de până acum: vizualizări, procent vizionat, aprecieri, distribuiri, salvări;
+Sistemul merge singur, fără aprobări. La fiecare oră (GitHub Actions, `.github/workflows/blup-autopost.yml`) face
+un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar când un canal are voie să posteze:
+1. **măsoară** rezultatele postărilor de până acum (cel mult o dată la 3 ore, plus imediat ce o postare împlinește
+   6 h și 48 h): vizualizări, procent vizionat, aprecieri, distribuiri, salvări;
 2. **învață** din ele: alege mai des muzica, numărul de runde, categoriile, titlurile și descrierile care au mers,
-   iar variantele clar slabe le retrage;
+   iar variantele clar slabe le retrage. Învață din prima zi, din cifrele de la 6 h; când o postare împlinește 48 h,
+   cifrele ei mai sigure le înlocuiesc pe cele timpurii;
 3. **păzește** conturile:
    - conturile noi pornesc cu 3 postări pe zi, apoi 4 în săptămâna a doua și 6 de la a treia;
-   - postează la orele bune pentru fiecare limbă, cu cel puțin 2,5 ore între postări și ora puțin variată de la o zi la alta;
+   - postează câte o dată la fiecare oră bună a publicului (RO: 07:00, 16:00, 19:00 la București; EN: 13:00, 16:00,
+     19:00 la New York), cu cel puțin 2,5 ore între postări și ora puțin variată de la o zi la alta. Rulările
+     programate de GitHub pornesc uneori cu 1–3 ore întârziere, așa că o oră bună rămâne valabilă 3 ore;
+   - limita zilei se numără pe ziua publicului fiecărei limbi, nu pe ziua UTC;
    - respectă limita de hashtag-uri a fiecărei platforme;
    - un canal care primește o eroare de tip spam sau regulă intră în pauză, iar pauza se dublează dacă eroarea revine;
 4. **postează** un episod nou „Alege umbra” cu Blup, unic, în engleză și în română, pe canalele care au voie acum.
@@ -116,8 +122,9 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
 
 ## 4. Pornirea
 
-1. Programarea la 4 ore rulează de pe ramura principală (`main`), unde e deja.
-2. Verifică întâi conturile: **Actions → Blup conturi → Run workflow** (asistentul o pornește singur la final). Arată la
+1. Programarea (la fiecare oră, la minutul 40) rulează de pe ramura principală (`main`), unde e deja.
+2. Verifică întâi conturile: **Actions → Blup conturi → Run workflow** (asistentul o pornește singur la final). Tot aici
+   vezi oricând primele cifre ale postărilor din ultimele 3 zile, citite direct de la platforme. Arată la
    ce canal YouTube, Pagină, cont Instagram și cont TikTok duce fiecare autorizare și iese cu eroare dacă unul nu e al
    lui Blup (de exemplu canalul personal ales din greșeală). Același control rulează înainte de fiecare postare: pe un
    cont care nu are „Blup” în nume nu se postează nimic până nu refaci autorizarea lui.

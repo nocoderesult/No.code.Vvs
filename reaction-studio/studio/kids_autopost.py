@@ -6,7 +6,8 @@
 4. episodul nou „Alege umbra” e randat și postat pe canalele permise, cu textul potrivit fiecărei platforme.
 
 Canalele fără secrete sunt sărite. Istoricul: state/kids_posts.json, state/kids_metrics.json, state/kids_guard.json.
-  python -m studio.kids_autopost --dry     # tot fluxul, fără să posteze nimic (pentru test)"""
+  python -m studio.kids_autopost --dry     # tot fluxul, fără să posteze nimic (pentru test)
+  python -m studio.kids_autopost --decide  # doar măsurarea + ce canal are voie acum (pasul ieftin de la fiecare oră)"""
 from __future__ import annotations
 
 import datetime as dt
@@ -63,34 +64,73 @@ def run(dry: bool = False) -> int:
         print("(probă: starea din state/ a rămas neatinsă)")
 
 
+def _channels() -> dict[tuple[str, str], bool]:
+    return {(plat, lang): ok(f"{pre}_{lang.upper()}") for lang in ("en", "ro")
+            for plat, pre, ok in (("youtube", "YT", youtube.configured), ("instagram", "IG", meta.configured_ig),
+                                  ("facebook", "FB", meta.configured_fb), ("tiktok", "TT", tiktok.configured))}
+
+
+def _plan(channels: dict, posts: list[dict], forced: bool, dry: bool, now: dt.datetime) -> dict[str, list[str]]:
+    """Paza: ce canal are voie să posteze acum (reguli, limita zilei, ore bune, pauze după erori)."""
+    plan: dict[str, list[str]] = {}
+    for (plat, lang), ok in channels.items():
+        if not ok and not dry:
+            continue
+        a, why = guard.allowed(plat, lang, posts, forced=forced, now=now)
+        print(f"[{lang}] {plat}: {'DA' if a else 'nu'} — {why}")
+        if a:
+            plan.setdefault(lang, []).append(plat)
+    return plan
+
+
+def decide() -> int:
+    """Pasul ieftin de la fiecare oră (fără Node/ffmpeg): măsoară postările și spune dacă rularea are ce posta.
+    Scrie post=yes/no în GITHUB_OUTPUT; randarea și postarea pornesc doar la yes."""
+    forced = os.environ.get("FORCE_POST") == "1"
+    now = dt.datetime.now(dt.timezone.utc)
+    channels = _channels()
+    tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in ("EN", "RO")}
+    if kids_metrics.due(now):
+        try:
+            print("rezultate:", json.dumps(kids_metrics.refresh(), ensure_ascii=False))
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+        _save_tokens(tt_before)
+    else:
+        print("rezultate: măsurate de curând, următoarea măsurare peste cel mult 3 h")
+    posts = json.loads(POSTS.read_text()) if POSTS.exists() else []
+    plan = _plan(channels, posts, forced, False, now) if any(channels.values()) else {}
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a", encoding="utf-8") as f:
+            f.write(f"post={'yes' if plan else 'no'}\nat={now.isoformat(timespec='seconds')}\n")
+    print("de postat acum:", json.dumps(plan, ensure_ascii=False) if plan else "nimic")
+    return 0
+
+
 def _run(dry: bool) -> int:
     """O rulare: măsoară postările vechi → învață → alege canalele care au voie acum → episod nou → postare."""
+    # ora deciziei hotărăște „ora bună” (nu ora de după instalări și așteptarea aleatoare), ca rularea să posteze ce a decis
+    at = os.environ.get("DECIDE_AT")
+    start = dt.datetime.fromisoformat(at) if at else dt.datetime.now(dt.timezone.utc)
     forced = dry or os.environ.get("FORCE_POST") == "1"
-    channels = {(plat, lang): ok(f"{pre}_{lang.upper()}") for lang in ("en", "ro")
-                for plat, pre, ok in (("youtube", "YT", youtube.configured), ("instagram", "IG", meta.configured_ig),
-                                      ("facebook", "FB", meta.configured_fb), ("tiktok", "TT", tiktok.configured))}
+    channels = _channels()
     if not dry and not any(channels.values()):
         print("Niciun canal conectat încă (rulează asistentul: reaction-studio/docs/AUTOPOST.md). Nu randez nimic.")
         return 0
     guard.jitter(0 if forced else float(os.environ.get("JITTER_MAX_MIN", "0")))
     tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in ("EN", "RO")}
 
-    # 1) rezultatele postărilor de până acum (din ele învață alegerile episodului nou)
-    try:
-        print("rezultate:", json.dumps(kids_metrics.refresh(), ensure_ascii=False))
-    except Exception:  # noqa: BLE001 — fără statistici, postarea merge oricum
-        traceback.print_exc()
+    # 1) rezultatele postărilor de până acum (din ele învață alegerile episodului nou); pasul „decide” le-a luat deja
+    if os.environ.get("SKIP_METRICS") != "1":
+        try:
+            print("rezultate:", json.dumps(kids_metrics.refresh(), ensure_ascii=False))
+        except Exception:  # noqa: BLE001 — fără statistici, postarea merge oricum
+            traceback.print_exc()
     posts = json.loads(POSTS.read_text()) if POSTS.exists() else []
 
-    # 2) paza: ce canal are voie să posteze acum (reguli, limită zilnică, ore bune, pauze după erori)
-    plan: dict[str, list[str]] = {}
-    for (plat, lang), ok in channels.items():
-        if not ok and not dry:
-            continue
-        a, why = guard.allowed(plat, lang, posts, forced=forced)
-        print(f"[{lang}] {plat}: {'DA' if a else 'nu'} — {why}")
-        if a:
-            plan.setdefault(lang, []).append(plat)
+    # 2) paza: ce canal are voie să posteze acum
+    plan = _plan(channels, posts, forced, dry, start)
     # 2b) identitatea: postăm doar în conturile lui Blup, nu pe un canal personal ales din greșeală la autorizare
     wrong = check_accounts(plan) if not dry else []
     if not plan:
@@ -182,4 +222,4 @@ def _save_tokens(before: dict):
 
 
 if __name__ == "__main__":
-    sys.exit(run(dry="--dry" in sys.argv))
+    sys.exit(decide() if "--decide" in sys.argv else run(dry="--dry" in sys.argv))
