@@ -100,6 +100,17 @@ def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, n
         # pornirea manuală (Run workflow) reîncearcă doar canalele oprite pentru lipsa auditului, nu pe cele cu probleme reale
         return False, f"în pauză până la {st['paused_until']} ({st.get('reason', '')})"
     mine = [p for p in posts if p.get("ok") and p.get("platform") == platform and p.get("lang") == lang and p.get("id") != "dry-run"]
+    b = R.get("boost") or {}
+    if lang in b.get("extra", {}) and b.get("from") and b.get("until") and _t(b["from"]) <= now < _t(b["until"]):
+        # o seară cu postări în plus, cerută anume (rules: boost): până la extra[lang] postări între from și until,
+        # la cel puțin boost.min_gap_h una de alta, oricare ar fi ora; după ce le face, revin regulile obișnuite
+        done = [p for p in mine if _t(p["time"]) >= _t(b["from"])]
+        if len(done) < int(b["extra"][lang]):
+            if mine:
+                gap = (now - max(_t(p["time"]) for p in mine)).total_seconds() / 3600
+                if gap < float(b.get("min_gap_h", R["min_gap_h"])):
+                    return False, f"postări în plus: ultima acum {gap:.1f} h (minim {b.get('min_gap_h', R['min_gap_h'])} h)"
+            return True, f"postare în plus {len(done) + 1}/{b['extra'][lang]}"
     today = [p for p in mine if local_day(_t(p["time"]), lang) == local_day(now, lang)]
     cap = daily_cap(platform, lang, posts, now)
     if len(today) >= cap:

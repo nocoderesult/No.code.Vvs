@@ -169,6 +169,26 @@ def check_logic():
         bad(f"paza: a patra postare EN în aceeași zi la New York nu a fost oprită ({why})")
     if not guard.allowed("youtube", "en", en[:2], now=dt.datetime(2026, 12, 21, 0, 40, tzinfo=dt.timezone.utc))[0]:
         bad("paza: a treia postare EN din zi (19:40 la New York) a fost oprită")
+    # o seară cu postări în plus (rules: boost): trece peste orele bune și limita zilei, dar păstrează intervalul ei minim
+    real_rules, R0 = guard.rules, guard.rules()
+    R0["boost"] = {"from": "2026-12-20T21:00:00+00:00", "until": "2026-12-21T03:30:00+00:00", "min_gap_h": 1.5, "extra": {"en": 2}}
+    guard.rules = lambda: R0
+    try:
+        bt = dt.datetime(2026, 12, 20, 22, 40, tzinfo=dt.timezone.utc)
+        hist = [{"ok": True, "platform": "youtube", "lang": "en", "id": str(h), "time": (bt - dt.timedelta(hours=h)).isoformat()} for h in (2, 5, 8)]
+        if not guard.allowed("youtube", "en", hist, now=bt)[0]:
+            bad("paza: postarea în plus cerută pentru seara asta a fost oprită (limita zilei nu trebuia să conteze)")
+        near = hist + [{"ok": True, "platform": "youtube", "lang": "en", "id": "n", "time": (bt - dt.timedelta(minutes=40)).isoformat()}]
+        if guard.allowed("youtube", "en", near, now=bt)[0]:
+            bad("paza: postările în plus nu au păstrat intervalul lor minim")
+        full = hist + [{"ok": True, "platform": "youtube", "lang": "en", "id": f"b{i}", "time": t}
+                       for i, t in enumerate(("2026-12-20T21:10:00+00:00", "2026-12-20T22:45:00+00:00"))]
+        if guard.allowed("youtube", "en", full, now=dt.datetime(2026, 12, 21, 1, 0, tzinfo=dt.timezone.utc))[0]:
+            bad("paza: după postările în plus cerute, a mai postat peste limita zilei")
+        if guard.allowed("youtube", "ro", [], now=dt.datetime(2026, 12, 20, 23, 40, tzinfo=dt.timezone.utc))[0]:
+            bad("paza: limba fără postări în plus a postat la o oră care nu e bună")
+    finally:
+        guard.rules = real_rules
     real = dt.datetime.now(dt.timezone.utc)  # pauzele se pun față de ora reală
     guard.record_error("youtube", "en", "unaudited: postat ca private")
     if guard.allowed("youtube", "en", [], now=real)[0] or not guard.allowed("youtube", "en", [], forced=True, now=real)[0]:
