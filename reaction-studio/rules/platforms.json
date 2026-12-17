@@ -58,8 +58,8 @@
   "interzis_in_text": ["subscribe", "abonează-te", "follow for", "link in bio", "giveaway", "free", "gratis", "click"],
   "boost": {
     "_despre": "O singură dată, la cerere (17 dec., „mai postează, dar maxim 3 în seara asta”): între from și until, fiecare canal EN mai face până la 3 postări și fiecare canal RO încă una, la cel puțin min_gap_h una de alta, fără să aștepte orele bune. EN: publicul american e treaz (după-amiaza și seara la New York). RO: una singură, pentru că după miezul nopții copiii dorm și postarea s-ar pierde. După until, secțiunea nu mai contează și poate fi ștearsă.",
-    "from": "2026-12-17T21:00:00+00:00",
-    "until": "2026-12-18T03:30:00+00:00",
+    "from": "2026-12-17T20:45:00+00:00",
+    "until": "2026-12-18T02:30:00+00:00",
     "min_gap_h": 1.5,
     "extra": {
       "en": 3,
