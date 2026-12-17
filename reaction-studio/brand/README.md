@@ -42,7 +42,7 @@ Pe Instagram și Facebook, dacă sunt luate: `meet.blup` și `salut.blup`.
 ### RO
 
 - **Nume** (peste tot): `Blup - Găsește umbra`
-- **Username**: `salutblup`
+- **Username**: `salutblup` (pe Instagram: `salut.blup`)
 - **Pagina de Facebook**, categoria Video Creator. Bio:
   `Găsește umbra potrivită cu Blup! Un joc nou cu umbre pentru cei mici, în fiecare zi.`
 - **Instagram**: Professional, Creator, categoria Video Creator, legat de Pagina RO. Bio:
