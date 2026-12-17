@@ -65,14 +65,20 @@ vede nimeni. După ce primești aprobarea, apeși o dată **Run workflow** și c
 ## 1. Instagram și Facebook (un token de Pagină pentru fiecare limbă)
 
 1. **Contul Instagram (EN, apoi RO):** setezi contul Professional (Creator sau Business) și îl legi de o Pagină de Facebook.
-2. **Aplicația Meta:** pe developers.facebook.com, **Create App** de tip **Business**. Adaugi produsul **Facebook Login for Business** și API-ul Instagram.
-3. **Token-ul de utilizator:** în **Graph API Explorer**:
+2. **Contul de developer Meta (o singură dată):** logat cu contul de Facebook care administrează Paginile, deschizi
+   [developers.facebook.com/async/registration](https://developers.facebook.com/async/registration/): **Next** (accepți
+   termenii) → **Verify your account** → **Select your occupation**. Dacă vezi „Sorry, the link you followed may be
+   broken”, nu ești logat pe developers.facebook.com: apasă **Login** sus în dreapta și deschide din nou linkul.
+3. **Aplicația Meta:** pe [developers.facebook.com/apps/creation](https://developers.facebook.com/apps/creation/), la
+   use cases alegi **Other** → **Business**, apoi **Create app**. Adaugi produsele **Facebook Login for Business** și
+   **Instagram** (API setup with Facebook login).
+4. **Token-ul de utilizator:** în **Graph API Explorer**:
    - alegi aplicația și bifezi permisiunile: `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights`, `business_management`;
    - apeși **Generate Access Token**;
    - în **Access Token Debugger** apeși **Extend Access Token** (devine valabil 60 de zile).
-4. **Token-ul de Pagină:** cu token-ul extins, în Explorer rulezi `GET /me/accounts`. Din răspuns copiezi `access_token` și `id`-ul Paginii. Un token de Pagină obținut din token-ul extins nu expiră.
-5. **ID-ul contului Instagram:** rulezi `GET /{id-pagina}?fields=instagram_business_account` și copiezi `id`-ul.
-6. **Secretele GitHub:**
+5. **Token-ul de Pagină:** cu token-ul extins, în Explorer rulezi `GET /me/accounts`. Din răspuns copiezi `access_token` și `id`-ul Paginii. Un token de Pagină obținut din token-ul extins nu expiră.
+6. **ID-ul contului Instagram:** rulezi `GET /{id-pagina}?fields=instagram_business_account` și copiezi `id`-ul.
+7. **Secretele GitHub:**
    - pentru engleză: `META_EN_PAGE_TOKEN`, `FB_EN_PAGE_ID`, `IG_EN_USER_ID`;
    - pentru română: `META_RO_PAGE_TOKEN`, `FB_RO_PAGE_ID`, `IG_RO_USER_ID`.
 
