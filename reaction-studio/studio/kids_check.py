@@ -204,6 +204,17 @@ def check_safety():
     else:
         os.environ["GRAPH_VERSION"] = keep
     importlib.reload(meta_mod)
+    # copia pentru Instagram: fără edit lists, AAC 48 kHz, moov la început (altfel încărcarea e respinsă)
+    import subprocess
+    tmp = Path(tempfile.mkdtemp())
+    src = tmp / "t.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=270x480:rate=30:duration=1", "-f", "lavfi",
+                    "-i", "sine=frequency=440:sample_rate=44100:duration=1", "-c:v", "libx264", "-bf", "2", "-c:a", "aac", "-shortest",
+                    str(src)], check=True)
+    ig = meta_mod.ig_ready(src)
+    data = ig.read_bytes()
+    if b"elst" in data or data.find(b"moov") > data.find(b"mdat"):
+        bad("Instagram: copia pentru încărcare are edit lists sau moov după mdat")
 
 
 def main() -> int:
