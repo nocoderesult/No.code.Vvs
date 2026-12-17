@@ -329,19 +329,26 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
     </>
   );
 
+  // pe fiecare tăietură scena „bate” odată cu muzica: un zoom mic care se stinge repede
+  const kickL = f - segStart;
+  const zoom = seg > 0 && kickL >= 0 && kickL < 14 ? 1 + 0.03 * Math.exp(-kickL / 4.5) : 1;
+  const zoomStyle: React.CSSProperties = { transform: `scale(${zoom.toFixed(4)})`, transformOrigin: `${WC[0]}px ${WC[1]}px` };
+
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
-      {wipeT < 1 ? (
-        <>
-          <Stage color={segBg(seg - 1)} f={f} uid="a" />
-          <AbsoluteFill style={{ clipPath: `circle(${wipeR.toFixed(1)}px at ${WC[0]}px ${WC[1]}px)` }}>
-            <Stage color={segBg(seg)} f={f} uid="b" />
-          </AbsoluteFill>
-          <div style={{ position: "absolute", left: WC[0] - wipeR, top: WC[1] - wipeR, width: wipeR * 2, height: wipeR * 2, borderRadius: "50%", border: `${(14 * (1 - wipeT)).toFixed(1)}px solid rgba(255,255,255,${(0.85 * (1 - wipeT)).toFixed(3)})` }} />
-        </>
-      ) : (
-        <Stage color={segBg(seg)} f={f} uid="b" />
-      )}
+      <AbsoluteFill style={zoomStyle}>
+        {wipeT < 1 ? (
+          <>
+            <Stage color={segBg(seg - 1)} f={f} uid="a" />
+            <AbsoluteFill style={{ clipPath: `circle(${wipeR.toFixed(1)}px at ${WC[0]}px ${WC[1]}px)` }}>
+              <Stage color={segBg(seg)} f={f} uid="b" />
+            </AbsoluteFill>
+            <div style={{ position: "absolute", left: WC[0] - wipeR, top: WC[1] - wipeR, width: wipeR * 2, height: wipeR * 2, borderRadius: "50%", border: `${(14 * (1 - wipeT)).toFixed(1)}px solid rgba(255,255,255,${(0.85 * (1 - wipeT)).toFixed(3)})` }} />
+          </>
+        ) : (
+          <Stage color={segBg(seg)} f={f} uid="b" />
+        )}
+      </AbsoluteFill>
       {/* eticheta de sus: ce învățăm */}
       <div style={{ position: "absolute", top: 222, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
         <div style={{ padding: "6px 30px 2px", borderRadius: 999, background: "rgba(255,255,255,0.94)", boxShadow: "0 6px 0 rgba(20,12,50,0.16), 0 14px 26px rgba(20,12,50,0.18)", fontFamily: BALOO, fontWeight: 800, fontSize: 44, lineHeight: 1.25, color: INK, letterSpacing: 1 }}>
@@ -349,21 +356,23 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
         </div>
       </div>
       {dots}
-      {animal ? animalEl(animal) : null}
-      {!inOutro ? <BigWord key={i} text={it.word} at={t0 + 1} out={end} pulse={pulseAt} y={WY} size={wordSize(it.word)} shift={i * 3} instant={i === 0} /> : null}
-      {/* finalul: toate animalele de azi, apoi „Bravo!” */}
-      {inOutro ? (
-        <div style={{ position: "absolute", left: 120, right: 120, top: 388, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "6px 16px" }}>
-          {p.items.map((x, j) => {
-            const k = sp(f - outro - 2 - j * 1.2, fps, 9, 200, 0.55);
-            return <Img key={j} src={staticFile(x.img)} style={{ width: 158, height: 158, transform: `scale(${k.toFixed(4)}) translateY(${(Math.sin(((f - off) / beat) * Math.PI + j) * 7).toFixed(1)}px)`, filter: "drop-shadow(0 12px 10px rgba(20,12,50,0.28))" }} />;
-          })}
-        </div>
-      ) : null}
-      {inOutro ? <BigWord text={p.text.outro} at={outro + 12} out={total + 30} pulse={Math.round(outro + 12 + 2 * beat)} y={1156} size={Math.min(168, wordSize(p.text.outro))} shift={2} /> : null}
-      <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-        <Blup3D x={bx} y={by} scale={bs} expr={expr} exprStart={exprStart} arms={arms} talk={cheering ? p.cheer : talkIdx >= 0 ? it.voice : null} talkStart={cheering ? cheerAt : voiceAt(i)} hop={hop} look={look} impacts={impacts} id="bw" />
-      </svg>
+      <AbsoluteFill style={zoomStyle}>
+        {animal ? animalEl(animal) : null}
+        {!inOutro ? <BigWord key={i} text={it.word} at={t0 + 1} out={end} pulse={pulseAt} y={WY} size={wordSize(it.word)} shift={i * 3} instant={i === 0} /> : null}
+        {/* finalul: toate animalele de azi, apoi „Bravo!” */}
+        {inOutro ? (
+          <div style={{ position: "absolute", left: 120, right: 120, top: 388, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "6px 16px" }}>
+            {p.items.map((x, j) => {
+              const k = sp(f - outro - 2 - j * 1.2, fps, 9, 200, 0.55);
+              return <Img key={j} src={staticFile(x.img)} style={{ width: 158, height: 158, transform: `scale(${k.toFixed(4)}) translateY(${(Math.sin(((f - off) / beat) * Math.PI + j) * 7).toFixed(1)}px)`, filter: "drop-shadow(0 12px 10px rgba(20,12,50,0.28))" }} />;
+            })}
+          </div>
+        ) : null}
+        {inOutro ? <BigWord text={p.text.outro} at={outro + 12} out={total + 30} pulse={Math.round(outro + 12 + 2 * beat)} y={1156} size={Math.min(168, wordSize(p.text.outro))} shift={2} /> : null}
+        <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+          <Blup3D x={bx} y={by} scale={bs} expr={expr} exprStart={exprStart} arms={arms} talk={cheering ? p.cheer : talkIdx >= 0 ? it.voice : null} talkStart={cheering ? cheerAt : voiceAt(i)} hop={hop} look={look} impacts={impacts} id="bw" />
+        </svg>
+      </AbsoluteFill>
       <Sparkles at={cuts[n - 1] + 4} x={AX} y={AY} color={p.items[n - 1].color} seed={5} n={40} life={44} />
       <Confetti at={outro + 3} seed={13} />
       {/* sunetul */}
