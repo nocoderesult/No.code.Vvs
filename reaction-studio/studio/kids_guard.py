@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import random
 import re
 import time
@@ -97,6 +98,19 @@ def title_for(meta: dict) -> str:
     return meta["title"][: rules()["platforms"]["youtube"]["title_max"]]
 
 
+_SECRET_PARAM = re.compile(r"(access_token|refresh_token|client_secret|code)=[^&\s\"'<>]+", re.I)
+_SECRET_SHAPE = re.compile(r"(EAA[A-Za-z0-9]{20,}|ya29\.[\w.-]{20,}|1//[\w-]{20,}|(?:act|rft)\.[\w.!*-]{20,}|github_pat_\w{20,})")
+
+
+def redact(text: str) -> str:
+    """Scoate din mesajele de eroare tot ce seamănă cu un token: istoricul (state/) ajunge în repo-ul public."""
+    out = _SECRET_PARAM.sub(lambda m: m.group(1) + "=***", text)
+    for k, v in os.environ.items():
+        if v and len(v) >= 12 and any(s in k for s in ("TOKEN", "SECRET", "PAT", "KEY")):
+            out = out.replace(v, "***")
+    return _SECRET_SHAPE.sub("***", out)
+
+
 def classify(err: str) -> str:
     e = err.lower()
     if "unaudited" in e:
@@ -116,6 +130,7 @@ def classify(err: str) -> str:
 
 def record_error(platform: str, lang: str, err: str) -> str:
     """Pune canalul pe pauză; dacă aceeași problemă se repetă, pauza se dublează (până la 30 de zile)."""
+    err = redact(err)
     kind = classify(err)
     st = _state()
     key = f"{platform}:{lang}"
