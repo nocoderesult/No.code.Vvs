@@ -1,4 +1,6 @@
-# Blup: rulează la fiecare oră. Pasul ieftin „Decizia” (doar Python) măsoară postările de până acum și verifică
+# Blup: pornește la fiecare 15 minute (GitHub întârzie sau sare multe rulări programate: pe 17 dec. n-a pornit niciuna
+# timp de 7 ore, așa că le punem des, iar o rulare fără nimic de făcut se oprește în ~30 s). Pasul ieftin „Decizia”
+# (doar Python) măsoară postările de până acum și verifică
 # regulile platformelor (reaction-studio/rules/platforms.json): postează doar la orele bune ale publicului fiecărei
 # limbi, câte permite limita zilei. Doar când are ce posta instalează Node/ffmpeg, randează un episod nou „Alege umbra”
 # și îl postează pe canalele care au voie. Secretele le pune asistentul reaction-studio/scripts/blup-setup.sh; un canal
@@ -8,7 +10,7 @@
 name: Blup autopost
 on:
   schedule:
-    - cron: "40 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       proba:
