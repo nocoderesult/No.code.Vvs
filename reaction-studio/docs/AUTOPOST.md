@@ -70,7 +70,8 @@ vede nimeni. După ce primești aprobarea, apeși o dată **Run workflow** și c
    termenii) → **Verify your account** → **Select your occupation**. Dacă vezi „Sorry, the link you followed may be
    broken”, nu ești logat pe developers.facebook.com: apasă **Login** sus în dreapta și deschide din nou linkul.
 3. **Aplicația Meta:** pe [developers.facebook.com/apps/creation](https://developers.facebook.com/apps/creation/), la
-   use cases alegi **Other** → **Business**, apoi **Create app**. Adaugi produsele **Facebook Login for Business** și
+   use cases derulezi până jos, sub „Looking for something else?”, și alegi **Other** (eticheta „This option is going
+   away soon” e în regulă: aplicația creată așa merge mai departe) → **Business**, apoi **Create app**. Adaugi produsele **Facebook Login for Business** și
    **Instagram** (API setup with Facebook login).
 4. **Token-ul de utilizator:** în **Graph API Explorer**:
    - alegi aplicația și bifezi permisiunile: `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights`, `business_management`;
