@@ -5,7 +5,8 @@ verifică, înainte de orice randare, că fiecare canal pe care s-ar posta are �
 se poate pune în variabila EXPECT_NAME). Dacă un canal nu trece verificarea, nu se postează nimic pe el: rămâne
 oprit, fără pauză, până când autorizarea e refăcută cu contul corect.
 
-  python -m studio.kids_accounts    # tabelul cu conturile; iese cu cod 1 dacă vreunul e greșit sau nu răspunde
+  python -m studio.kids_accounts    # tabelul cu conturile (cod 1 dacă vreunul e greșit sau nu răspunde)
+                                    # + starea de acum a postărilor din ultimele 48 h
 
 Se afișează doar numele conturilor Blup (titlul canalului, @handle, numele Paginii). Token-urile nu apar niciodată,
 iar numele unui cont greșit (poate fi unul personal) nu e scris nici el, pentru că jurnalele repo-ului sunt publice.
@@ -99,6 +100,54 @@ def check(plat: str, L: str) -> dict:
     return who
 
 
+def post_status(rec: dict) -> str:
+    """Starea unei postări, citită direct de la platformă (verificarea de după postare)."""
+    plat, L, pid = rec["platform"], rec["lang"].upper(), str(rec["id"])
+    if plat == "youtube":
+        tok = youtube._token(f"YT_{L}")
+        items = _get("https://www.googleapis.com/youtube/v3/videos", params={"part": "status", "id": pid},
+                     headers={"Authorization": f"Bearer {tok}"}).get("items") or []
+        if not items:
+            return "✗ nu mai există (șters sau respins)"
+        st = items[0].get("status", {})
+        why = st.get("rejectionReason") or st.get("failureReason") or ""
+        return f"{st.get('uploadStatus')} · {st.get('privacyStatus')}" + (f" · {why}" if why else "")
+    if plat == "facebook":
+        j = _get(f"{meta.G}/{pid}", params={"fields": "status,published,permalink_url", "access_token": os.environ[f"FB_{L}_TOKEN"]})
+        st = j.get("status", {})
+        phases = " ".join(f"{k.split('_')[0]}={v.get('status')}" for k, v in st.items() if isinstance(v, dict) and v.get("status"))
+        return f"{st.get('video_status')} · publicat={j.get('published')} · {phases}".strip()
+    if plat == "instagram":
+        j = _get(f"{meta.G}/{pid}", params={"fields": "permalink,media_type", "access_token": os.environ[f"IG_{L}_TOKEN"]})
+        return f"ok · {j.get('permalink', '')}"
+    return "—"
+
+
+def recent_posts(hours: float = 48) -> list[tuple[str, str, str, str]]:
+    """Postările reușite din ultimele ore, cu starea lor de acum de la fiecare platformă."""
+    import datetime as dt
+    import json
+    from pathlib import Path
+    f = Path(__file__).resolve().parent.parent / "state" / "kids_posts.json"
+    posts = json.loads(f.read_text()) if f.exists() else []
+    now = dt.datetime.now(dt.timezone.utc)
+    rows = []
+    for rec in posts:
+        if not rec.get("ok") or rec.get("id") in (None, "dry-run") or rec.get("platform") == "tiktok":
+            continue
+        if (now - dt.datetime.fromisoformat(rec["time"])).total_seconds() > hours * 3600:
+            continue
+        pre = PLATFORMS[rec["platform"]][0]
+        if not PLATFORMS[rec["platform"]][1](f"{pre}_{rec['lang'].upper()}"):
+            continue
+        try:
+            st = post_status(rec)
+        except Exception as e:  # noqa: BLE001
+            st = f"✗ {str(e) if isinstance(e, RuntimeError) else type(e).__name__}"[:200]
+        rows.append((rec["time"][:16].replace("T", " "), f"{rec['platform']} {rec['lang']}", str(rec["id"]), st))
+    return rows
+
+
 def save_rotated(before: dict):
     """TikTok poate schimba token-ul de reîmprospătare la fiecare folosire: îl punem înapoi în secrete (cu GH_PAT)."""
     repo, pat = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_PAT")
@@ -148,6 +197,15 @@ def main() -> int:
             f.write("### Conturile Blup conectate\n\n| Platformă | Limba | Cont | Stare |\n|---|---|---|---|\n")
             f.writelines(f"| {a} | {b} | {c.replace('|', '/')} | {d.replace('|', '/')} |\n" for a, b, c, d in rows)
     print("Toate conturile conectate sunt ale lui Blup." if not bad else f"{bad} problemă(e) — vezi mai sus.")
+    posts = recent_posts()
+    if posts:
+        print("\nPostările din ultimele 48 h, starea de acum:")
+        for r in posts:
+            print(f"{r[0]}  {r[1]:<13} {r[2]:<20} {r[3]}")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write("\n### Postările din ultimele 48 h\n\n| Ora (UTC) | Canal | ID | Starea de acum |\n|---|---|---|---|\n")
+                f.writelines(f"| {a} | {b} | {c} | {d.replace('|', '/')} |\n" for a, b, c, d in posts)
     return 1 if bad else 0
 
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import requests
 
-V = os.environ.get("GRAPH_VERSION", "v23.0")
+V = os.environ.get("GRAPH_VERSION") or "v23.0"  # GitHub dă variabila goală când nu e setată: fără „or”, adresele de încărcare ieșeau „…//id”
 G = f"https://graph.facebook.com/{V}"
 
 
