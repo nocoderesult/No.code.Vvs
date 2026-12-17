@@ -191,6 +191,19 @@ def check_safety():
     if plan != {"en": ["youtube"]} or wrong != ["youtube:ro"]:
         bad(f"identitate: planul după verificare e greșit: {plan} {wrong}")
     accounts._cache.clear()
+    import importlib
+
+    from .publish import meta as meta_mod
+    keep = os.environ.get("GRAPH_VERSION")
+    os.environ["GRAPH_VERSION"] = ""  # așa o dă GitHub când variabila repo-ului nu e setată
+    importlib.reload(meta_mod)
+    if not meta_mod.V or meta_mod.G.endswith("/"):
+        bad("Meta: versiunea Graph API e goală când GRAPH_VERSION e goală (încărcările ar merge la …//id)")
+    if keep is None:
+        os.environ.pop("GRAPH_VERSION", None)
+    else:
+        os.environ["GRAPH_VERSION"] = keep
+    importlib.reload(meta_mod)
 
 
 def main() -> int:
