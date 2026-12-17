@@ -187,6 +187,13 @@ def check_logic():
             bad("paza: după postările în plus cerute, a mai postat peste limita zilei")
         if guard.allowed("youtube", "ro", [], now=dt.datetime(2026, 12, 20, 23, 40, tzinfo=dt.timezone.utc))[0]:
             bad("paza: limba fără postări în plus a postat la o oră care nu e bună")
+        # o postare în plus de după miezul nopții (00:05 la București) nu ia din orele bune ale zilei următoare
+        R0["boost"] = {"from": "2026-12-20T20:30:00+00:00", "until": "2026-12-20T22:30:00+00:00", "min_gap_h": 0.65, "extra": {"ro": 2}}
+        ro = [{"ok": True, "platform": "youtube", "lang": "ro", "id": str(i), "time": t} for i, t in enumerate(
+            ("2026-12-20T20:56:00+00:00", "2026-12-20T22:05:00+00:00", "2026-12-21T05:50:00+00:00", "2026-12-21T14:50:00+00:00"))]
+        a, why = guard.allowed("youtube", "ro", ro, now=dt.datetime(2026, 12, 21, 17, 40, tzinfo=dt.timezone.utc))
+        if not a:
+            bad(f"paza: postarea în plus de după miezul nopții a luat din orele bune de a doua zi ({why})")
     finally:
         guard.rules = real_rules
     real = dt.datetime.now(dt.timezone.utc)  # pauzele se pun față de ora reală

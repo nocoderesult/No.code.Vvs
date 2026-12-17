@@ -4,7 +4,7 @@
   "_istoric": [
     "2026-12-16: prima versiune. Instagram: max 5 hashtag-uri (anunțat dec. 2025). API Instagram: 100 postări/24 h (noi facem mult mai puține). YouTube: politica de conținut „inautentic” (iulie 2026) penalizează videoclipurile generice din șabloane → variație obligatorie. TikTok: aplicația neauditată postează doar privat și doar pe conturi private.",
     "2026-12-17: rulare la fiecare oră (nu la 4 ore); orele bune la nivel de oră, pe grila de 3 h, câte o postare pe oră bună, cu o fereastră de 3 h pentru întârzierile cron-ului GitHub (rulările programate au pornit cu 1,5–3 h mai târziu); limita zilnică pe ziua locală a publicului (RO: București, EN: New York).",
-    "2026-12-17: seară cu postări în plus, la cerere (boost): EN până la 3, RO una, la 1,5 h una de alta."
+    "2026-12-17: seară cu postări în plus, la cerere (boost): fiecare cont încă 2 (în total 3 azi), la 22:45 și 23:45 (ora României)."
   ],
   "ramp": {
     "_despre": "Conturile noi pornesc cu puține postări pe zi și cresc treptat (conturile noi care postează mult prin API sunt marcate ca spam). [zile de la prima postare, postări pe zi]",
@@ -57,13 +57,13 @@
   },
   "interzis_in_text": ["subscribe", "abonează-te", "follow for", "link in bio", "giveaway", "free", "gratis", "click"],
   "boost": {
-    "_despre": "O singură dată, la cerere (17 dec., „mai postează, dar maxim 3 în seara asta”): între from și until, fiecare canal EN mai face până la 3 postări și fiecare canal RO încă una, la cel puțin min_gap_h una de alta, fără să aștepte orele bune. Pornită imediat, la cererea „Hai începe acum”. EN: publicul american e treaz (după-amiaza și seara la New York). RO: una singură, pentru că după miezul nopții copiii dorm și postarea s-ar pierde. După until, secțiunea nu mai contează și poate fi ștearsă.",
+    "_despre": "O singură dată, la cerere (17 dec.: „mai postează, dar maxim 3 în seara asta”, „Hai începe acum”, „să avem azi 3 pe fiecare”): între from și until, fiecare canal (EN și RO) mai face până la 2 postări, la cel puțin min_gap_h una de alta, fără să aștepte orele bune, ca fiecare cont să aibă 3 postări azi. Postările din fereastră se socotesc la ziua în care a început ea, deci nu iau din orele bune de mâine. Las-o până pe 19 dec., apoi poate fi ștearsă.",
     "from": "2026-12-17T20:30:00+00:00",
-    "until": "2026-12-18T02:30:00+00:00",
-    "min_gap_h": 1.2,
+    "until": "2026-12-17T22:30:00+00:00",
+    "min_gap_h": 0.65,
     "extra": {
-      "en": 3,
-      "ro": 1
+      "en": 2,
+      "ro": 2
     }
   }
 }
