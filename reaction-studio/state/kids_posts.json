@@ -288,5 +288,145 @@
   },
   "id": "18164671921458950",
   "ok": true
+ },
+ {
+  "time": "2026-12-17T20:47:50+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "umbre-20261217-204554-en.mp4",
+  "episode": "umbre-20261217-204554",
+  "objects": [
+   "rocket",
+   "turtle",
+   "cactus",
+   "locomotive"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c0"
+  },
+  "id": "-c-nobvNKPE",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T20:47:52+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "umbre-20261217-204554-en.mp4",
+  "episode": "umbre-20261217-204554",
+  "objects": [
+   "rocket",
+   "turtle",
+   "cactus",
+   "locomotive"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c0"
+  },
+  "id": "18087017063343053",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T20:49:47+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "umbre-20261217-204554-en.mp4",
+  "episode": "umbre-20261217-204554",
+  "objects": [
+   "rocket",
+   "turtle",
+   "cactus",
+   "locomotive"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c0"
+  },
+  "id": "1185613530690337",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T20:49:55+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "umbre-20261217-204554-ro.mp4",
+  "episode": "umbre-20261217-204554",
+  "objects": [
+   "rocket",
+   "turtle",
+   "cactus",
+   "locomotive"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c0"
+  },
+  "id": "aFDaODE6LVk",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T20:49:57+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "umbre-20261217-204554-ro.mp4",
+  "episode": "umbre-20261217-204554",
+  "objects": [
+   "rocket",
+   "turtle",
+   "cactus",
+   "locomotive"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c0"
+  },
+  "id": "17873515971659708",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T20:50:58+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "umbre-20261217-204554-ro.mp4",
+  "episode": "umbre-20261217-204554",
+  "objects": [
+   "rocket",
+   "turtle",
+   "cactus",
+   "locomotive"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c0"
+  },
+  "id": "1013077268083978",
+  "ok": true
  }
 ]
