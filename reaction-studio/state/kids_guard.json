@@ -1,0 +1,14 @@
+{
+ "instagram:en": {
+  "paused_until": "2026-12-18T00:55:06+00:00",
+  "reason": "other",
+  "streak": 1,
+  "last_error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rupload.facebook.com/ig-api-upload//17940649557144211 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}}"
+ },
+ "instagram:ro": {
+  "paused_until": "2026-12-18T00:55:30+00:00",
+  "reason": "other",
+  "streak": 1,
+  "last_error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rupload.facebook.com/ig-api-upload//18193191079415772 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}}"
+ }
+}

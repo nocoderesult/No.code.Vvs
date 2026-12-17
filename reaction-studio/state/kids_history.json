@@ -1,0 +1,30 @@
+{
+ "used": [
+  "helicopter",
+  "parrot",
+  "skateboard",
+  "police-car"
+ ],
+ "episodes": [
+  {
+   "id": "umbre-20261217-185216",
+   "seed": 1797533535,
+   "format": "match",
+   "objects": [
+    "helicopter",
+    "parrot",
+    "skateboard",
+    "police-car"
+   ],
+   "choices": {
+    "wild": "jucării",
+    "music": "pixel-peeker-polka---faster.mp3",
+    "rounds": 4,
+    "fails": "clasic",
+    "title": "t0",
+    "caption": "c1"
+   },
+   "time": "2026-12-17T18:54:59+00:00"
+  }
+ ]
+}

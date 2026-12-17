@@ -1,0 +1,144 @@
+[
+ {
+  "time": "2026-12-17T18:54:59+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "umbre-20261217-185216-en.mp4",
+  "episode": "umbre-20261217-185216",
+  "objects": [
+   "helicopter",
+   "parrot",
+   "skateboard",
+   "police-car"
+  ],
+  "choices": {
+   "wild": "jucării",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 4,
+   "fails": "clasic",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "id": "F6tkMwaxzCo",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T18:55:00+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "umbre-20261217-185216-en.mp4",
+  "episode": "umbre-20261217-185216",
+  "objects": [
+   "helicopter",
+   "parrot",
+   "skateboard",
+   "police-car"
+  ],
+  "choices": {
+   "wild": "jucării",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 4,
+   "fails": "clasic",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "ok": false,
+  "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rupload.facebook.com/ig-api-upload//17940649557144211 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}}",
+  "guard": "other: pauză 6 h"
+ },
+ {
+  "time": "2026-12-17T18:55:06+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "umbre-20261217-185216-en.mp4",
+  "episode": "umbre-20261217-185216",
+  "objects": [
+   "helicopter",
+   "parrot",
+   "skateboard",
+   "police-car"
+  ],
+  "choices": {
+   "wild": "jucării",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 4,
+   "fails": "clasic",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "id": "1171937095748124",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T18:55:23+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "umbre-20261217-185216-ro.mp4",
+  "episode": "umbre-20261217-185216",
+  "objects": [
+   "helicopter",
+   "parrot",
+   "skateboard",
+   "police-car"
+  ],
+  "choices": {
+   "wild": "jucării",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 4,
+   "fails": "clasic",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "id": "OOYHWtTQaJk",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T18:55:25+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "umbre-20261217-185216-ro.mp4",
+  "episode": "umbre-20261217-185216",
+  "objects": [
+   "helicopter",
+   "parrot",
+   "skateboard",
+   "police-car"
+  ],
+  "choices": {
+   "wild": "jucării",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 4,
+   "fails": "clasic",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "ok": false,
+  "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rupload.facebook.com/ig-api-upload//18193191079415772 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}}",
+  "guard": "other: pauză 6 h"
+ },
+ {
+  "time": "2026-12-17T18:55:30+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "umbre-20261217-185216-ro.mp4",
+  "episode": "umbre-20261217-185216",
+  "objects": [
+   "helicopter",
+   "parrot",
+   "skateboard",
+   "police-car"
+  ],
+  "choices": {
+   "wild": "jucării",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 4,
+   "fails": "clasic",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "id": "3861417500680993",
+  "ok": true
+ }
+]
