@@ -22,7 +22,12 @@
   "rocket",
   "turtle",
   "cactus",
-  "locomotive"
+  "locomotive",
+  "fire-engine",
+  "zebra",
+  "grapes",
+  "canoe",
+  "kangaroo"
  ],
  "episodes": [
   {
@@ -127,6 +132,27 @@
     "caption": "c0"
    },
    "time": "2026-12-17T20:47:50+00:00"
+  },
+  {
+   "id": "umbre-20261217-214658",
+   "seed": 1797544018,
+   "format": "match",
+   "objects": [
+    "fire-engine",
+    "zebra",
+    "grapes",
+    "canoe",
+    "kangaroo"
+   ],
+   "choices": {
+    "wild": "mâncare",
+    "music": "merry-go.mp3",
+    "rounds": 5,
+    "fails": "clasic",
+    "title": "t1",
+    "caption": "c1"
+   },
+   "time": "2026-12-17T21:49:05+00:00"
   }
  ]
 }
