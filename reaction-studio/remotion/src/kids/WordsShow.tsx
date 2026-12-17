@@ -379,7 +379,6 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       <Audio src={staticFile(p.music.src)} volume={musicVol} />
       {p.items.map((x, j) => (
         <React.Fragment key={j}>
-          {j > 0 ? <Sequence from={cuts[j] + 3} layout="none"><Audio src={staticFile("kids/sfx2/plop_01.wav")} volume={0.22} /></Sequence> : null}
           <Sequence from={voiceAt(j)} layout="none"><Audio src={staticFile(x.voice.audio)} /></Sequence>
         </React.Fragment>
       ))}
