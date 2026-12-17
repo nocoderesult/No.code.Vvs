@@ -111,7 +111,10 @@ def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, n
                 if gap < float(b.get("min_gap_h", R["min_gap_h"])):
                     return False, f"postări în plus: ultima acum {gap:.1f} h (minim {b.get('min_gap_h', R['min_gap_h'])} h)"
             return True, f"postare în plus {len(done) + 1}/{b['extra'][lang]}"
-    today = [p for p in mine if local_day(_t(p["time"]), lang) == local_day(now, lang)]
+    in_boost = lambda t: bool(b.get("from") and b.get("until") and _t(b["from"]) <= t < _t(b["until"]))  # noqa: E731
+    # o postare în plus de după miezul nopții se socotește la ziua în care a început seara cu postări în plus,
+    # ca să nu ia din postările de la orele bune ale zilei următoare
+    today = [p for p in mine if local_day(_t(b["from"]) if in_boost(_t(p["time"])) else _t(p["time"]), lang) == local_day(now, lang)]
     cap = daily_cap(platform, lang, posts, now)
     if len(today) >= cap:
         return False, f"limita zilei atinsă ({len(today)}/{cap} azi, ora publicului {lang.upper()})"
