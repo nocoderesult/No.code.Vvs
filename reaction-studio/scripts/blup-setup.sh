@@ -212,6 +212,22 @@ json_get() { # json_get FIELD  < json   → valoarea unui câmp de pe primul niv
   else printf '%s' "$body" | sed -n "s/.*\"$f\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" | head -n1; fi
 }
 have_json() { [[ "$JSON_TOOL" != none ]]; }
+json_deep() { # json_deep KEY  < json   → prima valoare text a cheii KEY, oriunde în JSON (în ordinea documentului)
+  local f="$1" body; body=$(cat)
+  if [[ "$JSON_TOOL" == jq ]]; then printf '%s' "$body" | jq -r --arg f "$f" '[.. | objects | .[$f]? | strings] | first // empty'
+  elif [[ "$JSON_TOOL" == py ]]; then printf '%s' "$body" | python3 -c '
+import sys, json
+def walk(v, k):
+    if isinstance(v, dict):
+        if isinstance(v.get(k), str): yield v[k]
+        for x in v.values(): yield from walk(x, k)
+    elif isinstance(v, list):
+        for x in v: yield from walk(x, k)
+print(next(walk(json.load(sys.stdin), sys.argv[1]), ""))' "$f"
+  else printf '%s' "$body" | sed -n "s/.*\"$f\"[[:space:]]*:[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" | head -n1; fi
+}
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+blup_name() { if [[ "$1" == EN ]]; then printf 'Blup - Find the Shadow'; else printf 'Blup - Găsește umbra'; fi; }
 url_param() { # url_param NAME URL → valoarea parametrului din URL, decodată
   local v; v=$(printf '%s' "$2" | sed -n "s/.*[?&]$1=\\([^&#]*\\).*/\\1/p")
   v="${v//+/ }"; printf '%b' "${v//%/\\x}"
@@ -359,9 +375,12 @@ yt_project() { # yt_project EN|RO
   step "Enable și pentru YouTube Analytics API (din el învață automatizarea ce clipuri merg)."
   open_url "https://console.cloud.google.com/auth/overview"
   step "Google Auth Platform → Get started: nume aplicație „Blup ${L}”, emailul tău, Audience: External."
-  step "La Audience apasă Publish app (In production). În Testing, autorizarea expiră după 7 zile."
+  step "Branding (meniul din stânga): Application home page https://nocoderesult.github.io/No.code.Vvs/blup/"
+  step "Privacy policy …/blup/privacy.html, Terms of service …/blup/terms.html; Authorized domains: nocoderesult.github.io → Save."
+  step "Audience → Publish app → Confirm (In production). În Testing, autorizarea expiră după 7 zile."
   open_url "https://console.cloud.google.com/auth/clients"
-  step "Create client → Application type: Desktop app → Create. Copiezi Client ID și Client secret."
+  step "Clients → Create client → Desktop app, nume „Blup ${L}”; debifezi „Use this client for an AI-powered agent” → Create."
+  step "Copiezi Client ID și Client secret."
   ask "YT_${L}_CLIENT_ID" "Client ID ($L):"
   ask_secret "YT_${L}_CLIENT_SECRET" "Client secret ($L):"
   local id="YT_${L}_CLIENT_ID" sec="YT_${L}_CLIENT_SECRET"
@@ -374,8 +393,12 @@ yt_auth() { # yt_auth EN|RO
   local id="YT_${L}_CLIENT_ID" sec="YT_${L}_CLIENT_SECRET"
   stage "YouTube $L: autorizarea canalului"
   if keep_saved "Autorizarea YouTube $L" "YT_${L}_REFRESH_TOKEN"; then pause; return; fi
-  say "Se deschide pagina Google de autorizare. Alege contul și CANALUL $L (dacă ai mai multe canale, Google te întreabă)."
-  say "Dacă apare „Google hasn't verified this app”: Advanced → Go to Blup $L (unsafe). E aplicația ta."
+  open_url "https://www.youtube.com/channel_switcher"
+  step "Dacă nu vezi canalul „$(blup_name "$L")”: Creează un canal → exact numele ăsta → Creează."
+  pause "Canalul „$(blup_name "$L")” există? Enter"
+  say "Se deschide pagina Google de autorizare. Alege contul, iar dacă Google te întreabă de canal, alege „$(blup_name "$L")”."
+  say "La „Google nu a verificat aplicația”: Accesează Blup ${L} (nesigur). În engleză: Advanced → Go to Blup ${L} (unsafe)."
+  say "La căsuțe: Selectează tot → Continuă."
   open_url "https://accounts.google.com/o/oauth2/v2/auth?client_id=${!id}&redirect_uri=${LOOPBACK}&response_type=code&scope=https://www.googleapis.com/auth/youtube.upload%20https://www.googleapis.com/auth/youtube.readonly%20https://www.googleapis.com/auth/yt-analytics.readonly&access_type=offline&prompt=consent"
   step "După Allow, browserul ajunge la o pagină care „nu se poate încărca” (127.0.0.1). E normal."
   step "Copiezi TOT linkul din bara de adrese (conține code=...)."
@@ -387,6 +410,17 @@ yt_auth() { # yt_auth EN|RO
     --data-urlencode "client_secret=${!sec}" --data-urlencode "redirect_uri=$LOOPBACK" --data-urlencode grant_type=authorization_code || true)
   rt=$(printf '%s' "$resp" | json_get refresh_token 2>/dev/null || true)
   [[ -n "$rt" ]] || { show_err "$resp"; warn "Nu am primit refresh_token. Reia pasul (codul expiră în câteva minute)."; exit 1; }
+  local at ch
+  at=$(printf '%s' "$resp" | json_get access_token 2>/dev/null || true)
+  ch=$(curl -s -H "Authorization: Bearer ${at}" "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true" | json_deep title 2>/dev/null || true)
+  if [[ -z "$ch" ]]; then
+    warn "Contul ales nu are canal YouTube. Fă canalul „$(blup_name "$L")” (youtube.com/channel_switcher) și reia scriptul."
+    exit 1
+  fi
+  say "Canal conectat: „${ch}”"
+  if [[ "$(lower "$ch")" != *blup* ]] && ! confirm "„${ch}” nu e un canal Blup. Îl folosesc totuși"; then
+    warn "Reia scriptul și, la autorizare, alege canalul „$(blup_name "$L")”."; exit 1
+  fi
   write_env "YT_${L}_REFRESH_TOKEN" "$rt"; set_secret "YT_${L}_REFRESH_TOKEN" "$rt"
   note "Până treci auditul YouTube API, clipurile încărcate automat rămân private:"
   note "https://support.google.com/youtube/contact/yt_api_form (formularul de audit, gratuit)."
@@ -436,6 +470,13 @@ tt_auth() { # tt_auth EN|RO
     --data-urlencode grant_type=authorization_code --data-urlencode "redirect_uri=$TT_REDIRECT" || true)
   rt=$(printf '%s' "$resp" | json_get refresh_token 2>/dev/null || true)
   [[ -n "$rt" ]] || { show_err "$resp"; warn "Nu am primit refresh_token. Reia pasul (codul expiră repede)."; exit 1; }
+  local at who
+  at=$(printf '%s' "$resp" | json_get access_token 2>/dev/null || true)
+  who=$(curl -s -H "Authorization: Bearer ${at}" "https://open.tiktokapis.com/v2/user/info/?fields=display_name" | json_deep display_name 2>/dev/null || true)
+  [[ -z "$who" ]] || say "Cont TikTok conectat: „${who}”"
+  if [[ -n "$who" && "$(lower "$who")" != *blup* ]] && ! confirm "„${who}” nu e contul Blup ${L}. Îl folosesc totuși"; then
+    warn "Deloghează-te de pe tiktok.com, intră pe contul Blup ${L} și reia scriptul."; exit 1
+  fi
   write_env "TT_${L}_REFRESH_TOKEN" "$rt"; set_secret "TT_${L}_REFRESH_TOKEN" "$rt"
   note "Token-ul de reîmprospătare TikTok e valabil 365 de zile; automatizarea îl reînnoiește singură dacă pui GH_PAT."
   pause
@@ -460,6 +501,10 @@ pause
 # ── 12 ──────────────────────────────────────────────────────────────────────
 stage "Pornirea: primul test"
 say "Automatizarea e pe ramura main și pornește singură la fiecare 4 ore, pe canalele conectate."
+if gh workflow run blup-conturi.yml --ref main --repo "$GH_REPO" >/dev/null 2>&1; then
+  say "✓ Am pornit verificarea conturilor (la ce canal duce fiecare autorizare):"
+  say "  https://github.com/$GH_REPO/actions/workflows/blup-conturi.yml"
+fi
 if gh api "repos/$GH_REPO/contents/.github/workflows/blup-autopost.yml?ref=main" >/dev/null 2>&1; then
   if confirm "Pornesc acum o rulare de test (generează și postează un episod EN + RO)?"; then
     gh workflow run blup-autopost.yml --ref main && say "✓ Pornit. Urmărește: https://github.com/$GH_REPO/actions"

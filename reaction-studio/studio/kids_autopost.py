@@ -17,6 +17,7 @@ import sys
 import traceback
 from pathlib import Path
 
+from . import kids_accounts as accounts
 from . import kids_guard as guard
 from . import kids_learn, kids_match, kids_metrics
 from .publish import meta, tiktok, youtube
@@ -90,10 +91,12 @@ def _run(dry: bool) -> int:
         print(f"[{lang}] {plat}: {'DA' if a else 'nu'} — {why}")
         if a:
             plan.setdefault(lang, []).append(plat)
+    # 2b) identitatea: postăm doar în conturile lui Blup, nu pe un canal personal ales din greșeală la autorizare
+    wrong = check_accounts(plan) if not dry else []
     if not plan:
         print("Nimic de postat în rularea asta.")
         _save_tokens(tt_before)
-        return 0
+        return 1 if wrong else 0
 
     # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
     ensure_assets()
@@ -137,7 +140,7 @@ def _run(dry: bool) -> int:
                     print(f"[{lang}] {plat}: postat ({rec['id']})")
             except Exception as e:  # noqa: BLE001 — o platformă căzută nu le oprește pe celelalte
                 rec["ok"] = False
-                rec["error"] = f"{type(e).__name__}: {str(e)[:300]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip()
+                rec["error"] = guard.redact(f"{type(e).__name__}: {str(e)[:300]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip())
                 rec["guard"] = guard.record_error(plat, lang, rec["error"])
                 fail += 1
                 print(f"[{lang}] {plat}: EROARE {rec['error']} → {rec['guard']}")
@@ -146,7 +149,28 @@ def _run(dry: bool) -> int:
     POSTS.parent.mkdir(parents=True, exist_ok=True)
     POSTS.write_text(json.dumps(posts[-2000:], ensure_ascii=False, indent=1))
     _save_tokens(tt_before)
-    return 1 if fail and not ok_n else 0
+    return 1 if (fail and not ok_n) or wrong else 0
+
+
+def check_accounts(plan: dict[str, list[str]]) -> list[str]:
+    """Scoate din plan canalele ale căror secrete nu duc la un cont Blup (le întoarce, ca rularea să iasă cu eroare)
+    sau al căror cont nu răspunde (acelea primesc pauza obișnuită a pazei)."""
+    wrong: list[str] = []
+    for lang in list(plan):
+        for plat in list(plan[lang]):
+            try:
+                print(f"[{lang}] {plat}: cont {accounts.label(accounts.check(plat, lang.upper()))}")
+                continue
+            except accounts.WrongAccount as e:
+                wrong.append(f"{plat}:{lang}")
+                print(f"[{lang}] {plat}: NU postez — {e}")
+            except Exception as e:  # noqa: BLE001 — contul nu răspunde: aceeași pauză ca la o eroare de postare
+                err = guard.redact(f"{type(e).__name__}: {str(e)[:300]}")
+                print(f"[{lang}] {plat}: contul nu răspunde ({err}) → {guard.record_error(plat, lang, err)}")
+            plan[lang].remove(plat)
+        if not plan[lang]:
+            del plan[lang]
+    return wrong
 
 
 def _save_tokens(before: dict):

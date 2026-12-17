@@ -4,7 +4,8 @@
 - fiecare variantă pe care o poate alege învățarea există cu adevărat (muzică + ritm, tipar de greșeli, titlu, descriere);
 - toate textele, în toate combinațiile, respectă limitele fiecărei platforme și nu conțin cuvinte interzise;
 - banca de voci e completă în EN și RO (numele și sunetul fiecărui obiect, replicile jocului) și fișierele există;
-- paza și învățarea funcționează pe un istoric simulat.
+- paza și învățarea funcționează pe un istoric simulat;
+- token-urile nu ajung în istoricul public, iar paza de identitate oprește conturile care nu sunt Blup.
 
   python -m studio.kids_check            # iese cu cod 1 dacă ceva nu e în regulă
   python -m studio.kids_check --render   # + randează un episod EN complet (durează câteva minute)
@@ -160,8 +161,40 @@ def check_logic():
         kids_learn.HIST, kids_learn.METRICS = old
 
 
+def check_safety():
+    """Token-urile nu ajung în istoricul public, iar paza de identitate oprește conturile care nu sunt Blup."""
+    import os
+
+    from . import kids_accounts as accounts
+    fake = "EAAB" + "x" * 40
+    os.environ["CHECK_FAKE_TOKEN"] = "s3cr3t-value-123456"
+    msg = guard.redact(f"ConnectionError url: /v23.0/1?fields=status&access_token={fake}&x=1 s3cr3t-value-123456 Bearer ya29.{'a' * 30}")
+    del os.environ["CHECK_FAKE_TOKEN"]
+    if "x" * 40 in msg or "s3cr3t" in msg or "a" * 30 in msg:
+        bad(f"redact: un token a rămas în mesaj: {msg}")
+    accounts._cache.clear()
+    accounts._cache[("youtube", "EN")] = {"name": "Blup - Find the Shadow", "handle": "@meetblup", "id": "a"}
+    accounts._cache[("youtube", "RO")] = {"name": "Canal personal", "handle": "@cineva", "id": "b"}
+    try:
+        accounts.check("youtube", "EN")
+    except accounts.WrongAccount:
+        bad("identitate: canalul Blup EN a fost respins")
+    try:
+        accounts.check("youtube", "RO")
+        bad("identitate: un canal care nu e Blup a trecut verificarea")
+    except accounts.WrongAccount as e:
+        if "personal" in str(e).lower() or "cineva" in str(e):
+            bad("identitate: numele contului greșit apare în mesaj (jurnalele sunt publice)")
+    plan = {"en": ["youtube"], "ro": ["youtube"]}
+    from . import kids_autopost
+    wrong = kids_autopost.check_accounts(plan)
+    if plan != {"en": ["youtube"]} or wrong != ["youtube:ro"]:
+        bad(f"identitate: planul după verificare e greșit: {plan} {wrong}")
+    accounts._cache.clear()
+
+
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("logică", check_logic)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("logică", check_logic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

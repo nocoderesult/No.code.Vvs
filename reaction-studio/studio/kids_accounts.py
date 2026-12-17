@@ -1,0 +1,155 @@
+"""Cui aparține fiecare set de secrete: canalul YouTube, Pagina Facebook, contul Instagram și contul TikTok.
+
+La autorizare se poate alege din greșeală alt cont, de exemplu canalul personal în loc de canalul Blup. Paza de aici
+verifică, înainte de orice randare, că fiecare canal pe care s-ar posta are „Blup” în nume sau în handle (alt cuvânt
+se poate pune în variabila EXPECT_NAME). Dacă un canal nu trece verificarea, nu se postează nimic pe el: rămâne
+oprit, fără pauză, până când autorizarea e refăcută cu contul corect.
+
+  python -m studio.kids_accounts    # tabelul cu conturile; iese cu cod 1 dacă vreunul e greșit sau nu răspunde
+
+Se afișează doar numele conturilor Blup (titlul canalului, @handle, numele Paginii). Token-urile nu apar niciodată,
+iar numele unui cont greșit (poate fi unul personal) nu e scris nici el, pentru că jurnalele repo-ului sunt publice.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+
+import requests
+
+from .publish import meta, tiktok, youtube
+
+LANGS = ("EN", "RO")
+# platformă → (prefixul secretelor, funcția care spune dacă secretele există)
+PLATFORMS = {"youtube": ("YT", youtube.configured), "instagram": ("IG", meta.configured_ig),
+             "facebook": ("FB", meta.configured_fb), "tiktok": ("TT", tiktok.configured)}
+_cache: dict[tuple[str, str], dict] = {}
+
+
+class WrongAccount(RuntimeError):
+    """Secretele sunt valide, dar aparțin altui cont decât celui Blup (sau contului Google îi lipsește canalul)."""
+
+
+def expected() -> str:
+    return (os.environ.get("EXPECT_NAME") or "blup").strip().lower()
+
+
+def _get(url: str, *, params: dict | None = None, headers: dict | None = None) -> dict:
+    """GET care, la eroare, raportează doar codul și mesajul platformei (niciodată adresa, care poate conține token-ul)."""
+    try:
+        r = requests.get(url, params=params, headers=headers, timeout=60)
+    except requests.RequestException as e:
+        raise RuntimeError(f"rețea: {type(e).__name__}") from None
+    try:
+        body = r.json()
+    except ValueError:
+        body = {}
+    if r.status_code >= 400:
+        err = body.get("error") if isinstance(body, dict) else None
+        msg = err.get("message", "") if isinstance(err, dict) else str(err or r.text[:160])
+        raise RuntimeError(f"HTTP {r.status_code}: {msg[:200]}")
+    return body
+
+
+def identity(plat: str, L: str) -> dict:
+    """{"name", "handle", "id"} al contului în care ar posta automatizarea pe platforma plat, în limba L."""
+    key = (plat, L)
+    if key in _cache:
+        return _cache[key]
+    if plat == "youtube":
+        tok = youtube._token(f"YT_{L}")
+        items = _get("https://www.googleapis.com/youtube/v3/channels", params={"part": "snippet", "mine": "true"},
+                     headers={"Authorization": f"Bearer {tok}"}).get("items") or []
+        if not items:
+            raise WrongAccount("contul Google autorizat nu are niciun canal YouTube")
+        sn = items[0].get("snippet", {})
+        who = {"name": sn.get("title", ""), "handle": sn.get("customUrl", ""), "id": items[0].get("id", "")}
+    elif plat == "instagram":
+        uid, tok = os.environ[f"IG_{L}_USER_ID"], os.environ[f"IG_{L}_TOKEN"]
+        j = _get(f"{meta.G}/{uid}", params={"fields": "username,name", "access_token": tok})
+        who = {"name": j.get("name") or j.get("username", ""), "handle": "@" + j.get("username", ""), "id": uid}
+    elif plat == "facebook":
+        pid, tok = os.environ[f"FB_{L}_PAGE_ID"], os.environ[f"FB_{L}_TOKEN"]
+        j = _get(f"{meta.G}/{pid}", params={"fields": "name,username", "access_token": tok})
+        who = {"name": j.get("name", ""), "handle": "@" + j["username"] if j.get("username") else "", "id": pid}
+    elif plat == "tiktok":
+        tok, new_refresh = tiktok._token(f"TT_{L}")
+        os.environ[f"TT_{L}_REFRESH_TOKEN"] = new_refresh  # TikTok îl poate schimba; îl salvează cine ne-a chemat
+        u = _get(f"{tiktok.API}/user/info/", params={"fields": "open_id,display_name"},
+                 headers={"Authorization": f"Bearer {tok}"}).get("data", {}).get("user", {})
+        who = {"name": u.get("display_name", ""), "handle": "", "id": u.get("open_id", "")}
+    else:
+        raise ValueError(plat)
+    _cache[key] = who
+    return who
+
+
+def label(who: dict) -> str:
+    return f"„{who['name']}” {who.get('handle', '')}".strip()
+
+
+def check(plat: str, L: str) -> dict:
+    """Identitatea contului, dacă e al lui Blup; altfel WrongAccount (iar pe canalul ăsta nu se postează)."""
+    who = identity(plat, L)
+    if expected() not in f"{who['name']} {who.get('handle', '')}".lower():
+        # numele contului greșit nu-l scriem: jurnalele și istoricul sunt publice, iar poate fi un cont personal
+        raise WrongAccount(f"secretele {plat} {L} duc la un cont care nu e Blup (numele nu conține „{expected()}”): "
+                           f"refă autorizarea {plat} {L} cu reaction-studio/scripts/blup-setup.sh și alege contul Blup {L}")
+    return who
+
+
+def save_rotated(before: dict):
+    """TikTok poate schimba token-ul de reîmprospătare la fiecare folosire: îl punem înapoi în secrete (cu GH_PAT)."""
+    repo, pat = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_PAT")
+    for L, old in before.items():
+        name = f"TT_{L}_REFRESH_TOKEN"
+        new = os.environ.get(name)
+        if new and new != old:
+            if pat and repo:
+                subprocess.run(["gh", "secret", "set", name, "--body", new, "--repo", repo],
+                               env={**os.environ, "GH_TOKEN": pat}, check=False, capture_output=True)
+            else:
+                print(f"atenție: TikTok {L} a dat un token nou, dar fără GH_PAT nu-l pot salva în secrete")
+
+
+def main() -> int:
+    tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in LANGS}
+    rows: list[tuple[str, str, str, str]] = []
+    bad = 0
+    seen: dict[tuple[str, str], str] = {}
+    for plat, (pre, ok) in PLATFORMS.items():
+        for L in LANGS:
+            if not ok(f"{pre}_{L}"):
+                rows.append((plat, L, "—", "neconectat"))
+                continue
+            try:
+                who = check(plat, L)
+                twin = seen.get((plat, who["id"]))
+                if twin:
+                    bad += 1
+                    rows.append((plat, L, label(who), f"✗ același cont ca la {twin}: fiecare limbă are contul ei"))
+                else:
+                    seen[(plat, who["id"])] = L
+                    rows.append((plat, L, label(who), "✓"))
+            except WrongAccount as e:
+                bad += 1
+                rows.append((plat, L, "", f"✗ {e}"))
+            except Exception as e:  # noqa: BLE001 — un cont care nu răspunde nu le oprește pe celelalte
+                bad += 1
+                msg = str(e) if isinstance(e, RuntimeError) else type(e).__name__
+                rows.append((plat, L, "", f"✗ nu răspunde ({msg[:200]})"))
+    save_rotated(tt_before)
+    for r in rows:
+        print(f"{r[0]:<10} {r[1]}  {r[2]:<46} {r[3]}")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("### Conturile Blup conectate\n\n| Platformă | Limba | Cont | Stare |\n|---|---|---|---|\n")
+            f.writelines(f"| {a} | {b} | {c.replace('|', '/')} | {d.replace('|', '/')} |\n" for a, b, c, d in rows)
+    print("Toate conturile conectate sunt ale lui Blup." if not bad else f"{bad} problemă(e) — vezi mai sus.")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

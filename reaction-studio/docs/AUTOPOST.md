@@ -117,10 +117,14 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
 ## 4. Pornirea
 
 1. Programarea la 4 ore rulează de pe ramura principală (`main`), unde e deja.
-2. Primul test: **Actions → Blup autopost → Run workflow**. Pornirea manuală postează imediat, fără să aștepte ora
+2. Verifică întâi conturile: **Actions → Blup conturi → Run workflow** (asistentul o pornește singur la final). Arată la
+   ce canal YouTube, Pagină, cont Instagram și cont TikTok duce fiecare autorizare și iese cu eroare dacă unul nu e al
+   lui Blup (de exemplu canalul personal ales din greșeală). Același control rulează înainte de fiecare postare: pe un
+   cont care nu are „Blup” în nume nu se postează nimic până nu refaci autorizarea lui.
+3. Primul test: **Actions → Blup autopost → Run workflow**. Pornirea manuală postează imediat, fără să aștepte ora
    bună, și reîncearcă un canal oprit pentru lipsa auditului (după ce auditul e aprobat). În log vezi ce s-a postat și unde.
-3. Repo-ul e public, deci minutele GitHub Actions sunt gratuite. Starea (`state/`) e publică: are doar ID-uri de
-   postări și cifre, niciodată token-uri.
+4. Repo-ul e public, deci minutele GitHub Actions sunt gratuite. Starea (`state/`) e publică: are doar ID-uri de
+   postări și cifre, niciodată token-uri (mesajele de eroare trec printr-un filtru care le scoate).
 
 ## 5. Ce face singur și ce te poate întreba
 
@@ -131,4 +135,5 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
   - să răspunzi la mesajele din conturi.
 
   Strategul scrie în raportul zilnic (`docs/raport/`), la „Ce trebuie să faci tu”, doar când e cazul.
-- **Verificare oricând:** `python -m studio.kids_report` (starea canalelor) și `python -m studio.kids_check` (totul e în regulă?).
+- **Verificare oricând:** `python -m studio.kids_report` (starea canalelor), `python -m studio.kids_check` (totul e în regulă?)
+  și fluxul **Blup conturi** (la ce conturi duc secretele).
