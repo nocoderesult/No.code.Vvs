@@ -140,5 +140,53 @@
   },
   "id": "3861417500680993",
   "ok": true
+ },
+ {
+  "time": "2026-12-17T19:03:39+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "umbre-20261217-190032-en.mp4",
+  "episode": "umbre-20261217-190032",
+  "objects": [
+   "motorcycle",
+   "monkey",
+   "rainbow",
+   "airplane"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "monkeys-spinning-monkeys.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t2",
+   "caption": "c2"
+  },
+  "ok": false,
+  "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rupload.facebook.com/ig-api-upload/v23.0/17940650883144211 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}}",
+  "guard": "other: pauză 6 h"
+ },
+ {
+  "time": "2026-12-17T19:03:42+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "umbre-20261217-190032-ro.mp4",
+  "episode": "umbre-20261217-190032",
+  "objects": [
+   "motorcycle",
+   "monkey",
+   "rainbow",
+   "airplane"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "monkeys-spinning-monkeys.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t2",
+   "caption": "c2"
+  },
+  "ok": false,
+  "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rupload.facebook.com/ig-api-upload/v23.0/18193192273415772 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}}",
+  "guard": "other: pauză 6 h"
  }
 ]

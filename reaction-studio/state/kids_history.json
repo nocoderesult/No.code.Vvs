@@ -3,7 +3,11 @@
   "helicopter",
   "parrot",
   "skateboard",
-  "police-car"
+  "police-car",
+  "motorcycle",
+  "monkey",
+  "rainbow",
+  "airplane"
  ],
  "episodes": [
   {
@@ -25,6 +29,26 @@
     "caption": "c1"
    },
    "time": "2026-12-17T18:54:59+00:00"
+  },
+  {
+   "id": "umbre-20261217-190032",
+   "seed": 1797534032,
+   "format": "match",
+   "objects": [
+    "motorcycle",
+    "monkey",
+    "rainbow",
+    "airplane"
+   ],
+   "choices": {
+    "wild": "natură",
+    "music": "monkeys-spinning-monkeys.mp3",
+    "rounds": 4,
+    "fails": "mai_multe",
+    "title": "t2",
+    "caption": "c2"
+   },
+   "time": "2026-12-17T19:03:39+00:00"
   }
  ]
 }

@@ -1,1 +1,30 @@
-{}
+{
+ "youtube:F6tkMwaxzCo": {
+  "platform": "youtube",
+  "lang": "en",
+  "episode": "umbre-20261217-185216",
+  "posted": "2026-12-17T18:54:59+00:00",
+  "snaps": []
+ },
+ "facebook:1171937095748124": {
+  "platform": "facebook",
+  "lang": "en",
+  "episode": "umbre-20261217-185216",
+  "posted": "2026-12-17T18:55:06+00:00",
+  "snaps": []
+ },
+ "youtube:OOYHWtTQaJk": {
+  "platform": "youtube",
+  "lang": "ro",
+  "episode": "umbre-20261217-185216",
+  "posted": "2026-12-17T18:55:23+00:00",
+  "snaps": []
+ },
+ "facebook:3861417500680993": {
+  "platform": "facebook",
+  "lang": "ro",
+  "episode": "umbre-20261217-185216",
+  "posted": "2026-12-17T18:55:30+00:00",
+  "snaps": []
+ }
+}
