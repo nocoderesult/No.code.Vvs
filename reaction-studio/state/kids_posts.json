@@ -238,5 +238,55 @@
   "ok": false,
   "error": "RuntimeError: Instagram a refuzat încărcarea (500): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}} | container: {\"id\":\"18193193275415772\",\"status\":\"In Progress: Media is still being processed.\",\"status_code\":\"IN_PROGRESS\"",
   "guard": "other: pauză 6 h"
+ },
+ {
+  "time": "2026-12-17T19:19:28+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "umbre-20261217-191702-en.mp4",
+  "episode": "umbre-20261217-191702",
+  "objects": [
+   "delivery-truck",
+   "dog",
+   "key",
+   "sailboat",
+   "crocodile",
+   "kite"
+  ],
+  "choices": {
+   "wild": "obiecte",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 6,
+   "fails": "mai_putine",
+   "title": "t1",
+   "caption": "c2"
+  },
+  "id": "18031463462937313",
+  "ok": true
+ },
+ {
+  "time": "2026-12-17T19:20:22+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "umbre-20261217-191702-ro.mp4",
+  "episode": "umbre-20261217-191702",
+  "objects": [
+   "delivery-truck",
+   "dog",
+   "key",
+   "sailboat",
+   "crocodile",
+   "kite"
+  ],
+  "choices": {
+   "wild": "obiecte",
+   "music": "fluffing-a-duck.mp3",
+   "rounds": 6,
+   "fails": "mai_putine",
+   "title": "t1",
+   "caption": "c2"
+  },
+  "id": "18164671921458950",
+  "ok": true
  }
 ]

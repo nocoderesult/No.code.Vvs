@@ -12,7 +12,13 @@
   "snake",
   "mushroom",
   "racing-car",
-  "giraffe"
+  "giraffe",
+  "delivery-truck",
+  "dog",
+  "key",
+  "sailboat",
+  "crocodile",
+  "kite"
  ],
  "episodes": [
   {
@@ -75,6 +81,28 @@
     "caption": "c1"
    },
    "time": "2026-12-17T19:10:50+00:00"
+  },
+  {
+   "id": "umbre-20261217-191702",
+   "seed": 1797535021,
+   "format": "match",
+   "objects": [
+    "delivery-truck",
+    "dog",
+    "key",
+    "sailboat",
+    "crocodile",
+    "kite"
+   ],
+   "choices": {
+    "wild": "obiecte",
+    "music": "fluffing-a-duck.mp3",
+    "rounds": 6,
+    "fails": "mai_putine",
+    "title": "t1",
+    "caption": "c2"
+   },
+   "time": "2026-12-17T19:19:28+00:00"
   }
  ]
 }
