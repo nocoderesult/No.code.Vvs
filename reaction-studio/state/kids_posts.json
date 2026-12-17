@@ -188,5 +188,55 @@
   "ok": false,
   "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rupload.facebook.com/ig-api-upload/v23.0/18193192273415772 {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}}",
   "guard": "other: pauză 6 h"
+ },
+ {
+  "time": "2026-12-17T19:10:50+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "umbre-20261217-190744-en.mp4",
+  "episode": "umbre-20261217-190744",
+  "objects": [
+   "tractor",
+   "snake",
+   "mushroom",
+   "racing-car",
+   "giraffe"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 5,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "ok": false,
+  "error": "RuntimeError: Instagram a refuzat încărcarea (500): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}} | container: {\"id\":\"17940652029144211\",\"status\":\"In Progress: Media is still being processed.\",\"status_code\":\"IN_PROGRESS\"",
+  "guard": "other: pauză 6 h"
+ },
+ {
+  "time": "2026-12-17T19:11:18+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "umbre-20261217-190744-ro.mp4",
+  "episode": "umbre-20261217-190744",
+  "objects": [
+   "tractor",
+   "snake",
+   "mushroom",
+   "racing-car",
+   "giraffe"
+  ],
+  "choices": {
+   "wild": "natură",
+   "music": "pixel-peeker-polka---faster.mp3",
+   "rounds": 5,
+   "fails": "mai_multe",
+   "title": "t0",
+   "caption": "c1"
+  },
+  "ok": false,
+  "error": "RuntimeError: Instagram a refuzat încărcarea (500): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}} | container: {\"id\":\"18193193275415772\",\"status\":\"In Progress: Media is still being processed.\",\"status_code\":\"IN_PROGRESS\"",
+  "guard": "other: pauză 6 h"
  }
 ]

@@ -1,1 +1,14 @@
-{}
+{
+ "instagram:en": {
+  "paused_until": "2026-12-18T01:11:18+00:00",
+  "reason": "other",
+  "streak": 1,
+  "last_error": "RuntimeError: Instagram a refuzat încărcarea (500): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}} | container: {\"id\":\"17940652029144211\",\"status\":\"In Progress: Media is still being processed.\",\"status_code\""
+ },
+ "instagram:ro": {
+  "paused_until": "2026-12-18T01:11:44+00:00",
+  "reason": "other",
+  "streak": 1,
+  "last_error": "RuntimeError: Instagram a refuzat încărcarea (500): {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"{\\\"success\\\":false,\\\"error\\\":{\\\"message\\\":\\\"unknown error\\\"}}\"}} | container: {\"id\":\"18193193275415772\",\"status\":\"In Progress: Media is still being processed.\",\"status_code\""
+ }
+}
