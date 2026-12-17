@@ -15,6 +15,7 @@ from __future__ import annotations
 import datetime as dt
 import itertools
 import json
+import os
 import random
 import sys
 import tempfile
@@ -139,6 +140,43 @@ def check_voices():
             print(f"  ! voce {lang}: {len(weak)} nume neclare după Whisper (ex. {weak[:4]})")
 
 
+def check_words():
+    from . import kids_words
+    from .kids_words_voice import WORDS
+    root = (ROOT / "remotion" / "src" / "Root.tsx").read_text()
+    if 'id="WordsShow"' not in root:
+        bad("cuvinte: compoziția WordsShow nu e înregistrată în Root.tsx")
+    banned = [w.lower() for w in guard.rules().get("interzis_in_text", [])]
+    for lang in ("en", "ro"):
+        f = PUB / "kids" / "v" / lang / "words.json"
+        tracks = json.loads(f.read_text()) if f.exists() else {}
+        for s in kids_words.ANIMALS + ["_cheer"]:
+            t = tracks.get(f"w_{s}")
+            if not t:
+                bad(f"cuvinte {lang}: lipsește vocea pentru „{s}”")
+                continue
+            if not (PUB / t["audio"]).exists():
+                bad(f"cuvinte {lang}: lipsește fișierul {t['audio']}")
+            if s != "_cheer" and t.get("text") != f"{WORDS[s][0 if lang == 'en' else 1]}!":
+                bad(f"cuvinte {lang}: vocea pentru „{s}” spune „{t.get('text')}”, nu cuvântul afișat")
+            if (t.get("match") or 0) < 0.6:
+                bad(f"cuvinte {lang}: „{t.get('text')}” nu se aude clar (auzit „{t.get('heard')}”, {t.get('match')})")
+            if t["duration"] > 1.9:
+                bad(f"cuvinte {lang}: „{t.get('text')}” e prea lung pentru o secundă ({t['duration']} s)")
+        for s in kids_words.ANIMALS:
+            if not (PUB / "kids" / "obj" / f"{s}.png").exists():
+                bad(f"cuvinte: lipsește ilustrația {s}.png")
+        if not tracks:
+            continue
+        x = kids_words.texts(lang, kids_words.ANIMALS)
+        if len(x["title"]) > guard.rules()["platforms"]["youtube"]["title_max"]:
+            bad(f"cuvinte {lang}: titlul e prea lung ({len(x['title'])})")
+        low = (x["title"] + " " + x["caption"]).lower()
+        for w in banned:
+            if w in low:
+                bad(f"cuvinte {lang}: textul conține cuvântul interzis „{w}”")
+
+
 def check_logic():
     """Paza și învățarea pe un istoric simulat, într-un folder temporar (nu atinge starea reală)."""
     tmp = Path(tempfile.mkdtemp())
@@ -187,6 +225,17 @@ def check_logic():
             bad("paza: după postările în plus cerute, a mai postat peste limita zilei")
         if guard.allowed("youtube", "ro", [], now=dt.datetime(2026, 12, 20, 23, 40, tzinfo=dt.timezone.utc))[0]:
             bad("paza: limba fără postări în plus a postat la o oră care nu e bună")
+        # o fereastră legată de un format („cuvinte”) e doar pentru rulările pornite cu acel format
+        R0["boost"]["format"] = "cuvinte"
+        if guard.allowed("youtube", "en", hist, now=bt)[0]:
+            bad("paza: o rulare programată a folosit postarea în plus păstrată pentru formatul „cuvinte”")
+        os.environ["FORMAT"] = "cuvinte"
+        try:
+            if not guard.allowed("youtube", "en", hist, now=bt, forced=True)[0]:
+                bad("paza: pornirea cu format = cuvinte nu a primit postarea în plus")
+        finally:
+            del os.environ["FORMAT"]
+        del R0["boost"]["format"]
         # o postare în plus de după miezul nopții (00:05 la București) nu ia din orele bune ale zilei următoare
         R0["boost"] = {"from": "2026-12-20T20:30:00+00:00", "until": "2026-12-20T22:30:00+00:00", "min_gap_h": 0.65, "extra": {"ro": 2}}
         ro = [{"ok": True, "platform": "youtube", "lang": "ro", "id": str(i), "time": t} for i, t in enumerate(
@@ -272,7 +321,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("logică", check_logic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("cuvinte", check_words), ("logică", check_logic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

@@ -6,7 +6,8 @@
 # și îl postează pe canalele care au voie. Secretele le pune asistentul reaction-studio/scripts/blup-setup.sh; un canal
 # fără secrete e sărit. Pornirea manuală (Run workflow) postează imediat, fără să aștepte ora bună (limita zilei și
 # intervalul minim rămân); cu acum = 0 se poartă ca o rulare programată (postează doar dacă e o oră bună), iar cu
-# proba = 1 doar randează episodul (EN + RO), fără să posteze, și îl pune la Artifacts.
+# proba = 1 doar randează episodul (EN + RO), fără să posteze, și îl pune la Artifacts. Cu format = cuvinte face
+# episodul „Primele cuvinte cu Blup” în loc de „Găsește umbra”.
 name: Blup autopost
 on:
   schedule:
@@ -21,6 +22,10 @@ on:
         description: "1 = postează acum, fără să aștepte ora bună (limita zilei și intervalul minim rămân); 0 = ca rularea programată"
         required: false
         default: "1"
+      format:
+        description: "umbre = „Găsește umbra” (obișnuit); cuvinte = „Primele cuvinte cu Blup” (câte un cuvânt pe secundă)"
+        required: false
+        default: "umbre"
 concurrency:
   group: blup-autopost
   cancel-in-progress: false
@@ -59,6 +64,7 @@ jobs:
       GH_PAT: ${{ secrets.GH_PAT }}
       GITHUB_TOKEN: ${{ github.token }}  # Instagram: adresa publică temporară (release „blup-media”) pentru video_url
       FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && inputs.acum != '0' && '1' || '0' }}
+      FORMAT: ${{ inputs.format || 'umbre' }}  # rulările programate: „umbre”
     steps:
       - uses: actions/checkout@v4
         with:

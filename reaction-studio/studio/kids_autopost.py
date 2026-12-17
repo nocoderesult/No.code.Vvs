@@ -20,13 +20,15 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_learn, kids_match, kids_metrics
+from . import kids_learn, kids_match, kids_metrics, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "state" / "kids_posts.json"
 TAGS = {"en": ["find the shadow", "shadow game", "kids games", "learning for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["alege umbra", "umbre", "copii", "desene pentru copii", "jocuri pentru copii", "învățăm", "Blup"]}
+TAGS_WORDS = {"en": ["first words", "toddler learning", "animals for kids", "learn to talk", "baby first words", "kids learning", "Blup"],
+              "ro": ["primele cuvinte", "animale pentru copii", "copii", "învățăm să vorbim", "desene pentru copii", "Blup"]}
 
 
 def ensure_assets():
@@ -140,9 +142,16 @@ def _run(dry: bool) -> int:
 
     # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
     ensure_assets()
-    choices = kids_learn.ensure_types(kids_learn.choose())
-    print("alegeri:", json.dumps(choices, ensure_ascii=False))
-    eps = kids_match.make(tuple(plan), choices=choices)
+    fmt = os.environ.get("FORMAT") or "umbre"
+    if fmt == "cuvinte":  # „Primele cuvinte cu Blup” (pornire manuală cu format = cuvinte)
+        choices = {"format": "cuvinte"}
+        print("format: primele cuvinte")
+        eps = kids_words.make(tuple(plan))
+    else:
+        choices = kids_learn.ensure_types(kids_learn.choose())
+        print("alegeri:", json.dumps(choices, ensure_ascii=False))
+        eps = kids_match.make(tuple(plan), choices=choices)
+    tags = TAGS_WORDS if fmt == "cuvinte" else TAGS
 
     # 4) postarea, cu textul potrivit fiecărei platforme
     ok_n = fail = 0
@@ -157,7 +166,7 @@ def _run(dry: bool) -> int:
                     rec["id"] = "dry-run"
                     guard.caption_for(plat, m)
                 elif plat == "youtube":
-                    r = youtube.upload(f"YT_{L}", video, guard.title_for(m), guard.caption_for(plat, m), lang, TAGS[lang])
+                    r = youtube.upload(f"YT_{L}", video, guard.title_for(m), guard.caption_for(plat, m), lang, tags[lang])
                     rec.update({"id": r["id"], "privacy": r["privacy"]})
                 elif plat == "instagram":
                     rec["id"] = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m))

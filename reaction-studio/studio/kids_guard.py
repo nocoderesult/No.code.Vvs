@@ -101,7 +101,9 @@ def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, n
         return False, f"în pauză până la {st['paused_until']} ({st.get('reason', '')})"
     mine = [p for p in posts if p.get("ok") and p.get("platform") == platform and p.get("lang") == lang and p.get("id") != "dry-run"]
     b = R.get("boost") or {}
-    if lang in b.get("extra", {}) and b.get("from") and b.get("until") and _t(b["from"]) <= now < _t(b["until"]):
+    # o fereastră legată de un format (ex. „cuvinte”) se folosește doar de rulările pornite cu acel format
+    fmt_ok = b.get("format") in (None, os.environ.get("FORMAT") or "umbre")
+    if fmt_ok and lang in b.get("extra", {}) and b.get("from") and b.get("until") and _t(b["from"]) <= now < _t(b["until"]):
         # o seară cu postări în plus, cerută anume (rules: boost): până la extra[lang] postări între from și until,
         # la cel puțin boost.min_gap_h una de alta, oricare ar fi ora; după ce le face, revin regulile obișnuite
         done = [p for p in mine if _t(p["time"]) >= _t(b["from"])]
