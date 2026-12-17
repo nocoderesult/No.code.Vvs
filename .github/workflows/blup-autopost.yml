@@ -3,7 +3,8 @@
 # limbi, câte permite limita zilei. Doar când are ce posta instalează Node/ffmpeg, randează un episod nou „Alege umbra”
 # și îl postează pe canalele care au voie. Secretele le pune asistentul reaction-studio/scripts/blup-setup.sh; un canal
 # fără secrete e sărit. Pornirea manuală (Run workflow) postează imediat, fără să aștepte ora bună (limita zilei și
-# intervalul minim rămân); cu proba = 1 doar randează episodul (EN + RO), fără să posteze, și îl pune la Artifacts.
+# intervalul minim rămân); cu acum = 0 se poartă ca o rulare programată (postează doar dacă e o oră bună), iar cu
+# proba = 1 doar randează episodul (EN + RO), fără să posteze, și îl pune la Artifacts.
 name: Blup autopost
 on:
   schedule:
@@ -14,6 +15,10 @@ on:
         description: "1 = probă: randează episodul EN + RO fără să posteze (videoclipurile apar la Artifacts)"
         required: false
         default: "0"
+      acum:
+        description: "1 = postează acum, fără să aștepte ora bună (limita zilei și intervalul minim rămân); 0 = ca rularea programată"
+        required: false
+        default: "1"
 concurrency:
   group: blup-autopost
   cancel-in-progress: false
@@ -51,9 +56,13 @@ jobs:
       TT_RO_REFRESH_TOKEN: ${{ secrets.TT_RO_REFRESH_TOKEN }}
       GH_PAT: ${{ secrets.GH_PAT }}
       GITHUB_TOKEN: ${{ github.token }}  # Instagram: adresa publică temporară (release „blup-media”) pentru video_url
-      FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+      FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && inputs.acum != '0' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # starea de ACUM a ramurii, nu cea de când a fost pusă rularea la coadă: o rulare care a așteptat după alta
+          # trebuie să vadă postările făcute între timp (altfel ar posta de două ori și ar pierde istoricul)
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
