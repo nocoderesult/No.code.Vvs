@@ -130,6 +130,7 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
    cont care nu are „Blup” în nume nu se postează nimic până nu refaci autorizarea lui.
 3. Primul test: **Actions → Blup autopost → Run workflow**. Pornirea manuală postează imediat, fără să aștepte ora
    bună, și reîncearcă un canal oprit pentru lipsa auditului (după ce auditul e aprobat). În log vezi ce s-a postat și unde.
+   Cu **acum = 0**, pornirea manuală se poartă ca o rulare programată: postează doar dacă e o oră bună.
 4. Repo-ul e public, deci minutele GitHub Actions sunt gratuite. Starea (`state/`) e publică: are doar ID-uri de
    postări și cifre, niciodată token-uri (mesajele de eroare trec printr-un filtru care le scoate).
 
