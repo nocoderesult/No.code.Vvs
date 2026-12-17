@@ -1,6 +1,6 @@
 # Postare automată Blup: ce trebuie să faci tu, o singură dată
 
-Sistemul merge singur, fără aprobări. La fiecare oră (GitHub Actions, `.github/workflows/blup-autopost.yml`) face
+Sistemul merge singur, fără aprobări. La fiecare 15 minute (GitHub Actions, `.github/workflows/blup-autopost.yml`) face
 un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar când un canal are voie să posteze:
 1. **măsoară** rezultatele postărilor de până acum (cel mult o dată la 3 ore, plus imediat ce o postare împlinește
    6 h și 48 h): vizualizări, procent vizionat, aprecieri, distribuiri, salvări;
@@ -122,7 +122,8 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
 
 ## 4. Pornirea
 
-1. Programarea (la fiecare oră, la minutul 40) rulează de pe ramura principală (`main`), unde e deja.
+1. Programarea (la fiecare 15 minute; GitHub sare sau întârzie multe rulări programate, așa că le punem des) rulează de pe
+   ramura principală (`main`), unde e deja.
 2. Verifică întâi conturile: **Actions → Blup conturi → Run workflow** (asistentul o pornește singur la final). Tot aici
    vezi oricând primele cifre ale postărilor din ultimele 3 zile, citite direct de la platforme. Arată la
    ce canal YouTube, Pagină, cont Instagram și cont TikTok duce fiecare autorizare și iese cu eroare dacă unul nu e al
