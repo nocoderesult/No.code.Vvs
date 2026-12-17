@@ -16,6 +16,8 @@ un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar c
    - respectă limita de hashtag-uri a fiecărei platforme;
    - un canal care primește o eroare de tip spam sau regulă intră în pauză, iar pauza se dublează dacă eroarea revine;
 4. **postează** un episod nou „Alege umbra” cu Blup, unic, în engleză și în română, pe canalele care au voie acum.
+   Al doilea format, **„Primele cuvinte cu Blup”** (câte un cuvânt pe secundă, pe bătaia muzicii, Blup arată spre
+   animal și îl spune), pornește doar manual, cu **format = cuvinte** (`studio/kids_words.py`, compoziția `WordsShow`).
 
 O dată pe zi, **strategul** (o sesiune Claude programată, manualul lui e `docs/STRATEG.md`):
 - citește statisticile și scrie de ce a mers sau nu fiecare postare;
@@ -132,6 +134,8 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
 3. Primul test: **Actions → Blup autopost → Run workflow**. Pornirea manuală postează imediat, fără să aștepte ora
    bună, și reîncearcă un canal oprit pentru lipsa auditului (după ce auditul e aprobat). În log vezi ce s-a postat și unde.
    Cu **acum = 0**, pornirea manuală se poartă ca o rulare programată: postează doar dacă e o oră bună.
+   Cu **format = cuvinte** face episodul „Primele cuvinte cu Blup” în loc de „Alege umbra”. O fereastră de postări în
+   plus (`boost` în `rules/platforms.json`) poate fi legată de un format: atunci o folosesc doar pornirile cu acel format.
 4. Repo-ul e public, deci minutele GitHub Actions sunt gratuite. Starea (`state/`) e publică: are doar ID-uri de
    postări și cifre, niciodată token-uri (mesajele de eroare trec printr-un filtru care le scoate).
 

@@ -57,13 +57,11 @@
   },
   "interzis_in_text": ["subscribe", "abonează-te", "follow for", "link in bio", "giveaway", "free", "gratis", "click"],
   "boost": {
-    "_despre": "O singură dată, la cerere (17 dec.: „mai postează, dar maxim 3 în seara asta”, „Hai începe acum”, „să avem azi 3 pe fiecare”): între from și until, fiecare canal (EN și RO) mai face până la 2 postări, la cel puțin min_gap_h una de alta, fără să aștepte orele bune, ca fiecare cont să aibă 3 postări azi. Postările din fereastră se socotesc la ziua în care a început ea, deci nu iau din orele bune de mâine. Las-o până pe 19 dec., apoi poate fi ștearsă.",
-    "from": "2026-12-17T20:30:00+00:00",
-    "until": "2026-12-17T22:30:00+00:00",
-    "min_gap_h": 0.65,
-    "extra": {
-      "en": 2,
-      "ro": 2
-    }
+    "_despre": "17 dec., la cerere: „mai fă-mi unul în seara asta pe fiecare platformă dar de genul ăsta” (clipul de referință cu primele cuvinte). Între from și until, fiecare canal (EN și RO) mai face o postare, doar cu formatul „cuvinte” (pornire manuală cu format = cuvinte; rulările programate nu o folosesc), la cel puțin min_gap_h după ultima. from e înainte de miezul nopții la București, ca postarea să se socotească la 17 dec. și să nu ia din orele bune de mâine. Poate fi ștearsă după 19 dec.",
+    "format": "cuvinte",
+    "from": "2026-12-17T21:59:00+00:00",
+    "until": "2026-12-18T03:00:00+00:00",
+    "min_gap_h": 1.0,
+    "extra": {"en": 1, "ro": 1}
   }
 }
