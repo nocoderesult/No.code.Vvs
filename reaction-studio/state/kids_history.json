@@ -153,6 +153,32 @@
     "caption": "c1"
    },
    "time": "2026-12-17T21:49:05+00:00"
+  },
+  {
+   "id": "cuvinte-20261217-231042",
+   "format": "cuvinte",
+   "objects": [
+    "dog",
+    "cat",
+    "duck",
+    "cow",
+    "pig",
+    "horse",
+    "frog",
+    "chicken",
+    "rabbit",
+    "bear",
+    "lion",
+    "tiger",
+    "elephant",
+    "monkey",
+    "penguin",
+    "unicorn"
+   ],
+   "choices": {
+    "format": "cuvinte"
+   },
+   "time": "2026-12-17T23:12:26+00:00"
   }
  ]
 }
