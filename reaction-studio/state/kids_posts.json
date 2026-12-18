@@ -1135,5 +1135,30 @@
   "id": "j1eaaZdTkBg",
   "privacy": "public",
   "ok": true
+ },
+ {
+  "time": "2026-12-18T19:03:04+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "parada-ferma-20261218-190046-en.mp4",
+  "episode": "parada-ferma-20261218-190046",
+  "objects": [
+   "cow",
+   "chicken",
+   "sheep",
+   "duck",
+   "cat",
+   "rabbit",
+   "horse",
+   "goat",
+   "pig",
+   "dog"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "ACjuKclLufo",
+  "privacy": "public",
+  "ok": true
  }
 ]

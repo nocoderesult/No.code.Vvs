@@ -46,6 +46,13 @@
     "views": 2,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 23.9,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -154,6 +161,13 @@
     "t": "2026-12-18T14:40:27+00:00",
     "age_h": 19.8,
     "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 23.9,
+    "views": 0,
     "likes": 0,
     "comments": 0
    }
@@ -375,6 +389,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 22.1,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -514,6 +535,13 @@
    {
     "t": "2026-12-18T14:40:27+00:00",
     "age_h": 17.8,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 22.0,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -659,6 +687,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 21.0,
+    "views": 2,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -798,6 +833,13 @@
    {
     "t": "2026-12-18T14:40:27+00:00",
     "age_h": 16.8,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 21.0,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -943,6 +985,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 19.6,
+    "views": 2,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1085,6 +1134,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 19.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1220,6 +1276,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 18.5,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1336,6 +1399,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 18.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1445,6 +1515,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 11.9,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1509,8 +1586,22 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 6.8,
+    "views": 3,
+    "likes": 0,
+    "comments": 0
    }
-  ]
+  ],
+  "at6": {
+   "t": "2026-12-18T18:51:15+00:00",
+   "age_h": 6.8,
+   "views": 3,
+   "likes": 0,
+   "comments": 0
+  }
  },
  "instagram:17960960631321203": {
   "platform": "instagram",
@@ -1538,8 +1629,22 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 6.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
-  ]
+  ],
+  "at6": {
+   "t": "2026-12-18T18:51:15+00:00",
+   "age_h": 6.7,
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  }
  },
  "instagram:17959681620038896": {
   "platform": "instagram",
@@ -1554,5 +1659,35 @@
   "episode": "parada-jungla-20261218-120054",
   "posted": "2026-12-18T12:08:31+00:00",
   "snaps": []
+ },
+ "youtube:X1mlL7b-cXE": {
+  "platform": "youtube",
+  "lang": "en",
+  "episode": "parada-pasari-20261218-144111",
+  "posted": "2026-12-18T14:44:26+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 4.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   }
+  ]
+ },
+ "youtube:j1eaaZdTkBg": {
+  "platform": "youtube",
+  "lang": "ro",
+  "episode": "parada-pasari-20261218-144111",
+  "posted": "2026-12-18T14:44:28+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-18T18:51:15+00:00",
+    "age_h": 4.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   }
+  ]
  }
 }
