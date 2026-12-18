@@ -53,6 +53,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 27.6,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -167,6 +174,13 @@
    {
     "t": "2026-12-18T18:51:15+00:00",
     "age_h": 23.9,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 27.6,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -396,6 +410,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 25.8,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -542,6 +563,13 @@
    {
     "t": "2026-12-18T18:51:15+00:00",
     "age_h": 22.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 25.7,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -694,6 +722,13 @@
     "views": 2,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 24.7,
+    "views": 2,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -840,6 +875,13 @@
    {
     "t": "2026-12-18T18:51:15+00:00",
     "age_h": 21.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 24.7,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -992,6 +1034,13 @@
     "views": 2,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 23.3,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1141,6 +1190,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 23.3,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1283,6 +1339,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 22.2,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1406,6 +1469,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 22.2,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1522,6 +1592,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 15.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1593,6 +1670,13 @@
     "views": 3,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 10.5,
+    "views": 3,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1636,6 +1720,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 10.4,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1672,8 +1763,22 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 7.8,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
-  ]
+  ],
+  "at6": {
+   "t": "2026-12-18T22:32:56+00:00",
+   "age_h": 7.8,
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  }
  },
  "youtube:j1eaaZdTkBg": {
   "platform": "youtube",
@@ -1684,6 +1789,35 @@
    {
     "t": "2026-12-18T18:51:15+00:00",
     "age_h": 4.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 7.8,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   }
+  ],
+  "at6": {
+   "t": "2026-12-18T22:32:56+00:00",
+   "age_h": 7.8,
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  }
+ },
+ "youtube:ACjuKclLufo": {
+  "platform": "youtube",
+  "lang": "en",
+  "episode": "parada-ferma-20261218-190046",
+  "posted": "2026-12-18T19:03:04+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-18T22:32:56+00:00",
+    "age_h": 3.5,
     "views": 0,
     "likes": 0,
     "comments": 0
