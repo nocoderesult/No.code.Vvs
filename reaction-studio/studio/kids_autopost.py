@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "state" / "kids_posts.json"
 TAGS = {"en": ["find the shadow", "shadow game", "kids games", "learning for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["alege umbra", "umbre", "copii", "desene pentru copii", "jocuri pentru copii", "învățăm", "Blup"]}
-TAGS_WORDS = {"en": ["first words", "toddler learning", "animals for kids", "learn to talk", "baby first words", "kids learning", "Blup"],
-              "ro": ["primele cuvinte", "animale pentru copii", "copii", "învățăm să vorbim", "desene pentru copii", "Blup"]}
+TAGS_WORDS = {"en": ["animal sounds", "who's hiding", "first words", "toddler learning", "animals for kids", "learn to talk", "Blup"],
+              "ro": ["sunetele animalelor", "cine se ascunde", "primele cuvinte", "animale pentru copii", "învățăm să vorbim", "Blup"]}
 
 
 def ensure_assets():
@@ -110,6 +110,17 @@ def decide() -> int:
     return 0
 
 
+def pick_format(plan: dict, posts: list[dict]) -> str:
+    """Formatul rulărilor „auto” (cele programate): seria „Cine se ascunde?” pornește cu câte un episod pe fiecare limbă,
+    apoi învățarea (dimensiunea „format” din kids_learn) alege din rezultate cât de des vine fiecare format."""
+    hist = json.loads(kids_match.STATE.read_text()) if kids_match.STATE.exists() else {"episodes": []}
+    series = {e["id"] for e in hist.get("episodes", []) if e.get("series") == kids_words.SERIES}
+    for lang in plan:
+        if not any(p.get("ok") and p.get("lang") == lang and p.get("episode") in series for p in posts):
+            return "cuvinte"
+    return "cuvinte" if kids_learn.choose().get("format") == "ascunde" else "umbre"
+
+
 def _run(dry: bool) -> int:
     """O rulare: măsoară postările vechi → învață → alege canalele care au voie acum → episod nou → postare."""
     # ora deciziei hotărăște „ora bună” (nu ora de după instalări și așteptarea aleatoare), ca rularea să posteze ce a decis
@@ -142,13 +153,15 @@ def _run(dry: bool) -> int:
 
     # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
     ensure_assets()
-    fmt = os.environ.get("FORMAT") or "umbre"
-    if fmt == "cuvinte":  # „Primele cuvinte cu Blup” (pornire manuală cu format = cuvinte)
-        choices = {"format": "cuvinte"}
-        print("format: primele cuvinte")
+    fmt = os.environ.get("FORMAT") or "auto"
+    if fmt not in ("umbre", "cuvinte"):
+        fmt = pick_format(plan, posts)
+    if fmt == "cuvinte":  # „Cine se ascunde?” — primele cuvinte cu Blup
+        choices = {"format": "ascunde"}
+        print("format: Cine se ascunde? (primele cuvinte)")
         eps = kids_words.make(tuple(plan))
     else:
-        choices = kids_learn.ensure_types(kids_learn.choose())
+        choices = {**kids_learn.ensure_types(kids_learn.choose()), "format": "umbre"}
         print("alegeri:", json.dumps(choices, ensure_ascii=False))
         eps = kids_match.make(tuple(plan), choices=choices)
     tags = TAGS_WORDS if fmt == "cuvinte" else TAGS

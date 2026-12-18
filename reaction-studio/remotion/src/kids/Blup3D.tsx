@@ -7,7 +7,7 @@ import { N, SHAPES, V2 } from "./shapes";
 // volum, lumină care trece prin jeleu, reflexe speculare, umbră de contact moale. Fața și brațele au expresii
 // (curios, gânditor, entuziasmat, „uau”, râde, „ups”), iar gura urmează vocea.
 export type Expr = "happy" | "curious" | "think" | "excited" | "wow" | "laugh" | "oops";
-export type Arms = "down" | "cheer" | "point" | "wave" | "hold" | "shrug";
+export type Arms = "down" | "cheer" | "point" | "wave" | "hold" | "shrug" | "listen";
 
 const INK = "#3A0A1E";
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -106,6 +106,8 @@ export const Blup3D: React.FC<Blup3DProps> = (p) => {
     if (a === "point") ang = sd === 1 ? 128 : 24;
     if (a === "wave") ang = sd === 1 ? 135 + 25 * Math.sin(t * 12) : 24;
     if (a === "shrug") ang = 70 + 8 * Math.sin(t * 7);
+    // „te ascult”: o mână ridicată lângă cap (rândul copilului să spună cuvântul)
+    if (a === "listen") ang = sd === 1 ? 150 + 4 * Math.sin(t * 5) : 26;
     return -sd * ang;
   };
   const mouth = (() => {

@@ -104,8 +104,19 @@ Gata când:
   - muzica, culorile, personajul;
   - cum e scris titlul.
 - Alegi 3 idei concrete pentru noi, cu linkurile exemplelor.
+- Studiul de know-how (`docs/KNOWHOW.md`): în fiecare zi studiezi 2–3 conturi care cresc repede (EN și RO) și cum
+  câștigă urmăritori:
+  - cârligul;
+  - cum creează nevoia de episodul următor (serie, numere de episod, teaser);
+  - cum vorbesc cu copilul (pauze, întrebări, repetiție);
+  - ce scriu pentru părinți.
+  Notezi în „Jurnal de studiu” ce ai văzut, cu linkuri, și alegi **o singură tactică nouă** de testat, ca variantă
+  într-o dimensiune din `kids_learn.DIMS` (o tactică pe rând, ca să știm ce a mers). Nu copia ce încalcă regulile din
+  KNOWHOW (cereri de like/follow, momeală de click, ritm „hiper”).
 
-Gata când: raportul are 3 idei cu exemple, iar cel puțin una devine azi o variantă nouă (pasul 5).
+Gata când:
+- raportul are 3 idei cu exemple, iar cel puțin una devine azi o variantă nouă (pasul 5);
+- jurnalul de studiu din `docs/KNOWHOW.md` are intrarea de azi.
 
 ### 5. Îmbunătățirea de azi
 
@@ -203,10 +214,10 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
    „RITM NESIGUR”, alegi altă piesă;
 2. adaugi titlul în `kids_match.TRACK_TITLE`, creditul în `CREDITS.txt` și fișierul în `DIMS["music"]`.
 
-**Un format nou:**
+**Un format nou** (așa a intrat „Cine se ascunde?”, `studio/kids_words.py`):
 1. faci o compoziție nouă în `remotion/src/kids/` și o înregistrezi în `remotion/src/Root.tsx`;
-2. în `kids_learn.DIMS` adaugi dimensiunea `"format"`: `["umbre", "<nou>"]`;
-3. `kids_match.make` alege compoziția după `choices["format"]`;
+2. adaugi formatul în `kids_learn.DIMS["format"]` (acum `["umbre", "ascunde"]`);
+3. `kids_autopost.pick_format` și `_run` aleg modulul după format; modulul nou are `make(langs)` ca `kids_words`;
 4. formatul nou intră în învățare ca orice variantă: dacă merge, apare tot mai des, iar dacă nu, e retras.
 
 **O regulă nouă de platformă:** câmpul în `rules/platforms.json`, folosirea lui în `studio/kids_guard.py` și un test în
@@ -221,7 +232,9 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 | Învățarea (variante, scoruri, retrageri) | `studio/kids_learn.py` |
 | Paza anti-ban, pauzele după erori | `studio/kids_guard.py` → `state/kids_guard.json` |
 | Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |
-| Episodul (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
+| Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
+| Episodul „Cine se ascunde?” (primele cuvinte) | `studio/kids_words.py`, `remotion/src/kids/WordsShow.tsx` |
+| Ce știm din surse (know-how) și jurnalul de studiu | `docs/KNOWHOW.md` |
 | Banca de obiecte, vocile, muzica | `studio/kids_objects.py`, `studio/kids_voice.py`, `studio/kids_beats.py` |
 | Bilanțul și verificarea | `studio/kids_report.py`, `studio/kids_check.py` |
 | Istoricul postărilor | `state/kids_posts.json`, `state/kids_history.json` |

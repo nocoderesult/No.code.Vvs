@@ -1,0 +1,153 @@
+# Know-how: cum cresc canalele lui Blup
+
+Ce știm, din surse, despre clipurile scurte pentru copii mici și despre cum se câștigă urmăritori. Fiecare regulă
+de aici are o sursă și un loc în cod. Strategul zilnic (`docs/STRATEG.md`) citește fișierul, îl completează în
+„Jurnalul de studiu” și testează câte o tactică nouă pe rând.
+
+## 1. Ce spun sursele
+
+### YouTube: Shorts pentru copii („Made for Kids”)
+
+Sursa: [Best Practices for Made For Kids YouTube Shorts](https://services.google.com/fh/files/helpcenter/best_practices_for_made_for_kids_youtube_shorts.pdf) (Google).
+
+- **Un început solid**: primele secunde îl primesc pe copil și arată despre ce e jocul.
+- **Întrebări, repetiție, rime și cântece**: copilul participă, nu doar privește.
+- **Fără imagini prea „hiper”** și fără multe tăieturi pe secundă. Informația importantă se repetă.
+- **Un final** care îi lasă copilului un moment înainte de Short-ul următor.
+- **Fiecare Short e de sine stătător**: îl înțelege și cine îl vede primul.
+- **Arată, nu spune**: clipul se înțelege fără sunet și fără să depindă de text, pentru că cei mici nu citesc.
+- **Consecvență**: aceleași personaje și teme, ca să fie recunoscute.
+- **Titluri**: dau context, vorbesc cu privitorul sau au umor. Se pune #Shorts, fără înșiruiri de cuvinte cheie.
+- **Etichetele contează puțin**; titlul și începutul clipului contează mai mult decât descrierea.
+- **Shorts plus clipuri lungi**: canalele care le urcă pe amândouă au mai multă implicare și mai mulți abonați noi.
+- **Analiza** se face pe 90 de zile. Un rezultat ieșit din comun e tratat ca excepție, nu ca regulă.
+
+### YouTube: principiile de calitate pentru copii
+
+Sursa: [support.google.com/youtube/answer/10774223](https://support.google.com/youtube/answer/10774223).
+
+- **Calitate înaltă**:
+  - a fi un om bun;
+  - învățare și curiozitate;
+  - creativitate și joacă;
+  - abilități de viață;
+  - descoperirea lumii.
+- **Calitate slabă**:
+  - conținut puternic promoțional;
+  - încurajarea comportamentelor negative;
+  - conținut „educativ” doar cu numele;
+  - clipuri greu de urmărit, adesea „produse în masă sau generate automat”;
+  - conținut senzațional sau înșelător, inclusiv titluri pline de cuvinte cheie;
+  - folosirea ciudată a personajelor pentru copii.
+- **Efectul**: conținutul de calitate e ridicat în recomandări. Cel slab are mai puține reclame și poate pierde
+  monetizarea (YPP).
+
+### YouTube: ce lipsește la „Made for Kids”
+
+Surse: [answer/9632097](https://support.google.com/youtube/answer/9632097), [answer/9527654](https://support.google.com/youtube/answer/9527654).
+
+- Fără comentarii, fără clopoțelul de notificări, fără carduri și fără ecrane de final.
+- Concluzia: pe YouTube nu putem cere abonarea printr-un ecran de final. Urmăritorii vin din **serie**: același
+  personaj, episoade numerotate, un teaser pentru episodul următor și un format recunoscut din prima secundă.
+
+### Meta: „engagement bait” (momeala pentru reacții)
+
+Sursa: [transparency.meta.com, engagement bait](https://transparency.meta.com/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/).
+
+- Postările care cer explicit voturi, distribuiri, comentarii, etichetări sau like-uri sunt arătate mai puțin pe
+  Facebook. Excepțiile sunt persoanele dispărute, strângerile de fonduri, petițiile și dezastrele.
+- Concluzia: în descrieri **nu cerem** like, share, comentariu sau follow. O întrebare sinceră pentru părinți e
+  în regulă, dar nu o folosim ca momeală. `kids_guard.lint` oprește cuvintele de momeală.
+
+### Instagram
+
+Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de schimbări Meta (changelog Graph API).
+
+- Semnalele principale, după Adam Mosseri:
+  - timpul de vizionare;
+  - like-urile raportate la reach;
+  - trimiterile (sends) raportate la reach.
+- Conținutul original e favorizat.
+- **Trial reels**:
+  - se pot posta și prin API (`trial_params.graduation_strategy`: MANUAL / SS_PERFORMANCE), din ~dec. 2025;
+  - întâi sunt arătate celor care nu te urmăresc;
+  - „promovarea” la urmăritori se face doar din aplicație.
+
+### Ms Rachel: ce ține copiii mici atenți
+
+Surse: University of South Wales, Northeastern University, KQED. KQED notează și rezervele.
+
+- **Pauze** în care copilul răspunde.
+- **Vorbit direct** către copil.
+- **Repetiție**: același cuvânt de mai multe ori, rar și clar.
+
+### Serii și jocuri scurte
+
+- **Serii** (socialk.it, influencers-time):
+  - fiecare episod se înțelege și singur;
+  - „Partea N” / „Ep. N” și același aspect;
+  - follow-urile se urmăresc pe fiecare episod.
+  - Ideea că „partea 2” ar primi o distribuție specială **nu e verificată**.
+- **Puzzle-uri scurte**:
+  - o țintă clară („găsește 3”);
+  - o numărătoare inversă;
+  - subiecte drăguțe;
+  - exemplu: Numberblocks, „spot the difference”, ~798K vizualizări.
+- **Ritmul**: canalele mari pentru copii urcă 21+ Shorts pe lună (AIR Media-Tech).
+- **În România**: TraLaLa (~7,6–8M), HeyKids (~5,7M), Cat Music, Disney Kids RO. Toate au cântece, personaje
+  recurente și titluri simple.
+
+## 2. Ce aplicăm (și unde)
+
+| Tactica | De ce (sursa) | Unde |
+|---|---|---|
+| Cârlig în prima secundă, spus și arătat („Who's hiding?”, „Cine se ascunde?”, „Find the shadow!”) | început solid (Google) | `WordsShow.tsx`, `MatchShow.tsx` |
+| Pauze pentru răspunsul copilului: după „Cine face așa?” și după „Acum tu!” | Ms Rachel, Google (întrebări) | `wordsPlan` (P1, P2) |
+| Repetiție: cuvântul e spus de două ori, cu „Spune cu mine!” | Google (repetiție) | `kids_words.py` |
+| Ritm calm: 4 animale în ~40 s, fără tăieturi rapide; muzica scade sub voce și în pauze | Google (fără „hiper”) | `WordsShow.tsx` (`duck`) |
+| Se înțelege fără sunet: animalul, bula cu sunetul, cuvântul mare | Google (arată, nu spune) | `WordsShow.tsx` |
+| Serie: același personaj, „EP N” pe ecran, „Ep. N” în titlu | Google (consecvență), serii | `kids_words.py`, `kids_match.episode_number` |
+| Final cu „Bravo!” și toate animalele găsite, apoi un moment de liniște | Google (final) | `WordsShow.tsx` |
+| Formatul și variantele alese din rezultate; un abonat nou cântărește cât 10 like-uri | 10k urmăritori = scopul | `kids_learn.py` (`format`, `_eng`) |
+| Fără cereri de like/follow/share și fără cuvinte de momeală | Meta (engagement bait), YouTube (calitate) | `kids_guard.lint`, `rules/platforms.json` |
+| Fiecare episod e altfel: alte animale sau obiecte, voce verificată de Whisper, variante | YouTube (fără producție în masă) | `kids_words.pick`, `kids_match.pick`, `kids_check.py` |
+
+## 3. Ce evităm
+
+- **Enumerări rapide fără sens.** Lecția „Primele cuvinte” v1: un cuvânt pe secundă nu-i spune nimic unui copil de
+  2 ani. Fiecare cuvânt are acum o poveste mică: sunet, ghicit, apariție, cuvânt, repetat.
+- **Imagini „hiper”**: prea multe tăieturi, culori țipătoare, zgomot continuu.
+- **Titluri** pline de cuvinte cheie și momeala de click.
+- **Cereri de like, follow sau share** în text ori în voce.
+- **Conținut generic**, făcut în masă din același șablon fără variație reală.
+
+## 4. Următoarele experimente
+
+1. **Compilație lungă** săptămânală pe YouTube (5–10 min din episoadele săptămânii). Shorts plus clipuri lungi aduc
+   mai mulți abonați (Google).
+2. **Teaser „Data viitoare…”** la finalul episoadelor cu umbre, cu silueta obiectului din episodul următor. Variantele
+   de cârlig: „Găsești toate cele N umbre?” și „Găsești umbra înaintea mea?”. Vocile sunt gata: `m_hook_all4/5/6`,
+   `m_hook_beat`, `m_tease`.
+3. **Trial reels pe Instagram**: întâi la cei care nu urmăresc contul; câștigătorii merg la urmăritori.
+4. **Răspunsuri la comentarii**: cer scopuri noi la Meta (`instagram_manage_comments`, `pages_manage_engagement`),
+   deci o nouă autorizare făcută de tine.
+5. **Mai multe animale și categorii** pentru „Cine se ascunde?”: vehicule (sunetul mașinii, trenului), instrumente.
+6. **TikTok**, după auditul aplicației.
+
+## 5. Jurnal de studiu
+
+Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu linkuri) și ce tactică testează.
+
+- **2026-12-18**:
+  - Studiate:
+    - ghidul Google pentru Shorts „Made for Kids”;
+    - principiile YouTube de calitate;
+    - regulile Meta despre momeala pentru reacții;
+    - semnalele Instagram (Mosseri);
+    - stilul Ms Rachel;
+    - tacticile de serie și jocurile scurte.
+  - Aplicate:
+    - „Cine se ascunde?” refăcut calm, cu pauze, repetiție și „EP N”;
+    - formatul ales de învățare;
+    - abonații noi intră în scor.
+  - Tactica în test: formatul (`umbre` vs `ascunde`).

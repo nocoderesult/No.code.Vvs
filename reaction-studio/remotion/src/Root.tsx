@@ -56,7 +56,13 @@ const shadowDefaults: ShadowProps = {
 
 const matchMeta: CalculateMetadataFunction<MatchProps> = ({ props }) => ({ durationInFrames: Math.max(30, matchTimeline(props).total) });
 const wordsMeta: CalculateMetadataFunction<WordsProps> = ({ props }) => ({ durationInFrames: Math.max(30, wordsTimeline(props).total) });
-const wordsDefaults: WordsProps = { lang: "en", items: [], music: { src: "kids/music/happy-bee.mp3", period: 0.4918, offset: 0.0368 }, cheer: emptyTrack, text: { header: "FIRST WORDS", outro: "GREAT JOB!" } };
+const wordsDefaults: WordsProps = {
+  lang: "en",
+  items: [],
+  music: { src: "kids/music/carefree.mp3", period: 0.625, offset: 0 },
+  lines: { hook: emptyTrack, listen: emptyTrack, ask: emptyTrack, say: emptyTrack, turn: emptyTrack, outro: emptyTrack },
+  text: { header: "WHO'S HIDING?", outro: "GREAT JOB!", badge: "1" },
+};
 const matchDefaults: MatchProps = {
   lang: "en",
   items: [],

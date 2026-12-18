@@ -141,40 +141,64 @@ def check_voices():
 
 
 def check_words():
+    """„Cine se ascunde?” (cuvinte v2): voci clare pentru fiecare animal și replică, ritm calm, texte curate."""
+    import random
     from . import kids_words
-    from .kids_words_voice import WORDS
+    from .kids_words_voice import GAME, WORDS
     root = (ROOT / "remotion" / "src" / "Root.tsx").read_text()
     if 'id="WordsShow"' not in root:
         bad("cuvinte: compoziția WordsShow nu e înregistrată în Root.tsx")
-    banned = [w.lower() for w in guard.rules().get("interzis_in_text", [])]
+    for s in kids_words.POOL:
+        if not (PUB / "kids" / "obj512" / f"{s}.png").exists():
+            bad(f"cuvinte: lipsește ilustrația obj512/{s}.png")
+    if not set(kids_words.FIRST) <= set(kids_words.POOL):
+        bad("cuvinte: FIRST trebuie să fie din POOL")
+    for seed in range(20):
+        got = kids_words.pick({"episodes": [{"series": kids_words.SERIES, "objects": kids_words.POOL[:4]}]}, random.Random(seed))
+        if len(set(got)) != kids_words.ROUNDS or got[0] not in kids_words.FIRST or set(got) & set(kids_words.POOL[:4]):
+            bad(f"cuvinte: alegerea animalelor nu respectă regulile ({got})")
+            break
     for lang in ("en", "ro"):
-        f = PUB / "kids" / "v" / lang / "words.json"
-        tracks = json.loads(f.read_text()) if f.exists() else {}
-        for s in kids_words.ANIMALS + ["_cheer"]:
-            t = tracks.get(f"w_{s}")
+        v = PUB / "kids" / "v" / lang
+        words = json.loads((v / "words.json").read_text()) if (v / "words.json").exists() else {}
+        tracks = json.loads((v / "tracks.json").read_text()) if (v / "tracks.json").exists() else {}
+        want = {f"w_{s}": f"{WORDS[s][0 if lang == 'en' else 1]}!" for s in kids_words.POOL} | GAME[lang]
+        for k, text in want.items():
+            t = words.get(k)
             if not t:
-                bad(f"cuvinte {lang}: lipsește vocea pentru „{s}”")
+                bad(f"cuvinte {lang}: lipsește vocea pentru „{k}” (python -m studio.kids_words_voice {lang})")
                 continue
             if not (PUB / t["audio"]).exists():
                 bad(f"cuvinte {lang}: lipsește fișierul {t['audio']}")
-            if s != "_cheer" and t.get("text") != f"{WORDS[s][0 if lang == 'en' else 1]}!":
-                bad(f"cuvinte {lang}: vocea pentru „{s}” spune „{t.get('text')}”, nu cuvântul afișat")
+            if t.get("text") != text:
+                bad(f"cuvinte {lang}: „{k}” spune „{t.get('text')}”, nu „{text}”")
             if (t.get("match") or 0) < 0.6:
                 bad(f"cuvinte {lang}: „{t.get('text')}” nu se aude clar (auzit „{t.get('heard')}”, {t.get('match')})")
-            if t["duration"] > 1.9:
-                bad(f"cuvinte {lang}: „{t.get('text')}” e prea lung pentru o secundă ({t['duration']} s)")
-        for s in kids_words.ANIMALS:
-            if not (PUB / "kids" / "obj" / f"{s}.png").exists():
-                bad(f"cuvinte: lipsește ilustrația {s}.png")
-        if not tracks:
+            if t["duration"] > 2.2:
+                bad(f"cuvinte {lang}: „{t.get('text')}” e prea lungă ({t['duration']} s)")
+        for s in kids_words.POOL:
+            t = tracks.get(f"s_{s}")
+            if not t or not (PUB / t["audio"]).exists():
+                bad(f"cuvinte {lang}: lipsește sunetul animalului „{s}”")
+        if not words or any(f"w_{s}" not in words for s in kids_words.POOL) or any(k not in words for k in GAME[lang]):
             continue
-        x = kids_words.texts(lang, kids_words.ANIMALS)
-        if len(x["title"]) > guard.rules()["platforms"]["youtube"]["title_max"]:
+        sample = kids_words.POOL[: kids_words.ROUNDS]
+        tl = kids_words.timeline(kids_words.props(lang, sample, 12))
+        secs = tl["total"] / 30
+        if not 28 <= secs <= 48:
+            bad(f"cuvinte {lang}: episodul are {secs:.1f} s (trebuie 28–48 s: calm, dar fără să plictisească)")
+        for i, r in enumerate(tl["rounds"]):
+            if r["kAt"] - r["pause"] < 30 or r["rv"] - r["susp"] < 24:
+                bad(f"cuvinte {lang}: runda {i + 1} nu lasă destul timp copilului să răspundă")
+        x = kids_words.texts(lang, sample, 12)
+        if len(guard.title_for(x)) > guard.rules()["platforms"]["youtube"]["title_max"]:
             bad(f"cuvinte {lang}: titlul e prea lung ({len(x['title'])})")
-        low = (x["title"] + " " + x["caption"]).lower()
-        for w in banned:
-            if w in low:
-                bad(f"cuvinte {lang}: textul conține cuvântul interzis „{w}”")
+        for plat, P in guard.rules()["platforms"].items():
+            cap = guard.caption_for(plat, x)
+            if cap.count("#") > P["max_hashtags"] or len(cap) > P["caption_max"]:
+                bad(f"cuvinte {lang} {plat}: descrierea depășește regulile platformei")
+        for w in guard.lint(x["title"] + " " + x["body"]):
+            bad(f"cuvinte {lang}: cuvânt de evitat „{w}”")
 
 
 def check_logic():

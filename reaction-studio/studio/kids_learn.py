@@ -1,13 +1,14 @@
 """Învățarea din rezultate: după fiecare postare, sistemul vede ce a mers și ce nu și alege mai des ce a mers.
 
-Fiecare episod e descris de câteva alegeri (dimensiuni): categoria rundei-surpriză, muzica, numărul de runde, cât de
-des greșește Blup, șablonul de titlu și cel de descriere. Pentru fiecare variantă se adună scorurile episoadelor în
+Fiecare episod e descris de câteva alegeri (dimensiuni): formatul („Găsește umbra” / „Cine se ascunde?”), categoria
+rundei-surpriză, muzica, numărul de runde, cât de des greșește Blup, șablonul de titlu și cel de descriere. Pentru fiecare variantă se adună scorurile episoadelor în
 care a fost folosită, iar la episodul următor se alege prin Thompson sampling: variantele bune ies mai des, cele slabe
 tot mai rar, dar niciuna nu dispare de tot din prima (explorare), ca sistemul să se adapteze dacă publicul se schimbă.
 O variantă clar slabă (destule date, scor sigur sub medie) e „retrasă”: nu mai e aleasă, iar strategul o înlocuiește.
 
 Scorul unei postări, față de postările vecine în timp ale aceluiași canal (aceeași platformă și limbă):
   log(vizualizări la 48 h) − mediana canalului  +  10 × (implicare − mediana)  +  (procent vizionat − mediana) / 50
+unde implicarea = (aprecieri + 2 comentarii + 3 distribuiri + 2 salvări + 10 abonați noi) / vizualizări.
 Scorul episodului = media scorurilor postărilor lui. Totul se recalculează din istoric la fiecare rulare (nimic ascuns).
 
   python -m studio.kids_learn          # raportul: ce merge și ce nu, pe fiecare dimensiune
@@ -27,6 +28,9 @@ POSTS = STATE / "kids_posts.json"
 METRICS = STATE / "kids_metrics.json"
 
 DIMS: dict[str, list] = {
+    # formatul episodului: „Găsește umbra” sau „Cine se ascunde?” (seria nouă de primele cuvinte); celelalte dimensiuni
+    # sunt doar ale formatului „umbre”
+    "format": ["umbre", "ascunde"],
     "wild": ["mâncare", "jucării", "obiecte", "natură", "muzică"],
     "music": ["happy-bee.mp3", "pixel-peeker-polka---faster.mp3", "monkeys-spinning-monkeys.mp3", "merry-go.mp3", "fluffing-a-duck.mp3"],
     "rounds": [4, 5, 6],
@@ -86,8 +90,11 @@ def _scores(key: str) -> dict[str, list[float]]:
 
 
 def _eng(m: dict) -> float:
+    """Implicarea pe vizualizare. Un abonat nou (YouTube: subscribersGained) e scopul (10k urmăritori), deci cântărește
+    cât 10 aprecieri; distribuirile și salvările arată că videoclipul e util părinților."""
     views = max(1, m.get("views", 0))
-    return (m.get("likes", 0) + 2 * m.get("comments", 0) + 3 * m.get("shares", 0) + 2 * m.get("saves", 0)) / views
+    return (m.get("likes", 0) + 2 * m.get("comments", 0) + 3 * m.get("shares", 0) + 2 * m.get("saves", 0)
+            + 10 * m.get("subs", 0)) / views
 
 
 def arm_stats() -> dict[str, dict[str, dict]]:
@@ -101,8 +108,11 @@ def arm_stats() -> dict[str, dict[str, dict]]:
             continue
         r = sum(sc) / len(sc)
         for d in DIMS:
-            if d in ch and ch[d] is not None:
-                raw[d].setdefault(str(ch[d]), []).append(r)
+            v = ch.get(d)
+            if d == "format" and v is None and ep.get("format") == "match":
+                v = "umbre"  # episoadele „Găsește umbra” de dinaintea dimensiunii „format”
+            if v is not None:
+                raw[d].setdefault(str(v), []).append(r)
     out: dict[str, dict[str, dict]] = {}
     for d, arms in raw.items():
         out[d] = {}
