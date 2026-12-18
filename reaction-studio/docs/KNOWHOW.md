@@ -74,7 +74,18 @@ plus datele noastre (jurnalul, 18 dec., „Descrierile”).
   descrierii e căutat de Instagram, deci numele personajelor intră în text, firesc.
 - **Vizionarea împreună**: implicarea unui adult e principalul lucru care îi ajută pe cei mici să învețe dintr-un clip
   (AAP); părinții care pun întrebări și numesc lucrurile în timpul clipului au copii care folosesc mai multe cuvinte
-  (Tomopoulos et al.). De aceea fiecare descriere are un sfat concret: când să oprească clipul și ce să spună.
+  (Tomopoulos et al.). De aceea fiecare descriere spune concret cum vă jucați: când lasă copilul să ghicească, ce
+  spuneți împreună, când să pună pauză.
+- **Tonul și emoji-urile** (tu, 18 dec. seara: „pui o grămadă de emoji-uri și nu interacționezi cu omul cum
+  trebuie… și părinții se uită cu copiii”): vorbim cu părintele la „tu”, ca un om, nu ca un manual („Cum vă jucați:”,
+  nu „Sfat pentru părinți:”). Primul rând e un moment pe care îl recunoaște („Cel mic face deja „Oinc, oinc!” ca
+  purcelușul?”) sau o mică provocare pentru cel mic („Câte animale de la fermă recunoaște din prima?”); pe Instagram
+  se încheie cu o întrebare adevărată despre copil („Care e preferatul celui mic?”). Cel mult un emoji în titlu și
+  unul la finalul primului rând pe Instagram, niciunul în descrierea YouTube: în studiul nostru emoji-urile nu schimbă
+  like-urile (fără emoji 1,04×, 6 sau mai multe 1,06×), deci puține nu costă nimic și arată mai îngrijit.
+- **Creditele**: doar muzica, pentru că licența CC BY 4.0 o cere (titlul, autorul, sursa, licența și adresa ei).
+  Fără rând despre desene în descriere (tu, 18 dec.); licența MIT a emoji-urilor Fluent stă în repo, lângă imagini
+  (`remotion/public/kids/obj/LICENSE-fluent-emoji-MIT.txt`).
 
 ### Meta: „engagement bait” (momeala pentru reacții)
 
@@ -317,3 +328,18 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
   - **Parada a pornit din nou, doar cu personajele desenate de noi** (ai aprobat stilul nou): postarea automată alege
     doar categoriile din `kids_parade.VEC` (acum ferma). Pe EN ferma poate ieși de azi; pe RO, după 25 dec., pentru
     că varianta veche (cu desene AI) a ieșit pe RO azi-dimineață și o categorie se repetă cel mult o dată pe săptămână.
+
+- **2026-12-18 (seara): „Mai puține emoji, vorbim cu părintele”**. Tu ai spus că pun prea multe emoji-uri, că textul
+  nu vorbește cu omul și că părinții se uită împreună cu copiii, plus să nu mai scriu „Ilustrații”. Am rescris toate
+  textele (`studio/kids_texts.py`), la toate cele trei formate, în ambele limbi:
+  - primul rând e pentru părinte: un moment pe care îl recunoaște sau o mică provocare pentru cel mic; cârligul se
+    schimbă de la un episod la altul, ca postările să nu sune la fel;
+  - „Cum vă jucați”: ce face părintele exact în clipul ăsta (lasă-l să ghicească primul, spuneți numele împreună,
+    faceți sunetul, pune pauză dacă are nevoie de timp), cu replicile lui Blup citate exact;
+  - personajele într-o propoziție („Azi vin pe rând: purcelușul, calul…”), nu într-o listă cu emoji;
+  - YouTube se încheie cu „Cei mici învață cel mai mult când nu se uită singuri. Vocea ta contează mai mult decât
+    orice desen animat.”; Instagram/Facebook cu „Care e preferatul celui mic?”;
+  - cel mult un emoji în titlu și unul în textul de Instagram, niciunul în descrierea YouTube; fără „🔜”;
+  - fără rândul „Ilustrații”/„Personaje și animație”; creditul muzicii rămâne (licența îl cere), acum cu adresa
+    licenței. `kids_check` oprește orice text cu prea multe emoji, cu rând despre desene sau cu un nume fără forma
+    lui cu articol. Postările deja publicate rămân cum sunt: API-urile nu ne lasă să le schimbăm descrierea.

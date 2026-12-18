@@ -40,8 +40,7 @@ HOOK_TITLE = {"en": {"h1": "FIND ALL {n}!", "h2": "BEAT BLUP!"},
 HOOK_LINE = {"h1": "hook_all{n}", "h2": "hook_beat"}
 # teaserul de la final (învățarea alege „da”/„nu”): silueta obiectului cu care începe episodul următor
 TEASE_TEXT = {"en": "NEXT TIME...", "ro": "DATA VIITOARE..."}
-# textele postării (titlul YouTube, descrierile pe platforme, hashtag-urile): studio/kids_texts.py; aici doar creditul desenelor
-ART_CREDIT = {"ro": "Ilustrații: Microsoft Fluent Emoji (MIT).", "en": "Illustrations: Microsoft Fluent Emoji (MIT)."}
+# textele postării (titlul YouTube, descrierile pe platforme, hashtag-urile): studio/kids_texts.py
 TRACK_TITLE = {"happy-bee.mp3": "Happy Bee", "pixel-peeker-polka---faster.mp3": "Pixel Peeker Polka - faster",
                "monkeys-spinning-monkeys.mp3": "Monkeys Spinning Monkeys", "merry-go.mp3": "Merry Go",
                "fluffing-a-duck.mp3": "Fluffing a Duck", "carefree.mp3": "Carefree"}
@@ -212,11 +211,11 @@ def emoji(o: dict) -> str:
 
 def texts(objs: list[dict], lang: str, music: str, title: str = "t0", caption: str = "c0", ep: int | None = None) -> dict:
     """Titlul YouTube cu obiectele episodului (căutări ca „taxi pentru copii”), descrierile pe fiecare platformă,
-    hashtag-urile și creditele (studio/kids_texts.py). title/caption: variantele alese de învățare (kids_learn)."""
+    hashtag-urile și creditul muzicii (studio/kids_texts.py). title/caption: variantele alese de învățare (kids_learn)."""
     names = [o["en"] if lang == "en" else o.get("ro_show", o["ro"]) for o in objs]
     shown = [n.title() for n in names] if lang == "en" else [names[0][0].upper() + names[0][1:]] + names[1:]
     rows = [(kids_texts.face(o["slug"], emoji(o)), n, None) for n, o in zip(names, objs)]
-    return kids_texts.match(lang, rows, shown, ep, title, caption, ART_CREDIT[lang], TRACK_TITLE[music])
+    return kids_texts.match(lang, rows, shown, ep, title, caption, TRACK_TITLE[music])
 
 
 def make(langs=("en", "ro"), seed: int | None = None, choices: dict | None = None) -> list[dict]:

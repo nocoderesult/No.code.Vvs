@@ -40,14 +40,8 @@ TITLE = {
     "vehicule": {"en": ["VEHICLES"], "ro": ["MIJLOACE", "DE TRANSPORT"]},
     "pasari": {"en": ["BIRDS"], "ro": ["PĂSĂRI"]},
 }
-# textele postării (titlul YouTube, descrierile pe platforme, hashtag-urile, etichetele): studio/kids_texts.py
-# creditul desenelor: categoriile desenate de noi în cod (VEC) față de cele vechi, cu imagini generate (spuse deschis)
-ART_CREDIT = {
-    "vec": {"ro": "Personaje și animație: originale, făcute de echipa Blup.",
-            "en": "Characters and animation: original, made by the Blup team."},
-    "ai": {"ro": "Ilustrații: personaje 3D făcute cu un model AI deschis (DreamShaper XL).",
-           "en": "Illustrations: 3D characters made with an open AI model (DreamShaper XL)."},
-}
+# textele postării (titlul YouTube, descrierile pe platforme, hashtag-urile, etichetele): studio/kids_texts.py;
+# descrierile nu mai au rând despre desene (cerut pe 18 dec.), doar creditul muzicii, pe care îl cere licența
 EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔", "fish": "🐟", "starfish": "⭐",
          "seahorse": "🌊", "jellyfish": "🪼", "potato": "🥔", "cucumber": "🥒", "pepper": "🫑", "pumpkin": "🎃", "peas": "🟢",
          "eggplant": "🟣", "eagle": "🦅", "swan": "🦢", "peacock": "🦚", "toucan": "🐦", "hummingbird": "🌸", "ostrich": "🪶"}  # vânăta: nu 🍆 (are alt sens pe rețele)
@@ -225,11 +219,11 @@ NEXT = {"ferma": {"en": "farm animals", "ro": "animalele de la fermă"}, "livada
         "pasari": {"en": "birds", "ro": "păsările"}}
 
 
-def next_line(lang: str, nxt: str | None, bank: dict) -> str:
+def next_line(lang: str, nxt: str | None) -> str:
+    """„Data viitoare: fructele.” (fără emoji)."""
     if not nxt or nxt not in NEXT:
         return ""
-    emo = "".join(emoji(s, bank) for s in [slug for a, slug in CATS[nxt]["items"] if a in FIRST.get(nxt, [])][:3])
-    return {"en": "🔜 Next time with Blup: ", "ro": "🔜 Data viitoare cu Blup: "}[lang] + f"{NEXT[nxt][lang]} {emo}"
+    return kids_texts.next_time(lang, NEXT[nxt][lang])
 
 
 def upcoming(hist: dict, cat: str, langs) -> str | None:
@@ -249,8 +243,7 @@ def texts(lang: str, cat: str, slugs: list[str], ep: int, nxt: str | None = None
     bank = _bank()
     tr = _tracks(lang)
     rows = [(emoji(s, bank), _name(s, lang, bank), None if s in SILENT else tr.get(f"s_{s}", {}).get("text")) for s in slugs]
-    art = ART_CREDIT["vec" if cat in VEC else "ai"][lang]
-    return kids_texts.parade(lang, cat, ASK.get(cat, "what"), rows, ep, next_line(lang, nxt, bank) if nxt else "", art,
+    return kids_texts.parade(lang, cat, ASK.get(cat, "what"), rows, ep, next_line(lang, nxt),
                              kids_match.TRACK_TITLE[MUSIC[cat]])
 
 

@@ -202,13 +202,19 @@ Gata când: `git log origin/main -1` arată commit-ul tău.
 din `docs/KNOWHOW.md`, „Descrierile”:
 - pe YouTube clipurile sunt „pentru copii”, deci comentariile sunt oprite: descrierea de acolo (`body_yt`) nu cere și
   nu trimite la comentarii (`kids_check` oprește „comment”, „comentarii”, „👇”);
-- pe Instagram și Facebook (`body`) primul rând e o întrebare sinceră pentru părinți, apoi ce face copilul, lista
-  și sfatul; sub ~400 de caractere înainte de hashtag-uri;
+- vorbim cu părintele la „tu”, ca un om (el se uită cu cel mic): primul rând e un moment pe care îl recunoaște sau o
+  mică provocare pentru cel mic (cârligul se schimbă după numărul episodului), apoi „Cum vă jucați” cu replicile lui
+  Blup, personajele într-o propoziție; pe Instagram și Facebook (`body`) la final o întrebare adevărată despre copil
+  („Care e preferatul celui mic?”), sub ~400 de caractere înainte de hashtag-uri;
+- emoji: cel mult unul în titlu și unul la finalul primului rând pe Instagram, niciunul în descrierea YouTube, fără
+  liste de emoji (`kids_check` verifică);
 - fiecare descriere spune exact ce face copilul în clip, fără promisiuni educative mai mari (YouTube: „deceptively
-  educational”), și are un sfat concret pentru vizionarea împreună;
+  educational”);
 - hashtag-urile: 5 pe Instagram/Facebook, primele 3 pe YouTube; le alegi din cele folosite de canalele mari pentru
   copii din limba respectivă (lista din jurnal), nu după volumul global;
-- creditul desenelor spune adevărul: „originale, făcute de echipa Blup” doar la personajele desenate de noi.
+- fără rând despre desene („Ilustrații…”, cerut pe 18 dec.); doar creditul muzicii, pe care îl cere licența CC BY 4.0;
+- în română numele apar cu articol („vaca”, „purcelușul”): un personaj nou are nevoie de forma lui în
+  `kids_texts.THE_RO`, altfel `kids_check` oprește.
 
 **O variantă nouă de titlu sau de descriere la „Găsește umbra”:**
 1. adaugi cheia (ex. `t3`, `c4`) în `kids_texts.MATCH_TITLE` sau `kids_texts.MATCH_CAPTION`, pentru `en` și `ro`;
