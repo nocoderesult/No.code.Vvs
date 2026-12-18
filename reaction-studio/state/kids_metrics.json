@@ -32,6 +32,13 @@
     "views": 2,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 19.2,
+    "views": 2,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -125,6 +132,13 @@
    {
     "t": "2026-12-18T11:59:59+00:00",
     "age_h": 17.1,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 19.2,
     "views": 1,
     "likes": 0,
     "comments": 0
@@ -333,6 +347,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 17.3,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -458,6 +479,13 @@
    {
     "t": "2026-12-18T11:59:59+00:00",
     "age_h": 15.2,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 17.3,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -589,6 +617,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 16.3,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -714,6 +749,13 @@
    {
     "t": "2026-12-18T11:59:59+00:00",
     "age_h": 14.2,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 16.2,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -845,6 +887,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 14.9,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -973,6 +1022,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 14.9,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1094,6 +1150,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 13.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1196,6 +1259,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 13.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -1291,8 +1361,22 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 7.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
-  ]
+  ],
+  "at6": {
+   "t": "2026-12-18T14:05:02+00:00",
+   "age_h": 7.1,
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  }
  },
  "instagram:18144960454727859": {
   "platform": "instagram",
@@ -1328,5 +1412,55 @@
     "likes": 0
    }
   ]
+ },
+ "youtube:S3pfTXqsFPA": {
+  "platform": "youtube",
+  "lang": "en",
+  "episode": "parada-jungla-20261218-120054",
+  "posted": "2026-12-18T12:04:29+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-18T14:05:02+00:00",
+    "age_h": 2.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   }
+  ]
+ },
+ "instagram:17960960631321203": {
+  "platform": "instagram",
+  "lang": "en",
+  "episode": "parada-jungla-20261218-120054",
+  "posted": "2026-12-18T12:04:32+00:00",
+  "snaps": []
+ },
+ "facebook:1732815961511838": {
+  "platform": "facebook",
+  "lang": "en",
+  "episode": "parada-jungla-20261218-120054",
+  "posted": "2026-12-18T12:06:11+00:00",
+  "snaps": []
+ },
+ "youtube:NSpDCR9ONzY": {
+  "platform": "youtube",
+  "lang": "ro",
+  "episode": "parada-jungla-20261218-120054",
+  "posted": "2026-12-18T12:06:20+00:00",
+  "snaps": []
+ },
+ "instagram:17959681620038896": {
+  "platform": "instagram",
+  "lang": "ro",
+  "episode": "parada-jungla-20261218-120054",
+  "posted": "2026-12-18T12:06:23+00:00",
+  "snaps": []
+ },
+ "facebook:1149542744628091": {
+  "platform": "facebook",
+  "lang": "ro",
+  "episode": "parada-jungla-20261218-120054",
+  "posted": "2026-12-18T12:08:31+00:00",
+  "snaps": []
  }
 }
