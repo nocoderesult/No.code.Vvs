@@ -221,6 +221,33 @@
     "format": "parada"
    },
    "time": "2026-12-18T06:58:18+00:00"
+  },
+  {
+   "id": "parada-jungla-20261218-120054",
+   "seed": 1797595254,
+   "format": "parada",
+   "series": "parada",
+   "cat": "jungla",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "elephant",
+    "hippopotamus",
+    "panda",
+    "lion",
+    "tiger",
+    "giraffe",
+    "bear",
+    "zebra",
+    "crocodile",
+    "monkey"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-18T12:04:29+00:00"
   }
  ]
 }
