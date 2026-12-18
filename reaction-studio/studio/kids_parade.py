@@ -73,7 +73,8 @@ def emoji(slug: str, bank: dict) -> str:
 
 # Categoriile ale căror personaje (și fundal) sunt desenate de noi în cod, în stilul lui Blup
 # (remotion/src/kids/friends): nu mai folosesc imaginile generate. Culoarea e cea a abțibildului de sus.
-VEC = {"ferma", "jungla", "pasari"}
+# În ordinea în care le-am desenat: la egalitate (nefolosite încă), cele desenate mai devreme se postează primele.
+VEC = ("ferma", "jungla", "pasari", "mare", "livada", "legume")
 # Întrebarea de dinainte de nume („Cine vine?” la animale, „Ce e asta?” la lucruri): copilul ghicește, apoi Blup spune
 # „E o vacă!”. Cheile vocilor: p_q_who / p_q_what (studio/kids_parade_voice.py, FIXED).
 ASK = {"ferma": "who", "jungla": "who", "mare": "who", "pasari": "who", "livada": "what", "legume": "what", "vehicule": "what"}
@@ -82,7 +83,13 @@ VEC_COLOR = {"cow": "#FFC3D1", "pig": "#FFB6C9", "sheep": "#F4DDC2", "horse": "#
              "lion": "#FFD27A", "elephant": "#BFD0EA", "giraffe": "#FFD873", "zebra": "#E4E0EC", "monkey": "#D9A57A",
              "tiger": "#FFAE6B", "bear": "#C99A70", "hippo": "#CDBDEB", "panda": "#E6E1DC", "crocodile": "#9ED78A",
              "owl": "#DDB78E", "parrot": "#A6E08A", "penguin": "#BAC6DC", "flamingo": "#FFBDD2", "rooster": "#FFAE80",
-             "eagle": "#D8B894", "swan": "#E6E9F4", "peacock": "#94CBF4", "toucan": "#FFD873", "ostrich": "#F6C8B8"}
+             "eagle": "#D8B894", "swan": "#E6E9F4", "peacock": "#94CBF4", "toucan": "#FFD873", "ostrich": "#F6C8B8",
+             "fish": "#FFE27A", "dolphin": "#B8DDF6", "octopus": "#E2C4F4", "crab": "#FFB898", "turtle": "#BFE6A0",
+             "whale": "#A8CCF4", "starfish": "#FFCB94", "seahorse": "#FFE08C", "jellyfish": "#FFCDE6", "shark": "#C6D6E6",
+             "apple": "#FFB3B8", "banana": "#FFF0A0", "orange": "#FFCB8A", "strawberry": "#FFB8C4", "grapes": "#D9C2F4",
+             "watermelon": "#BFE6A8", "pineapple": "#FFE08C", "pear": "#DDEC9C", "cherries": "#FFB0BC", "lemon": "#FFF09A",
+             "carrot": "#FFC48A", "tomato": "#FFB0A6", "broccoli": "#BFE6A0", "corn": "#FFEA94", "potato": "#EAD0A8",
+             "cucumber": "#B6E2A4", "pepper": "#FFE08C", "eggplant": "#D6BCF0", "pumpkin": "#FFC88E", "peas": "#C8ECA4"}
 
 
 def missing(cat: str, langs=("en", "ro")) -> list[str]:
@@ -144,7 +151,16 @@ def pick(hist: dict, langs=None) -> str:
     if not cats:
         raise RuntimeError("nicio categorie desenată și gata pentru paradă: " + "; ".join(missing("ferma")[:6]))
     last = {e.get("cat"): i for i, e in enumerate(hist.get("episodes", [])) if _mine(e, langs)}
-    return min(cats, key=lambda c: (last.get(c, -1), list(CATS).index(c)))
+    return min(cats, key=lambda c: (last.get(c, -1), VEC.index(c)))
+
+
+def fresh(hist: dict, langs=None) -> list[str]:
+    """Categoriile desenate de noi care n-au apărut încă pe una dintre limbile date: prietenii noi vin primii."""
+    out: list[str] = []
+    for lang in langs or ("en", "ro"):
+        used = {e.get("cat") for e in hist.get("episodes", []) if _mine(e, (lang,))}
+        out += [c for c in postable() if c not in used and c not in out]
+    return out
 
 
 def order(cat: str, rng: random.Random) -> list[tuple[str, str]]:

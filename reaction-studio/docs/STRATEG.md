@@ -248,15 +248,19 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 AI „arată a AI slop” și a aprobat stilul nou, desenat în cod (`remotion/src/kids/friends/`). Postarea automată alege
 doar categoriile din `kids_parade.VEC` (`kids_parade.postable()`); cele cu desene AI rămân doar pentru probe manuale
 (`format=parada`). Nu adăuga categorii noi cu desene AI: o categorie intră în `VEC` abia după ce prietenii și scena ei
-sunt desenați ca la fermă (din 18 dec.: ferma, jungla și păsările). `kids_parade.PAUSED = True` oprește parada de tot, la nevoie.
+sunt desenați ca la fermă (din 18 dec.: ferma, jungla, păsările, marea, fructele și legumele; vehiculele sunt
+începute în `friends/vehicles.tsx`, dar lăsate deoparte la cererea proprietarului și neînregistrate).
+`kids_parade.PAUSED = True` oprește parada de tot, la nevoie. `VEC` e în ordinea în care le-am desenat: o categorie
+încă nepostată pe un cont iese înaintea învățării (`kids_parade.fresh`, în `kids_autopost.pick_format`), câte o dată
+pe fiecare limbă, iar la egalitate ies primele cele desenate mai devreme.
 
-**O categorie desenată de noi** (așa au intrat ferma, jungla și păsările):
+**O categorie desenată de noi** (așa au intrat ferma, jungla, păsările, marea, fructele și legumele):
 1. cei 10 prieteni într-un fișier nou în `remotion/src/kids/friends/` (ca `farm.tsx`, `jungle.tsx`, `birds.tsx`), cu piesele din
    `kit.tsx` (jeleu, ochii lui Blup, obrăjori, picioare care pășesc), cu gura pe sunet și un gest pe `act`;
 2. scena în `<Categorie>Scene.tsx` (cer, câteva repere, cărarea cu aceeași geometrie ca la fermă, mijlocul liber);
 3. le înregistrezi în `friends/index.tsx` (`GROUPS`, `SCENES`, iar în `HEAD` caseta abțibildului dacă un cap nu e la
    locul obișnuit) și în `FriendsSheet.tsx`, apoi le verifici pe foaia de personaje (compoziția `FriendsSheet`);
-4. adaugi categoria în `kids_parade.VEC` și culorile abțibildurilor în `VEC_COLOR`; `python -m studio.kids_check` și
+4. adaugi categoria la sfârșitul lui `kids_parade.VEC` și culorile abțibildurilor în `VEC_COLOR`; `python -m studio.kids_check` și
    `npx tsc --noEmit -p .` (în `remotion/`) trebuie să treacă.
 Animalele care se recunosc după profil (crocodilul, rechinul, delfinul, peștele) au capul din profil sau din trei
 sferturi. Fără asemănare cu personaje cunoscute.

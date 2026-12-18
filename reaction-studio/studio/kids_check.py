@@ -303,6 +303,13 @@ def check_parade():
             bad("parada: repetarea categoriei nu se socotește separat pe fiecare limbă")
         if kids_parade.pick(hist, ("ro",)) == cats[0] and len(cats) > 1:
             bad("parada: pe RO s-ar alege din nou categoria de ieri")
+        # categoriile nou desenate ies primele, în ordinea în care le-am desenat, separat pe fiecare limbă
+        if kids_parade.pick({"episodes": []}) != cats[0]:
+            bad("parada: la început nu se alege prima categorie desenată")
+        if cats[0] in kids_parade.fresh(hist, ("ro",)) or cats[0] not in kids_parade.fresh(hist, ("en",)):
+            bad("parada: „nepostată încă” nu se socotește separat pe fiecare limbă")
+        if set(kids_parade.fresh({"episodes": []})) != set(cats):
+            bad("parada: fără istoric, toate categoriile desenate ar trebui să fie noi")
 
 
 def check_logic():

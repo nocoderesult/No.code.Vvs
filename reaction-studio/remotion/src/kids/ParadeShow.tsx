@@ -459,7 +459,8 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       // la coadă se uită spre Blup (jos, la mijloc) și din când în când spre copil
       const glance = Math.sin(f * 0.031 + i * 1.7) > 0.55;
       const look: [number, number] = glance ? [0, 0.1] : [x < 520 ? 0.5 : x > 560 ? -0.5 : 0, 0.45];
-      return <VecFigure key={`q${i}`} vec={it.vec} x={x} y={y} h={q.h} rot={rot} sy={sy} sx={2 - sy} pose={{ f: f + i * 5, walk: moving ? 1 : 0, talk: 0, act: 0, look, seed: i, id: `q${i}` }} />;
+      // +30 la cadre: nimeni nu clipește în primele cadre (coperta clipului e cadrul 0)
+      return <VecFigure key={`q${i}`} vec={it.vec} x={x} y={y} h={q.h} rot={rot} sy={sy} sx={2 - sy} pose={{ f: f + i * 5 + 30, walk: moving ? 1 : 0, talk: 0, act: 0, look, seed: i, id: `q${i}` }} />;
     }
     return <Figure key={`q${i}`} img={it.img} aspect={it.aspect} x={x} y={y} h={q.h} rot={rot} sy={sy} sx={2 - sy} />;
   };
