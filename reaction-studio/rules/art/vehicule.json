@@ -1,0 +1,116 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "bg/vehicule",
+   "kind": "bg",
+   "seeds": [
+    2,
+    9,
+    14
+   ],
+   "subject": "a winding road through a bright sunny cartoon toy town, colorful little houses, round trees, the road starting at the bottom center and going far into the distance"
+  },
+  {
+   "id": "vehicule/fire-engine",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a bright red fire truck with a ladder, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/police-car",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a white and blue police car with a siren light on the roof, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/ambulance",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a white ambulance with a red cross and a siren light, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/bus",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a yellow school bus, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/tractor",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a green farm tractor with big back wheels, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/locomotive",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a colorful steam train locomotive, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/airplane",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a small white and blue airplane with propeller, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/helicopter",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a small orange helicopter, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/ship",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a small red and white boat, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  },
+  {
+   "id": "vehicule/racing-car",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "prompt": "a small blue racing car, cute chunky toy vehicle, 3d pixar style cartoon, rounded shapes, glossy, vibrant colors, soft light, three-quarter front view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, people, driver"
+  }
+ ]
+}
