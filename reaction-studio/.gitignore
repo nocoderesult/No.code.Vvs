@@ -44,3 +44,6 @@ voices/kokoro/
 voices/omni/*.wav
 voices/omni/lot_*.json
 voices/omni/takes/
+
+# browserul descărcat de Remotion pentru randări și cadre de probă (~240 MB, se descarcă singur la nevoie)
+.remotion/
