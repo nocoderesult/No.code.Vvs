@@ -48,7 +48,7 @@ CATS = {
                "intro": {"en": "Let's meet ten yummy vegetables!", "ro": "Hai să cunoaștem zece legume gustoase!"}},
     "vehicule": {"items": [("fire-engine", "fire-engine"), ("police-car", "police-car"), ("ambulance", "ambulance"),
                            ("bus", "bus"), ("tractor", "tractor"), ("locomotive", "locomotive"), ("airplane", "airplane"),
-                           ("helicopter", "helicopter"), ("ship", "ship"), ("racing-car", "racing-car")],
+                           ("helicopter", "helicopter"), ("sailboat", "sailboat"), ("bicycle", "bicycle")],
                  "title": {"en": "VEHICLES", "ro": "MIJLOACE DE TRANSPORT"},
                  "intro": {"en": "Let's meet ten cool vehicles!", "ro": "Hai să cunoaștem zece mijloace de transport!"}},
     "pasari": {"items": [("owl", "owl"), ("parrot", "parrot"), ("penguin", "penguin"), ("flamingo", "flamingo"),
