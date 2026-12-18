@@ -866,5 +866,78 @@
   },
   "id": "1815759842859396",
   "ok": true
+ },
+ {
+  "time": "2026-12-18T06:58:18+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "parada-ferma-20261218-065626-ro.mp4",
+  "episode": "parada-ferma-20261218-065626",
+  "objects": [
+   "cow",
+   "chicken",
+   "rabbit",
+   "goat",
+   "cat",
+   "duck",
+   "dog",
+   "sheep",
+   "horse",
+   "pig"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "IOCxDSdT_UY",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T06:58:20+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "parada-ferma-20261218-065626-ro.mp4",
+  "episode": "parada-ferma-20261218-065626",
+  "objects": [
+   "cow",
+   "chicken",
+   "rabbit",
+   "goat",
+   "cat",
+   "duck",
+   "dog",
+   "sheep",
+   "horse",
+   "pig"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "18144960454727859",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T07:00:01+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "parada-ferma-20261218-065626-ro.mp4",
+  "episode": "parada-ferma-20261218-065626",
+  "objects": [
+   "cow",
+   "chicken",
+   "rabbit",
+   "goat",
+   "cat",
+   "duck",
+   "dog",
+   "sheep",
+   "horse",
+   "pig"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "958560350556283",
+  "ok": true
  }
 ]

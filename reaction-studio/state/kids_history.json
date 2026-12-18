@@ -195,6 +195,32 @@
     "format": "ascunde"
    },
    "time": "2026-12-18T00:20:56+00:00"
+  },
+  {
+   "id": "parada-ferma-20261218-065626",
+   "seed": 1797576986,
+   "format": "parada",
+   "series": "parada",
+   "cat": "ferma",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "cow",
+    "chicken",
+    "rabbit",
+    "goat",
+    "cat",
+    "duck",
+    "dog",
+    "sheep",
+    "horse",
+    "pig"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-18T06:58:18+00:00"
   }
  ]
 }
