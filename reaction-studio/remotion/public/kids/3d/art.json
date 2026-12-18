@@ -316,6 +316,13 @@
   "color": "#b94a2e",
   "src": "crab__11.jpg"
  },
+ "mare/dolphin": {
+  "img": "kids/3d/mare/dolphin.webp",
+  "w": 539,
+  "h": 760,
+  "color": "#5b6f7d",
+  "src": "dolphin__13.jpg"
+ },
  "mare/fish": {
   "img": "kids/3d/mare/fish.webp",
   "w": 830,
@@ -350,6 +357,13 @@
   "h": 760,
   "color": "#2d5a7a",
   "src": "shark__11.jpg"
+ },
+ "mare/starfish": {
+  "img": "kids/3d/mare/starfish.webp",
+  "w": 793,
+  "h": 760,
+  "color": "#c66028",
+  "src": "starfish__13.jpg"
  },
  "mare/turtle": {
   "img": "kids/3d/mare/turtle.webp",
