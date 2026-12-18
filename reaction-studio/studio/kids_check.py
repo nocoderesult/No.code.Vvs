@@ -77,6 +77,22 @@ def check_options():
     for w in kids_learn.DIMS["wild"]:
         if w not in kids_match.WILD:
             bad(f"categoria „{w}” nu e în kids_match.WILD")
+    # cârligele și teaserul (docs/KNOWHOW.md): vocea și titlul există pentru fiecare număr de runde
+    if set(kids_learn.DIMS["teaser"]) != {"nu", "da"}:
+        bad("teaser: variantele trebuie să fie „nu” și „da”")
+    for lang in ("en", "ro"):
+        ln = kids_match.lines(lang)
+        for h in kids_learn.DIMS["hook"]:
+            if h == "h0":
+                continue
+            if h not in kids_match.HOOK_TITLE[lang] or h not in kids_match.HOOK_LINE:
+                bad(f"cârligul „{h}” nu are titlu sau voce în kids_match ({lang})")
+                continue
+            for n in kids_learn.DIMS["rounds"]:
+                if kids_match.HOOK_LINE[h].format(n=n) not in ln:
+                    bad(f"cârligul „{h}” ({lang}, {n} runde): lipsește vocea {kids_match.HOOK_LINE[h].format(n=n)}")
+        if "tease" not in ln or lang not in kids_match.TEASE_TEXT:
+            bad(f"teaserul ({lang}): lipsește vocea „tease” sau textul")
 
 
 def check_bank():
@@ -105,7 +121,7 @@ def check_texts():
     for lang, t, c in itertools.product(("en", "ro"), kids_learn.DIMS["title"], kids_learn.DIMS["caption"]):
         for n in kids_learn.DIMS["rounds"]:
             objs = kids_match.pick(bank, [], rng, n=n)
-            m = kids_match.texts(objs, lang, kids_learn.DIMS["music"][0], t, c)
+            m = kids_match.texts(objs, lang, kids_learn.DIMS["music"][0], t, c, ep=128)  # cu „Ep. N”, cel mai lung caz
             if len(guard.title_for(m)) > R["platforms"]["youtube"]["title_max"]:
                 bad(f"{lang} {t}: titlu prea lung")
             for plat in R["platforms"]:

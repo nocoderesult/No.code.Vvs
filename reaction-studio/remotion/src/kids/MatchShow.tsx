@@ -29,7 +29,10 @@ export type MatchProps = {
   items: MatchItem[];
   music: { src: string; period: number; offset: number };
   lines: MatchLines;
-  text: { title: string; outro: string };
+  // badge = numărul episodului din serie; tease = „NEXT TIME...” (doar cu teaser)
+  text: { title: string; outro: string; badge?: string; tease?: string };
+  // teaserul de la final: silueta obiectului cu care începe episodul următor + „Data viitoare… a cui e umbra asta?”
+  tease?: { img: string; line: SpeechTrack } | null;
 };
 
 const FPS = 30;
@@ -113,8 +116,12 @@ export const plan = (p: MatchProps) => {
     return { r0, enter, intro, introAt, think0, think1, go, goAt, tries, nope, win, nameAt, sfxAt, end };
   });
   const outro = t;
-  return { rs, outro, total: outro + Math.max(96, sec(p.lines.outro) + 40), beat: per, off };
+  const teaseAt = p.tease ? outro + Math.max(56, sec(p.lines.outro) + 24) : -1;
+  const total = p.tease ? teaseAt + 8 + sec(p.tease.line) + 44 : outro + Math.max(96, sec(p.lines.outro) + 40);
+  return { rs, outro, teaseAt, total, beat: per, off };
 };
+// mărimea titlului: cât încape pe lățimea ecranului (titlurile lungi ale cârligelor, ex. „GĂSEȘTE TOATE CELE 5!”)
+const titleSize = (t: string, max = 92) => Math.min(max, Math.floor(1000 / Math.max(1, Array.from(t).reduce((a, ch) => a + (ch === " " ? 0.3 : ch === "." ? 0.3 : 0.64), 0))));
 export const matchTimeline = (p: MatchProps) => ({ total: plan(p).total });
 
 // —— utilitare ——
@@ -339,12 +346,41 @@ const Word: React.FC<{ text: string; at: number; out: number; y: number; size: n
   );
 };
 
+// —— insigna „EP N” (serie: același joc, episoade numerotate) ——
+const EpBadge: React.FC<{ n: string; k: number }> = ({ n, k }) => (
+  <div style={{ position: "absolute", left: 880 - 47, top: 272 - 47, width: 94, height: 94, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #FFF3A6, #FFD93B 55%, #F2B705)", border: "5px solid #FFFFFF", boxShadow: "0 5px 0 rgba(20,12,50,0.2)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transform: `scale(${k.toFixed(4)}) rotate(10deg)`, color: INK, fontFamily: BALOO, fontWeight: 800 }}>
+    <span style={{ fontSize: 20, lineHeight: 1 }}>EP</span>
+    <span style={{ fontSize: n.length > 2 ? 32 : 42, lineHeight: 0.92 }}>{n}</span>
+  </div>
+);
+
+// —— cartonașul-teaser: silueta obiectului din episodul următor, cu un „?” care pulsează ——
+const TeaseCard: React.FC<{ img: string; at: number; f: number }> = ({ img, at, f }) => {
+  const { fps } = useVideoConfig();
+  const k = sp(f - at, fps, 10, 170, 0.55);
+  const W = 420;
+  const S = 330;
+  const mask = { WebkitMaskImage: `url(${staticFile(img)})`, WebkitMaskSize: "100% 100%", maskImage: `url(${staticFile(img)})`, maskSize: "100% 100%" } as const;
+  const q = sp(f - at - 10, fps, 8, 220, 0.5);
+  return (
+    <div style={{ position: "absolute", left: 540 - W / 2, top: 800 - W / 2, width: W, height: W, transform: `scale(${k.toFixed(4)}) rotate(${(3 * Math.sin(f * 0.12)).toFixed(2)}deg)` }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 80, background: "linear-gradient(180deg, #FFFFFF 0%, #F1EEFF 100%)", boxShadow: "inset 0 -10px 0 rgba(36,26,78,0.06), inset 0 8px 0 #FFFFFF, 0 16px 0 rgba(42,31,92,0.45), 0 30px 44px rgba(20,12,50,0.32)" }} />
+      <div style={{ position: "absolute", left: (W - S) / 2, top: (W - S) / 2, width: S, height: S, background: "linear-gradient(180deg, #4A3C8C 0%, #221A50 70%)", ...mask }} />
+      <div style={{ position: "absolute", right: -34, top: -34, width: 112, height: 112, borderRadius: "50%", background: "#FFD93B", border: "6px solid #FFFFFF", boxShadow: "0 6px 0 rgba(20,12,50,0.2)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${(q * (1 + 0.06 * Math.sin(f * 0.3))).toFixed(4)})` }}>
+        <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: 78, lineHeight: 1, color: INK, marginTop: 6 }}>?</span>
+      </div>
+    </div>
+  );
+};
+
 export const MatchShow: React.FC<MatchProps> = (p) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { rs, outro, total, beat, off } = plan(p);
+  const { rs, outro, teaseAt, total, beat, off } = plan(p);
   const n = p.items.length;
   const inOutro = f >= outro;
+  const inTease = teaseAt > 0 && f >= teaseAt;
+  const tq = inTease ? ease(clamp01((f - teaseAt) / 10)) : 0;
   const ri = inOutro ? n - 1 : Math.max(0, rs.findIndex((r) => f < r.end));
   const R = rs[ri];
   const it = p.items[ri];
@@ -402,6 +438,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
 
   // —— Blup: expresia, brațele, privirea, săriturile ——
   const blupAt = (g: number): { expr: Expr; arms: Arms } => {
+    if (teaseAt > 0 && g >= teaseAt) return { expr: g - teaseAt < 8 ? "wow" : "curious", arms: g - teaseAt < 8 ? "cheer" : "shrug" };
     if (g >= outro) return { expr: g - outro < 40 ? "excited" : "laugh", arms: "cheer" };
     const Rg = rs[Math.max(0, rs.findIndex((r) => g < r.end))];
     if (g >= Rg.win) return { expr: g - Rg.win < 9 ? "wow" : g - Rg.win < 40 ? "excited" : "laugh", arms: g - Rg.win < 50 ? "cheer" : "wave" };
@@ -427,7 +464,8 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     return [dx / L, dy / L];
   };
   let look: [number, number];
-  if (inOutro) look = [0.15 * Math.sin(f * 0.1), -0.2];
+  if (inTease) look = lookAt(540, 800);
+  else if (inOutro) look = [0.15 * Math.sin(f * 0.1), -0.2];
   else if (f >= R.think0 && f < R.think1 && obj.show && !obj.inCard) {
     const k = Math.min(2, Math.floor(((f - R.think0) / (R.think1 - R.think0)) * 3));
     look = lookAt(CX[k], CY);
@@ -460,6 +498,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     if (snd) voices.push([r.sfxAt, snd]);
   });
   voices.push([outro + 6, p.lines.outro]);
+  if (p.tease && teaseAt > 0) voices.push([teaseAt + 8, p.tease.line]);
   const talking = [...voices].sort((a, b) => b[0] - a[0]).find(([s, t]) => f >= s && f < s + t.duration * fps);
   const duck = (g: number) => {
     let d = 99;
@@ -531,19 +570,27 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
           <Stage color={segBg(seg)} f={f} uid="b" />
         )}
         {/* titlul doar la început, apoi progresul */}
-        {f < R.think1 && ri === 0 ? <Word text={p.text.title} at={-30} out={rs[0].think1} y={318} size={92} /> : pips}
+        {f < R.think1 && ri === 0 ? <Word text={p.text.title} at={-30} out={rs[0].think1} y={318} size={titleSize(p.text.title)} /> : pips}
+        {p.text.badge && !(f < R.think1 && ri === 0) ? <EpBadge n={p.text.badge} k={sp(f - rs[0].think1, fps, 9, 200, 0.5)} /> : null}
         {!inOutro ? cards.map((c) => <Card key={`${ri}-${c.k}`} {...c} />) : null}
         {!inOutro && f >= R.win + 3 ? <Word text={it.word.toUpperCase()} at={R.win + 3} out={R.end} y={786} size={it.word.length > 16 ? 72 : it.word.length > 12 ? 84 : it.word.length > 8 ? 100 : 122} whole /> : null}
         {/* finalul: toate obiectele găsite, în culori */}
         {inOutro ? (
-          <div style={{ position: "absolute", left: 60, right: 60, top: 360, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "26px 38px" }}>
+          <div style={{ position: "absolute", left: 60, right: 60, top: 360, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "26px 38px", opacity: 1 - tq, transform: `translateY(${(-60 * tq).toFixed(1)}px) scale(${(1 - 0.2 * tq).toFixed(4)})` }}>
             {p.items.map((x, i) => {
               const k = sp(f - outro - i * 3, fps, 9, 190, 0.55);
               return <Img key={i} src={staticFile(x.img)} style={{ width: 236, height: 236, transform: `scale(${k}) translateY(${Math.sin(((f - off) / beat) * Math.PI + i) * 8}px)`, filter: "drop-shadow(0 16px 14px rgba(20,12,50,0.3))" }} />;
             })}
           </div>
         ) : null}
-        {inOutro ? <Word text={p.text.outro} at={outro + 10} out={total + 10} y={1012} size={118} color="#FFD93B" whole /> : null}
+        {inOutro ? <Word text={p.text.outro} at={outro + 10} out={teaseAt > 0 ? teaseAt + 6 : total + 10} y={1012} size={118} color="#FFD93B" whole /> : null}
+        {/* teaserul: „Data viitoare…” + silueta obiectului din episodul următor */}
+        {inTease && p.tease ? (
+          <>
+            <Word text={p.text.tease ?? "NEXT TIME..."} at={teaseAt + 2} out={total + 10} y={404} size={titleSize(p.text.tease ?? "NEXT TIME...", 96)} />
+            <TeaseCard img={p.tease.img} at={teaseAt + 6} f={f} />
+          </>
+        ) : null}
         {/* obiectul în mâinile lui Blup sau în zbor */}
         {obj.show ? (
           <div style={{ position: "absolute", left: obj.x - obj.s / 2, top: obj.y - obj.s / 2, width: obj.s, height: obj.s, transform: `rotate(${obj.rot}deg) scale(${obj.sx}, ${obj.sy})` }}>
@@ -614,6 +661,12 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
       <Sequence from={outro} layout="none"><Audio src={staticFile("kids/sfx2/confirmation_002.wav")} volume={0.55} /></Sequence>
       <Sequence from={outro + 4} layout="none"><Audio src={staticFile("kids/confetti.wav")} volume={0.4} /></Sequence>
       <Sequence from={outro + 8} layout="none"><Audio src={staticFile("kids/sfx2/bell_02.wav")} volume={0.35} /></Sequence>
+      {teaseAt > 0 ? (
+        <>
+          <Sequence from={teaseAt} layout="none"><Audio src={staticFile("sfx/whoosh.wav")} volume={0.3} /></Sequence>
+          <Sequence from={teaseAt + 6} layout="none"><Audio src={staticFile("kids/sfx2/question_001.wav")} volume={0.35} /></Sequence>
+        </>
+      ) : null}
       {voices.map(([s, t], i) => (
         <Sequence key={i} from={s} layout="none"><Audio src={staticFile(t.audio)} /></Sequence>
       ))}

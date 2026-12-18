@@ -31,6 +31,16 @@ TRIES = [1, 0, 2, 1, 1]
 TRIES_PATTERNS = {"clasic": TRIES, "mai_multe": [1, 1, 2, 1, 2], "mai_putine": [1, 0, 1, 0, 1]}
 MUSIC = ["happy-bee.mp3", "pixel-peeker-polka---faster.mp3", "monkeys-spinning-monkeys.mp3", "merry-go.mp3", "fluffing-a-duck.mp3"]
 TEXT = {"ro": {"title": "GĂSEȘTE UMBRA!", "outro": "BRAVO!"}, "en": {"title": "FIND THE SHADOW!", "outro": "GREAT JOB!"}}
+# cârligul (învățarea alege): h0 = clasic; h1 = o țintă clară, „găsește toate cele N” (puzzle-urile scurte cu țintă
+# țin mai mult); h2 = provocare, „înaintea lui Blup”. Titlul de pe ecran spune același lucru ca vocea.
+HOOK_TITLE = {"en": {"h1": "FIND ALL {n}!", "h2": "BEAT BLUP!"},
+              "ro": {"h1": "GĂSEȘTE TOATE CELE {n}!", "h2": "ÎNTRECE-L PE BLUP!"}}
+HOOK_LINE = {"h1": "hook_all{n}", "h2": "hook_beat"}
+# teaserul de la final (învățarea alege „da”/„nu”): silueta obiectului cu care începe episodul următor
+TEASE_TEXT = {"en": "NEXT TIME...", "ro": "DATA VIITOARE..."}
+# rândul seriei din descriere: episodul are un număr, Blup are un joc nou în fiecare zi (fără cereri de follow/like)
+SERIES_LINE = {"en": "🔍 Find the Shadow with Blup · Episode {ep}. A new Blup game every day!",
+               "ro": "🔍 Găsește umbra cu Blup · Episodul {ep}. Un joc nou cu Blup în fiecare zi!"}
 # descrierile (prima frază e cârligul); învățarea alege varianta care aduce mai mult
 CAPTION = {
     "ro": {"c0": "Care e umbra potrivită? 🔍 Ajută-l pe Blup să găsească umbrele! Câte ai găsit înaintea lui? 👇",
@@ -150,9 +160,15 @@ def lines(lang: str) -> dict:
     return json.loads((PUB / "kids" / "v" / lang / "match.json").read_text())
 
 
-def props(objs: list[dict], bank: list[dict], lang: str, seed: int, music: str | None = None, tries: list[int] | None = None) -> dict:
+def props(objs: list[dict], bank: list[dict], lang: str, seed: int, music: str | None = None, tries: list[int] | None = None,
+          hook: str = "h0", ep: int | None = None, tease: str | None = None) -> dict:
     tr = json.loads((PUB / "kids" / "v" / lang / "tracks.json").read_text())
     ln = lines(lang)
+    key = HOOK_LINE.get(hook, "").format(n=len(objs))
+    hook_line, title = (ln[key], HOOK_TITLE[lang][hook].format(n=len(objs))) if key in ln else (ln["hook"], TEXT[lang]["title"])
+    text = {**TEXT[lang], "title": title}
+    if ep:
+        text["badge"] = str(ep)
     rng = random.Random(seed)
     avoid = {o["slug"] for o in objs}
     music = music or MUSIC[seed % len(MUSIC)]
@@ -176,10 +192,14 @@ def props(objs: list[dict], bank: list[dict], lang: str, seed: int, music: str |
             "decoys": [f"kids/obj512/{x}.png" for x in d], "slot": slot, "tries": wrong[:n_try],
         })
     _ = rng
-    return {"lang": lang, "items": items, "music": {"src": f"kids/music/{music}", "period": beats["period"], "offset": beats["offset"]},
-            "lines": {"hook": ln["hook"], "last": ln["last"], "outro": ln["outro"], "go": [ln["go0"], ln["go1"], ln["go2"]],
-                      "nope": [ln["nope0"], ln["nope1"], ln["nope2"]]},
-            "text": TEXT[lang]}
+    out = {"lang": lang, "items": items, "music": {"src": f"kids/music/{music}", "period": beats["period"], "offset": beats["offset"]},
+           "lines": {"hook": hook_line, "last": ln["last"], "outro": ln["outro"], "go": [ln["go0"], ln["go1"], ln["go2"]],
+                     "nope": [ln["nope0"], ln["nope1"], ln["nope2"]]},
+           "text": text}
+    if tease and "tease" in ln and (PUB / "kids" / "obj512" / f"{tease}.png").exists():
+        out["tease"] = {"img": f"kids/obj512/{tease}.png", "line": ln["tease"]}
+        text["tease"] = TEASE_TEXT[lang]
+    return out
 
 
 def render(p: dict, out: Path, job: Path, comp: str = "MatchShow"):
@@ -216,12 +236,14 @@ def emoji(o: dict) -> str:
     return c + "\ufe0f" if ord(c) < 0x1F000 or c in "🏎🏍" else c
 
 
-def texts(objs: list[dict], lang: str, music: str, title: str = "t0", caption: str = "c0") -> dict:
+def texts(objs: list[dict], lang: str, music: str, title: str = "t0", caption: str = "c0", ep: int | None = None) -> dict:
     """Titlu YouTube cu obiectele episodului (căutări ca „taxi pentru copii”), descrierea cu lista lor, hashtag-urile
     și creditele. Hashtag-urile rămân separate: fiecare platformă păstrează câte permit regulile ei."""
     names = [o["en"] if lang == "en" else o.get("ro_show", o["ro"]) for o in objs]
     emo = "".join(emoji(o) for o in objs[:3])
     head, more, tail = YT_TITLE[lang].get(title, YT_TITLE[lang]["t0"])
+    if ep:
+        tail = tail.replace(" #shorts", f" · Ep. {ep} #shorts")
     t_out = f"{head} {emo} {tail}"
     for k in (3, 2, 1):
         ns = [n.title() if lang == "en" else n for n in names[:k]]
@@ -234,34 +256,52 @@ def texts(objs: list[dict], lang: str, music: str, title: str = "t0", caption: s
     inside = {"en": "In this episode: ", "ro": "În episod: "}[lang] + " · ".join(f"{n} {emoji(o)}" for n, o in zip(names, objs))
     credit = CREDITS[lang].replace("Kevin MacLeod", f"„{TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{TRACK_TITLE[music]}\" Kevin MacLeod")
     body = f"{CAPTION[lang].get(caption, CAPTION[lang]['c0'])}\n{inside}"
+    if ep:
+        body += "\n" + SERIES_LINE[lang].format(ep=ep)
     tags = HASHTAGS[lang]
     return {"title": t_out, "body": body, "hashtags": tags, "credit": credit,
             "caption": f"{body}\n\n{' '.join(tags)}\n\n{credit}"}
 
 
 def make(langs=("en", "ro"), seed: int | None = None, choices: dict | None = None) -> list[dict]:
-    """choices (de la kids_learn): wild, music, rounds, fails, title, caption. Lipsă → valorile clasice."""
+    """choices (de la kids_learn): wild, music, rounds, fails, title, caption, hook, teaser. Lipsă → valorile clasice."""
     bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}
     seed = seed if seed is not None else int(dt.datetime.now().timestamp())
     rng = random.Random(seed)
-    ch = {"wild": None, "music": MUSIC[seed % len(MUSIC)], "rounds": 5, "fails": "clasic", "title": "t0", "caption": "c0", **(choices or {})}
+    ch = {"wild": None, "music": MUSIC[seed % len(MUSIC)], "rounds": 5, "fails": "clasic", "title": "t0", "caption": "c0",
+          "hook": "h0", "teaser": "nu", **(choices or {})}
     objs = pick(bank, hist["used"], rng, n=int(ch["rounds"]), wild=ch["wild"])
+    # promisiunea din teaserul episodului trecut („Data viitoare… a cui e umbra asta?”): obiectul ei deschide episodul
+    promised = next((o for o in bank if o["slug"] == hist.get("tease")), None)
+    if promised:
+        objs = [promised] + [o for o in objs if o["slug"] != promised["slug"]][: len(objs) - 1]
+    tease = None
+    if ch["teaser"] == "da":
+        # un animal: siluetele lor le recunoaște orice copil mic („a cui e umbra asta?”)
+        nxt = pick(bank, hist["used"] + [o["slug"] for o in objs], random.Random(seed + 7), n=4)
+        tease = nxt[1]["slug"] if len(nxt) > 1 else None
     ep = f"umbre-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"
     job = PUB / "render" / ep
     res = []
     for lang in langs:
-        p = props(objs, bank, lang, seed, music=ch["music"], tries=TRIES_PATTERNS.get(ch["fails"], TRIES))
+        num = episode_number(lang, "match")
+        p = props(objs, bank, lang, seed, music=ch["music"], tries=TRIES_PATTERNS.get(ch["fails"], TRIES), hook=ch["hook"],
+                  ep=num, tease=tease)
         out = OUT / f"{ep}-{lang}.mp4"
         render(p, out, job)
         music = Path(p["music"]["src"]).name
-        meta = {"file": str(out), "lang": lang, "episode": ep, **texts(objs, lang, music, ch["title"], ch["caption"]),
-                "objects": [o["slug"] for o in objs], "music": music, "choices": ch}
+        meta = {"file": str(out), "lang": lang, "episode": ep, **texts(objs, lang, music, ch["title"], ch["caption"], num),
+                "objects": [o["slug"] for o in objs], "music": music, "choices": ch, "number": num, "tease": tease}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         res.append(meta)
     hist["used"] += [o["slug"] for o in objs]
     hist["episodes"].append({"id": ep, "seed": seed, "format": "match", "objects": [o["slug"] for o in objs], "choices": ch,
-                             "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+                             "tease": tease, "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+    if tease:
+        hist["tease"] = tease  # episodul următor cu umbre începe cu obiectul promis
+    else:
+        hist.pop("tease", None)
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
     return res

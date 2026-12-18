@@ -24,7 +24,9 @@ un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar c
      ~40 s, ritm calm. Prima versiune (un cuvânt pe secundă) era o enumerare prea rapidă pentru un copil mic.
 
    Formatul îl alege învățarea (dimensiunea `format`): seria nouă pornește cu câte un episod pe limbă, apoi vine mai
-   des formatul care aduce rezultate mai bune.
+   des formatul care aduce rezultate mai bune. La umbre, învățarea alege și cârligul (clasic / „toate cele N” /
+   „înaintea lui Blup”) și dacă episodul se termină cu un teaser („Data viitoare… a cui e umbra asta?”). Ce știm din
+   surse despre cârlige, serii și urmăritori e în `docs/KNOWHOW.md`.
 
 O dată pe zi, **strategul** (o sesiune Claude programată, manualul lui e `docs/STRATEG.md`):
 - citește statisticile și scrie de ce a mers sau nu fiecare postare;
