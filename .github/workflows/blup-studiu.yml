@@ -1,8 +1,11 @@
 # Blup: studiul conturilor care cresc repede, prin API-urile oficiale (reaction-studio/studio/kids_study.py).
-# Instagram: Business Discovery (datele publice ale altor conturi Business/Creator, văzute din contul Blup EN).
-# YouTube: Data API v3 (căutări, statistici, titluri, descrieri), cu autorizarea „youtube.readonly” a canalului Blup EN.
-# Rezultatul (JSON + câteva clipuri Instagram pentru analiza cadrelor) e un artifact păstrat 3 zile; în jurnal
-# (public) apar doar cifre.
+# Instagram: Business Discovery (datele publice ale altor conturi Business/Creator, văzute din contul Blup EN)
+# și Hashtag Search (postările de top de la un hashtag).
+# YouTube: Data API v3 (căutări, statistici, titluri, descrieri, ultimele clipuri ale canalelor mari), cu
+# autorizarea „youtube.readonly” a canalului Blup EN.
+# Repo-ul e public, deci: numele conturilor studiate sunt mascate în jurnal, iar rezultatul (JSON + câteva clipuri
+# pentru analiza cadrelor) se criptează cu cheia publică dată la pornire; fără cheie nu se urcă nimic.
+# Cheia: python -m studio.kids_study cheie DIR (privata rămâne la strateg); deschiderea: … deschide ART CHEIE OUT.
 name: Blup studiu
 on:
   workflow_dispatch:
@@ -11,14 +14,21 @@ on:
         description: "Conturi Instagram de studiat, separate prin virgulă (fără @)"
         required: false
         default: ""
+      hashtaguri:
+        description: "Hashtaguri Instagram (fără #), separate prin virgulă; maxim 30 diferite pe săptămână"
+        required: false
+        default: ""
       youtube:
         description: "Căutări YouTube, separate prin |"
         required: false
         default: ""
       clipuri:
-        description: "Câte clipuri cu cele mai multe like-uri să descarce de la fiecare cont Instagram"
+        description: "Câte clipuri cu cele mai multe like-uri să descarce de la fiecare cont / din hashtaguri"
         required: false
         default: "8"
+      cheie:
+        description: "Cheia publică a strategului (PEM în base64, un rând), cu care se criptează rezultatul"
+        required: true
 permissions:
   contents: read
 jobs:
@@ -35,21 +45,47 @@ jobs:
       YT_EN_CLIENT_ID: ${{ secrets.YT_EN_CLIENT_ID }}
       YT_EN_CLIENT_SECRET: ${{ secrets.YT_EN_CLIENT_SECRET }}
       YT_EN_REFRESH_TOKEN: ${{ secrets.YT_EN_REFRESH_TOKEN }}
-      IG_STUDY: ${{ inputs.instagram }}
-      YT_STUDY: ${{ inputs.youtube }}
       STUDY_VIDEOS: ${{ inputs.clipuri }}
       STUDY_OUT: ${{ github.workspace }}/studiu
     steps:
+      - name: Maschează numele conturilor în jurnal
+        working-directory: .
+        run: |
+          all=$(jq -r '.inputs.instagram // ""' "$GITHUB_EVENT_PATH")
+          [ -n "$all" ] && echo "::add-mask::$all"
+          for u in $(printf '%s' "$all" | tr ',@' '  '); do echo "::add-mask::$u"; done
+          echo "mascate"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Studiul
+        env:
+          IG_STUDY: ${{ inputs.instagram }}
+          IG_TAGS: ${{ inputs.hashtaguri }}
+          YT_STUDY: ${{ inputs.youtube }}
         run: |
           pip install -q requests
           python -m studio.kids_study
+      - name: Criptează rezultatul
+        env:
+          CHEIE: ${{ inputs.cheie }}
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          printf '%s' "$CHEIE" | base64 -d > "$tmp/pub.pem"
+          openssl pkey -pubin -in "$tmp/pub.pem" -noout
+          mkdir -p "$GITHUB_WORKSPACE/criptat"
+          tar czf "$tmp/studiu.tgz" -C "$STUDY_OUT" .
+          openssl rand -hex 32 > "$tmp/k"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass "file:$tmp/k" -in "$tmp/studiu.tgz" \
+            -out "$GITHUB_WORKSPACE/criptat/studiu.tgz.enc"
+          openssl pkeyutl -encrypt -pubin -inkey "$tmp/pub.pem" -pkeyopt rsa_padding_mode:oaep \
+            -pkeyopt rsa_oaep_md:sha256 -in "$tmp/k" -out "$GITHUB_WORKSPACE/criptat/cheie.enc"
+          rm -rf "$tmp" "$STUDY_OUT"
+          ls -l "$GITHUB_WORKSPACE/criptat" | awk 'NR>1{print $5, $9}'
       - uses: actions/upload-artifact@v4
         with:
           name: studiu
-          path: studiu
+          path: criptat
           retention-days: 3
