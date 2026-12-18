@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, us
 import { BALOO } from "../fonts";
 import { SpeechTrack } from "../character/types";
 import { Blup3D } from "./Blup3D";
+import { Pose, SCENES, VecFigure, VecHead } from "./friends";
 
 // „10 prieteni cu Blup” — parada personajelor 3D. E formatul cu care a crescut cel mai repede contul studiat
 // (docs/KNOWHOW.md, 18 dec.): liste de 10 personaje drăguțe, 3D, foarte colorate, pe o cărare, fiecare cu numele lui
@@ -14,6 +15,7 @@ import { Blup3D } from "./Blup3D";
 export type ParadeItem = {
   img: string;
   aspect: number; // lățime / înălțime (imaginea decupată)
+  vec?: string; // prietenul desenat de noi în cod (friends/, cheia „categorie/nume”); are întâietate față de img
   name: string;
   nameLine: SpeechTrack;
   sound?: SpeechTrack | null;
@@ -23,6 +25,7 @@ export type ParadeItem = {
 export type ParadeProps = {
   lang: "ro" | "en";
   bg: string;
+  scene?: string; // fundalul desenat în cod (friends/FarmScene); are întâietate față de bg
   host: { img: string; aspect: number }; // img gol: Blup desenat (vectorial)
   title: string[];
   count: string;
@@ -32,11 +35,11 @@ export type ParadeProps = {
 };
 
 const FPS = 30;
-const WALK = 22; // de la capătul cărării până în față
+const WALK = 26; // de la capătul cărării până în față (pași mărunți, nu o alunecare)
 const GN = 3; // aterizare → numele
 const GS = 6; // numele → sunetul
-const HOLD = 8;
-const EXIT = 16;
+const HOLD = 12; // după sunet: copilul are timp să-l imite
+const EXIT = 18;
 const OVER = 6; // următorul pornește înainte să plece cel din față
 const THINK = 48; // pauza „care ți-a plăcut?” (copilul alege)
 // perspectiva cărării din fundal: linia orizontului și locul din față
@@ -302,7 +305,11 @@ const Stickers: React.FC<{ items: ParadeItem[]; rs: Round[]; show: number; cy: n
             {k < 0.98 ? <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: BALOO, fontWeight: 800, fontSize: 40, color: "#FFFFFF", WebkitTextStroke: "6px rgba(43,26,14,0.55)", paintOrder: "stroke fill", opacity: 1 - k, paddingTop: 4 }}>?</div> : null}
             {k > 0 ? (
               <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: `radial-gradient(circle at 40% 35%, #FFFFFF, ${mix(it.color, "#FFFFFF", 0.55)})`, border: `5px solid ${mix(it.color, "#FFFFFF", 0.1)}`, transform: `scale(${k.toFixed(4)})`, overflow: "hidden" }}>
-                <Img src={staticFile(it.img)} style={{ position: "absolute", left: "50%", bottom: -4, height: "96%", transform: "translateX(-50%)" }} />
+                {it.vec ? (
+                  <VecHead vec={it.vec} pose={{ f: f + i * 9, walk: 0, talk: 0, act: 0, look: [0, 0.1], seed: i + 3, id: `s${i}` }} />
+                ) : (
+                  <Img src={staticFile(it.img)} style={{ position: "absolute", left: "50%", bottom: -4, height: "96%", transform: "translateX(-50%)" }} />
+                )}
               </div>
             ) : null}
           </div>
@@ -433,6 +440,13 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       }
     }
     if (!vis) return null;
+    if (it.vec) {
+      const moving = f < o0 ? f - scatter - i * 1.2 > 0 : f - o0 - i * 2.4 < 16;
+      // la coadă se uită spre Blup (jos, la mijloc) și din când în când spre copil
+      const glance = Math.sin(f * 0.031 + i * 1.7) > 0.55;
+      const look: [number, number] = glance ? [0, 0.1] : [x < 520 ? 0.5 : x > 560 ? -0.5 : 0, 0.45];
+      return <VecFigure key={`q${i}`} vec={it.vec} x={x} y={y} h={q.h} rot={rot} sy={sy} sx={2 - sy} pose={{ f: f + i * 5, walk: moving ? 1 : 0, talk: 0, act: 0, look, seed: i, id: `q${i}` }} />;
+    }
     return <Figure key={`q${i}`} img={it.img} aspect={it.aspect} x={x} y={y} h={q.h} rot={rot} sy={sy} sx={2 - sy} />;
   };
   const showQueue = f < scatter + 30 || f >= o0;
@@ -448,6 +462,9 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
     let rot = 0;
     let sx = 1;
     let sy = 1;
+    // pentru prietenii desenați: mersul (picioarele), gura pe sunet, gestul lui, încotro se uită
+    const pose: Pose = { f, walk: 0, talk: 0, act: 0, look: [0, 0.1], seed: i, id: `w${i}` };
+    const vecK = it.vec ? 0.4 : 1; // ei pășesc cu picioarele, deci sar mai puțin
     if (f < r.arr) {
       const u = clamp01((f - r.e0) / WALK);
       const z = Z_FAR + (1 - Z_FAR) * easeOut(u);
@@ -455,8 +472,9 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       const step = Math.sin(((f - r.e0) / 7) * Math.PI);
       x = d.x;
       h = d.h;
-      y = d.y - Math.abs(step) * 26 * (h / FRONT_H);
-      rot = step * 6;
+      y = d.y - Math.abs(step) * 26 * (h / FRONT_H) * vecK;
+      rot = step * 6 * vecK;
+      pose.walk = 1;
     } else if (f < r.x0) {
       x = FRONT_X;
       y = FRONT_Y;
@@ -472,22 +490,28 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       // își face sunetul: „vorbește” cu tot corpul
       if (it.sound && f >= r.sAt && f < r.sEnd) {
         const a = it.sound.amp[f - r.sAt] ?? 0;
-        sy *= 1 + 0.08 * a;
-        sx *= 1 - 0.03 * a;
-        rot = 4 * Math.sin((f - r.sAt) * 0.9) * a;
+        sy *= 1 + 0.08 * a * vecK;
+        sx *= 1 - 0.03 * a * vecK;
+        rot = 4 * Math.sin((f - r.sAt) * 0.9) * a * vecK;
+        pose.talk = a;
+        pose.look = [0, 0.05];
       } else if (f >= r.nAt && f < r.nEnd + 4) {
         rot = 2.5 * Math.sin((f - r.nAt) * 0.35); // se prezintă
+        pose.look = [-0.75, 0.3]; // se uită la Blup, care îi spune numele
       }
+      if (it.sound && f >= r.sAt - 4) pose.act = clamp01((f - r.sAt + 4) / 6) * (1 - clamp01((f - r.sEnd) / 10));
       sy *= 1 + 0.012 * Math.sin(f * 0.22);
     } else {
       const u = clamp01((f - r.x0) / EXIT);
       const step = Math.sin(((f - r.x0) / 6) * Math.PI);
       x = FRONT_X + r.dir * 900 * easeInOut(u);
       h = FRONT_H * (1 - 0.08 * u);
-      y = FRONT_Y - Math.abs(step) * 24;
-      rot = r.dir * 7 + step * 4;
+      y = FRONT_Y - Math.abs(step) * 24 * vecK;
+      rot = r.dir * 7 * vecK + step * 4 * vecK;
+      pose.walk = 1;
+      pose.look = [r.dir * 0.8, 0.1];
     }
-    walkers.push(<Figure key={`w${i}`} img={it.img} aspect={it.aspect} x={x} y={y} h={h} rot={rot} sx={sx} sy={sy} />);
+    walkers.push(it.vec ? <VecFigure key={`w${i}`} vec={it.vec} x={x} y={y} h={h} rot={rot} sx={sx} sy={sy} pose={pose} /> : <Figure key={`w${i}`} img={it.img} aspect={it.aspect} x={x} y={y} h={h} rot={rot} sx={sx} sy={sy} />);
   });
   // cel care pleacă trece prin fața celui care vine
   walkers.reverse();
@@ -541,8 +565,12 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#8FD3F4", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${zoom.toFixed(5)})`, transformOrigin: "52% 46%" }}>
-        <Img src={staticFile(p.bg)} style={{ width: 1080, height: 1920 }} />
+        {p.scene && SCENES[p.scene] ? React.createElement(SCENES[p.scene], { f }) : <Img src={staticFile(p.bg)} style={{ width: 1080, height: 1920 }} />}
       </AbsoluteFill>
+      {/* steluțele de bun venit: în spatele prietenului, ca să nu-i acopere fața */}
+      {rs.map((r, i) => (
+        <Sparkles key={`sp${i}`} at={r.arr + 11} x={FRONT_X} y={FRONT_Y - FRONT_H * 0.45} color={p.items[i].color} seed={i + 5} n={p.items[i].vec ? 18 : 30} />
+      ))}
       {/* coada: din spate în față, ca să se suprapună corect */}
       {showQueue ? DRAW_ORDER.filter((i) => i < n).map((i) => queueFig(i)) : null}
       {walkers}
@@ -556,9 +584,6 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       )}
       {cur >= 0 ? <NameSign key={`ns${cur}`} text={p.items[cur].name} num={cur + 1} at={rs[cur].arr + 1} out={rs[cur].x0} /> : null}
       {rs.map((r, i) => (p.items[i].sound && p.items[i].soundText ? <SoundBubble key={`sb${i}`} text={p.items[i].soundText as string} at={r.sAt} out={r.sEnd + 6} amp={p.items[i].sound?.amp ?? []} x={FRONT_X + 90} y={FRONT_Y - FRONT_H - 128} /> : null))}
-      {rs.map((r, i) => (
-        <Sparkles key={`sp${i}`} at={r.arr + 11} x={FRONT_X} y={FRONT_Y - FRONT_H * 0.45} color={p.items[i].color} seed={i + 5} />
-      ))}
       <Stickers items={p.items} rs={rs} show={stickersOn} cy={236 + signH + 70} />
       <TitleSign lines={p.title} count={p.count} />
       {f >= think && f < byeAt + 10
