@@ -475,6 +475,13 @@
   "color": "#aa8580",
   "src": "ambulance__11.jpg"
  },
+ "vehicule/bicycle": {
+  "img": "kids/3d/vehicule/bicycle.webp",
+  "w": 754,
+  "h": 760,
+  "color": "#6d302f",
+  "src": "bicycle__21.jpg"
+ },
  "vehicule/bus": {
   "img": "kids/3d/vehicule/bus.webp",
   "w": 826,
