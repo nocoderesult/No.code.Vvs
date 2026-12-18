@@ -237,8 +237,10 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 
 Fiecare categorie se repetă cel mult o dată pe săptămână **pe fiecare limbă** (EN și RO au public diferit), deci
 parada apare de cel mult atâtea ori pe săptămână pe un cont câte categorii gata sunt. Dacă parada câștigă la
-învățare, cea mai bună investiție e **o categorie nouă pe săptămână**. Ideile următoare: legume (lotul
-`rules/art/legume.json` e deja făcut), păsări, insecte drăguțe, vehicule, dinozauri drăguți, animale de companie.
+învățare, cea mai bună investiție e **o categorie nouă pe săptămână**. Vehiculele și păsările au deja textele, vocile
+EN și loturile (`rules/art/vehicule.json`, `rules/art/pasari.json`, rulate pe 18 dec.): rămân de ales și decupat
+desenele din artefacte și vocile RO (`python -m studio.kids_parade_voice ro vehicule,pasari`). Ideile următoare: insecte
+drăguțe, dinozauri drăguți, animale de companie.
 Personajele galbene ies des cu ochelari de înot, prea asemănătoare cu personaje cunoscute: alege doar variante fără
 ochelari (promptul negativ îi exclude, dar nu mereu).
 

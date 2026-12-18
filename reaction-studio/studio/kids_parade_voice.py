@@ -6,6 +6,7 @@ EN: Kokoro, RO: OmniVoice cu vocea lui Blup (mai multe variante; rămâne cea pe
 
   python -m studio.kids_parade_voice            # EN + RO
   python -m studio.kids_parade_voice ro         # doar RO
+  python -m studio.kids_parade_voice ro legume  # doar RO, doar legumele
 """
 from __future__ import annotations
 
@@ -45,6 +46,16 @@ CATS = {
                          ("pumpkin", "pumpkin"), ("peas", "peas")],
                "title": {"en": "VEGETABLES", "ro": "LEGUME"},
                "intro": {"en": "Let's meet ten yummy vegetables!", "ro": "Hai să cunoaștem zece legume gustoase!"}},
+    "vehicule": {"items": [("fire-engine", "fire-engine"), ("police-car", "police-car"), ("ambulance", "ambulance"),
+                           ("bus", "bus"), ("tractor", "tractor"), ("locomotive", "locomotive"), ("airplane", "airplane"),
+                           ("helicopter", "helicopter"), ("ship", "ship"), ("racing-car", "racing-car")],
+                 "title": {"en": "VEHICLES", "ro": "MIJLOACE DE TRANSPORT"},
+                 "intro": {"en": "Let's meet ten cool vehicles!", "ro": "Hai să cunoaștem zece mijloace de transport!"}},
+    "pasari": {"items": [("owl", "owl"), ("parrot", "parrot"), ("penguin", "penguin"), ("flamingo", "flamingo"),
+                         ("rooster", "rooster"), ("eagle", "eagle"), ("swan", "swan"), ("peacock", "peacock"),
+                         ("toucan", "toucan"), ("hummingbird", "hummingbird")],
+               "title": {"en": "BIRDS", "ro": "PĂSĂRI"},
+               "intro": {"en": "Let's meet ten pretty birds!", "ro": "Hai să cunoaștem zece păsări frumoase!"}},
 }
 # prietenii care nu sunt în banca de obiecte: numele afișat, fraza și sunetul
 NEW = {
@@ -61,6 +72,11 @@ NEW = {
     "eggplant": {"en": ("eggplant", "It's an eggplant!", None), "ro": ("vânătă", "E o vânătă!", None)},
     "pumpkin": {"en": ("pumpkin", "It's a pumpkin!", None), "ro": ("dovleac", "E un dovleac!", None)},
     "peas": {"en": ("peas", "They're peas!", None), "ro": ("mazăre", "E mazăre!", None)},
+    "eagle": {"en": ("eagle", "It's an eagle!", None), "ro": ("vultur", "E un vultur!", None)},
+    "swan": {"en": ("swan", "It's a swan!", None), "ro": ("lebădă", "E o lebădă!", None)},
+    "peacock": {"en": ("peacock", "It's a peacock!", None), "ro": ("păun", "E un păun!", None)},
+    "toucan": {"en": ("toucan", "It's a toucan!", None), "ro": ("tucan", "E un tucan!", None)},
+    "hummingbird": {"en": ("hummingbird", "It's a hummingbird!", None), "ro": ("colibri", "E un colibri!", None)},
 }
 # sunetele prietenilor din banca de obiecte care n-au încă unul (maimuța, crocodilul)
 SOUNDS = {
@@ -73,11 +89,13 @@ FIXED = {
 }
 
 
-def wanted(lang: str) -> dict[str, str]:
-    """Replicile formatului care nu există încă în banca de obiecte (cheie → text)."""
+def wanted(lang: str, cats=None) -> dict[str, str]:
+    """Replicile formatului care nu există încă în banca de obiecte (cheie → text); `cats` = doar acele categorii."""
     base = json.loads((OUT / lang / "tracks.json").read_text())
     want = dict(FIXED[lang])
     for cat, c in CATS.items():
+        if cats and cat not in cats:
+            continue
         want[f"p_intro_{cat}"] = c["intro"][lang]
         for _, slug in c["items"]:
             if f"n_{slug}" not in base and slug in NEW:
@@ -89,11 +107,11 @@ def wanted(lang: str) -> dict[str, str]:
     return want
 
 
-def build(langs=("en", "ro"), takes: int = 3, omni_py: str = "/home/user/omni-venv/bin/python"):
+def build(langs=("en", "ro"), takes: int = 3, omni_py: str = "/home/user/omni-venv/bin/python", cats=None):
     for lang in langs:
         f = OUT / lang / "parade.json"
         tracks = json.loads(f.read_text()) if f.exists() else {}
-        todo = {k: t for k, t in wanted(lang).items()
+        todo = {k: t for k, t in wanted(lang, cats).items()
                 if not (tracks.get(k, {}).get("text") == t and (OUT / lang / f"{k}.mp3").exists())}
         print(f"{lang}: {len(todo)} replici noi", flush=True)
         if lang == "ro" and todo:
@@ -124,4 +142,6 @@ def build(langs=("en", "ro"), takes: int = 3, omni_py: str = "/home/user/omni-ve
 
 
 if __name__ == "__main__":
-    build(tuple(sys.argv[1].split(",")) if len(sys.argv) > 1 else ("en", "ro"))
+    # python -m studio.kids_parade_voice ro legume   → doar vocile RO ale legumelor
+    build(tuple(sys.argv[1].split(",")) if len(sys.argv) > 1 else ("en", "ro"),
+          cats=tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else None)

@@ -26,15 +26,19 @@ STATE = kids_match.STATE
 ART = PUB / "kids" / "3d" / "art.json"
 SERIES = "parada"
 FIRST = {"ferma": ["cow", "pig", "dog"], "livada": ["apple", "banana", "strawberry"], "jungla": ["lion", "elephant", "monkey"],
-         "mare": ["octopus", "turtle", "dolphin"], "legume": ["carrot", "tomato", "broccoli"]}
+         "mare": ["octopus", "turtle", "dolphin"], "legume": ["carrot", "tomato", "broccoli"],
+         "vehicule": ["fire-engine", "bus", "locomotive"], "pasari": ["owl", "parrot", "penguin"]}
 MUSIC = {"ferma": "fluffing-a-duck.mp3", "livada": "merry-go.mp3", "jungla": "monkeys-spinning-monkeys.mp3",
-         "mare": "carefree.mp3", "legume": "happy-bee.mp3"}
+         "mare": "carefree.mp3", "legume": "happy-bee.mp3", "vehicule": "pixel-peeker-polka---faster.mp3",
+         "pasari": "merry-go.mp3"}
 TITLE = {
     "ferma": {"en": ["FARM ANIMALS"], "ro": ["ANIMALE", "DE LA FERMĂ"]},
     "livada": {"en": ["FRUITS"], "ro": ["FRUCTE"]},
     "jungla": {"en": ["WILD ANIMALS"], "ro": ["ANIMALE", "SĂLBATICE"]},
     "mare": {"en": ["SEA ANIMALS"], "ro": ["ANIMALE", "DIN MARE"]},
     "legume": {"en": ["VEGETABLES"], "ro": ["LEGUME"]},
+    "vehicule": {"en": ["VEHICLES"], "ro": ["MIJLOACE", "DE TRANSPORT"]},
+    "pasari": {"en": ["BIRDS"], "ro": ["PĂSĂRI"]},
 }
 # titlul de YouTube: ce caută părinții („farm animals for kids”, „animale de la fermă pentru copii”) + Blup
 YT_TITLE = {
@@ -48,6 +52,10 @@ YT_TITLE = {
              "ro": "10 animale din mare pentru copii {emo} | Învățăm animalele mării cu Blup · Ep. {ep} #shorts"},
     "legume": {"en": "10 Vegetables for Kids {emo} | Learn Vegetable Names with Blup · Ep. {ep} #shorts",
                "ro": "10 legume pentru copii {emo} | Învățăm legumele cu Blup · Ep. {ep} #shorts"},
+    "vehicule": {"en": "10 Vehicles for Kids {emo} | Names & Sounds with Blup · Ep. {ep} #shorts",
+                 "ro": "10 mijloace de transport pentru copii {emo} | Nume și sunete cu Blup · Ep. {ep} #shorts"},
+    "pasari": {"en": "10 Birds for Kids {emo} | Learn Bird Names with Blup · Ep. {ep} #shorts",
+               "ro": "10 păsări pentru copii {emo} | Învățăm păsările cu Blup · Ep. {ep} #shorts"},
 }
 # o întrebare la început (descrierile cu întrebare au avut de 2,6 ori mai multe aprecieri la contul studiat), apoi ce face
 # copilul în clip; fără cereri de like/share (Meta le scade distribuția)
@@ -72,6 +80,14 @@ CAPTION = {
                      "with your little one 🥕 Can you count all 10?\nA new Blup video every day 💗",
                "ro": "😍 Care legumă îți place cel mai mult? {emo}\nCunoaște 10 legume gustoase cu Blup și spuneți împreună numele "
                      "fiecăreia 🥕 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
+    "vehicule": {"en": "😍 Which vehicle is your favorite? {emo}\nMeet 10 vehicles with Blup: say each name and make each sound "
+                       "together with your little one 🚒 Can you count all 10?\nA new Blup video every day 💗",
+                 "ro": "😍 Care mijloc de transport îți place cel mai mult? {emo}\nCunoaște 10 mijloace de transport cu Blup: "
+                       "spuneți împreună numele și sunetul fiecăruia 🚒 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
+    "pasari": {"en": "😍 Which bird is your favorite? {emo}\nMeet 10 pretty birds with Blup and say each name together with "
+                     "your little one 🦉 Can you count all 10?\nA new Blup video every day 💗",
+               "ro": "😍 Care pasăre îți place cel mai mult? {emo}\nCunoaște 10 păsări frumoase cu Blup și spuneți împreună numele "
+                     "fiecăreia 🦉 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
 }
 HASHTAGS = {
     "ferma": {"en": ["#farmanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
@@ -84,6 +100,10 @@ HASHTAGS = {
              "ro": ["#animalemarine", "#copii", "#invatam", "#prescolari", "#animale", "#desenepentrucopii", "#blup"]},
     "legume": {"en": ["#vegetables", "#kidslearning", "#healthyeating", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
                "ro": ["#legume", "#copii", "#invatam", "#prescolari", "#desenepentrucopii", "#mancaresanatoasa", "#blup"]},
+    "vehicule": {"en": ["#vehicles", "#kidslearning", "#firetruck", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
+                 "ro": ["#mijloacedetransport", "#copii", "#masini", "#invatam", "#prescolari", "#desenepentrucopii", "#blup"]},
+    "pasari": {"en": ["#birds", "#kidslearning", "#birdsforkids", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
+               "ro": ["#pasari", "#copii", "#invatam", "#prescolari", "#animale", "#desenepentrucopii", "#blup"]},
 }
 TAGS = {"en": ["farm animals", "animals for kids", "animal sounds", "fruits for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["animale de la fermă", "animale pentru copii", "sunetele animalelor", "fructe pentru copii", "învățăm", "Blup"]}
@@ -94,7 +114,7 @@ CREDITS = {
 }
 EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔", "fish": "🐟", "starfish": "⭐",
          "seahorse": "🌊", "jellyfish": "🪼", "potato": "🥔", "cucumber": "🥒", "pepper": "🫑", "pumpkin": "🎃", "peas": "🟢",
-         "eggplant": "🟣"}  # vânăta: nu 🍆 (are alt sens pe rețele)
+         "eggplant": "🟣", "eagle": "🦅", "swan": "🦢", "peacock": "🦚", "toucan": "🐦", "hummingbird": "🌸"}  # vânăta: nu 🍆 (are alt sens pe rețele)
 
 
 def _tracks(lang: str) -> dict:
@@ -229,7 +249,8 @@ def timeline(p: dict) -> dict:
 # „Data viitoare”: ce categorie urmează pe același cont (dă un motiv de urmărire, ca la seriile din studiu)
 NEXT = {"ferma": {"en": "farm animals", "ro": "animalele de la fermă"}, "livada": {"en": "fruits", "ro": "fructele"},
         "jungla": {"en": "wild animals", "ro": "animalele sălbatice"}, "mare": {"en": "sea animals", "ro": "animalele din mare"},
-        "legume": {"en": "vegetables", "ro": "legumele"}}
+        "legume": {"en": "vegetables", "ro": "legumele"}, "vehicule": {"en": "vehicles", "ro": "mijloacele de transport"},
+        "pasari": {"en": "birds", "ro": "păsările"}}
 
 
 def next_line(lang: str, nxt: str | None, bank: dict) -> str:
