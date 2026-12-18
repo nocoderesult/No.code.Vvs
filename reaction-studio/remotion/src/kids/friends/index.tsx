@@ -1,12 +1,24 @@
 import React from "react";
 import { FARM } from "./farm";
+import { FarmScene } from "./FarmScene";
+import { JUNGLE } from "./jungle";
+import { JungleScene } from "./JungleScene";
 import { Pose } from "./kit";
 
-export { SCENES } from "./FarmScene";
 export type { Pose } from "./kit";
 
 // Prietenii desenați de noi, după cheia din parada (aceeași ca în art.json: „categorie/nume”).
-export const FRIENDS: Record<string, React.FC<Pose>> = Object.fromEntries(Object.entries(FARM).map(([k, v]) => [`ferma/${k}`, v]));
+const GROUPS: Record<string, Record<string, React.FC<Pose>>> = { ferma: FARM, jungla: JUNGLE };
+export const FRIENDS: Record<string, React.FC<Pose>> = Object.fromEntries(
+  Object.entries(GROUPS).flatMap(([cat, g]) => Object.entries(g).map(([k, v]) => [`${cat}/${k}`, v])),
+);
+
+// fundalurile desenate în cod, după categorie
+export const SCENES: Record<string, React.FC<{ f: number }>> = { ferma: FarmScene, jungla: JungleScene };
+
+// capul în abțibild: unde e capul fiecăruia (centrul x, y și mărimea casetei); girafa îl are mult mai sus,
+// crocodilul are botul lung spre stânga
+const HEAD: Record<string, [number, number, number]> = { "jungla/giraffe": [0, -552, 450], "jungla/crocodile": [-62, -300, 480] };
 
 // un prieten pe ecran: picioarele la (x, y), înalt de h pixeli (600 de unități ale desenului = h), cu umbră pe cărare
 const UNIT = 600;
@@ -27,12 +39,17 @@ export const VecFigure: React.FC<{ vec: string; x: number; y: number; h: number;
   );
 };
 
+const box = (vec: string) => {
+  const [cx, cy, size] = HEAD[vec] ?? [0, -355, 490];
+  return `${cx - size / 2} ${cy - size / 2} ${size} ${size}`;
+};
+
 // capul unui prieten într-un abțibild rotund (fără umbră)
 export const VecHead: React.FC<{ vec: string; pose: Pose }> = ({ vec, pose }) => {
   const C = FRIENDS[vec];
   if (!C) return null;
   return (
-    <svg viewBox="-245 -600 490 490" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+    <svg viewBox={box(vec)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
       <C {...pose} />
     </svg>
   );

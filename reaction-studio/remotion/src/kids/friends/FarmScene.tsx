@@ -164,5 +164,3 @@ export const FarmScene: React.FC<{ f: number }> = ({ f }) => {
     </svg>
   );
 };
-
-export const SCENES: Record<string, React.FC<{ f: number }>> = { ferma: FarmScene };
