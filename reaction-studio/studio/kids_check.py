@@ -245,7 +245,10 @@ def check_parade():
             secs = kids_parade.timeline(p)["total"] / 30
             if not 30 <= secs <= 52:
                 bad(f"parada {cat} {lang}: clipul are {secs:.1f} s (trebuie 30–52 s)")
-            x = kids_parade.texts(lang, cat, [s for _, s in items], 12)
+            # cel mai lung caz: cu „Data viitoare” la final
+            x = kids_parade.texts(lang, cat, [s for _, s in items], 12, next(iter(kids_parade.NEXT)))
+            if "🔜" not in x["body"]:
+                bad(f"parada {cat} {lang}: lipsește rândul „Data viitoare” din descriere")
             if len(guard.title_for(x)) > guard.rules()["platforms"]["youtube"]["title_max"] or len(x["title"]) > 100:
                 bad(f"parada {cat} {lang}: titlul e prea lung ({len(x['title'])})")
             for plat, P in guard.rules()["platforms"].items():
