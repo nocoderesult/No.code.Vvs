@@ -1,0 +1,78 @@
+{
+ "bg/ferma": {
+  "img": "kids/3d/bg/ferma.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "ferma__9.jpg"
+ },
+ "ferma/cat": {
+  "img": "kids/3d/ferma/cat.webp",
+  "w": 489,
+  "h": 760,
+  "color": "#c27d4b",
+  "src": "cat__12.jpg"
+ },
+ "ferma/chicken": {
+  "img": "kids/3d/ferma/chicken.webp",
+  "w": 474,
+  "h": 760,
+  "color": "#9c6f5b",
+  "src": "chicken__11.jpg"
+ },
+ "ferma/cow": {
+  "img": "kids/3d/ferma/cow.webp",
+  "w": 632,
+  "h": 760,
+  "color": "#ad7b69",
+  "src": "cow__12.jpg"
+ },
+ "ferma/dog": {
+  "img": "kids/3d/ferma/dog.webp",
+  "w": 583,
+  "h": 760,
+  "color": "#b9773e",
+  "src": "dog__11.jpg"
+ },
+ "ferma/duck": {
+  "img": "kids/3d/ferma/duck.webp",
+  "w": 462,
+  "h": 760,
+  "color": "#c3802f",
+  "src": "duck__11.jpg"
+ },
+ "ferma/goat": {
+  "img": "kids/3d/ferma/goat.webp",
+  "w": 606,
+  "h": 760,
+  "color": "#765b4f",
+  "src": "goat__11.jpg"
+ },
+ "ferma/horse": {
+  "img": "kids/3d/ferma/horse.webp",
+  "w": 435,
+  "h": 760,
+  "color": "#a86c3a",
+  "src": "horse__12.jpg"
+ },
+ "ferma/pig": {
+  "img": "kids/3d/ferma/pig.webp",
+  "w": 622,
+  "h": 760,
+  "color": "#b0695e",
+  "src": "pig__11.jpg"
+ },
+ "ferma/rabbit": {
+  "img": "kids/3d/ferma/rabbit.webp",
+  "w": 418,
+  "h": 760,
+  "color": "#a08385",
+  "src": "rabbit__11.jpg"
+ },
+ "ferma/sheep": {
+  "img": "kids/3d/ferma/sheep.webp",
+  "w": 584,
+  "h": 760,
+  "color": "#957964",
+  "src": "sheep__11.jpg"
+ }
+}

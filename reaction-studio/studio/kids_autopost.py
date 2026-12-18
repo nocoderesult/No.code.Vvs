@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_learn, kids_match, kids_metrics, kids_words
+from . import kids_learn, kids_match, kids_metrics, kids_parade, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -111,15 +111,25 @@ def decide() -> int:
     return 0
 
 
-def pick_format(plan: dict, posts: list[dict]) -> str:
-    """Formatul rulărilor „auto” (cele programate): seria „Cine se ascunde?” pornește cu câte un episod pe fiecare limbă,
-    apoi învățarea (dimensiunea „format” din kids_learn) alege din rezultate cât de des vine fiecare format."""
+def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -> str:
+    """Formatul rulărilor „auto” (cele programate). Un format nou pornește cu câte un episod pe fiecare limbă („Cine se
+    ascunde?”, apoi parada „10 prieteni cu Blup”), apoi învățarea (dimensiunea „format” din kids_learn) alege din
+    rezultate cât de des vine fiecare. Parada vine doar dacă are o categorie gata și nefolosită de curând."""
     hist = json.loads(kids_match.STATE.read_text()) if kids_match.STATE.exists() else {"episodes": []}
-    series = {e["id"] for e in hist.get("episodes", []) if e.get("series") == kids_words.SERIES}
-    for lang in plan:
-        if not any(p.get("ok") and p.get("lang") == lang and p.get("episode") in series for p in posts):
-            return "cuvinte"
-    return "cuvinte" if kids_learn.choose().get("format") == "ascunde" else "umbre"
+
+    def posted(series: str) -> set[str]:
+        ids = {e["id"] for e in hist.get("episodes", []) if e.get("series") == series}
+        return {p.get("lang") for p in posts if p.get("ok") and p.get("episode") in ids}
+
+    if any(lang not in posted(kids_words.SERIES) for lang in plan):
+        return "cuvinte"
+    parade = bool(kids_parade.available(hist, now))
+    if parade and any(lang not in posted(kids_parade.SERIES) for lang in plan):
+        return "parada"
+    f = kids_learn.choose().get("format")
+    if f == "parada":
+        return "parada" if parade else "cuvinte"
+    return "cuvinte" if f == "ascunde" else "umbre"
 
 
 def _run(dry: bool) -> int:
@@ -155,9 +165,13 @@ def _run(dry: bool) -> int:
     # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
     ensure_assets()
     fmt = os.environ.get("FORMAT") or "auto"
-    if fmt not in ("umbre", "cuvinte"):
-        fmt = pick_format(plan, posts)
-    if fmt == "cuvinte":  # „Cine se ascunde?” — primele cuvinte cu Blup
+    if fmt not in ("umbre", "cuvinte", "parada"):
+        fmt = pick_format(plan, posts, start)
+    if fmt == "parada":  # „10 prieteni cu Blup” — parada de personaje 3D
+        choices = {"format": "parada"}
+        print("format: 10 prieteni cu Blup (parada)")
+        eps = kids_parade.make(tuple(plan))
+    elif fmt == "cuvinte":  # „Cine se ascunde?” — primele cuvinte cu Blup
         choices = {"format": "ascunde"}
         print("format: Cine se ascunde? (primele cuvinte)")
         eps = kids_words.make(tuple(plan))
@@ -165,7 +179,7 @@ def _run(dry: bool) -> int:
         choices = {**kids_learn.ensure_types(kids_learn.choose()), "format": "umbre"}
         print("alegeri:", json.dumps(choices, ensure_ascii=False))
         eps = kids_match.make(tuple(plan), choices=choices)
-    tags = TAGS_WORDS if fmt == "cuvinte" else TAGS
+    tags = TAGS_WORDS if fmt == "cuvinte" else kids_parade.TAGS if fmt == "parada" else TAGS
 
     # 4) postarea, cu textul potrivit fiecărei platforme
     ok_n = fail = 0

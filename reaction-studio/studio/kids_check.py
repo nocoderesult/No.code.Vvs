@@ -217,6 +217,51 @@ def check_words():
             bad(f"cuvinte {lang}: cuvânt de evitat „{w}”")
 
 
+def check_parade():
+    """„10 prieteni cu Blup” (parada 3D): pentru fiecare categorie gata, desenele, vocile, durata și textele sunt în regulă.
+    O categorie care nu e gata încă (desene sau voci lipsă) nu e o greșeală: autopostarea pur și simplu n-o alege."""
+    from . import kids_parade
+
+    if 'id="ParadeShow"' not in (ROOT / "remotion" / "src" / "Root.tsx").read_text():
+        bad("parada: compoziția ParadeShow nu e înregistrată în Root.tsx")
+    cats = kids_parade.ready()
+    for cat in kids_parade.CATS:
+        miss = kids_parade.missing(cat)
+        print(f"  {cat}: {'gata' if not miss else 'nu e gata (' + '; '.join(miss[:3]) + ('…' if len(miss) > 3 else '') + ')'}")
+    art = json.loads(kids_parade.ART.read_text()) if kids_parade.ART.exists() else {}
+    for k, v in art.items():
+        if not (PUB / v["img"]).exists():
+            bad(f"parada: lipsește desenul {v['img']} ({k})")
+    for cat in cats:
+        for lang in ("en", "ro"):
+            items = kids_parade.order(cat, random.Random(5))
+            p = kids_parade.props(lang, cat, items)
+            for it in p["items"]:
+                for tr in (it["nameLine"], it.get("sound")):
+                    if tr and tr.get("match", 1) < 0.5 and tr.get("engine") != "kokoro":
+                        bad(f"parada {cat} {lang}: „{tr.get('text')}” nu se aude clar (auzit „{tr.get('heard')}”)")
+                    if tr and tr["duration"] > 2.6:
+                        bad(f"parada {cat} {lang}: „{tr.get('text')}” e prea lungă ({tr['duration']} s)")
+            secs = kids_parade.timeline(p)["total"] / 30
+            if not 30 <= secs <= 52:
+                bad(f"parada {cat} {lang}: clipul are {secs:.1f} s (trebuie 30–52 s)")
+            x = kids_parade.texts(lang, cat, [s for _, s in items], 12)
+            if len(guard.title_for(x)) > guard.rules()["platforms"]["youtube"]["title_max"] or len(x["title"]) > 100:
+                bad(f"parada {cat} {lang}: titlul e prea lung ({len(x['title'])})")
+            for plat, P in guard.rules()["platforms"].items():
+                cap = guard.caption_for(plat, x)
+                if cap.count("#") > P["max_hashtags"] or len(cap) > P["caption_max"]:
+                    bad(f"parada {cat} {lang} {plat}: descrierea depășește regulile platformei")
+            for w in guard.lint(x["title"] + " " + x["body"]):
+                bad(f"parada {cat} {lang}: cuvânt de evitat „{w}”")
+    # categoria se repetă cel mult o dată pe săptămână
+    now = dt.datetime.now(dt.timezone.utc)
+    if cats:
+        hist = {"episodes": [{"series": kids_parade.SERIES, "cat": cats[0], "time": (now - dt.timedelta(days=1)).isoformat()}]}
+        if cats[0] in kids_parade.available(hist, now):
+            bad("parada: o categorie folosită ieri ar fi aleasă din nou")
+
+
 def check_logic():
     """Paza și învățarea pe un istoric simulat, într-un folder temporar (nu atinge starea reală)."""
     tmp = Path(tempfile.mkdtemp())
@@ -361,7 +406,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("cuvinte", check_words), ("logică", check_logic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("logică", check_logic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

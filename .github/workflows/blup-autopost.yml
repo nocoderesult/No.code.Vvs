@@ -24,7 +24,7 @@ on:
         required: false
         default: "1"
       format:
-        description: "auto = alege învățarea; umbre = „Găsește umbra”; cuvinte = „Cine se ascunde?” (primele cuvinte cu Blup)"
+        description: "auto = alege învățarea; umbre = „Găsește umbra”; cuvinte = „Cine se ascunde?” (primele cuvinte cu Blup); parada = „10 prieteni cu Blup” (personaje 3D)"
         required: false
         default: "auto"
 concurrency:

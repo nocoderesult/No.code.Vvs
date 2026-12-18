@@ -184,3 +184,18 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     principal) în EN; la „Cine se ascunde?” textul începe cu întrebarea „Care animal îți place cel mai mult?”.
   - **Următorul pas**: format „10 prieteni cu Blup” cu personaje 3D; vocea nouă (Google Gemini TTS, gratuit, știe
     română); clipuri de 20–30 s.
+
+- **2026-12-18 (noaptea): formatul „10 prieteni cu Blup”**, construit după studiul de mai sus.
+  - **Desenele 3D, gratuit**: model deschis DreamShaper XL Lightning (licență OpenRAIL++, folosire comercială permisă),
+    rulat pe procesor în GitHub Actions, câte 10 mașini în paralel (`studio/kids_art.py`, **Actions → Blup desene**).
+    Pe mașinile cu AMX/AVX512-BF16 iese o imagine în ~95 s; pe cele fără bf16 merge de câteva ori mai încet, dar tot
+    încape în limita de timp. Personajele sunt decupate cu rembg (`studio/kids_cutout.py`) și ținute în WebP
+    (~90 KB bucata). Testat: Blup generat cu AI iese mov-roz, cu tulpină și picioare, deci gazda rămâne Blup desenat
+    (aceeași culoare ca avatarul, cu gura sincronizată cu vocea).
+  - **Clipul** (`ParadeShow`, ~40 s): coperta e o poză cu toți cei 10 pe cărare și titlul pe o tăbliță de lemn (ca la
+    referință), fiecare prieten vine pe cărare din depărtare, sare în față, are tăbliță cu numele și numărul (1–10),
+    Blup îi spune numele, el își face sunetul (în balon), sus se adună „abțibildurile” celor întâlniți (copilul vrea
+    să-i vadă pe toți), la final „Care ți-a plăcut cel mai mult?” cu o pauză pentru răspuns și „Pa-pa!”. Ultimul cadru
+    e identic cu primul: clipul se reia fără cusătură.
+  - **De urmărit în rezultate**: dacă parada aduce mai mulți urmăritori decât „Cine se ascunde?”, învățarea o alege
+    singură tot mai des (dimensiunea `format`). Categoriile noi (fructe, sălbatice, mare, legume) se adaugă pe rând.

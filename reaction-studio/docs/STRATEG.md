@@ -216,9 +216,18 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 
 **Un format nou** (așa a intrat „Cine se ascunde?”, `studio/kids_words.py`):
 1. faci o compoziție nouă în `remotion/src/kids/` și o înregistrezi în `remotion/src/Root.tsx`;
-2. adaugi formatul în `kids_learn.DIMS["format"]` (acum `["umbre", "ascunde"]`);
+2. adaugi formatul în `kids_learn.DIMS["format"]` (acum `["umbre", "ascunde", "parada"]`);
 3. `kids_autopost.pick_format` și `_run` aleg modulul după format; modulul nou are `make(langs)` ca `kids_words`;
 4. formatul nou intră în învățare ca orice variantă: dacă merge, apare tot mai des, iar dacă nu, e retras.
+
+**O categorie nouă pentru „10 prieteni cu Blup”** (parada 3D):
+1. un lot de desene în `rules/art/` (ca `rules/art/ferma.json`: fundalul cu o cărare de jos până departe, apoi cele 10
+   personaje, câte 2 variante); **Actions → Blup desene → Run workflow** cu numele lotului (gratuit, ~15 min);
+2. descarci artefactele `desene-*`, alegi cea mai reușită variantă a fiecăruia (fără membre în plus, fără text, fără
+   asemănare cu personaje cunoscute) și rulezi `python -m studio.kids_cutout ales.json` (local: rembg);
+3. adaugi categoria în `kids_parade_voice.CATS` și în `kids_parade` (titlu, muzică, texte, hashtaguri), apoi
+   `python -m studio.kids_parade_voice` pentru vocile care lipsesc;
+4. `python -m studio.kids_check` arată categoria „gata”; de acum autopostarea o poate alege.
 
 **O regulă nouă de platformă:** câmpul în `rules/platforms.json`, folosirea lui în `studio/kids_guard.py` și un test în
 `studio/kids_check.py`.
@@ -234,6 +243,8 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 | Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul „Cine se ascunde?” (primele cuvinte) | `studio/kids_words.py`, `remotion/src/kids/WordsShow.tsx` |
+| Episodul „10 prieteni cu Blup” (parada 3D) | `studio/kids_parade.py`, `remotion/src/kids/ParadeShow.tsx` |
+| Desenele 3D gratuite (generare, decupare) | `studio/kids_art.py`, `studio/kids_cutout.py`, `rules/art/`, `remotion/public/kids/3d/` |
 | Ce știm din surse (know-how) și jurnalul de studiu | `docs/KNOWHOW.md` |
 | Banca de obiecte, vocile, muzica | `studio/kids_objects.py`, `studio/kids_voice.py`, `studio/kids_beats.py` |
 | Bilanțul și verificarea | `studio/kids_report.py`, `studio/kids_check.py` |
