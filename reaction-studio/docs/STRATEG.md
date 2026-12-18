@@ -198,8 +198,20 @@ Gata când: `git log origin/main -1` arată commit-ul tău.
 
 ## Rețete
 
-**O variantă nouă de titlu sau de descriere:**
-1. adaugi cheia (ex. `t3`, `c3`) în `kids_match.YT_TITLE` sau `kids_match.CAPTION`, pentru `en` și `ro`;
+**Textele postărilor** (titlu, descrieri, hashtag-uri, etichete) stau toate în `studio/kids_texts.py`, după regulile
+din `docs/KNOWHOW.md`, „Descrierile”:
+- pe YouTube clipurile sunt „pentru copii”, deci comentariile sunt oprite: descrierea de acolo (`body_yt`) nu cere și
+  nu trimite la comentarii (`kids_check` oprește „comment”, „comentarii”, „👇”);
+- pe Instagram și Facebook (`body`) primul rând e o întrebare sinceră pentru părinți, apoi ce face copilul, lista
+  și sfatul; sub ~400 de caractere înainte de hashtag-uri;
+- fiecare descriere spune exact ce face copilul în clip, fără promisiuni educative mai mari (YouTube: „deceptively
+  educational”), și are un sfat concret pentru vizionarea împreună;
+- hashtag-urile: 5 pe Instagram/Facebook, primele 3 pe YouTube; le alegi din cele folosite de canalele mari pentru
+  copii din limba respectivă (lista din jurnal), nu după volumul global;
+- creditul desenelor spune adevărul: „originale, făcute de echipa Blup” doar la personajele desenate de noi.
+
+**O variantă nouă de titlu sau de descriere la „Găsește umbra”:**
+1. adaugi cheia (ex. `t3`, `c4`) în `kids_texts.MATCH_TITLE` sau `kids_texts.MATCH_CAPTION`, pentru `en` și `ro`;
 2. adaugi aceeași cheie în `kids_learn.DIMS["title"]` sau `DIMS["caption"]`.
 
 **O categorie nouă pentru runda-surpriză:** în `kids_match.WILD` și în `DIMS["wild"]`. Categoria trebuie să aibă
@@ -226,15 +238,20 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 3. `kids_autopost.pick_format` și `_run` aleg modulul după format; modulul nou are `make(langs)` ca `kids_words`;
 4. formatul nou intră în învățare ca orice variantă: dacă merge, apare tot mai des, iar dacă nu, e retras.
 
-**Parada „10 prieteni cu Blup” e pe pauză (18 dec.)**: proprietarul a spus că desenele AI „arată a AI slop”. `kids_parade.PAUSED = True` o scoate din postarea automată (o rulare manuală cu `format=parada` merge în continuare, pentru probe). Nu o porni la loc și nu pune categorii noi cu desene AI: parada se reface într-un stil desenat și animat de noi (vezi `docs/KNOWHOW.md`, „Fără AI slop”). Abia când proprietarul aprobă noul stil, `PAUSED` devine `False`.
+**Parada „10 prieteni cu Blup” folosește doar personajele desenate de noi (18 dec.)**: proprietarul a spus că desenele
+AI „arată a AI slop” și a aprobat stilul nou, desenat în cod (`remotion/src/kids/friends/`). Postarea automată alege
+doar categoriile din `kids_parade.VEC` (`kids_parade.postable()`); cele cu desene AI rămân doar pentru probe manuale
+(`format=parada`). Nu adăuga categorii noi cu desene AI: o categorie intră în `VEC` abia după ce prietenii și scena ei
+sunt desenați ca la fermă. `kids_parade.PAUSED = True` oprește parada de tot, la nevoie.
 
 **O categorie nouă pentru „10 prieteni cu Blup”** (parada 3D):
 1. un lot de desene în `rules/art/` (ca `rules/art/ferma.json`: fundalul cu o cărare de jos până departe, apoi cele 10
    personaje, câte 2 variante); **Actions → Blup desene → Run workflow** cu numele lotului (gratuit, ~15 min);
 2. descarci artefactele `desene-*`, alegi cea mai reușită variantă a fiecăruia (fără membre în plus, fără text, fără
    asemănare cu personaje cunoscute) și rulezi `python -m studio.kids_cutout ales.json` (local: rembg);
-3. adaugi categoria în `kids_parade_voice.CATS` și în `kids_parade` (titlu, muzică, texte, hashtaguri), apoi
-   `python -m studio.kids_parade_voice` pentru vocile care lipsesc;
+3. adaugi categoria în `kids_parade_voice.CATS`, în `kids_parade` (titlu, muzică) și în `kids_texts` (`PARADE_*`:
+   subiectul, întrebarea pentru părinți, hashtag-urile, etichetele), apoi `python -m studio.kids_parade_voice` pentru
+   vocile care lipsesc;
 4. `python -m studio.kids_check` arată categoria „gata”; de acum autopostarea o poate alege.
 
 Fiecare categorie se repetă cel mult o dată pe săptămână **pe fiecare limbă** (EN și RO au public diferit), deci
@@ -262,7 +279,8 @@ ochelari (promptul negativ îi exclude, dar nu mereu).
 | Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul „Cine se ascunde?” (primele cuvinte) | `studio/kids_words.py`, `remotion/src/kids/WordsShow.tsx` |
-| Episodul „10 prieteni cu Blup” (parada 3D) | `studio/kids_parade.py`, `remotion/src/kids/ParadeShow.tsx` |
+| Episodul „10 prieteni cu Blup” (parada) | `studio/kids_parade.py`, `remotion/src/kids/ParadeShow.tsx`, `remotion/src/kids/friends/` |
+| Textele postărilor (titluri, descrieri, hashtag-uri, etichete) | `studio/kids_texts.py`, `kids_guard.caption_for` |
 | Desenele 3D gratuite (generare, decupare) | `studio/kids_art.py`, `studio/kids_cutout.py`, `rules/art/`, `remotion/public/kids/3d/` |
 | Ce știm din surse (know-how) și jurnalul de studiu | `docs/KNOWHOW.md` |
 | Banca de obiecte, vocile, muzica | `studio/kids_objects.py`, `studio/kids_voice.py`, `studio/kids_beats.py` |

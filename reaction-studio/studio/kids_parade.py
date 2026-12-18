@@ -17,7 +17,7 @@ import datetime as dt
 import json
 import random
 
-from . import kids_match
+from . import kids_match, kids_texts
 from .kids_parade_voice import CATS, NEW
 
 PUB = kids_match.PUB
@@ -40,77 +40,13 @@ TITLE = {
     "vehicule": {"en": ["VEHICLES"], "ro": ["MIJLOACE", "DE TRANSPORT"]},
     "pasari": {"en": ["BIRDS"], "ro": ["PĂSĂRI"]},
 }
-# titlul de YouTube: ce caută părinții („farm animals for kids”, „animale de la fermă pentru copii”) + Blup
-YT_TITLE = {
-    "ferma": {"en": "10 Farm Animals for Kids {emo} | Names & Sounds with Blup · Ep. {ep} #shorts",
-              "ro": "10 animale de la fermă pentru copii {emo} | Nume și sunete cu Blup · Ep. {ep} #shorts"},
-    "livada": {"en": "10 Fruits for Kids {emo} | Learn Fruit Names with Blup · Ep. {ep} #shorts",
-               "ro": "10 fructe pentru copii {emo} | Învățăm fructele cu Blup · Ep. {ep} #shorts"},
-    "jungla": {"en": "10 Wild Animals for Kids {emo} | Names & Sounds with Blup · Ep. {ep} #shorts",
-               "ro": "10 animale sălbatice pentru copii {emo} | Nume și sunete cu Blup · Ep. {ep} #shorts"},
-    "mare": {"en": "10 Sea Animals for Kids {emo} | Learn Ocean Animals with Blup · Ep. {ep} #shorts",
-             "ro": "10 animale din mare pentru copii {emo} | Învățăm animalele mării cu Blup · Ep. {ep} #shorts"},
-    "legume": {"en": "10 Vegetables for Kids {emo} | Learn Vegetable Names with Blup · Ep. {ep} #shorts",
-               "ro": "10 legume pentru copii {emo} | Învățăm legumele cu Blup · Ep. {ep} #shorts"},
-    "vehicule": {"en": "10 Vehicles for Kids {emo} | Names & Sounds with Blup · Ep. {ep} #shorts",
-                 "ro": "10 mijloace de transport pentru copii {emo} | Nume și sunete cu Blup · Ep. {ep} #shorts"},
-    "pasari": {"en": "10 Birds for Kids {emo} | Learn Bird Names with Blup · Ep. {ep} #shorts",
-               "ro": "10 păsări pentru copii {emo} | Învățăm păsările cu Blup · Ep. {ep} #shorts"},
-}
-# o întrebare la început (descrierile cu întrebare au avut de 2,6 ori mai multe aprecieri la contul studiat), apoi ce face
-# copilul în clip; fără cereri de like/share (Meta le scade distribuția)
-CAPTION = {
-    "ferma": {"en": "😍 Which farm animal is your favorite? {emo}\nMeet 10 farm friends with Blup: say each name and make each "
-                    "sound together with your little one 🐮 Can you count all 10?\nA new Blup video every day 💗",
-              "ro": "😍 Care animal de la fermă îți place cel mai mult? {emo}\nCunoaște 10 prieteni de la fermă cu Blup: spuneți "
-                    "împreună numele și sunetul fiecăruia 🐮 Îi numărați pe toți 10?\nUn clip nou cu Blup în fiecare zi 💗"},
-    "livada": {"en": "😍 Which fruit is your favorite? {emo}\nMeet 10 yummy fruits with Blup and say each name together with "
-                     "your little one 🍓 Can you count all 10?\nA new Blup video every day 💗",
-               "ro": "😍 Care fruct îți place cel mai mult? {emo}\nCunoaște 10 fructe gustoase cu Blup și spuneți împreună numele "
-                     "fiecăruia 🍓 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
-    "jungla": {"en": "😍 Which wild animal is your favorite? {emo}\nMeet 10 wild animals with Blup: say each name and make each "
-                     "sound together with your little one 🦁 Can you count all 10?\nA new Blup video every day 💗",
-               "ro": "😍 Care animal sălbatic îți place cel mai mult? {emo}\nCunoaște 10 animale sălbatice cu Blup: spuneți "
-                     "împreună numele și sunetul fiecăruia 🦁 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
-    "mare": {"en": "😍 Which sea animal is your favorite? {emo}\nMeet 10 sea animals with Blup and say each name together with "
-                   "your little one 🐙 Can you count all 10?\nA new Blup video every day 💗",
-             "ro": "😍 Care animal din mare îți place cel mai mult? {emo}\nCunoaște 10 animale din mare cu Blup și spuneți "
-                   "împreună numele fiecăruia 🐙 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
-    "legume": {"en": "😍 Which vegetable is your favorite? {emo}\nMeet 10 yummy vegetables with Blup and say each name together "
-                     "with your little one 🥕 Can you count all 10?\nA new Blup video every day 💗",
-               "ro": "😍 Care legumă îți place cel mai mult? {emo}\nCunoaște 10 legume gustoase cu Blup și spuneți împreună numele "
-                     "fiecăreia 🥕 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
-    "vehicule": {"en": "😍 Which vehicle is your favorite? {emo}\nMeet 10 vehicles with Blup: say each name and make each sound "
-                       "together with your little one 🚒 Can you count all 10?\nA new Blup video every day 💗",
-                 "ro": "😍 Care mijloc de transport îți place cel mai mult? {emo}\nCunoaște 10 mijloace de transport cu Blup: "
-                       "spuneți împreună numele și sunetul fiecăruia 🚒 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
-    "pasari": {"en": "😍 Which bird is your favorite? {emo}\nMeet 10 pretty birds with Blup and say each name together with "
-                     "your little one 🦉 Can you count all 10?\nA new Blup video every day 💗",
-               "ro": "😍 Care pasăre îți place cel mai mult? {emo}\nCunoaște 10 păsări frumoase cu Blup și spuneți împreună numele "
-                     "fiecăreia 🦉 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
-}
-HASHTAGS = {
-    "ferma": {"en": ["#farmanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-              "ro": ["#animaledelaferma", "#copii", "#sunetelanimalelor", "#invatam", "#prescolari", "#animale", "#blup"]},
-    "livada": {"en": ["#fruits", "#kidslearning", "#fruitnames", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-               "ro": ["#fructe", "#copii", "#invatam", "#prescolari", "#desenepentrucopii", "#fructepentrucopii", "#blup"]},
-    "jungla": {"en": ["#wildanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-               "ro": ["#animalesalbatice", "#copii", "#sunetelanimalelor", "#invatam", "#prescolari", "#animale", "#blup"]},
-    "mare": {"en": ["#seaanimals", "#kidslearning", "#oceananimals", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-             "ro": ["#animalemarine", "#copii", "#invatam", "#prescolari", "#animale", "#desenepentrucopii", "#blup"]},
-    "legume": {"en": ["#vegetables", "#kidslearning", "#healthyeating", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-               "ro": ["#legume", "#copii", "#invatam", "#prescolari", "#desenepentrucopii", "#mancaresanatoasa", "#blup"]},
-    "vehicule": {"en": ["#vehicles", "#kidslearning", "#firetruck", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-                 "ro": ["#mijloacedetransport", "#copii", "#masini", "#invatam", "#prescolari", "#desenepentrucopii", "#blup"]},
-    "pasari": {"en": ["#birds", "#kidslearning", "#birdsforkids", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-               "ro": ["#pasari", "#copii", "#invatam", "#prescolari", "#animale", "#desenepentrucopii", "#blup"]},
-}
-TAGS = {"en": ["farm animals", "animals for kids", "animal sounds", "fruits for kids", "toddler learning", "preschool", "Blup"],
-        "ro": ["animale de la fermă", "animale pentru copii", "sunetele animalelor", "fructe pentru copii", "învățăm", "Blup"]}
-# desenele parăzii sunt generate cu un model AI deschis (nu Fluent Emoji): o spunem deschis, ca la conturile din nișă
-CREDITS = {
-    "ro": "Ilustrații: personaje 3D făcute cu un model AI deschis (DreamShaper XL). Muzică: Kevin MacLeod (incompetech.com), licență CC BY 4.0.",
-    "en": "Illustrations: 3D characters made with an open AI model (DreamShaper XL). Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.",
+# textele postării (titlul YouTube, descrierile pe platforme, hashtag-urile, etichetele): studio/kids_texts.py
+# creditul desenelor: categoriile desenate de noi în cod (VEC) față de cele vechi, cu imagini generate (spuse deschis)
+ART_CREDIT = {
+    "vec": {"ro": "Personaje și animație: originale, făcute de echipa Blup.",
+            "en": "Characters and animation: original, made by the Blup team."},
+    "ai": {"ro": "Ilustrații: personaje 3D făcute cu un model AI deschis (DreamShaper XL).",
+           "en": "Illustrations: 3D characters made with an open AI model (DreamShaper XL)."},
 }
 EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔", "fish": "🐟", "starfish": "⭐",
          "seahorse": "🌊", "jellyfish": "🪼", "potato": "🥔", "cucumber": "🥒", "pepper": "🫑", "pumpkin": "🎃", "peas": "🟢",
@@ -138,7 +74,7 @@ def _name(slug: str, lang: str, bank: dict) -> str:
 def emoji(slug: str, bank: dict) -> str:
     if slug in EMOJI:
         return EMOJI[slug]
-    return kids_match.emoji(bank[slug]) if slug in bank else "⭐"
+    return kids_texts.face(slug, kids_match.emoji(bank[slug]) if slug in bank else "⭐")
 
 
 # Categoriile ale căror personaje (și fundal) sunt desenate de noi în cod, în stilul lui Blup
@@ -170,10 +106,18 @@ def ready() -> list[str]:
     return [c for c in CATS if c in MUSIC and not missing(c)]
 
 
-# Pe pauză din 18 dec. 2026: desenele AI (DreamShaper) arată a „AI slop” (fiecare personaj în alt stil, plastic lucios,
-# fundaluri încărcate, imagini fixe care doar alunecă). Postarea automată nu mai alege parada până nu e refăcută într-un
-# stil desenat și animat de noi; o rulare manuală cu FORMAT=parada o poate face în continuare, pentru probe.
-PAUSED = True
+# 18 dec. 2026: desenele AI (DreamShaper) arătau a „AI slop” (fiecare personaj în alt stil, plastic lucios, fundaluri
+# încărcate, imagini fixe care doar alunecă), așa că parada a stat pe pauză până la personajele desenate de noi (VEC).
+# Acum postarea automată folosește DOAR categoriile desenate de noi (postable); cele cu desene AI rămân pentru probe
+# manuale (FORMAT=parada pe o categorie anume) și se mută în VEC pe rând, pe măsură ce le desenăm.
+# PAUSED = True oprește de tot parada în postarea automată (de urgență).
+PAUSED = False
+
+
+def postable() -> list[str]:
+    """Categoriile pe care le poate alege postarea automată: gata și desenate de noi."""
+    return [c for c in ready() if c in VEC]
+
 
 REPEAT_DAYS = 7  # aceeași categorie (aceiași 10 prieteni) cel mult o dată pe săptămână: altfel clipurile seamănă prea mult
 
@@ -185,21 +129,22 @@ def _mine(e: dict, langs) -> bool:
 
 
 def available(hist: dict, now: dt.datetime | None = None, langs=None) -> list[str]:
-    """Categoriile gata care n-au mai fost folosite (pe limbile date) în ultimele REPEAT_DAYS zile."""
+    """Categoriile desenate de noi, gata, care n-au mai fost folosite (pe limbile date) în ultimele REPEAT_DAYS zile."""
     now = now or dt.datetime.now(dt.timezone.utc)
     last: dict[str, dt.datetime] = {}
     for e in hist.get("episodes", []):
         if _mine(e, langs) and e.get("cat") and e.get("time"):
             t = dt.datetime.fromisoformat(e["time"])
             last[e["cat"]] = max(last.get(e["cat"], t), t)
-    return [c for c in ready() if c not in last or (now - last[c]).total_seconds() >= REPEAT_DAYS * 86400]
+    return [c for c in postable() if c not in last or (now - last[c]).total_seconds() >= REPEAT_DAYS * 86400]
 
 
 def pick(hist: dict, langs=None) -> str:
-    """Categoria gata cea mai demult folosită (sau nefolosită încă) pe limbile date, ca episoadele să nu semene."""
-    cats = available(hist, langs=langs) or ready()
+    """Categoria desenată de noi cea mai demult folosită (sau nefolosită încă) pe limbile date, ca episoadele să nu
+    semene."""
+    cats = available(hist, langs=langs) or postable()
     if not cats:
-        raise RuntimeError("nicio categorie gata pentru paradă: " + "; ".join(missing("ferma")[:6]))
+        raise RuntimeError("nicio categorie desenată și gata pentru paradă: " + "; ".join(missing("ferma")[:6]))
     last = {e.get("cat"): i for i, e in enumerate(hist.get("episodes", [])) if _mine(e, langs)}
     return min(cats, key=lambda c: (last.get(c, -1), list(CATS).index(c)))
 
@@ -299,19 +244,14 @@ def upcoming(hist: dict, cat: str, langs) -> str | None:
 
 
 def texts(lang: str, cat: str, slugs: list[str], ep: int, nxt: str | None = None) -> dict:
+    """Titlul, descrierile pe platforme, hashtag-urile și etichetele (studio/kids_texts.py), cu prietenii în ordinea
+    din clip și sunetul fiecăruia (doar unde îl face în clip)."""
     bank = _bank()
-    emo = "".join(emoji(s, bank) for s in slugs[:3])
-    names = [_name(s, lang, bank) for s in slugs]
-    inside = {"en": "In this video: ", "ro": "În clip: "}[lang] + " · ".join(f"{n} {emoji(s, bank)}" for n, s in zip(names, slugs))
-    if nxt:
-        inside += "\n" + next_line(lang, nxt, bank)
-    music = MUSIC[cat]
-    credit = CREDITS[lang].replace(
-        "Kevin MacLeod", f"„{kids_match.TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{kids_match.TRACK_TITLE[music]}\" Kevin MacLeod")
-    body = f"{CAPTION[cat][lang].format(emo=emo)}\n{inside}"
-    tags = HASHTAGS[cat][lang]
-    return {"title": YT_TITLE[cat][lang].format(emo=emo, ep=ep), "body": body, "hashtags": tags, "credit": credit,
-            "caption": f"{body}\n\n{' '.join(tags)}\n\n{credit}"}
+    tr = _tracks(lang)
+    rows = [(emoji(s, bank), _name(s, lang, bank), None if s in SILENT else tr.get(f"s_{s}", {}).get("text")) for s in slugs]
+    art = ART_CREDIT["vec" if cat in VEC else "ai"][lang]
+    return kids_texts.parade(lang, cat, ASK.get(cat, "what"), rows, ep, next_line(lang, nxt, bank) if nxt else "", art,
+                             kids_match.TRACK_TITLE[MUSIC[cat]])
 
 
 def make(langs=("en", "ro"), cat: str | None = None, seed: int | None = None) -> list[dict]:

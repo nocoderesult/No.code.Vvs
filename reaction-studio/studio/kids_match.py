@@ -17,6 +17,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from . import kids_texts
+
 ROOT = Path(__file__).resolve().parent.parent
 REMOTION = ROOT / "remotion"
 PUB = REMOTION / "public"
@@ -38,39 +40,8 @@ HOOK_TITLE = {"en": {"h1": "FIND ALL {n}!", "h2": "BEAT BLUP!"},
 HOOK_LINE = {"h1": "hook_all{n}", "h2": "hook_beat"}
 # teaserul de la final (învățarea alege „da”/„nu”): silueta obiectului cu care începe episodul următor
 TEASE_TEXT = {"en": "NEXT TIME...", "ro": "DATA VIITOARE..."}
-# rândul seriei din descriere: episodul are un număr, Blup are un joc nou în fiecare zi (fără cereri de follow/like)
-SERIES_LINE = {"en": "🔍 Find the Shadow with Blup · Episode {ep}. A new Blup game every day!",
-               "ro": "🔍 Găsește umbra cu Blup · Episodul {ep}. Un joc nou cu Blup în fiecare zi!"}
-# descrierile (prima frază e cârligul); învățarea alege varianta care aduce mai mult
-CAPTION = {
-    "ro": {"c0": "Care e umbra potrivită? 🔍 Ajută-l pe Blup să găsească umbrele! Câte ai găsit înaintea lui? 👇",
-           "c1": "Blup tot alege umbra greșită 😅 Îl ajuți? Spune răspunsul înaintea lui! 🔍",
-           "c2": "E timpul pentru jocul umbrelor! 🌟 Ghicește fiecare umbră cu Blup și învață cuvinte noi.",
-           # c3: ca la conturile care cresc cel mai repede (docs/KNOWHOW.md, 2026-12-18): emoji + întrebarea „preferatul tău”
-           "c3": "😍 Care ți-a plăcut cel mai mult? Găsește umbrele cu Blup! 🔍 Le-ai ghicit pe toate?"},
-    "en": {"c0": "Which shadow is the right one? 🔍 Help Blup find the shadows! Did you spot them before Blup? 👇",
-           "c1": "Blup keeps picking the wrong shadow 😅 Can you help him? Shout the answer before he does! 🔍",
-           "c2": "Shadow game time! 🌟 Guess each shadow with Blup and learn new words along the way.",
-           "c3": "😍 Which one was your favorite? Find the shadows with Blup! 🔍 Did you get them all?"},
-}
-# hashtag-urile, de la cel mai important; fiecare platformă păstrează doar câte îi permit regulile (rules/platforms.json)
-HASHTAGS = {
-    "ro": ["#alegeumbra", "#copii", "#jocuripentrucopii", "#desenepentrucopii", "#invatam", "#prescolari", "#blup"],
-    "en": ["#findtheshadow", "#kidslearning", "#kidsgames", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
-}
-# titluri YouTube: {emo} = emoji-urile primelor obiecte, {names} = numele lor
-YT_TITLE = {
-    "ro": {"t0": ("Alege umbra potrivită!", "și altele", "| Joc pentru copii #shorts"),
-           "t1": ("Găsești umbra corectă?", "", "| Joc educativ pentru copii #shorts"),
-           "t2": ("A cui e umbra?", "și altele", "| Jocul umbrelor pentru cei mici #shorts")},
-    "en": {"t0": ("Find the Right Shadow!", "& more", "| Kids Game #shorts"),
-           "t1": ("Can You Match the Shadow?", "", "| Fun Learning for Kids #shorts"),
-           "t2": ("Which Shadow Is It?", "& more", "| Shadow Game for Toddlers #shorts")},
-}
-CREDITS = {
-    "ro": "Ilustrații: Microsoft Fluent Emoji (MIT). Muzică: Kevin MacLeod (incompetech.com), licență CC BY 4.0.",
-    "en": "Illustrations: Microsoft Fluent Emoji (MIT). Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.",
-}
+# textele postării (titlul YouTube, descrierile pe platforme, hashtag-urile): studio/kids_texts.py; aici doar creditul desenelor
+ART_CREDIT = {"ro": "Ilustrații: Microsoft Fluent Emoji (MIT).", "en": "Illustrations: Microsoft Fluent Emoji (MIT)."}
 TRACK_TITLE = {"happy-bee.mp3": "Happy Bee", "pixel-peeker-polka---faster.mp3": "Pixel Peeker Polka - faster",
                "monkeys-spinning-monkeys.mp3": "Monkeys Spinning Monkeys", "merry-go.mp3": "Merry Go",
                "fluffing-a-duck.mp3": "Fluffing a Duck", "carefree.mp3": "Carefree"}
@@ -240,30 +211,12 @@ def emoji(o: dict) -> str:
 
 
 def texts(objs: list[dict], lang: str, music: str, title: str = "t0", caption: str = "c0", ep: int | None = None) -> dict:
-    """Titlu YouTube cu obiectele episodului (căutări ca „taxi pentru copii”), descrierea cu lista lor, hashtag-urile
-    și creditele. Hashtag-urile rămân separate: fiecare platformă păstrează câte permit regulile ei."""
+    """Titlul YouTube cu obiectele episodului (căutări ca „taxi pentru copii”), descrierile pe fiecare platformă,
+    hashtag-urile și creditele (studio/kids_texts.py). title/caption: variantele alese de învățare (kids_learn)."""
     names = [o["en"] if lang == "en" else o.get("ro_show", o["ro"]) for o in objs]
-    emo = "".join(emoji(o) for o in objs[:3])
-    head, more, tail = YT_TITLE[lang].get(title, YT_TITLE[lang]["t0"])
-    if ep:
-        tail = tail.replace(" #shorts", f" · Ep. {ep} #shorts")
-    t_out = f"{head} {emo} {tail}"
-    for k in (3, 2, 1):
-        ns = [n.title() if lang == "en" else n for n in names[:k]]
-        if lang == "ro":
-            ns[0] = ns[0][0].upper() + ns[0][1:]
-        t = f"{head} {emo} {', '.join(ns)}{' ' + more if more else ''} {tail}"
-        if len(t) <= 95:
-            t_out = t
-            break
-    inside = {"en": "In this episode: ", "ro": "În episod: "}[lang] + " · ".join(f"{n} {emoji(o)}" for n, o in zip(names, objs))
-    credit = CREDITS[lang].replace("Kevin MacLeod", f"„{TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{TRACK_TITLE[music]}\" Kevin MacLeod")
-    body = f"{CAPTION[lang].get(caption, CAPTION[lang]['c0'])}\n{inside}"
-    if ep:
-        body += "\n" + SERIES_LINE[lang].format(ep=ep)
-    tags = HASHTAGS[lang]
-    return {"title": t_out, "body": body, "hashtags": tags, "credit": credit,
-            "caption": f"{body}\n\n{' '.join(tags)}\n\n{credit}"}
+    shown = [n.title() for n in names] if lang == "en" else [names[0][0].upper() + names[0][1:]] + names[1:]
+    rows = [(kids_texts.face(o["slug"], emoji(o)), n, None) for n, o in zip(names, objs)]
+    return kids_texts.match(lang, rows, shown, ep, title, caption, ART_CREDIT[lang], TRACK_TITLE[music])
 
 
 def make(langs=("en", "ro"), seed: int | None = None, choices: dict | None = None) -> list[dict]:

@@ -134,10 +134,13 @@ def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, n
 
 
 def caption_for(platform: str, meta: dict) -> str:
-    """Descrierea potrivită pentru platformă: hashtag-uri câte permite, lungimea maximă."""
+    """Descrierea potrivită pentru platformă: hashtag-uri câte permite, lungimea maximă. YouTube are textul lui
+    (`body_yt`, `hashtags_yt`: fără întrebarea pentru comentarii, care acolo sunt oprite la clipurile pentru copii);
+    episoadele vechi, fără ele, folosesc textul comun (studio/kids_texts.py)."""
     P = rules()["platforms"][platform]
-    tags = meta.get("hashtags", [])[: P["max_hashtags"]]
-    body = meta.get("body") or meta.get("caption", "")
+    yt = platform == "youtube"
+    tags = ((meta.get("hashtags_yt") if yt else None) or meta.get("hashtags", []))[: P["max_hashtags"]]
+    body = (meta.get("body_yt") if yt else None) or meta.get("body") or meta.get("caption", "")
     text = f"{body}\n\n{' '.join(tags)}\n\n{meta.get('credit', '')}".strip()
     if len(text) > P["caption_max"]:
         text = text[: P["caption_max"] - 1].rstrip() + "…"
