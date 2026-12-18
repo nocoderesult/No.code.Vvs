@@ -211,6 +211,13 @@
   "color": "#6d962a",
   "src": "peas__12.jpg"
  },
+ "legume/pepper": {
+  "img": "kids/3d/legume/pepper.webp",
+  "w": 489,
+  "h": 760,
+  "color": "#b33923",
+  "src": "pepper__12.jpg"
+ },
  "legume/potato": {
   "img": "kids/3d/legume/potato.webp",
   "w": 495,
@@ -224,6 +231,13 @@
   "h": 760,
   "color": "#cb7435",
   "src": "pumpkin__11.jpg"
+ },
+ "legume/tomato": {
+  "img": "kids/3d/legume/tomato.webp",
+  "w": 504,
+  "h": 760,
+  "color": "#c8522b",
+  "src": "tomato__12.jpg"
  },
  "livada/apple": {
   "img": "kids/3d/livada/apple.webp",

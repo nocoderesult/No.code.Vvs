@@ -226,11 +226,37 @@ def timeline(p: dict) -> dict:
             "total": bye_at + sec(p["lines"]["bye"]) + 36}
 
 
-def texts(lang: str, cat: str, slugs: list[str], ep: int) -> dict:
+# „Data viitoare”: ce categorie urmează pe același cont (dă un motiv de urmărire, ca la seriile din studiu)
+NEXT = {"ferma": {"en": "farm animals", "ro": "animalele de la fermă"}, "livada": {"en": "fruits", "ro": "fructele"},
+        "jungla": {"en": "wild animals", "ro": "animalele sălbatice"}, "mare": {"en": "sea animals", "ro": "animalele din mare"},
+        "legume": {"en": "vegetables", "ro": "legumele"}}
+
+
+def next_line(lang: str, nxt: str | None, bank: dict) -> str:
+    if not nxt or nxt not in NEXT:
+        return ""
+    emo = "".join(emoji(s, bank) for s in [slug for a, slug in CATS[nxt]["items"] if a in FIRST.get(nxt, [])][:3])
+    return {"en": "🔜 Next time with Blup: ", "ro": "🔜 Data viitoare cu Blup: "}[lang] + f"{NEXT[nxt][lang]} {emo}"
+
+
+def upcoming(hist: dict, cat: str, langs) -> str | None:
+    """Categoria care ar urma pe aceleași limbi după episodul ăsta (None dacă e una singură)."""
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    after = {"episodes": hist.get("episodes", []) + [{"series": SERIES, "cat": cat, "langs": list(langs), "time": now}]}
+    try:
+        nxt = pick(after, langs)
+    except RuntimeError:
+        return None
+    return nxt if nxt != cat else None
+
+
+def texts(lang: str, cat: str, slugs: list[str], ep: int, nxt: str | None = None) -> dict:
     bank = _bank()
     emo = "".join(emoji(s, bank) for s in slugs[:3])
     names = [_name(s, lang, bank) for s in slugs]
     inside = {"en": "In this video: ", "ro": "În clip: "}[lang] + " · ".join(f"{n} {emoji(s, bank)}" for n, s in zip(names, slugs))
+    if nxt:
+        inside += "\n" + next_line(lang, nxt, bank)
     music = MUSIC[cat]
     credit = CREDITS[lang].replace(
         "Kevin MacLeod", f"„{kids_match.TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{kids_match.TRACK_TITLE[music]}\" Kevin MacLeod")
@@ -254,7 +280,8 @@ def make(langs=("en", "ro"), cat: str | None = None, seed: int | None = None) ->
         p = props(lang, cat, items)
         out = OUT / f"{ep}-{lang}.mp4"
         kids_match.render(p, out, job, comp="ParadeShow")
-        meta = {"file": str(out), "lang": lang, "episode": ep, **texts(lang, cat, slugs, num), "objects": slugs, "cat": cat,
+        nxt = upcoming(hist, cat, (lang,))
+        meta = {"file": str(out), "lang": lang, "episode": ep, **texts(lang, cat, slugs, num, nxt), "objects": slugs, "cat": cat,
                 "music": MUSIC[cat], "choices": {"format": "parada"}, "number": num}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         res.append(meta)
