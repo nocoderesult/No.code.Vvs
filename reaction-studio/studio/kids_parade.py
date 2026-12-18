@@ -158,6 +158,11 @@ def ready() -> list[str]:
     return [c for c in CATS if c in MUSIC and not missing(c)]
 
 
+# Pe pauză din 18 dec. 2026: desenele AI (DreamShaper) arată a „AI slop” (fiecare personaj în alt stil, plastic lucios,
+# fundaluri încărcate, imagini fixe care doar alunecă). Postarea automată nu mai alege parada până nu e refăcută într-un
+# stil desenat și animat de noi; o rulare manuală cu FORMAT=parada o poate face în continuare, pentru probe.
+PAUSED = True
+
 REPEAT_DAYS = 7  # aceeași categorie (aceiași 10 prieteni) cel mult o dată pe săptămână: altfel clipurile seamănă prea mult
 
 

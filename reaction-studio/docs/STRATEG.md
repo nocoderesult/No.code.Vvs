@@ -226,6 +226,8 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 3. `kids_autopost.pick_format` și `_run` aleg modulul după format; modulul nou are `make(langs)` ca `kids_words`;
 4. formatul nou intră în învățare ca orice variantă: dacă merge, apare tot mai des, iar dacă nu, e retras.
 
+**Parada „10 prieteni cu Blup” e pe pauză (18 dec.)**: proprietarul a spus că desenele AI „arată a AI slop”. `kids_parade.PAUSED = True` o scoate din postarea automată (o rulare manuală cu `format=parada` merge în continuare, pentru probe). Nu o porni la loc și nu pune categorii noi cu desene AI: parada se reface într-un stil desenat și animat de noi (vezi `docs/KNOWHOW.md`, „Fără AI slop”). Abia când proprietarul aprobă noul stil, `PAUSED` devine `False`.
+
 **O categorie nouă pentru „10 prieteni cu Blup”** (parada 3D):
 1. un lot de desene în `rules/art/` (ca `rules/art/ferma.json`: fundalul cu o cărare de jos până departe, apoi cele 10
    personaje, câte 2 variante); **Actions → Blup desene → Run workflow** cu numele lotului (gratuit, ~15 min);
