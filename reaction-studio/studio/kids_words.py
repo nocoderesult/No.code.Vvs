@@ -35,13 +35,13 @@ YT_TITLE = {"en": "Who's Hiding? Animal Sounds for Toddlers {emo} | First Words 
             "ro": "Cine se ascunde? Sunetele animalelor pentru copii {emo} | Primele cuvinte cu Blup · Ep. {ep} #shorts"}
 # pentru părinți: ce e jocul + cum îl folosesc; fără cereri de like/share/comentariu (docs/KNOWHOW.md)
 CAPTION = {
-    "en": "Who's hiding in the bush? 🌿 Listen to the sound, guess the animal, then say the word with Blup! {emo}\n"
-          "Say each word together with your little one 💗 A new Blup game every day.",
-    "ro": "Cine se ascunde în tufiș? 🌿 Ascultă sunetul, ghicește animalul și spune cuvântul cu Blup! {emo}\n"
-          "Spuneți cuvintele împreună cu cel mic 💗 Un joc nou cu Blup în fiecare zi.",
+    "en": "😍 Which animal is your favorite? {emo}\nWho's hiding in the bush? 🌿 Listen to the sound, guess the animal, "
+          "then say the word with Blup!\nSay each word together with your little one 💗 A new Blup game every day.",
+    "ro": "😍 Care animal îți place cel mai mult? {emo}\nCine se ascunde în tufiș? 🌿 Ascultă sunetul, ghicește animalul "
+          "și spune cuvântul cu Blup!\nSpuneți cuvintele împreună cu cel mic 💗 Un joc nou cu Blup în fiecare zi.",
 }
 HASHTAGS = {
-    "en": ["#animalsounds", "#firstwords", "#toddlerlearning", "#learningforkids", "#babywords", "#kidsvideos", "#blup"],
+    "en": ["#animalsounds", "#kidslearning", "#firstwords", "#toddlerlearning", "#learningforkids", "#kidsvideos", "#blup"],
     "ro": ["#sunetelanimalelor", "#primelecuvinte", "#copii", "#animale", "#invatam", "#prescolari", "#blup"],
 }
 

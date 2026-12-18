@@ -45,15 +45,18 @@ SERIES_LINE = {"en": "🔍 Find the Shadow with Blup · Episode {ep}. A new Blup
 CAPTION = {
     "ro": {"c0": "Care e umbra potrivită? 🔍 Ajută-l pe Blup să găsească umbrele! Câte ai găsit înaintea lui? 👇",
            "c1": "Blup tot alege umbra greșită 😅 Îl ajuți? Spune răspunsul înaintea lui! 🔍",
-           "c2": "E timpul pentru jocul umbrelor! 🌟 Ghicește fiecare umbră cu Blup și învață cuvinte noi."},
+           "c2": "E timpul pentru jocul umbrelor! 🌟 Ghicește fiecare umbră cu Blup și învață cuvinte noi.",
+           # c3: ca la conturile care cresc cel mai repede (docs/KNOWHOW.md, 2026-12-18): emoji + întrebarea „preferatul tău”
+           "c3": "😍 Care ți-a plăcut cel mai mult? Găsește umbrele cu Blup! 🔍 Le-ai ghicit pe toate?"},
     "en": {"c0": "Which shadow is the right one? 🔍 Help Blup find the shadows! Did you spot them before Blup? 👇",
            "c1": "Blup keeps picking the wrong shadow 😅 Can you help him? Shout the answer before he does! 🔍",
-           "c2": "Shadow game time! 🌟 Guess each shadow with Blup and learn new words along the way."},
+           "c2": "Shadow game time! 🌟 Guess each shadow with Blup and learn new words along the way.",
+           "c3": "😍 Which one was your favorite? Find the shadows with Blup! 🔍 Did you get them all?"},
 }
 # hashtag-urile, de la cel mai important; fiecare platformă păstrează doar câte îi permit regulile (rules/platforms.json)
 HASHTAGS = {
     "ro": ["#alegeumbra", "#copii", "#jocuripentrucopii", "#desenepentrucopii", "#invatam", "#prescolari", "#blup"],
-    "en": ["#findtheshadow", "#kidsgames", "#learningforkids", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
+    "en": ["#findtheshadow", "#kidslearning", "#kidsgames", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
 }
 # titluri YouTube: {emo} = emoji-urile primelor obiecte, {names} = numele lor
 YT_TITLE = {
