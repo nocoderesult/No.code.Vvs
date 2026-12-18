@@ -2,13 +2,14 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Blup3D } from "../Blup3D";
 import { FARM } from "./farm";
+import { BIRDS } from "./birds";
 import { JUNGLE } from "./jungle";
 import { Pose } from "./kit";
 
 // Planșa de verificare a prietenilor: toți odată, ca să vedem dacă par din aceeași lume cu Blup.
-export type FriendsSheetProps = { mode: "idle" | "talk" | "walk"; group: "farm" | "jungle" };
+export type FriendsSheetProps = { mode: "idle" | "talk" | "walk"; group: "farm" | "jungle" | "birds" };
 
-const GROUPS = { farm: FARM, jungle: JUNGLE };
+const GROUPS = { farm: FARM, jungle: JUNGLE, birds: BIRDS };
 
 export const FriendsSheet: React.FC<FriendsSheetProps> = ({ mode, group }) => {
   const frame = useCurrentFrame();
@@ -16,7 +17,7 @@ export const FriendsSheet: React.FC<FriendsSheetProps> = ({ mode, group }) => {
   const cols = 6;
   const cw = 2400 / cols;
   const ch = 750;
-  const lift = group === "jungle" ? 40 : 0; // girafa e mai înaltă
+  const lift = group === "farm" ? 0 : 40; // girafa, flamingoul și struțul sunt mai înalți
   return (
     <AbsoluteFill style={{ background: "linear-gradient(#DDF1FF, #FFF8EC 70%)" }}>
       <svg width={2400} height={1500} viewBox="0 0 2400 1500">

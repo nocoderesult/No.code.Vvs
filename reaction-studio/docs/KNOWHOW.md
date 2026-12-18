@@ -358,4 +358,12 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     mari în colțuri. Mijlocul rămâne liber, ca la fermă;
   - parada alege acum dintre ferma și jungla (`kids_parade.VEC`). Fiecare categorie iese cel mult o dată pe
     săptămână pe fiecare limbă, deci postările vor alterna între ele.
+  - **Păsările** (`friends/birds.tsx`, scena în `BirdsScene.tsx`), tot pe 18 dec.: bufnița (discul feței, moțurile,
+    burta cu pene în „v”, își înclină capul pe „Hu, hu!”), papagalul verde cu creștetul galben și ciocul încovoiat
+    (dă din cap pe „Cip, cip!”), pinguinul cu pete aurii, flamingoul într-un picior (pășește pe două când merge),
+    cocoșul cu creastă, guler auriu și coadă verde-albastră (ridică capul și bate din aripi pe „Cucurigu!”),
+    vulturul cu capul alb, lebăda cu gâtul în „S”, păunul cu evantaiul plin de „ochi”, tucanul cu ciocul uriaș și
+    struțul cu gâtul lung și gene. Flamingoul, lebăda și tucanul au capul din trei sferturi, ca ciocul să se vadă
+    din profil. Scena: o pajiște lângă un lac, cu papură și nuferi, un copac cu o căsuță pentru păsări, flori și
+    tufe rotunde în colțuri; pe cer zboară încet câteva păsărele.
 
