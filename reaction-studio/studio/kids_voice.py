@@ -42,7 +42,9 @@ def _prev(lang: str, name: str) -> dict:
 def keep_or_make(prev: dict, text: str, lang: str, key: str) -> dict:
     """Replica existentă rămâne neatinsă (sunetul ales și verificat); doar textele noi sau schimbate se generează."""
     p = prev.get(key[2:] if key.startswith("m_") else key)
-    if p and p.get("text") == text and p.get("engine") == ENGINE[lang][0] and (OUT / lang / f"{key}.mp3").exists():
+    # fișierul poate fi .mp3 sau .wav (replicile v4 sunt .wav): contează cel din pista salvată
+    have = (OUT / lang / f"{key}.mp3").exists() or bool(p and (OUT.parent.parent / p.get("audio", "-")).exists())
+    if p and p.get("text") == text and p.get("engine") == ENGINE[lang][0] and have:
         return p
     (OUT / lang / f"{key}.mp3").unlink(missing_ok=True)
     return line(text, lang, key)
@@ -129,9 +131,16 @@ def build_extra(langs=("en", "ro")):
 # „Alege umbra” (v4): replicile fixe ale lui Blup
 MATCH = {
     "en": {"hook": "Can you find the right shadow?", "last": "Last one! The trickiest!", "outro": "You found them all! Bravo!",
-           "go0": "This one!", "go1": "Here!", "go2": "Hmm... this one?", "nope0": "Nope!", "nope1": "Oops!", "nope2": "Oh no!"},
+           "go0": "This one!", "go1": "Here!", "go2": "Hmm... this one?", "nope0": "Nope!", "nope1": "Oops!", "nope2": "Oh no!",
+           # cârligele de test (docs/KNOWHOW.md): obiectiv numărat („toate 5”) și întrecerea cu Blup; teaserul de final
+           "hook_all4": "Can you find all four shadows?", "hook_all5": "Can you find all five shadows?",
+           "hook_all6": "Can you find all six shadows?", "hook_beat": "Can you find the shadow before me?",
+           "tease": "Next time... whose shadow is this?"},
     "ro": {"hook": "Găsești umbra potrivită?", "last": "Ultima! Cea mai grea!", "outro": "Le-ai găsit pe toate! Bravo!",
-           "go0": "Asta!", "go1": "Hop, aici!", "go2": "Hmm... asta?", "nope0": "Nu!", "nope1": "Hopa!", "nope2": "Oh, nu!"},
+           "go0": "Asta!", "go1": "Hop, aici!", "go2": "Hmm... asta?", "nope0": "Nu!", "nope1": "Hopa!", "nope2": "Oh, nu!",
+           "hook_all4": "Găsești toate cele patru umbre?", "hook_all5": "Găsești toate cele cinci umbre?",
+           "hook_all6": "Găsești toate cele șase umbre?", "hook_beat": "Găsești umbra înaintea mea?",
+           "tease": "Data viitoare... a cui e umbra asta?"},
 }
 
 

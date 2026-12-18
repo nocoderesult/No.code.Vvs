@@ -26,6 +26,11 @@ WORDS = {
     "zebra": ("Zebra", "Zebră"), "panda": ("Panda", "Panda"), "butterfly": ("Butterfly", "Fluture"), "snail": ("Snail", "Melc"),
 }
 CHEER = {"en": "You did it! Great job!", "ro": "Bravo! Ce bine!"}
+# „Cine se ascunde?” (v2): replicile jocului. „Ascultă!” (extra.json) și finalul (match.json) există deja.
+GAME = {
+    "en": {"w__hook": "Who's hiding?", "w__ask": "Who says that?", "w__say": "Say it with me!", "w__turn": "Your turn!"},
+    "ro": {"w__hook": "Cine se ascunde?", "w__ask": "Cine face așa?", "w__say": "Spune cu mine!", "w__turn": "Acum tu!"},
+}
 
 
 def say(word: str) -> str:
@@ -38,6 +43,7 @@ def build(langs=("en", "ro"), takes: int = 4, only: list[str] | None = None, omn
         tracks = json.loads(f.read_text()) if f.exists() else {}
         todo = {f"w_{s}": say(w[0 if lang == "en" else 1]) for s, w in WORDS.items() if not only or s in only}
         todo["w__cheer"] = CHEER[lang]
+        todo.update(GAME[lang])
         todo = {k: t for k, t in todo.items() if not (tracks.get(k, {}).get("text") == t and (OUT / lang / f"{k}.mp3").exists())}
         print(f"{lang}: {len(todo)} replici noi", flush=True)
         if lang == "ro" and todo:

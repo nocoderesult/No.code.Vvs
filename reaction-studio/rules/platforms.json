@@ -4,7 +4,8 @@
   "_istoric": [
     "2026-12-16: prima versiune. Instagram: max 5 hashtag-uri (anunțat dec. 2025). API Instagram: 100 postări/24 h (noi facem mult mai puține). YouTube: politica de conținut „inautentic” (iulie 2026) penalizează videoclipurile generice din șabloane → variație obligatorie. TikTok: aplicația neauditată postează doar privat și doar pe conturi private.",
     "2026-12-17: rulare la fiecare oră (nu la 4 ore); orele bune la nivel de oră, pe grila de 3 h, câte o postare pe oră bună, cu o fereastră de 3 h pentru întârzierile cron-ului GitHub (rulările programate au pornit cu 1,5–3 h mai târziu); limita zilnică pe ziua locală a publicului (RO: București, EN: New York).",
-    "2026-12-17: seară cu postări în plus, la cerere (boost): fiecare cont încă 2 (în total 3 azi), la 22:45 și 23:45 (ora României)."
+    "2026-12-17: seară cu postări în plus, la cerere (boost): fiecare cont încă 2 (în total 3 azi), la 22:45 și 23:45 (ora României).",
+    "2026-12-18: boost-ul de „cuvinte” trece de la 1 la 2 postări pe cont: prima versiune a ieșit prea rapidă, cea nouă („Cine se ascunde?”) se postează în aceeași noapte, la cerere."
   ],
   "ramp": {
     "_despre": "Conturile noi pornesc cu puține postări pe zi și cresc treptat (conturile noi care postează mult prin API sunt marcate ca spam). [zile de la prima postare, postări pe zi]",
@@ -57,11 +58,11 @@
   },
   "interzis_in_text": ["subscribe", "abonează-te", "follow for", "link in bio", "giveaway", "free", "gratis", "click"],
   "boost": {
-    "_despre": "17 dec., la cerere: „mai fă-mi unul în seara asta pe fiecare platformă dar de genul ăsta” (clipul de referință cu primele cuvinte). Între from și until, fiecare canal (EN și RO) mai face o postare, doar cu formatul „cuvinte” (pornire manuală cu format = cuvinte; rulările programate nu o folosesc), la cel puțin min_gap_h după ultima. from e înainte de miezul nopții la București, ca postarea să se socotească la 17 dec. și să nu ia din orele bune de mâine. Poate fi ștearsă după 19 dec.",
+    "_despre": "17 dec., la cerere: „mai fă-mi unul în seara asta pe fiecare platformă dar de genul ăsta” (clipul de referință cu primele cuvinte), apoi „au ieșit foarte prost… postează după ce termini”: prima versiune (un cuvânt pe secundă) e urmată de „Cine se ascunde?”. Între from și until, fiecare canal (EN și RO) face până la extra postări în plus, doar cu formatul „cuvinte” (pornire manuală cu format = cuvinte; rulările programate nu o folosesc), la cel puțin min_gap_h una de alta. from e înainte de miezul nopții la București, ca postările să se socotească la 17 dec. și să nu ia din orele bune de mâine. Poate fi ștearsă după 19 dec.",
     "format": "cuvinte",
     "from": "2026-12-17T21:59:00+00:00",
     "until": "2026-12-18T03:00:00+00:00",
     "min_gap_h": 1.0,
-    "extra": {"en": 1, "ro": 1}
+    "extra": {"en": 2, "ro": 2}
   }
 }

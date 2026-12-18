@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REMOTION = ROOT / "remotion"
 PUB = REMOTION / "public"
 STATE = ROOT / "state" / "kids_history.json"
+POSTS = ROOT / "state" / "kids_posts.json"
 OUT = ROOT / "data" / "kids" / "renders"
 
 # fundaluri pastel din style pack (fără roz: Blup e roz)
@@ -61,6 +62,19 @@ TRACK_TITLE = {"happy-bee.mp3": "Happy Bee", "pixel-peeker-polka---faster.mp3": 
                "monkeys-spinning-monkeys.mp3": "Monkeys Spinning Monkeys", "merry-go.mp3": "Merry Go",
                "fluffing-a-duck.mp3": "Fluffing a Duck", "carefree.mp3": "Carefree"}
 EMOJI = {"vehicule": "🚒", "animale": "🦁", "mâncare": "🍌", "jucării": "🧸", "muzică": "🎸", "obiecte": "🎁", "natură": "🌈", "sărbători": "🎄"}
+
+
+def episode_number(lang: str, fmt: str, series: str | None = None) -> int:
+    """Numărul episodului din serie pe care îl vede publicul: câte episoade din format (și serie) au fost publicate deja
+    pe canalul cu cele mai multe (din aceeași limbă), plus unu. Episoadele randate dar nepublicate nu se numără."""
+    hist = json.loads(STATE.read_text()) if STATE.exists() else {"episodes": []}
+    ids = {e["id"] for e in hist.get("episodes", []) if e.get("format") == fmt and (series is None or e.get("series") == series)}
+    posts = json.loads(POSTS.read_text()) if POSTS.exists() else []
+    per: dict[str, set] = {}
+    for p in posts:
+        if p.get("ok") and p.get("lang") == lang and p.get("episode") in ids:
+            per.setdefault(p.get("platform", "?"), set()).add(p["episode"])
+    return max((len(v) for v in per.values()), default=0) + 1
 
 
 @lru_cache(maxsize=None)
