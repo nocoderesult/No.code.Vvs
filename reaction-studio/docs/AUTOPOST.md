@@ -27,7 +27,7 @@ un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar c
      cărare, sare în față, Blup îi spune numele, el își face sunetul, apoi pleacă; sus se adună „abțibildurile” celor
      întâlniți; la final toți stau la poză și Blup întreabă „Care ți-a plăcut cel mai mult?”. ~40 s. Desenele sunt
      generate gratuit (`studio/kids_art.py`, pe GitHub: **Actions → Blup desene**), decupate cu `studio/kids_cutout.py`.
-     Categoriile: fermă, fructe, animale sălbatice, legume, animale din mare; vehiculele și păsările sunt în lucru.
+     Categoriile: fermă, fructe, animale sălbatice, legume, animale din mare, vehicule și păsări.
      Fiecare se repetă cel mult o dată pe săptămână pe același cont (EN și RO se socotesc separat). Descrierea se
      termină cu „🔜 Data viitoare cu Blup: …”, adică categoria care urmează pe acel cont.
 

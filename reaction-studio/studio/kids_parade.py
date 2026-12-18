@@ -114,7 +114,7 @@ CREDITS = {
 }
 EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔", "fish": "🐟", "starfish": "⭐",
          "seahorse": "🌊", "jellyfish": "🪼", "potato": "🥔", "cucumber": "🥒", "pepper": "🫑", "pumpkin": "🎃", "peas": "🟢",
-         "eggplant": "🟣", "eagle": "🦅", "swan": "🦢", "peacock": "🦚", "toucan": "🐦", "hummingbird": "🌸"}  # vânăta: nu 🍆 (are alt sens pe rețele)
+         "eggplant": "🟣", "eagle": "🦅", "swan": "🦢", "peacock": "🦚", "toucan": "🐦", "hummingbird": "🌸", "ostrich": "🪶"}  # vânăta: nu 🍆 (are alt sens pe rețele)
 
 
 def _tracks(lang: str) -> dict:
