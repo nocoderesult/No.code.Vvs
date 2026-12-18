@@ -1,0 +1,106 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "bg/plaja",
+   "kind": "bg",
+   "subject": "a sunny tropical beach with soft sand, turquoise sea, palm trees, seashells, a sandy path starting at the bottom center going toward the sea",
+   "seeds": [
+    2,
+    9,
+    14
+   ]
+  },
+  {
+   "id": "plaja/fish",
+   "kind": "char",
+   "subject": "a cute little orange clownfish",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/dolphin",
+   "kind": "char",
+   "subject": "a cute baby dolphin, blue, smiling",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/octopus",
+   "kind": "char",
+   "subject": "a cute little pink octopus",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/crab",
+   "kind": "char",
+   "subject": "a cute little red crab",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/turtle",
+   "kind": "char",
+   "subject": "a cute green baby sea turtle",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/whale",
+   "kind": "char",
+   "subject": "a cute baby blue whale",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/starfish",
+   "kind": "char",
+   "subject": "a cute orange starfish with a happy face",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/seahorse",
+   "kind": "char",
+   "subject": "a cute yellow seahorse",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/jellyfish",
+   "kind": "char",
+   "subject": "a cute pink jellyfish",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "plaja/shark",
+   "kind": "char",
+   "subject": "a cute friendly baby shark, gray blue, smiling",
+   "seeds": [
+    11,
+    12
+   ]
+  }
+ ]
+}

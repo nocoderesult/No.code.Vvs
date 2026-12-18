@@ -1,0 +1,60 @@
+# Blup: desenele 3D (personaje și fundaluri) generate gratuit, în paralel, cu un model deschis
+# (reaction-studio/studio/kids_art.py, DreamShaper XL Lightning, licență OpenRAIL++).
+# Lotul e un fișier din reaction-studio/rules/art/; fiecare job face o parte. Rezultatul: artifactele „desene-N”,
+# din care strategul alege cele mai bune imagini, le decupează (kids_cutout) și le pune în remotion/public/kids/3d.
+name: Blup desene
+on:
+  workflow_dispatch:
+    inputs:
+      lot:
+        description: "Lotul de desene (fișier din reaction-studio/rules/art/)"
+        required: true
+        default: "ferma.json"
+      parti:
+        description: "În câte joburi paralele se împarte lotul (maxim 20)"
+        required: false
+        default: "10"
+permissions:
+  contents: read
+jobs:
+  parti:
+    runs-on: ubuntu-latest
+    outputs:
+      lista: ${{ steps.l.outputs.lista }}
+    steps:
+      - id: l
+        run: echo "lista=$(python3 -c 'import json,sys;n=min(int(sys.argv[1]),20);print(json.dumps(list(range(1,n+1))))' '${{ inputs.parti }}')" >> "$GITHUB_OUTPUT"
+  desene:
+    needs: parti
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: ${{ fromJSON(needs.parti.outputs.lista) }}
+    defaults:
+      run:
+        working-directory: reaction-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-dreamshaper-xl-lightning-fp16
+      - name: Pachete
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q diffusers==0.43.0 transformers accelerate safetensors
+          lscpu | grep -E "Model name|^CPU\(s\)" ; grep -o -w -E "avx512_bf16|amx_bf16" /proc/cpuinfo | sort -u || true
+      - name: Desenele
+        env:
+          SHARD: ${{ matrix.parte }}/${{ inputs.parti }}
+        run: python -m studio.kids_art "rules/art/${{ inputs.lot }}" "$GITHUB_WORKSPACE/desene"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desene-${{ matrix.parte }}
+          path: desene
+          retention-days: 7

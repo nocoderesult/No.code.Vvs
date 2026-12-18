@@ -1,0 +1,106 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "bg/gradina",
+   "kind": "bg",
+   "subject": "a winding dirt path through a sunny vegetable garden, rows of vegetables, wooden fence, green grass, colorful flowers, the path starting at the bottom center and going far into the distance",
+   "seeds": [
+    2,
+    9,
+    14
+   ]
+  },
+  {
+   "id": "gradina/carrot",
+   "kind": "char",
+   "subject": "a cute orange carrot character with a happy face, big eyes, tiny arms and legs, small white sneakers, green leaves on top",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/tomato",
+   "kind": "char",
+   "subject": "a cute round red tomato character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/broccoli",
+   "kind": "char",
+   "subject": "a cute green broccoli character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/corn",
+   "kind": "char",
+   "subject": "a cute yellow corn cob character with a happy face, big eyes, tiny arms and legs, small white sneakers, green husk",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/potato",
+   "kind": "char",
+   "subject": "a cute brown potato character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/cucumber",
+   "kind": "char",
+   "subject": "a cute green cucumber character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/pepper",
+   "kind": "char",
+   "subject": "a cute red bell pepper character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/eggplant",
+   "kind": "char",
+   "subject": "a cute purple eggplant character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/pumpkin",
+   "kind": "char",
+   "subject": "a cute round orange pumpkin character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "gradina/peas",
+   "kind": "char",
+   "subject": "a cute green pea pod with smiling peas inside",
+   "seeds": [
+    11,
+    12
+   ]
+  }
+ ]
+}
