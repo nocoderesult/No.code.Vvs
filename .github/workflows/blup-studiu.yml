@@ -1,0 +1,55 @@
+# Blup: studiul conturilor care cresc repede, prin API-urile oficiale (reaction-studio/studio/kids_study.py).
+# Instagram: Business Discovery (datele publice ale altor conturi Business/Creator, văzute din contul Blup EN).
+# YouTube: Data API v3 (căutări, statistici, titluri, descrieri), cu autorizarea „youtube.readonly” a canalului Blup EN.
+# Rezultatul (JSON + câteva clipuri Instagram pentru analiza cadrelor) e un artifact păstrat 3 zile; în jurnal
+# (public) apar doar cifre.
+name: Blup studiu
+on:
+  workflow_dispatch:
+    inputs:
+      instagram:
+        description: "Conturi Instagram de studiat, separate prin virgulă (fără @)"
+        required: false
+        default: ""
+      youtube:
+        description: "Căutări YouTube, separate prin |"
+        required: false
+        default: ""
+      clipuri:
+        description: "Câte clipuri cu cele mai multe like-uri să descarce de la fiecare cont Instagram"
+        required: false
+        default: "8"
+permissions:
+  contents: read
+jobs:
+  studiu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: reaction-studio
+    env:
+      GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+      IG_EN_USER_ID: ${{ secrets.IG_EN_USER_ID }}
+      IG_EN_TOKEN: ${{ secrets.META_EN_PAGE_TOKEN }}
+      YT_EN_CLIENT_ID: ${{ secrets.YT_EN_CLIENT_ID }}
+      YT_EN_CLIENT_SECRET: ${{ secrets.YT_EN_CLIENT_SECRET }}
+      YT_EN_REFRESH_TOKEN: ${{ secrets.YT_EN_REFRESH_TOKEN }}
+      IG_STUDY: ${{ inputs.instagram }}
+      YT_STUDY: ${{ inputs.youtube }}
+      STUDY_VIDEOS: ${{ inputs.clipuri }}
+      STUDY_OUT: ${{ github.workspace }}/studiu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Studiul
+        run: |
+          pip install -q requests
+          python -m studio.kids_study
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studiu
+          path: studiu
+          retention-days: 3
