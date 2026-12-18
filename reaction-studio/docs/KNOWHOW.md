@@ -199,3 +199,10 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     e identic cu primul: clipul se reia fără cusătură.
   - **De urmărit în rezultate**: dacă parada aduce mai mulți urmăritori decât „Cine se ascunde?”, învățarea o alege
     singură tot mai des (dimensiunea `format`). Categoriile noi (fructe, sălbatice, mare, legume) se adaugă pe rând.
+  - **Reguli pentru desene, învățate pe loc**: la personajele galbene cu ochi mari, modelul pune ochelari de înot și
+    iese ceva prea asemănător cu personajele unui film cunoscut (banana, lămâia, ananasul). De aceea `glasses,
+    goggles, eyewear` sunt acum în promptul negativ, iar variantele cu ochelari nu se aleg.
+  - **Sunete corecte**: un părinte observă imediat un sunet greșit, așa că în paradă zebra nu are sunet (`SILENT` în
+    `studio/kids_parade.py`): sunetul din banca de obiecte era de cal („Neigh!”). Girafa, hipopotamul și panda nu au
+    sunet. Maimuța („Ooh-ooh, ah-ah!” / „U-u-u, a-a-a!”) și crocodilul („Snap, snap!” / „Hap, hap!”) au primit sunete
+    noi.

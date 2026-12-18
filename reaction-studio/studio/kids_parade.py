@@ -25,12 +25,15 @@ OUT = kids_match.OUT
 STATE = kids_match.STATE
 ART = PUB / "kids" / "3d" / "art.json"
 SERIES = "parada"
-FIRST = {"ferma": ["cow", "pig", "dog"], "livada": ["apple", "banana", "strawberry"], "jungla": ["lion", "elephant", "monkey"]}
-MUSIC = {"ferma": "fluffing-a-duck.mp3", "livada": "merry-go.mp3", "jungla": "monkeys-spinning-monkeys.mp3"}
+FIRST = {"ferma": ["cow", "pig", "dog"], "livada": ["apple", "banana", "strawberry"], "jungla": ["lion", "elephant", "monkey"],
+         "mare": ["octopus", "turtle", "dolphin"]}
+MUSIC = {"ferma": "fluffing-a-duck.mp3", "livada": "merry-go.mp3", "jungla": "monkeys-spinning-monkeys.mp3",
+         "mare": "carefree.mp3"}
 TITLE = {
     "ferma": {"en": ["FARM ANIMALS"], "ro": ["ANIMALE", "DE LA FERMĂ"]},
     "livada": {"en": ["FRUITS"], "ro": ["FRUCTE"]},
     "jungla": {"en": ["WILD ANIMALS"], "ro": ["ANIMALE", "SĂLBATICE"]},
+    "mare": {"en": ["SEA ANIMALS"], "ro": ["ANIMALE", "DIN MARE"]},
 }
 # titlul de YouTube: ce caută părinții („farm animals for kids”, „animale de la fermă pentru copii”) + Blup
 YT_TITLE = {
@@ -40,6 +43,8 @@ YT_TITLE = {
                "ro": "10 fructe pentru copii {emo} | Învățăm fructele cu Blup · Ep. {ep} #shorts"},
     "jungla": {"en": "10 Wild Animals for Kids {emo} | Names & Sounds with Blup · Ep. {ep} #shorts",
                "ro": "10 animale sălbatice pentru copii {emo} | Nume și sunete cu Blup · Ep. {ep} #shorts"},
+    "mare": {"en": "10 Sea Animals for Kids {emo} | Learn Ocean Animals with Blup · Ep. {ep} #shorts",
+             "ro": "10 animale din mare pentru copii {emo} | Învățăm animalele mării cu Blup · Ep. {ep} #shorts"},
 }
 # o întrebare la început (descrierile cu întrebare au avut de 2,6 ori mai multe aprecieri la contul studiat), apoi ce face
 # copilul în clip; fără cereri de like/share (Meta le scade distribuția)
@@ -56,6 +61,10 @@ CAPTION = {
                      "sound together with your little one 🦁 Can you count all 10?\nA new Blup video every day 💗",
                "ro": "😍 Care animal sălbatic îți place cel mai mult? {emo}\nCunoaște 10 animale sălbatice cu Blup: spuneți "
                      "împreună numele și sunetul fiecăruia 🦁 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
+    "mare": {"en": "😍 Which sea animal is your favorite? {emo}\nMeet 10 sea animals with Blup and say each name together with "
+                   "your little one 🐙 Can you count all 10?\nA new Blup video every day 💗",
+             "ro": "😍 Care animal din mare îți place cel mai mult? {emo}\nCunoaște 10 animale din mare cu Blup și spuneți "
+                   "împreună numele fiecăruia 🐙 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
 }
 HASHTAGS = {
     "ferma": {"en": ["#farmanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
@@ -64,6 +73,8 @@ HASHTAGS = {
                "ro": ["#fructe", "#copii", "#invatam", "#prescolari", "#desenepentrucopii", "#fructepentrucopii", "#blup"]},
     "jungla": {"en": ["#wildanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
                "ro": ["#animalesalbatice", "#copii", "#sunetelanimalelor", "#invatam", "#prescolari", "#animale", "#blup"]},
+    "mare": {"en": ["#seaanimals", "#kidslearning", "#oceananimals", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
+             "ro": ["#animalemarine", "#copii", "#invatam", "#prescolari", "#animale", "#desenepentrucopii", "#blup"]},
 }
 TAGS = {"en": ["farm animals", "animals for kids", "animal sounds", "fruits for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["animale de la fermă", "animale pentru copii", "sunetele animalelor", "fructe pentru copii", "învățăm", "Blup"]}
@@ -72,7 +83,8 @@ CREDITS = {
     "ro": "Ilustrații: personaje 3D făcute cu un model AI deschis (DreamShaper XL). Muzică: Kevin MacLeod (incompetech.com), licență CC BY 4.0.",
     "en": "Illustrations: 3D characters made with an open AI model (DreamShaper XL). Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.",
 }
-EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔"}
+EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔", "fish": "🐟", "starfish": "⭐",
+         "seahorse": "🌊", "jellyfish": "🪼"}
 
 
 def _tracks(lang: str) -> dict:
@@ -148,6 +160,10 @@ def order(cat: str, rng: random.Random) -> list[tuple[str, str]]:
     return [first] + rest
 
 
+# fără sunet în paradă: zebra nu necheză ca un cal (sunetul din banca de obiecte e de cal)
+SILENT = {"zebra"}
+
+
 def props(lang: str, cat: str, items: list[tuple[str, str]]) -> dict:
     tr = _tracks(lang)
     art = json.loads(ART.read_text())
@@ -157,7 +173,7 @@ def props(lang: str, cat: str, items: list[tuple[str, str]]) -> dict:
     out = []
     for a, s in items:
         im = art[f"{cat}/{a}"]
-        snd = tr.get(f"s_{s}")
+        snd = None if s in SILENT else tr.get(f"s_{s}")
         out.append({"img": im["img"], "aspect": round(im["w"] / im["h"], 4), "name": _name(s, lang, bank).upper(),
                     "nameLine": tr[f"n_{s}"], "sound": snd, "soundText": snd["text"].upper() if snd else None,
                     "color": im.get("color", "#FFD93B")})

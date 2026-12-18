@@ -35,12 +35,26 @@ CATS = {
                          ("panda", "panda"), ("crocodile", "crocodile")],
                "title": {"en": "WILD ANIMALS", "ro": "ANIMALE SĂLBATICE"},
                "intro": {"en": "Let's meet ten wild animals!", "ro": "Hai să cunoaștem zece animale sălbatice!"}},
+    "mare": {"items": [("fish", "fish"), ("dolphin", "dolphin"), ("octopus", "octopus"), ("crab", "crab"),
+                       ("turtle", "turtle"), ("whale", "spouting-whale"), ("starfish", "starfish"), ("seahorse", "seahorse"),
+                       ("jellyfish", "jellyfish"), ("shark", "shark")],
+             "title": {"en": "SEA ANIMALS", "ro": "ANIMALE DIN MARE"},
+             "intro": {"en": "Let's meet ten sea animals!", "ro": "Hai să cunoaștem zece animale din mare!"}},
 }
 # prietenii care nu sunt în banca de obiecte: numele afișat, fraza și sunetul
 NEW = {
     "sheep": {"en": ("sheep", "It's a sheep!", "Baa, baa!"), "ro": ("oaie", "E o oaie!", "Beee, beee!")},
     "goat": {"en": ("goat", "It's a goat!", "Maa, maa!"), "ro": ("capră", "E o capră!", "Meee, meee!")},
     "orange": {"en": ("orange", "It's an orange!", None), "ro": ("portocală", "E o portocală!", None)},
+    "fish": {"en": ("fish", "It's a fish!", None), "ro": ("pește", "E un pește!", None)},
+    "starfish": {"en": ("starfish", "It's a starfish!", None), "ro": ("stea de mare", "E o stea de mare!", None)},
+    "seahorse": {"en": ("seahorse", "It's a seahorse!", None), "ro": ("căluț de mare", "E un căluț de mare!", None)},
+    "jellyfish": {"en": ("jellyfish", "It's a jellyfish!", None), "ro": ("meduză", "E o meduză!", None)},
+}
+# sunetele prietenilor din banca de obiecte care n-au încă unul (maimuța, crocodilul)
+SOUNDS = {
+    "monkey": {"en": "Ooh-ooh, ah-ah!", "ro": "U-u-u, a-a-a!"},
+    "crocodile": {"en": "Snap, snap!", "ro": "Hap, hap!"},
 }
 FIXED = {
     "en": {"p_fav": "Which one is your favorite?", "p_bye": "Bye-bye!"},
@@ -59,6 +73,8 @@ def wanted(lang: str) -> dict[str, str]:
                 want[f"n_{slug}"] = NEW[slug][lang][1]
             if f"s_{slug}" not in base and slug in NEW and NEW[slug][lang][2]:
                 want[f"s_{slug}"] = NEW[slug][lang][2]
+            if f"s_{slug}" not in base and slug in SOUNDS:
+                want[f"s_{slug}"] = SOUNDS[slug][lang]
     return want
 
 

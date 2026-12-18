@@ -26,7 +26,7 @@ STYLE = {
 }
 NEGATIVE = ("text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, "
             "disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, "
-            "creepy, horror, dark, gloomy, grayscale, nsfw")
+            "creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear")
 SIZE = {"char": (1024, 1024), "bg": (768, 1344)}
 
 
