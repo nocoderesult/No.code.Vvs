@@ -108,6 +108,8 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Se înțelege fără sunet: animalul, bula cu sunetul, cuvântul mare | Google (arată, nu spune) | `WordsShow.tsx` |
 | Serie: același personaj, „EP N” pe ecran, „Ep. N” în titlu | Google (consecvență), serii | `kids_words.py`, `kids_match.episode_number` |
 | Final cu „Bravo!” și toate animalele găsite, apoi un moment de liniște | Google (final) | `WordsShow.tsx` |
+| Cârligul la umbre, testat: clasic / „Găsești toate cele N umbre?” (țintă clară) / „Găsești umbra înaintea mea?” (provocare) | Google (început solid), puzzle-uri cu țintă | `kids_match.HOOK_TITLE`, `DIMS["hook"]` |
+| Teaser la final: „Data viitoare… a cui e umbra asta?” cu silueta unui animal; episodul următor cu umbre începe cu el | serii (FOMO), Google (final) | `MatchShow.tsx` (`TeaseCard`), `kids_match.make`, `DIMS["teaser"]` |
 | Formatul și variantele alese din rezultate; un abonat nou cântărește cât 10 like-uri | 10k urmăritori = scopul | `kids_learn.py` (`format`, `_eng`) |
 | Fără cereri de like/follow/share și fără cuvinte de momeală | Meta (engagement bait), YouTube (calitate) | `kids_guard.lint`, `rules/platforms.json` |
 | Fiecare episod e altfel: alte animale sau obiecte, voce verificată de Whisper, variante | YouTube (fără producție în masă) | `kids_words.pick`, `kids_match.pick`, `kids_check.py` |
@@ -125,14 +127,11 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 
 1. **Compilație lungă** săptămânală pe YouTube (5–10 min din episoadele săptămânii). Shorts plus clipuri lungi aduc
    mai mulți abonați (Google).
-2. **Teaser „Data viitoare…”** la finalul episoadelor cu umbre, cu silueta obiectului din episodul următor. Variantele
-   de cârlig: „Găsești toate cele N umbre?” și „Găsești umbra înaintea mea?”. Vocile sunt gata: `m_hook_all4/5/6`,
-   `m_hook_beat`, `m_tease`.
-3. **Trial reels pe Instagram**: întâi la cei care nu urmăresc contul; câștigătorii merg la urmăritori.
-4. **Răspunsuri la comentarii**: cer scopuri noi la Meta (`instagram_manage_comments`, `pages_manage_engagement`),
+2. **Trial reels pe Instagram**: întâi la cei care nu urmăresc contul; câștigătorii merg la urmăritori.
+3. **Răspunsuri la comentarii**: cer scopuri noi la Meta (`instagram_manage_comments`, `pages_manage_engagement`),
    deci o nouă autorizare făcută de tine.
-5. **Mai multe animale și categorii** pentru „Cine se ascunde?”: vehicule (sunetul mașinii, trenului), instrumente.
-6. **TikTok**, după auditul aplicației.
+4. **Mai multe animale și categorii** pentru „Cine se ascunde?”: vehicule (sunetul mașinii, trenului), instrumente.
+5. **TikTok**, după auditul aplicației.
 
 ## 5. Jurnal de studiu
 
@@ -149,5 +148,7 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
   - Aplicate:
     - „Cine se ascunde?” refăcut calm, cu pauze, repetiție și „EP N”;
     - formatul ales de învățare;
-    - abonații noi intră în scor.
-  - Tactica în test: formatul (`umbre` vs `ascunde`).
+    - abonații noi intră în scor;
+    - la umbre: variante de cârlig, teaser cu episodul următor, „EP N” pe ecran și „Ep. N” în titlu.
+  - Tactici în test: formatul (`umbre` vs `ascunde`), cârligul la umbre (`h0`/`h1`/`h2`) și teaserul de la final
+    (`nu`/`da`). Toate trei sunt alese de învățare și măsurate pe fiecare canal.

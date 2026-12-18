@@ -37,6 +37,10 @@ DIMS: dict[str, list] = {
     "fails": ["clasic", "mai_multe", "mai_putine"],
     "title": ["t0", "t1", "t2"],
     "caption": ["c0", "c1", "c2"],
+    # know-how (docs/KNOWHOW.md): cârligul (clasic / „găsește toate cele N” / „înaintea lui Blup”) și teaserul de la
+    # final cu episodul următor („Data viitoare… a cui e umbra asta?”)
+    "hook": ["h0", "h1", "h2"],
+    "teaser": ["nu", "da"],
 }
 EXPLORE = 0.12  # cât de des încearcă o variantă la întâmplare, indiferent de scoruri
 RETIRE_MIN_N = 6  # o variantă e retrasă doar după destule episoade...
