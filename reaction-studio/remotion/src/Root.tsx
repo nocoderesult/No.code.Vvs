@@ -9,6 +9,7 @@ import { GuessEpisode, GuessProps, guessTimeline } from "./kids/GuessEpisode";
 import { ShadowGame, ShadowProps, shadowTimeline } from "./kids/ShadowGame";
 import { MatchProps, MatchShow, matchTimeline } from "./kids/MatchShow";
 import { WordsProps, WordsShow, wordsTimeline } from "./kids/WordsShow";
+import { ParadeProps, ParadeShow, paradeTimeline } from "./kids/ParadeShow";
 import { BrandAvatar, BrandCover } from "./kids/BrandKit";
 import { Max25Still, Max25Test } from "./max25/Max25Test";
 import { Countdown, CountdownProps, countdownTimeline } from "./reel/Countdown";
@@ -63,6 +64,17 @@ const wordsDefaults: WordsProps = {
   lines: { hook: emptyTrack, listen: emptyTrack, ask: emptyTrack, say: emptyTrack, turn: emptyTrack, outro: emptyTrack },
   text: { header: "WHO'S HIDING?", outro: "GREAT JOB!", badge: "1" },
 };
+const paradeMeta: CalculateMetadataFunction<ParadeProps> = ({ props }) => ({ durationInFrames: Math.max(30, paradeTimeline(props).total) });
+const paradeDefaults: ParadeProps = {
+  lang: "en",
+  bg: "kids/3d/bg/ferma.jpg",
+  host: { img: "", aspect: 1 },
+  title: ["FARM ANIMALS"],
+  count: "10",
+  items: [],
+  music: { src: "kids/music/happy-bee.mp3", period: 0.4918, offset: 0.0368 },
+  lines: { intro: emptyTrack, fav: emptyTrack, bye: emptyTrack },
+};
 const matchDefaults: MatchProps = {
   lang: "en",
   items: [],
@@ -77,6 +89,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="BrandFb" component={BrandCover} fps={30} width={1640} height={624} durationInFrames={30} defaultProps={{ lang: "en" as const, kind: "fb" as const }} />
     <Composition id="BrandYt" component={BrandCover} fps={30} width={2560} height={1440} durationInFrames={30} defaultProps={{ lang: "en" as const, kind: "yt" as const }} />
     <Composition id="WordsShow" component={WordsShow} fps={30} width={1080} height={1920} durationInFrames={600} defaultProps={wordsDefaults} calculateMetadata={wordsMeta} />
+    <Composition id="ParadeShow" component={ParadeShow} fps={30} width={1080} height={1920} durationInFrames={1200} defaultProps={paradeDefaults} calculateMetadata={paradeMeta} />
     <Composition id="MatchShow" component={MatchShow} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={matchDefaults} calculateMetadata={matchMeta} />
     <Composition id="ShadowGame" component={ShadowGame} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={shadowDefaults} calculateMetadata={shadowMeta} />
     <Composition id="GuessEpisode" component={GuessEpisode} fps={30} width={1080} height={1920} durationInFrames={900} defaultProps={{ lang: "ro" as const, rounds: ["truck", "banana", "dino", "rocket"] as GuessProps["rounds"] }} calculateMetadata={guessMeta} />

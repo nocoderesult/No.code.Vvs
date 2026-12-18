@@ -1,0 +1,100 @@
+"""Vocea lui Blup pentru formatul „10 prieteni cu Blup” (parada de personaje 3D, ca la conturile care cresc cel mai
+repede): fraza de început pe categorie, numele („E o vacă!”) și sunetul („Muuuu!”) fiecărui prieten și întrebarea de
+final. Numele și sunetele care există deja (tracks.json, din banca de obiecte) se refolosesc; aici se generează doar
+ce lipsește, în remotion/public/kids/v/{lang}/parade.json.
+EN: Kokoro, RO: OmniVoice cu vocea lui Blup (mai multe variante; rămâne cea pe care Whisper o aude cel mai clar).
+
+  python -m studio.kids_parade_voice            # EN + RO
+  python -m studio.kids_parade_voice ro         # doar RO
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+from . import kids_voice, voice
+from .kids_voice import OUT, ROOT
+
+# categoriile: fundalul, prietenii (cheia desenului → cheia vocii din banca de obiecte), titlul și fraza de început
+CATS = {
+    "ferma": {"items": [("cow", "cow"), ("pig", "pig"), ("sheep", "sheep"), ("horse", "horse"), ("chicken", "chicken"),
+                        ("duck", "duck"), ("goat", "goat"), ("dog", "dog"), ("cat", "cat"), ("rabbit", "rabbit")],
+              "title": {"en": "FARM ANIMALS", "ro": "ANIMALE DE LA FERMĂ"},
+              "intro": {"en": "Let's meet ten farm friends!", "ro": "Hai să cunoaștem zece prieteni de la fermă!"}},
+    "livada": {"items": [("apple", "red-apple"), ("banana", "banana"), ("orange", "orange"), ("strawberry", "strawberry"),
+                         ("grapes", "grapes"), ("watermelon", "watermelon"), ("pineapple", "pineapple"), ("pear", "pear"),
+                         ("cherries", "cherries"), ("lemon", "lemon")],
+               "title": {"en": "FRUITS", "ro": "FRUCTE"},
+               "intro": {"en": "Let's meet ten yummy fruits!", "ro": "Hai să cunoaștem zece fructe gustoase!"}},
+    "jungla": {"items": [("lion", "lion"), ("elephant", "elephant"), ("giraffe", "giraffe"), ("zebra", "zebra"),
+                         ("monkey", "monkey"), ("tiger", "tiger"), ("bear", "bear"), ("hippo", "hippopotamus"),
+                         ("panda", "panda"), ("crocodile", "crocodile")],
+               "title": {"en": "WILD ANIMALS", "ro": "ANIMALE SĂLBATICE"},
+               "intro": {"en": "Let's meet ten wild animals!", "ro": "Hai să cunoaștem zece animale sălbatice!"}},
+}
+# prietenii care nu sunt în banca de obiecte: numele afișat, fraza și sunetul
+NEW = {
+    "sheep": {"en": ("sheep", "It's a sheep!", "Baa, baa!"), "ro": ("oaie", "E o oaie!", "Beee, beee!")},
+    "goat": {"en": ("goat", "It's a goat!", "Maa, maa!"), "ro": ("capră", "E o capră!", "Meee, meee!")},
+    "orange": {"en": ("orange", "It's an orange!", None), "ro": ("portocală", "E o portocală!", None)},
+}
+FIXED = {
+    "en": {"p_fav": "Which one is your favorite?", "p_bye": "Bye-bye!"},
+    "ro": {"p_fav": "Care ți-a plăcut cel mai mult?", "p_bye": "Pa-pa!"},
+}
+
+
+def wanted(lang: str) -> dict[str, str]:
+    """Replicile formatului care nu există încă în banca de obiecte (cheie → text)."""
+    base = json.loads((OUT / lang / "tracks.json").read_text())
+    want = dict(FIXED[lang])
+    for cat, c in CATS.items():
+        want[f"p_intro_{cat}"] = c["intro"][lang]
+        for _, slug in c["items"]:
+            if f"n_{slug}" not in base and slug in NEW:
+                want[f"n_{slug}"] = NEW[slug][lang][1]
+            if f"s_{slug}" not in base and slug in NEW and NEW[slug][lang][2]:
+                want[f"s_{slug}"] = NEW[slug][lang][2]
+    return want
+
+
+def build(langs=("en", "ro"), takes: int = 3, omni_py: str = "/home/user/omni-venv/bin/python"):
+    for lang in langs:
+        f = OUT / lang / "parade.json"
+        tracks = json.loads(f.read_text()) if f.exists() else {}
+        todo = {k: t for k, t in wanted(lang).items()
+                if not (tracks.get(k, {}).get("text") == t and (OUT / lang / f"{k}.mp3").exists())}
+        print(f"{lang}: {len(todo)} replici noi", flush=True)
+        if lang == "ro" and todo:
+            voice.WHISPER_MODEL = "large-v3-turbo"
+            texts = sorted(set(todo.values()))
+            lot = [{"text": t, "lang": "ro", "voice": "blup", "seed": 700 + s,
+                    "out": f"voices/omni/takes/p_{hashlib.sha1(t.encode()).hexdigest()[:10]}_{s}.wav"}
+                   for t in texts for s in range(takes)]
+            lf = ROOT / "voices" / "omni" / "lot_parade.json"
+            lf.write_text(json.dumps(lot, ensure_ascii=False))
+            subprocess.run([os.environ.get("OMNI_PY", omni_py), str(ROOT / "studio" / "omni_batch.py"), str(lf)],
+                           check=True, cwd=ROOT)
+            for t in texts:
+                sound = not any(k.startswith(("n_", "p_")) for k, v in todo.items() if v == t)
+                cands = [(kids_voice._judge(ROOT / it["out"], t, sound), it["out"]) for it in lot if it["text"] == t]
+                score, best = max(cands)
+                print(f"„{t}”: {[round(c, 2) for c, _ in cands]} → {best} ({score:.2f})", flush=True)
+                shutil.copy(ROOT / best, voice.omni_path(t, "ro"))
+                key = hashlib.sha1(f"omni|ro|blup|{t}".encode()).hexdigest()[:12]
+                for old in (ROOT / "voices" / "cache").glob(f"v_ro_{key}.*"):
+                    old.unlink()
+        for k, t in todo.items():
+            (OUT / lang / f"{k}.mp3").unlink(missing_ok=True)
+            tracks[k] = kids_voice.line(t, lang, k)
+            print(f"  {lang} {k}: „{t}” → auzit „{tracks[k].get('heard')}” ({tracks[k].get('match')}) "
+                  f"{tracks[k]['duration']}s", flush=True)
+        f.write_text(json.dumps(tracks, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    build(tuple(sys.argv[1].split(",")) if len(sys.argv) > 1 else ("en", "ro"))
