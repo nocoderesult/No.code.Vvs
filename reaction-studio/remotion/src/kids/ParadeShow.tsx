@@ -567,6 +567,10 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       <AbsoluteFill style={{ transform: `scale(${zoom.toFixed(5)})`, transformOrigin: "52% 46%" }}>
         {p.scene && SCENES[p.scene] ? React.createElement(SCENES[p.scene], { f }) : <Img src={staticFile(p.bg)} style={{ width: 1080, height: 1920 }} />}
       </AbsoluteFill>
+      {/* steluțele de bun venit: în spatele prietenului, ca să nu-i acopere fața */}
+      {rs.map((r, i) => (
+        <Sparkles key={`sp${i}`} at={r.arr + 11} x={FRONT_X} y={FRONT_Y - FRONT_H * 0.45} color={p.items[i].color} seed={i + 5} n={p.items[i].vec ? 18 : 30} />
+      ))}
       {/* coada: din spate în față, ca să se suprapună corect */}
       {showQueue ? DRAW_ORDER.filter((i) => i < n).map((i) => queueFig(i)) : null}
       {walkers}
@@ -580,9 +584,6 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       )}
       {cur >= 0 ? <NameSign key={`ns${cur}`} text={p.items[cur].name} num={cur + 1} at={rs[cur].arr + 1} out={rs[cur].x0} /> : null}
       {rs.map((r, i) => (p.items[i].sound && p.items[i].soundText ? <SoundBubble key={`sb${i}`} text={p.items[i].soundText as string} at={r.sAt} out={r.sEnd + 6} amp={p.items[i].sound?.amp ?? []} x={FRONT_X + 90} y={FRONT_Y - FRONT_H - 128} /> : null))}
-      {rs.map((r, i) => (
-        <Sparkles key={`sp${i}`} at={r.arr + 11} x={FRONT_X} y={FRONT_Y - FRONT_H * 0.45} color={p.items[i].color} seed={i + 5} />
-      ))}
       <Stickers items={p.items} rs={rs} show={stickersOn} cy={236 + signH + 70} />
       <TitleSign lines={p.title} count={p.count} />
       {f >= think && f < byeAt + 10

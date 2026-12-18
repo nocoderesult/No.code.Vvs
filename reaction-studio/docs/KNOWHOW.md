@@ -122,6 +122,9 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 - **Titluri** pline de cuvinte cheie și momeala de click.
 - **Cereri de like, follow sau share** în text ori în voce.
 - **Conținut generic**, făcut în masă din același șablon fără variație reală.
+- **„AI slop” pentru copii** (vezi jurnalul, 18 dec., „Fără AI slop”): imagini generate care par false, fiecare
+  personaj în alt stil, 3D lucios „de cinema” fără autor clar, fundaluri încărcate, imagini fixe care doar alunecă.
+  Personajele și fundalurile noi se desenează de noi în cod (`remotion/src/kids/friends/`), în stilul lui Blup.
 
 ## 4. Următoarele experimente
 
@@ -213,3 +216,36 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     `studio/kids_parade.py`): sunetul din banca de obiecte era de cal („Neigh!”). Girafa, hipopotamul și panda nu au
     sunet. Maimuța („Ooh-ooh, ah-ah!” / „U-u-u, a-a-a!”) și crocodilul („Snap, snap!” / „Hap, hap!”) au primit sunete
     noi.
+
+- **2026-12-18 (dimineața): „Fără AI slop”**. Tu ai văzut parada cu desene AI și ai spus că arată a „AI slop”. Am
+  căutat ce înseamnă asta pentru părinți, specialiști și YouTube:
+  - **YouTube** (regula „inauthentic content”, clarificată în iulie 2026): conținutul generic, repetitiv, făcut după
+    șablon, „ușor de produs cu AI, CGI sau șabloane”, nu mai poate fi monetizat, iar canalele cu prea mult așa ceva
+    pierd programul de parteneriat ([TechCrunch, iulie 2026](https://techcrunch.com/2026/07/20/youtube-clarifies-policies-around-ai-slop-and-upsetting-videos/);
+    [TechCrunch, iulie 2025](https://techcrunch.com/2025/07/09/youtube-prepares-crackdown-on-mass-produced-and-repetitive-videos-as-concern-over-ai-slop-grows)).
+  - **Zero to Three** ([mai 2026](https://www.zerotothree.org/resource/ai-slop-early-childhood/)): semnele de slop sunt
+    ritmul prea rapid, sunetele tari și schimbările-surpriză puse doar ca să țină atenția, imaginile care par false,
+    cântecele și poveștile generice, clipurile „educative” care nu învață nimic și lipsa unui autor clar. Un clip bun
+    e captivant, îl face pe copil să participe, are sens și îi dă ceva de spus sau de cântat după ce se termină.
+    Repetarea unui clip bun e în regulă.
+  - **Carla Engelbrecht** ([„5 kinds of kids slop”, ian. 2026](https://carlaeng.substack.com/p/5-kinds-of-kids-slop)):
+    3D-ul lucios „în stil Pixar”, cu lumini frumoase și texturi bogate, e semnătura slop-ului; la fel membrele în plus
+    și textul stâlcit. Testul: dă sunetul jos și vezi dacă mai are sens. „Colorat” nu înseamnă că învață ceva.
+  - **Cercetare**: copiii de grădiniță într-o sală foarte decorată au stat mai mult neatenți (38,6% din timp, față de
+    ~28%) și au răspuns corect mai rar (42% față de 55%) ([Fisher, Godwin și Seltman, 2014](https://pubmed.ncbi.nlm.nih.gov/24855019/)).
+    Desenele foarte rapide și fantastice le slăbesc copiilor de 4 ani atenția și autocontrolul imediat după vizionare
+    ([Lillard și Peterson, 2011](https://www.npr.org/sections/health-shots/2011/09/12/140401099/spongebob-may-be-too-speedy-for-preschool-brains)).
+  - **Ce am schimbat**:
+    1. Parada e pe pauză (`PAUSED` în `studio/kids_parade.py`) până aprobi stilul nou.
+    2. Prietenii sunt desenați de noi în cod, cu aceeași rețetă ca Blup: volum moale, ochii lui Blup, obrăjori,
+       contur subțire (`remotion/src/kids/friends/`). Primii sunt cei 10 de la fermă. Nu mai folosim imagini
+       generate și nici emoji Fluent (nu ți-au plăcut).
+    3. Personajele se mișcă de-adevăratelea: clipesc, pășesc cu picioarele, se uită la Blup când el le spune numele,
+       deschid gura pe sunet și fiecare are gestul lui (vaca dă din cap, câinele dă din coadă, rața din aripi).
+    4. Fundalul e o scenă simplă desenată în cod (cer, soare, câțiva nori, dealuri, un hambar, gardul și cărarea),
+       fără aglomerație. Singura mișcare din fundal: norii plutesc încet.
+    5. Ritmul e puțin mai calm: prietenul pășește mai mult pe cărare, iar după sunet rămâne o pauză ca să-l imite
+       copilul.
+  - **Următorul pas**: după ce aprobi ferma, desenăm la fel și celelalte categorii, apoi înlocuim imaginile Fluent din
+    „Cine se ascunde?” și „Găsește umbra” cu prietenii noștri.
+
