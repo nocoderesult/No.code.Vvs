@@ -367,3 +367,23 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     din profil. Scena: o pajiște lângă un lac, cu papură și nuferi, un copac cu o căsuță pentru păsări, flori și
     tufe rotunde în colțuri; pe cer zboară încet câteva păsărele.
 
+- **2026-12-18 (seara): marea, fructele și legumele, desenate de noi**. Tu ai cerut apoi să le facem și să le postăm,
+  iar vehiculele să rămână deoparte deocamdată.
+  - **Marea** (`friends/sea.tsx`, scena în `SeaScene.tsx`): peștele galben cu dungi turcoaz, delfinul, caracatița cu
+    șase brațe care se unduiesc, crabul care clămpăne din clești, țestoasa, balena cu fântâna de apă, steaua de mare,
+    călușul de mare, meduza care pulsează și rechinul care zâmbește. Delfinul, balena și rechinul aveau capul „tăiat”
+    drept și ochii pe lângă corp; acum au corpul ca o picătură (capul rotund în față, coada subțire), dintr-o singură
+    bucată cu botul. Dinții rechinului nu se vedeau (alb pe burta albă); acum gura e deschisă, cu limba roz și dinții
+    pe buza de sus. Scena: apă cu raze de lumină, recife, alge, un cufăr cu bule, nisip; fără animale în decor;
+  - **Fructele** (`friends/fruits.tsx`, livada înflorită în `OrchardScene.tsx`): mărul, banana, portocala, căpșuna,
+    strugurii, felia de pepene, ananasul, para, cireșele (două, fiecare cu fața ei, cu codițele unite) și lămâia.
+    Codița căpșunii, mâzgălită la început, e acum o coroană de 7 frunze în stea; banana a fost lățită ca să-i încapă
+    fața; soarele a fost mutat ca să nu stea în spatele frânghiei tăbliței. Fără fructe în decor;
+  - **Legumele** (`friends/veggies.tsx`, grădina în `GardenScene.tsx`): morcovul, roșia, broccoli, porumbul, cartoful,
+    castravetele, ardeiul galben, vânăta, dovleacul și păstaia de mazăre cu trei boabe (fața lui Blup e pe cea din
+    mijloc). Căciulița vinetei părea un capac plat; acum are sepale ascuțite. Scena: straturi cu răsaduri, gard alb,
+    floarea-soarelui, o magazie, o stropitoare și o roabă; fără legume în decor;
+  - **Coperta**: în cadrul 0 (coperta pe Instagram) unul dintre prietenii de la coadă era pe jumătate cu ochii
+    închiși (clipea). Clipitul celor de la coadă e decalat acum, ca nimeni să nu clipească în primele cadre;
+  - **Ordinea postării**: categoriile noi ies primele, câte o dată pe fiecare cont, în ordinea în care le-am desenat
+    (păsările, marea, fructele, legumele), cu limita de 3 postări pe zi pe cont și 2 ore și jumătate între ele.

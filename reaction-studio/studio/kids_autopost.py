@@ -114,7 +114,8 @@ def decide() -> int:
 def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -> str:
     """Formatul rulărilor „auto” (cele programate). Un format nou pornește cu câte un episod pe fiecare limbă („Cine se
     ascunde?”, apoi parada „10 prieteni cu Blup”), apoi învățarea (dimensiunea „format” din kids_learn) alege din
-    rezultate cât de des vine fiecare. Parada vine doar dacă are o categorie gata și nefolosită de curând."""
+    rezultate cât de des vine fiecare. Parada vine doar dacă are o categorie gata și nefolosită de curând; o categorie
+    desenată de curând, încă nepostată pe una dintre limbi, vine înaintea învățării."""
     hist = json.loads(kids_match.STATE.read_text()) if kids_match.STATE.exists() else {"episodes": []}
 
     def posted(series: str) -> set[str]:
@@ -125,6 +126,9 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
         return "cuvinte"
     parade = not kids_parade.PAUSED and bool(kids_parade.available(hist, now, tuple(plan)))
     if parade and any(lang not in posted(kids_parade.SERIES) for lang in plan):
+        return "parada"
+    # o categorie desenată de curând și încă nepostată pe un cont iese prima (ca un format nou: câte o dată pe fiecare limbă)
+    if parade and kids_parade.fresh(hist, tuple(plan)):
         return "parada"
     f = kids_learn.choose().get("format")
     if f == "parada":

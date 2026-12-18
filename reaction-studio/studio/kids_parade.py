@@ -73,7 +73,8 @@ def emoji(slug: str, bank: dict) -> str:
 
 # Categoriile ale căror personaje (și fundal) sunt desenate de noi în cod, în stilul lui Blup
 # (remotion/src/kids/friends): nu mai folosesc imaginile generate. Culoarea e cea a abțibildului de sus.
-VEC = {"ferma", "jungla", "pasari", "mare", "livada", "legume"}
+# În ordinea în care le-am desenat: la egalitate (nefolosite încă), cele desenate mai devreme se postează primele.
+VEC = ("ferma", "jungla", "pasari", "mare", "livada", "legume")
 # Întrebarea de dinainte de nume („Cine vine?” la animale, „Ce e asta?” la lucruri): copilul ghicește, apoi Blup spune
 # „E o vacă!”. Cheile vocilor: p_q_who / p_q_what (studio/kids_parade_voice.py, FIXED).
 ASK = {"ferma": "who", "jungla": "who", "mare": "who", "pasari": "who", "livada": "what", "legume": "what", "vehicule": "what"}
@@ -150,7 +151,16 @@ def pick(hist: dict, langs=None) -> str:
     if not cats:
         raise RuntimeError("nicio categorie desenată și gata pentru paradă: " + "; ".join(missing("ferma")[:6]))
     last = {e.get("cat"): i for i, e in enumerate(hist.get("episodes", [])) if _mine(e, langs)}
-    return min(cats, key=lambda c: (last.get(c, -1), list(CATS).index(c)))
+    return min(cats, key=lambda c: (last.get(c, -1), VEC.index(c)))
+
+
+def fresh(hist: dict, langs=None) -> list[str]:
+    """Categoriile desenate de noi care n-au apărut încă pe una dintre limbile date: prietenii noi vin primii."""
+    out: list[str] = []
+    for lang in langs or ("en", "ro"):
+        used = {e.get("cat") for e in hist.get("episodes", []) if _mine(e, (lang,))}
+        out += [c for c in postable() if c not in used and c not in out]
+    return out
 
 
 def order(cat: str, rng: random.Random) -> list[tuple[str, str]]:
