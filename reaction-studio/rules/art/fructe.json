@@ -1,0 +1,106 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "bg/livada",
+   "kind": "bg",
+   "subject": "a winding dirt path through a sunny fruit orchard, fruit trees, green grass, colorful flowers, the path starting at the bottom center and going far into the distance",
+   "seeds": [
+    2,
+    9,
+    14
+   ]
+  },
+  {
+   "id": "livada/apple",
+   "kind": "char",
+   "subject": "a cute shiny red apple character with a happy face, big eyes, tiny arms and legs, small white sneakers, green leaf on top",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/banana",
+   "kind": "char",
+   "subject": "a cute yellow banana character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/orange",
+   "kind": "char",
+   "subject": "a cute round orange fruit character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/strawberry",
+   "kind": "char",
+   "subject": "a cute red strawberry character with a happy face, big eyes, tiny arms and legs, small white sneakers, green leaves on top",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/grapes",
+   "kind": "char",
+   "subject": "a cute bunch of purple grapes character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/watermelon",
+   "kind": "char",
+   "subject": "a cute round green watermelon character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/pineapple",
+   "kind": "char",
+   "subject": "a cute pineapple character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/pear",
+   "kind": "char",
+   "subject": "a cute green pear character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/cherries",
+   "kind": "char",
+   "subject": "two cute red cherries holding hands, happy faces, big eyes",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "livada/lemon",
+   "kind": "char",
+   "subject": "a cute yellow lemon character with a happy face, big eyes, tiny arms and legs, small white sneakers",
+   "seeds": [
+    11,
+    12
+   ]
+  }
+ ]
+}

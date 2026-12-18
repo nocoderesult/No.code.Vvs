@@ -1,0 +1,119 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "blup/blup",
+   "kind": "char",
+   "subject": "a cute pastel bubblegum pink jelly blob creature, round gumdrop body of glossy translucent light pink gummy candy, big sparkling black eyes, happy open smile, tiny stubby arms",
+   "seeds": [
+    5,
+    21,
+    33,
+    48,
+    64,
+    77
+   ]
+  },
+  {
+   "id": "bg/ferma",
+   "kind": "bg",
+   "subject": "a winding dirt path through a sunny farm, red barn, white wooden fence, green meadow, colorful flowers, the path starting at the bottom center and going far into the distance",
+   "seeds": [
+    2,
+    9,
+    14
+   ]
+  },
+  {
+   "id": "ferma/cow",
+   "kind": "char",
+   "subject": "a cute baby cow with black and white spots, pink nose, small cream colored horns, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/pig",
+   "kind": "char",
+   "subject": "a cute little pink piglet with a curly tail, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/sheep",
+   "kind": "char",
+   "subject": "a cute fluffy white baby lamb sheep with a cream face, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/horse",
+   "kind": "char",
+   "subject": "a cute brown baby horse foal with a blonde mane, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/chicken",
+   "kind": "char",
+   "subject": "a cute little white hen chicken with a red comb, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/duck",
+   "kind": "char",
+   "subject": "a cute fluffy yellow baby duckling with an orange beak, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/goat",
+   "kind": "char",
+   "subject": "a cute little white and brown baby goat with tiny horns, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/dog",
+   "kind": "char",
+   "subject": "a cute golden puppy dog with floppy ears, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/cat",
+   "kind": "char",
+   "subject": "a cute orange tabby kitten, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "ferma/rabbit",
+   "kind": "char",
+   "subject": "a cute white bunny rabbit with long pink ears, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  }
+ ]
+}
