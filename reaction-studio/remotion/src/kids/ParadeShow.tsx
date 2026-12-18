@@ -264,9 +264,12 @@ const SoundBubble: React.FC<{ text: string; at: number; out: number; amp: number
   const k = sp(f - at, fps, 8, 260, 0.5);
   const gone = clamp01((f - (out - 6)) / 6);
   const a = amp[f - at] ?? 0;
-  const size = Math.min(84, Math.floor(420 / (Array.from(text).length * 0.6)));
+  const len = Array.from(text).length;
+  const size = Math.min(84, Math.floor(460 / (len * 0.62)));
+  const w = len * size * 0.66 + 84; // lățimea estimată a balonului: nu iese din ecran
+  const left = Math.max(24, Math.min(x, 1056 - w));
   return (
-    <div style={{ position: "absolute", left: x, top: y, transformOrigin: "0% 100%", transform: `scale(${((0.3 + 0.7 * k) * (1 + 0.1 * a) * (1 - 0.4 * gone)).toFixed(4)}) rotate(${(-6 + 4 * Math.sin(f * 0.5)).toFixed(2)}deg)`, opacity: 1 - gone }}>
+    <div style={{ position: "absolute", left, top: y, transformOrigin: "0% 100%", transform: `scale(${((0.3 + 0.7 * k) * (1 + 0.1 * a) * (1 - 0.4 * gone)).toFixed(4)}) rotate(${(-6 + 4 * Math.sin(f * 0.5)).toFixed(2)}deg)`, opacity: 1 - gone }}>
       <div style={{ position: "relative", padding: "16px 34px 8px", borderRadius: 70, background: "#FFFFFF", border: "8px solid #2B1A0E", boxShadow: "0 10px 0 rgba(43,26,14,0.25)", fontFamily: BALOO, fontWeight: 800, fontSize: size, lineHeight: 1.1, color: "#FF4458", whiteSpace: "nowrap" }}>
         {text}
         <svg width={70} height={60} style={{ position: "absolute", left: 18, bottom: -52, overflow: "visible" }}>
@@ -552,7 +555,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
         </svg>
       )}
       {cur >= 0 ? <NameSign key={`ns${cur}`} text={p.items[cur].name} num={cur + 1} at={rs[cur].arr + 1} out={rs[cur].x0} /> : null}
-      {rs.map((r, i) => (p.items[i].sound && p.items[i].soundText ? <SoundBubble key={`sb${i}`} text={p.items[i].soundText as string} at={r.sAt} out={r.sEnd + 6} amp={p.items[i].sound?.amp ?? []} x={FRONT_X + 150} y={FRONT_Y - FRONT_H - 40} /> : null))}
+      {rs.map((r, i) => (p.items[i].sound && p.items[i].soundText ? <SoundBubble key={`sb${i}`} text={p.items[i].soundText as string} at={r.sAt} out={r.sEnd + 6} amp={p.items[i].sound?.amp ?? []} x={FRONT_X + 90} y={FRONT_Y - FRONT_H - 128} /> : null))}
       {rs.map((r, i) => (
         <Sparkles key={`sp${i}`} at={r.arr + 11} x={FRONT_X} y={FRONT_Y - FRONT_H * 0.45} color={p.items[i].color} seed={i + 5} />
       ))}

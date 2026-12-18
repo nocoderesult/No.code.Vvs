@@ -67,6 +67,11 @@ HASHTAGS = {
 }
 TAGS = {"en": ["farm animals", "animals for kids", "animal sounds", "fruits for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["animale de la fermă", "animale pentru copii", "sunetele animalelor", "fructe pentru copii", "învățăm", "Blup"]}
+# desenele parăzii sunt generate cu un model AI deschis (nu Fluent Emoji): o spunem deschis, ca la conturile din nișă
+CREDITS = {
+    "ro": "Ilustrații: personaje 3D făcute cu un model AI deschis (DreamShaper XL). Muzică: Kevin MacLeod (incompetech.com), licență CC BY 4.0.",
+    "en": "Illustrations: 3D characters made with an open AI model (DreamShaper XL). Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.",
+}
 EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔"}
 
 
@@ -195,7 +200,7 @@ def texts(lang: str, cat: str, slugs: list[str], ep: int) -> dict:
     names = [_name(s, lang, bank) for s in slugs]
     inside = {"en": "In this video: ", "ro": "În clip: "}[lang] + " · ".join(f"{n} {emoji(s, bank)}" for n, s in zip(names, slugs))
     music = MUSIC[cat]
-    credit = kids_match.CREDITS[lang].replace(
+    credit = CREDITS[lang].replace(
         "Kevin MacLeod", f"„{kids_match.TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{kids_match.TRACK_TITLE[music]}\" Kevin MacLeod")
     body = f"{CAPTION[cat][lang].format(emo=emo)}\n{inside}"
     tags = HASHTAGS[cat][lang]
