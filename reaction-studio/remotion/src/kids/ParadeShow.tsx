@@ -31,17 +31,20 @@ export type ParadeProps = {
   count: string;
   items: ParadeItem[];
   music: { src: string; period: number; offset: number };
-  lines: { intro: SpeechTrack; fav: SpeechTrack; bye: SpeechTrack };
+  // ask: întrebarea „Cine vine?” / „Ce e asta?” de dinainte de nume (copilul ghicește, apoi Blup spune „E o vacă!”)
+  lines: { intro: SpeechTrack; fav: SpeechTrack; bye: SpeechTrack; ask?: SpeechTrack | null };
 };
 
 const FPS = 30;
 const WALK = 26; // de la capătul cărării până în față (pași mărunți, nu o alunecare)
 const GN = 3; // aterizare → numele
-const GS = 6; // numele → sunetul
-const HOLD = 12; // după sunet: copilul are timp să-l imite
+const GS = 5; // numele → sunetul
+const HOLD = 10; // după sunet, înainte să plece
 const EXIT = 18;
 const OVER = 6; // următorul pornește înainte să plece cel din față
-const THINK = 48; // pauza „care ți-a plăcut?” (copilul alege)
+const THINK = 42; // pauza „care ți-a plăcut?” (copilul alege)
+const ASK_D = 6; // „Cine vine?” începe cât prietenul e încă departe pe cărare (cel dinainte tocmai pleacă)
+const PAUSE = 30; // după întrebare: copilul spune ce crede, Blup ascultă (cu mâna la ureche)
 // perspectiva cărării din fundal: linia orizontului și locul din față
 const HORIZON = 760;
 const FRONT_Y = 1372;
@@ -74,29 +77,33 @@ const mix = (a: string, b: string, k: number) => {
   return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, "0")).join("")}`;
 };
 
-type Round = { e0: number; arr: number; nAt: number; nEnd: number; sAt: number; sEnd: number; x0: number; x1: number; dir: number };
+type Round = { e0: number; arr: number; qAt: number; qEnd: number; nAt: number; nEnd: number; sAt: number; sEnd: number; x0: number; x1: number; dir: number };
 
 export const paradePlan = (p: ParadeProps) => {
   const introAt = 4;
   const scatter = introAt + sec(p.lines.intro) + 5;
   let t = scatter + 10;
+  const ask = p.lines.ask;
   const rs: Round[] = p.items.map((it, i) => {
     const e0 = t;
     const arr = e0 + WALK;
-    const nAt = arr + GN;
+    // întâi întrebarea și pauza pentru răspunsul copilului, abia apoi numele
+    const qAt = ask ? e0 + ASK_D : -1;
+    const qEnd = ask ? qAt + sec(ask) : -1;
+    const nAt = ask ? Math.max(arr + 12, qEnd + PAUSE) : arr + GN;
     const nEnd = nAt + sec(it.nameLine);
     const sAt = it.sound ? nEnd + GS : -1;
     const sEnd = it.sound ? sAt + sec(it.sound) : nEnd + 12;
     const x0 = sEnd + HOLD;
     const x1 = x0 + EXIT;
     t = x0 - OVER;
-    return { e0, arr, nAt, nEnd, sAt, sEnd, x0, x1, dir: i % 2 === 0 ? 1 : -1 };
+    return { e0, arr, qAt, qEnd, nAt, nEnd, sAt, sEnd, x0, x1, dir: i % 2 === 0 ? 1 : -1 };
   });
   const o0 = rs.length ? rs[rs.length - 1].x1 - 2 : t;
   const favAt = o0 + 24;
   const think = favAt + sec(p.lines.fav);
   const byeAt = think + THINK;
-  const total = byeAt + sec(p.lines.bye) + 36;
+  const total = byeAt + sec(p.lines.bye) + 30;
   return { introAt, scatter, rs, o0, favAt, think, byeAt, total };
 };
 export const paradeTimeline = (p: ParadeProps) => ({ total: paradePlan(p).total });
@@ -234,10 +241,13 @@ const TitleSign: React.FC<{ lines: string[]; count: string }> = ({ lines, count 
 };
 
 // tăblița cu numele, sub personajul din față; se leagănă puțin când apare
-const NameSign: React.FC<{ text: string; num: number; at: number; out: number }> = ({ text, num, at, out }) => {
+const NameSign: React.FC<{ text: string; num: number; at: number; out: number; reveal?: number }> = ({ text, num, at, out, reveal }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (f < at || f >= out + 8) return null;
+  // până la răspuns tăblița arată „?”, apoi se întoarce (ca o carte) și apare numele
+  const hidden = reveal !== undefined && f < reveal;
+  const flip = reveal !== undefined && Math.abs(f - reveal) < 5 ? Math.abs(f - reveal) / 5 : 1;
   const k = sp(f - at, fps, 9, 210, 0.55);
   const gone = clamp01((f - out) / 8);
   const chars = Array.from(text);
@@ -246,10 +256,14 @@ const NameSign: React.FC<{ text: string; num: number; at: number; out: number }>
   const h = 150;
   const swing = 5 * Math.exp(-(f - at) / 14) * Math.sin((f - at) * 0.45);
   return (
-    <div style={{ position: "absolute", left: FRONT_X - w / 2, top: FRONT_Y + 22, width: w, height: h, transformOrigin: "50% 0%", transform: `translateY(${((1 - k) * 60 + gone * 90).toFixed(1)}px) scale(${(0.4 + 0.6 * k).toFixed(4)}) rotate(${swing.toFixed(2)}deg)`, opacity: 1 - gone }}>
+    <div style={{ position: "absolute", left: FRONT_X - w / 2, top: FRONT_Y + 22, width: w, height: h, transformOrigin: "50% 0%", transform: `translateY(${((1 - k) * 60 + gone * 90).toFixed(1)}px) scale(${(0.4 + 0.6 * k).toFixed(4)}, ${((0.4 + 0.6 * k) * flip).toFixed(4)}) rotate(${swing.toFixed(2)}deg)`, opacity: 1 - gone }}>
       <Wood w={w} h={h} seed={11 + num} />
       <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 6 }}>
-        <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: size, lineHeight: 1, color: "#FFFFFF", WebkitTextStroke: `${Math.round(size * 0.17)}px #5A2E0E`, paintOrder: "stroke fill", letterSpacing: 2, textShadow: "0 6px 0 rgba(60,30,8,0.45)" }}>{text}</span>
+        {hidden ? (
+          <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: 112, lineHeight: 1, color: "#FFD93B", WebkitTextStroke: "18px #5A2E0E", paintOrder: "stroke fill", textShadow: "0 6px 0 rgba(60,30,8,0.45)", display: "inline-block", transform: `rotate(${(8 * Math.sin(f * 0.25)).toFixed(2)}deg) scale(${(1 + 0.06 * Math.sin(f * 0.5)).toFixed(4)})` }}>?</span>
+        ) : (
+          <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: size, lineHeight: 1, color: "#FFFFFF", WebkitTextStroke: `${Math.round(size * 0.17)}px #5A2E0E`, paintOrder: "stroke fill", letterSpacing: 2, textShadow: "0 6px 0 rgba(60,30,8,0.45)" }}>{text}</span>
+        )}
       </div>
       {/* numărul (copilul numără cu Blup) */}
       <div style={{ position: "absolute", left: -46, top: -34, width: 96, height: 96, borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #FFE38A, #FFB020 60%, #E07A00)", border: "7px solid #FFFFFF", boxShadow: "0 6px 0 rgba(60,30,8,0.35)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: BALOO, fontWeight: 800, fontSize: 54, color: "#FFFFFF", WebkitTextStroke: "8px #8A4A00", paintOrder: "stroke fill", paddingTop: 6 }}>
@@ -297,7 +311,7 @@ const Stickers: React.FC<{ items: ParadeItem[]; rs: Round[]; show: number; cy: n
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, opacity: show }}>
       {items.map((it, i) => {
         const r = rs[i];
-        const k = sp(f - r.arr - 4, fps, 9, 220, 0.5);
+        const k = sp(f - r.nAt - 2, fps, 9, 220, 0.5); // abțibildul se lipește când aflăm cine e
         const cx = x0 + i * gap;
         return (
           <div key={i} style={{ position: "absolute", left: cx - S / 2, top: cy - S / 2, width: S, height: S }}>
@@ -498,6 +512,9 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       } else if (f >= r.nAt && f < r.nEnd + 4) {
         rot = 2.5 * Math.sin((f - r.nAt) * 0.35); // se prezintă
         pose.look = [-0.75, 0.3]; // se uită la Blup, care îi spune numele
+      } else if (r.qAt >= 0 && f >= r.arr + 12 && f < r.nAt) {
+        rot = 2 * Math.sin((f - r.arr) * 0.2); // „ghici cine sunt?”: se leagănă și se uită la copil
+        pose.look = [0.12 * Math.sin(f * 0.08), 0.05];
       }
       if (it.sound && f >= r.sAt - 4) pose.act = clamp01((f - r.sAt + 4) / 6) * (1 - clamp01((f - r.sEnd) / 10));
       sy *= 1 + 0.012 * Math.sin(f * 0.22);
@@ -518,6 +535,11 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
 
   // —— Blup: în fața cozii la început/sfârșit, în stânga cărării în timpul paradei ——
   const speaking: [number, SpeechTrack][] = [[introAt, p.lines.intro], ...rs.map((r, i) => [r.nAt, p.items[i].nameLine] as [number, SpeechTrack]), [favAt, p.lines.fav], [byeAt, p.lines.bye]];
+  const askT = p.lines.ask;
+  if (askT) rs.forEach((r) => speaking.push([r.qAt, askT]));
+  // întrebarea (arată spre cărare), apoi pauza în care ascultă răspunsul copilului
+  const asking = rs.find((r) => r.qAt >= 0 && f >= r.qAt && f < r.nAt);
+  const listening = !!asking && f >= asking.qEnd;
   let talkAmp = 0;
   let talking: [number, SpeechTrack] | null = null;
   for (const [at, tr] of speaking) {
@@ -534,7 +556,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   const hh = HOST_LINE.h + (HOST_H - HOST_LINE.h) * sideK;
   let hop = 0;
   for (const r of rs) {
-    const l = f - r.arr; // Blup sare de bucurie când ajunge fiecare prieten
+    const l = f - (r.qAt >= 0 ? r.nAt : r.arr); // Blup sare de bucurie când aflăm cine e (sau când ajunge)
     if (l >= 0 && l < 12) hop = Math.max(hop, Math.sin((l / 12) * Math.PI));
   }
   const lb = f - byeAt;
@@ -548,6 +570,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   rs.forEach((r, i) => {
     const s = p.items[i].sound;
     if (s) quiet.push([r.sAt, r.sAt + sec(s)]);
+    if (r.qAt >= 0) quiet.push([r.qEnd, r.nAt]); // liniște pentru răspunsul copilului
   });
   const duck = (g: number) => {
     let d = 99;
@@ -569,7 +592,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       </AbsoluteFill>
       {/* steluțele de bun venit: în spatele prietenului, ca să nu-i acopere fața */}
       {rs.map((r, i) => (
-        <Sparkles key={`sp${i}`} at={r.arr + 11} x={FRONT_X} y={FRONT_Y - FRONT_H * 0.45} color={p.items[i].color} seed={i + 5} n={p.items[i].vec ? 18 : 30} />
+        <Sparkles key={`sp${i}`} at={r.qAt >= 0 ? r.nAt : r.arr + 11} x={FRONT_X} y={FRONT_Y - FRONT_H * 0.45} color={p.items[i].color} seed={i + 5} n={p.items[i].vec ? 18 : 30} />
       ))}
       {/* coada: din spate în față, ca să se suprapună corect */}
       {showQueue ? DRAW_ORDER.filter((i) => i < n).map((i) => queueFig(i)) : null}
@@ -579,10 +602,10 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
         <Figure img={p.host.img} aspect={p.host.aspect} x={hx} y={hy - 70 * hop} h={hh} rot={hostRot} sx={hostSx} sy={hostSy} />
       ) : (
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-          <Blup3D x={hx} y={hy} scale={hh / 380} expr={hop > 0.2 ? "excited" : "happy"} exprStart={0} arms={hop > 0.2 ? "cheer" : talking ? "wave" : "down"} talk={talking ? talking[1] : null} talkStart={talking ? talking[0] : 0} hop={hop} id="bp" />
+          <Blup3D x={hx} y={hy} scale={hh / 380} expr={hop > 0.2 ? "excited" : listening ? "curious" : "happy"} exprStart={0} arms={hop > 0.2 ? "cheer" : listening ? "listen" : asking ? "point" : talking ? "wave" : "down"} look={listening ? [0.2, -0.1] : asking ? [0.7, -0.2] : undefined} talk={talking ? talking[1] : null} talkStart={talking ? talking[0] : 0} hop={hop} id="bp" />
         </svg>
       )}
-      {cur >= 0 ? <NameSign key={`ns${cur}`} text={p.items[cur].name} num={cur + 1} at={rs[cur].arr + 1} out={rs[cur].x0} /> : null}
+      {cur >= 0 ? <NameSign key={`ns${cur}`} text={p.items[cur].name} num={cur + 1} at={rs[cur].arr + 1} out={rs[cur].x0} reveal={rs[cur].qAt >= 0 ? rs[cur].nAt : undefined} /> : null}
       {rs.map((r, i) => (p.items[i].sound && p.items[i].soundText ? <SoundBubble key={`sb${i}`} text={p.items[i].soundText as string} at={r.sAt} out={r.sEnd + 6} amp={p.items[i].sound?.amp ?? []} x={FRONT_X + 90} y={FRONT_Y - FRONT_H - 128} /> : null))}
       <Stickers items={p.items} rs={rs} show={stickersOn} cy={236 + signH + 70} />
       <TitleSign lines={p.title} count={p.count} />
@@ -602,8 +625,9 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
         <React.Fragment key={`a${i}`}>
           <Sequence from={r.e0 + 2} layout="none"><Audio src={staticFile("sfx/swoosh_in.wav")} volume={0.22} /></Sequence>
           <Sequence from={r.arr} layout="none"><Audio src={staticFile("kids/sfx2/spring_03.wav")} volume={0.34} /></Sequence>
-          <Sequence from={r.arr + 11} layout="none"><Audio src={staticFile("kids/sfx2/plop_01.wav")} volume={0.42} /></Sequence>
-          <Sequence from={r.arr + 12} layout="none"><Audio src={staticFile("sfx/sparkle.wav")} volume={0.26} /></Sequence>
+          {r.qAt >= 0 && askT ? <Sequence from={r.qAt} layout="none"><Audio src={staticFile(askT.audio)} /></Sequence> : null}
+          <Sequence from={r.qAt >= 0 ? r.nAt - 1 : r.arr + 11} layout="none"><Audio src={staticFile("kids/sfx2/plop_01.wav")} volume={0.42} /></Sequence>
+          <Sequence from={r.qAt >= 0 ? r.nAt : r.arr + 12} layout="none"><Audio src={staticFile("sfx/sparkle.wav")} volume={0.26} /></Sequence>
           <Sequence from={r.nAt} layout="none"><Audio src={staticFile(p.items[i].nameLine.audio)} /></Sequence>
           {p.items[i].sound ? <Sequence from={r.sAt} layout="none"><Audio src={staticFile((p.items[i].sound as SpeechTrack).audio)} /></Sequence> : null}
           <Sequence from={r.x0} layout="none"><Audio src={staticFile("sfx/whoosh.wav")} volume={0.2} /></Sequence>
