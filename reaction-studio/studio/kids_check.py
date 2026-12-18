@@ -243,8 +243,9 @@ def check_parade():
                     if tr and tr["duration"] > 2.6:
                         bad(f"parada {cat} {lang}: „{tr.get('text')}” e prea lungă ({tr['duration']} s)")
             secs = kids_parade.timeline(p)["total"] / 30
-            if not 30 <= secs <= 52:
-                bad(f"parada {cat} {lang}: clipul are {secs:.1f} s (trebuie 30–52 s)")
+            # cu întrebarea „Cine vine?” și pauza pentru răspuns, fiecare prieten durează ~4,6 s
+            if not 30 <= secs <= 60:
+                bad(f"parada {cat} {lang}: clipul are {secs:.1f} s (trebuie 30–60 s)")
             # cel mai lung caz: cu „Data viitoare” la final
             x = kids_parade.texts(lang, cat, [s for _, s in items], 12, next(iter(kids_parade.NEXT)))
             if "🔜" not in x["body"]:

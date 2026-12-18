@@ -85,9 +85,10 @@ SOUNDS = {
     "monkey": {"en": "Ooh-ooh, ah-ah!", "ro": "U-u-u, a-a-a!"},
     "crocodile": {"en": "Snap, snap!", "ro": "Hap, hap!"},
 }
+# „p_q_*”: întrebarea de dinainte de nume, cât prietenul vine pe cărare (copilul ghicește, apoi Blup spune „E o vacă!”)
 FIXED = {
-    "en": {"p_fav": "Which one is your favorite?", "p_bye": "Bye-bye!"},
-    "ro": {"p_fav": "Care ți-a plăcut cel mai mult?", "p_bye": "Pa-pa!"},
+    "en": {"p_fav": "Which one is your favorite?", "p_bye": "Bye-bye!", "p_q_who": "Who's coming?", "p_q_what": "What's this?"},
+    "ro": {"p_fav": "Care ți-a plăcut cel mai mult?", "p_bye": "Pa-pa!", "p_q_who": "Cine vine?", "p_q_what": "Ce e asta?"},
 }
 
 

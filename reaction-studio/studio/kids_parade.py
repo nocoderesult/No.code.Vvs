@@ -144,6 +144,9 @@ def emoji(slug: str, bank: dict) -> str:
 # Categoriile ale căror personaje (și fundal) sunt desenate de noi în cod, în stilul lui Blup
 # (remotion/src/kids/friends): nu mai folosesc imaginile generate. Culoarea e cea a abțibildului de sus.
 VEC = {"ferma"}
+# Întrebarea de dinainte de nume („Cine vine?” la animale, „Ce e asta?” la lucruri): copilul ghicește, apoi Blup spune
+# „E o vacă!”. Cheile vocilor: p_q_who / p_q_what (studio/kids_parade_voice.py, FIXED).
+ASK = {"ferma": "who", "jungla": "who", "mare": "who", "pasari": "who", "livada": "what", "legume": "what", "vehicule": "what"}
 VEC_COLOR = {"cow": "#FFC3D1", "pig": "#FFB6C9", "sheep": "#F4DDC2", "horse": "#D99A5B", "chicken": "#E8A060",
              "duck": "#FFB25E", "goat": "#D9C3A5", "dog": "#EFB66B", "cat": "#F6A24C", "rabbit": "#FFC3D5"}
 
@@ -158,7 +161,7 @@ def missing(cat: str, langs=("en", "ro")) -> list[str]:
             out.append(f"fundal {cat}")
     for lang in langs:
         tr = _tracks(lang)
-        need = [f"p_intro_{cat}", "p_fav", "p_bye"] + [f"n_{s}" for _, s in CATS[cat]["items"]]
+        need = [f"p_intro_{cat}", "p_fav", "p_bye", f"p_q_{ASK.get(cat, 'what')}"] + [f"n_{s}" for _, s in CATS[cat]["items"]]
         out += [f"voce {lang} {k}" for k in need if k not in tr or not (PUB / tr[k]["audio"]).exists()]
     return out
 
@@ -237,32 +240,37 @@ def props(lang: str, cat: str, items: list[tuple[str, str]]) -> dict:
             "host": {"img": host["img"], "aspect": round(host["w"] / host["h"], 4)} if host else {"img": "", "aspect": 1},
             "title": TITLE[cat][lang], "count": str(len(out)), "items": out,
             "music": {"src": f"kids/music/{music}", "period": beats["period"], "offset": beats["offset"]},
-            "lines": {"intro": tr[f"p_intro_{cat}"], "fav": tr["p_fav"], "bye": tr["p_bye"]}}
+            "lines": {"intro": tr[f"p_intro_{cat}"], "fav": tr["p_fav"], "bye": tr["p_bye"],
+                      "ask": tr.get(f"p_q_{ASK.get(cat, 'what')}")}}
 
 
 def timeline(p: dict) -> dict:
     """Momentele paradei, exact ca paradePlan din ParadeShow.tsx (pentru verificări și cadre de test)."""
-    fps, walk, gn, gs, hold, exit_, over, think_ = 30, 26, 3, 6, 12, 18, 6, 48
+    fps, walk, gn, gs, hold, exit_, over, think_ = 30, 26, 3, 5, 10, 18, 6, 42
+    ask_d, pause = 6, 30
     sec = lambda t: round(t["duration"] * fps)  # noqa: E731
     intro_at = 4
     scatter = intro_at + sec(p["lines"]["intro"]) + 5
     t, rs = scatter + 10, []
+    ask = p["lines"].get("ask")
     for it in p["items"]:
         e0 = t
         arr = e0 + walk
-        n_at = arr + gn
+        q_at = e0 + ask_d if ask else -1
+        q_end = q_at + sec(ask) if ask else -1
+        n_at = max(arr + 12, q_end + pause) if ask else arr + gn
         n_end = n_at + sec(it["nameLine"])
         s_at = n_end + gs if it.get("sound") else -1
         s_end = s_at + sec(it["sound"]) if it.get("sound") else n_end + 12
         x0 = s_end + hold
-        rs.append({"e0": e0, "arr": arr, "nAt": n_at, "nEnd": n_end, "sAt": s_at, "sEnd": s_end, "x0": x0, "x1": x0 + exit_})
+        rs.append({"e0": e0, "arr": arr, "qAt": q_at, "qEnd": q_end, "nAt": n_at, "nEnd": n_end, "sAt": s_at, "sEnd": s_end, "x0": x0, "x1": x0 + exit_})
         t = x0 - over
     o0 = rs[-1]["x1"] - 2 if rs else t
     fav_at = o0 + 24
     think = fav_at + sec(p["lines"]["fav"])
     bye_at = think + think_
     return {"introAt": intro_at, "scatter": scatter, "rounds": rs, "o0": o0, "favAt": fav_at, "think": think, "byeAt": bye_at,
-            "total": bye_at + sec(p["lines"]["bye"]) + 36}
+            "total": bye_at + sec(p["lines"]["bye"]) + 30}
 
 
 # „Data viitoare”: ce categorie urmează pe același cont (dă un motiv de urmărire, ca la seriile din studiu)
