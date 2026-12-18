@@ -113,8 +113,7 @@ def make(langs=("en", "ro"), seed: int | None = None) -> list[dict]:
         emoji = "".join(dict.fromkeys(EMOJI.get(o["cat"], "⭐") for o in objs))
         cap, tags = CAPTION[lang]
         meta = {"file": str(out), "lang": lang, "title": YT_TITLE[lang].format(emoji=emoji),
-                "caption": cap.format(n=len(objs)) + "\n\n" + tags + "\n\nIlustrații: Microsoft Fluent Emoji (MIT)" if lang == "ro" else
-                cap.format(n=len(objs)) + "\n\n" + tags + "\n\nIllustrations: Microsoft Fluent Emoji (MIT)",
+                "caption": cap.format(n=len(objs)) + "\n\n" + tags,
                 "objects": [o["slug"] for o in objs]}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         res.append(meta)

@@ -117,6 +117,8 @@ def check_bank():
 
 # pe YouTube clipurile sunt „pentru copii”, deci comentariile sunt oprite: descrierea de acolo nu trimite la ele
 NO_COMMENTS = re.compile(r"comment|comentari|scrie-ne|scrieți|tell us|👇", re.I)
+# descrierile nu mai au rând despre desene (cerut pe 18 dec. 2026), doar creditul muzicii (CC BY 4.0 îl cere)
+NO_ART_CREDIT = re.compile(r"ilustra|illustrat|personaje și animație|characters and animation|dreamshaper|fluent emoji", re.I)
 
 
 def check_post(label: str, x: dict):
@@ -140,6 +142,16 @@ def check_post(label: str, x: dict):
             bad(f"{label}: lipsește „{k}” (textul separat pentru YouTube)")
     if x.get("yt_tags") and len(",".join(x["yt_tags"])) > 450:
         bad(f"{label}: etichetele YouTube depășesc 450 de caractere")
+    # emoji puține (feedback 18 dec.: „pui o grămadă de emoji-uri”): cel mult unul în titlu și în textul de Instagram,
+    # niciunul în descrierea YouTube
+    for k, most in kids_texts.EMOJI_MAX.items():
+        if kids_texts.emoji_count(x.get(k, "")) > most:
+            bad(f"{label}: „{k}” are {kids_texts.emoji_count(x.get(k, ''))} emoji (cel mult {most})")
+    for plat in R["platforms"]:
+        if NO_ART_CREDIT.search(guard.caption_for(plat, x)):
+            bad(f"{label} {plat}: descrierea are din nou rândul despre desene/ilustrații")
+    if "creativecommons.org/licenses/by/4.0" not in x.get("credit", ""):
+        bad(f"{label}: creditul muzicii nu are licența CC BY 4.0 cu adresa ei")
 
 
 def check_texts():
@@ -224,7 +236,11 @@ def check_words():
         for i, r in enumerate(tl["rounds"]):
             if r["kAt"] - r["pause"] < 30 or r["rv"] - r["susp"] < 24:
                 bad(f"cuvinte {lang}: runda {i + 1} nu lasă destul timp copilului să răspundă")
-        check_post(f"cuvinte {lang}", kids_words.texts(lang, sample, 128))
+        for ep in (128, 129):  # cârligul se schimbă de la un episod la altul: verificăm fiecare variantă
+            check_post(f"cuvinte {lang} ep{ep}", kids_words.texts(lang, sample, ep))
+    for s in kids_words.POOL:
+        if not kids_texts.has_the(kids_words.WORDS[s][1]):
+            bad(f"cuvinte: lipsește forma cu articol pentru „{kids_words.WORDS[s][1]}” (kids_texts.THE_RO)")
 
 
 def check_parade():
@@ -257,9 +273,16 @@ def check_parade():
             if not 30 <= secs <= 60:
                 bad(f"parada {cat} {lang}: clipul are {secs:.1f} s (trebuie 30–60 s)")
             # cel mai lung caz: cu „Data viitoare” la final
+            for ep in (129, 130):  # celelalte variante de cârlig
+                check_post(f"parada {cat} {lang} ep{ep}", kids_parade.texts(lang, cat, [s for _, s in items], ep))
             x = kids_parade.texts(lang, cat, [s for _, s in items], 128, next(iter(kids_parade.NEXT)))
-            if "🔜" not in x["body"] or "🔜" not in x["body_yt"]:
+            nt = kids_texts.NEXT_TIME[lang].split(":")[0]
+            if nt not in x["body"] or nt not in x["body_yt"]:
                 bad(f"parada {cat} {lang}: lipsește rândul „Data viitoare” din descriere")
+            if lang == "ro":
+                for s_ in [s for _, s in items]:
+                    if not kids_texts.has_the(kids_parade._name(s_, "ro", kids_parade._bank())):
+                        bad(f"parada {cat}: lipsește forma cu articol pentru „{kids_parade._name(s_, 'ro', kids_parade._bank())}” (kids_texts.THE_RO)")
             check_post(f"parada {cat} {lang}", x)
     # postarea automată alege doar categoriile desenate de noi (nu și pe cele cu desene AI)
     cats = kids_parade.postable()

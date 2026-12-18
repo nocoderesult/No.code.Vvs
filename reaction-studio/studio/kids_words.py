@@ -123,7 +123,7 @@ def texts(lang: str, slugs: list[str], ep: int, music: str = MUSIC) -> dict:
     tracks = json.loads((PUB / "kids" / "v" / lang / "tracks.json").read_text())
     rows = [(kids_texts.face(s, kids_match.emoji({"slug": s, "cat": "animale"})), WORDS[s][0 if lang == "en" else 1],
              tracks.get(f"s_{s}", {}).get("text")) for s in slugs]
-    return kids_texts.words(lang, rows, ep, kids_match.ART_CREDIT[lang], kids_match.TRACK_TITLE[music])
+    return kids_texts.words(lang, rows, ep, kids_match.TRACK_TITLE[music])
 
 
 def make(langs=("en", "ro"), slugs: list[str] | None = None, seed: int | None = None) -> list[dict]:
