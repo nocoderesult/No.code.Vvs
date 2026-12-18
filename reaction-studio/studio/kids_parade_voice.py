@@ -40,6 +40,11 @@ CATS = {
                        ("jellyfish", "jellyfish"), ("shark", "shark")],
              "title": {"en": "SEA ANIMALS", "ro": "ANIMALE DIN MARE"},
              "intro": {"en": "Let's meet ten sea animals!", "ro": "Hai să cunoaștem zece animale din mare!"}},
+    "legume": {"items": [("carrot", "carrot"), ("tomato", "tomato"), ("broccoli", "broccoli"), ("corn", "ear-of-corn"),
+                         ("potato", "potato"), ("cucumber", "cucumber"), ("pepper", "pepper"), ("eggplant", "eggplant"),
+                         ("pumpkin", "pumpkin"), ("peas", "peas")],
+               "title": {"en": "VEGETABLES", "ro": "LEGUME"},
+               "intro": {"en": "Let's meet ten yummy vegetables!", "ro": "Hai să cunoaștem zece legume gustoase!"}},
 }
 # prietenii care nu sunt în banca de obiecte: numele afișat, fraza și sunetul
 NEW = {
@@ -50,6 +55,12 @@ NEW = {
     "starfish": {"en": ("starfish", "It's a starfish!", None), "ro": ("stea de mare", "E o stea de mare!", None)},
     "seahorse": {"en": ("seahorse", "It's a seahorse!", None), "ro": ("căluț de mare", "E un căluț de mare!", None)},
     "jellyfish": {"en": ("jellyfish", "It's a jellyfish!", None), "ro": ("meduză", "E o meduză!", None)},
+    "potato": {"en": ("potato", "It's a potato!", None), "ro": ("cartof", "E un cartof!", None)},
+    "cucumber": {"en": ("cucumber", "It's a cucumber!", None), "ro": ("castravete", "E un castravete!", None)},
+    "pepper": {"en": ("pepper", "It's a pepper!", None), "ro": ("ardei", "E un ardei!", None)},
+    "eggplant": {"en": ("eggplant", "It's an eggplant!", None), "ro": ("vânătă", "E o vânătă!", None)},
+    "pumpkin": {"en": ("pumpkin", "It's a pumpkin!", None), "ro": ("dovleac", "E un dovleac!", None)},
+    "peas": {"en": ("peas", "They're peas!", None), "ro": ("mazăre", "E mazăre!", None)},
 }
 # sunetele prietenilor din banca de obiecte care n-au încă unul (maimuța, crocodilul)
 SOUNDS = {

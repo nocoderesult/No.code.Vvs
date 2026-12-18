@@ -26,14 +26,15 @@ STATE = kids_match.STATE
 ART = PUB / "kids" / "3d" / "art.json"
 SERIES = "parada"
 FIRST = {"ferma": ["cow", "pig", "dog"], "livada": ["apple", "banana", "strawberry"], "jungla": ["lion", "elephant", "monkey"],
-         "mare": ["octopus", "turtle", "dolphin"]}
+         "mare": ["octopus", "turtle", "dolphin"], "legume": ["carrot", "tomato", "broccoli"]}
 MUSIC = {"ferma": "fluffing-a-duck.mp3", "livada": "merry-go.mp3", "jungla": "monkeys-spinning-monkeys.mp3",
-         "mare": "carefree.mp3"}
+         "mare": "carefree.mp3", "legume": "happy-bee.mp3"}
 TITLE = {
     "ferma": {"en": ["FARM ANIMALS"], "ro": ["ANIMALE", "DE LA FERMĂ"]},
     "livada": {"en": ["FRUITS"], "ro": ["FRUCTE"]},
     "jungla": {"en": ["WILD ANIMALS"], "ro": ["ANIMALE", "SĂLBATICE"]},
     "mare": {"en": ["SEA ANIMALS"], "ro": ["ANIMALE", "DIN MARE"]},
+    "legume": {"en": ["VEGETABLES"], "ro": ["LEGUME"]},
 }
 # titlul de YouTube: ce caută părinții („farm animals for kids”, „animale de la fermă pentru copii”) + Blup
 YT_TITLE = {
@@ -45,6 +46,8 @@ YT_TITLE = {
                "ro": "10 animale sălbatice pentru copii {emo} | Nume și sunete cu Blup · Ep. {ep} #shorts"},
     "mare": {"en": "10 Sea Animals for Kids {emo} | Learn Ocean Animals with Blup · Ep. {ep} #shorts",
              "ro": "10 animale din mare pentru copii {emo} | Învățăm animalele mării cu Blup · Ep. {ep} #shorts"},
+    "legume": {"en": "10 Vegetables for Kids {emo} | Learn Vegetable Names with Blup · Ep. {ep} #shorts",
+               "ro": "10 legume pentru copii {emo} | Învățăm legumele cu Blup · Ep. {ep} #shorts"},
 }
 # o întrebare la început (descrierile cu întrebare au avut de 2,6 ori mai multe aprecieri la contul studiat), apoi ce face
 # copilul în clip; fără cereri de like/share (Meta le scade distribuția)
@@ -65,6 +68,10 @@ CAPTION = {
                    "your little one 🐙 Can you count all 10?\nA new Blup video every day 💗",
              "ro": "😍 Care animal din mare îți place cel mai mult? {emo}\nCunoaște 10 animale din mare cu Blup și spuneți "
                    "împreună numele fiecăruia 🐙 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
+    "legume": {"en": "😍 Which vegetable is your favorite? {emo}\nMeet 10 yummy vegetables with Blup and say each name together "
+                     "with your little one 🥕 Can you count all 10?\nA new Blup video every day 💗",
+               "ro": "😍 Care legumă îți place cel mai mult? {emo}\nCunoaște 10 legume gustoase cu Blup și spuneți împreună numele "
+                     "fiecăreia 🥕 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
 }
 HASHTAGS = {
     "ferma": {"en": ["#farmanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
@@ -75,6 +82,8 @@ HASHTAGS = {
                "ro": ["#animalesalbatice", "#copii", "#sunetelanimalelor", "#invatam", "#prescolari", "#animale", "#blup"]},
     "mare": {"en": ["#seaanimals", "#kidslearning", "#oceananimals", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
              "ro": ["#animalemarine", "#copii", "#invatam", "#prescolari", "#animale", "#desenepentrucopii", "#blup"]},
+    "legume": {"en": ["#vegetables", "#kidslearning", "#healthyeating", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
+               "ro": ["#legume", "#copii", "#invatam", "#prescolari", "#desenepentrucopii", "#mancaresanatoasa", "#blup"]},
 }
 TAGS = {"en": ["farm animals", "animals for kids", "animal sounds", "fruits for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["animale de la fermă", "animale pentru copii", "sunetele animalelor", "fructe pentru copii", "învățăm", "Blup"]}
@@ -84,7 +93,8 @@ CREDITS = {
     "en": "Illustrations: 3D characters made with an open AI model (DreamShaper XL). Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.",
 }
 EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔", "fish": "🐟", "starfish": "⭐",
-         "seahorse": "🌊", "jellyfish": "🪼"}
+         "seahorse": "🌊", "jellyfish": "🪼", "potato": "🥔", "cucumber": "🥒", "pepper": "🫑", "pumpkin": "🎃", "peas": "🟢",
+         "eggplant": "🟣"}  # vânăta: nu 🍆 (are alt sens pe rețele)
 
 
 def _tracks(lang: str) -> dict:
