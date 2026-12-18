@@ -141,12 +141,21 @@ def emoji(slug: str, bank: dict) -> str:
     return kids_match.emoji(bank[slug]) if slug in bank else "⭐"
 
 
+# Categoriile ale căror personaje (și fundal) sunt desenate de noi în cod, în stilul lui Blup
+# (remotion/src/kids/friends): nu mai folosesc imaginile generate. Culoarea e cea a abțibildului de sus.
+VEC = {"ferma"}
+VEC_COLOR = {"cow": "#FFC3D1", "pig": "#FFB6C9", "sheep": "#F4DDC2", "horse": "#D99A5B", "chicken": "#E8A060",
+             "duck": "#FFB25E", "goat": "#D9C3A5", "dog": "#EFB66B", "cat": "#F6A24C", "rabbit": "#FFC3D5"}
+
+
 def missing(cat: str, langs=("en", "ro")) -> list[str]:
     """Ce lipsește ca să poată ieși un episod din categorie (desene, voci). Gol = gata."""
     art = json.loads(ART.read_text()) if ART.exists() else {}
-    out = [f"desen {cat}/{a}" for a, _ in CATS[cat]["items"] if f"{cat}/{a}" not in art]
-    if f"bg/{cat}" not in art:
-        out.append(f"fundal {cat}")
+    out = []
+    if cat not in VEC:
+        out = [f"desen {cat}/{a}" for a, _ in CATS[cat]["items"] if f"{cat}/{a}" not in art]
+        if f"bg/{cat}" not in art:
+            out.append(f"fundal {cat}")
     for lang in langs:
         tr = _tracks(lang)
         need = [f"p_intro_{cat}", "p_fav", "p_bye"] + [f"n_{s}" for _, s in CATS[cat]["items"]]
@@ -213,13 +222,18 @@ def props(lang: str, cat: str, items: list[tuple[str, str]]) -> dict:
     beats = json.loads((PUB / "kids" / "music" / "beats.json").read_text())[music]
     out = []
     for a, s in items:
-        im = art[f"{cat}/{a}"]
         snd = None if s in SILENT else tr.get(f"s_{s}")
-        out.append({"img": im["img"], "aspect": round(im["w"] / im["h"], 4), "name": _name(s, lang, bank).upper(),
-                    "nameLine": tr[f"n_{s}"], "sound": snd, "soundText": snd["text"].upper() if snd else None,
-                    "color": im.get("color", "#FFD93B")})
+        it = {"name": _name(s, lang, bank).upper(), "nameLine": tr[f"n_{s}"], "sound": snd,
+              "soundText": snd["text"].upper() if snd else None}
+        if cat in VEC:
+            it.update({"img": "", "aspect": 1, "vec": f"{cat}/{a}", "color": VEC_COLOR.get(a, "#FFD93B")})
+        else:
+            im = art[f"{cat}/{a}"]
+            it.update({"img": im["img"], "aspect": round(im["w"] / im["h"], 4), "color": im.get("color", "#FFD93B")})
+        out.append(it)
     host = art.get("blup/blup")
-    return {"lang": lang, "bg": art[f"bg/{cat}"]["img"],
+    return {"lang": lang, "bg": art[f"bg/{cat}"]["img"] if f"bg/{cat}" in art else "",
+            **({"scene": cat} if cat in VEC else {}),
             "host": {"img": host["img"], "aspect": round(host["w"] / host["h"], 4)} if host else {"img": "", "aspect": 1},
             "title": TITLE[cat][lang], "count": str(len(out)), "items": out,
             "music": {"src": f"kids/music/{music}", "period": beats["period"], "offset": beats["offset"]},
@@ -228,7 +242,7 @@ def props(lang: str, cat: str, items: list[tuple[str, str]]) -> dict:
 
 def timeline(p: dict) -> dict:
     """Momentele paradei, exact ca paradePlan din ParadeShow.tsx (pentru verificări și cadre de test)."""
-    fps, walk, gn, gs, hold, exit_, over, think_ = 30, 22, 3, 6, 8, 16, 6, 48
+    fps, walk, gn, gs, hold, exit_, over, think_ = 30, 26, 3, 6, 12, 18, 6, 48
     sec = lambda t: round(t["duration"] * fps)  # noqa: E731
     intro_at = 4
     scatter = intro_at + sec(p["lines"]["intro"]) + 5
