@@ -1,52 +1,11 @@
 import React from "react";
-import { Cheeks, Eyes, Gloss, Grad, INK, Jelly, Leg, Mouth, Pal, Pose, SoftDefs, V2, blob, clamp, cloud, gait, oval } from "./kit";
+import { Cheeks, Defs, Eyes, Gloss, Grad, INK, Jelly, Leg, Mouth, Pal, Pose, SoftDefs, V2, bez, blob, clamp, cloud, gait, lerp2, oval, poly, tube, turn } from "./kit";
 
 // Prietenii din junglă, desenați de noi (fără imagini generate), în aceeași rețetă ca ferma: cap mare, corp mic,
 // jeleu lucios, ochii lui Blup. Fiecare are gestul lui pe sunet (leul își umflă coama, elefantul ridică trompa,
 // maimuța ridică brațele, crocodilul clămpăne din fălci). Forme rotunde și culori de jucărie, nu personaje din filme.
 
 const side = [-1, 1] as const;
-
-// curbă Bézier cubică, eșantionată în n puncte
-const bez = (q: V2[], n: number): V2[] =>
-  Array.from({ length: n }, (_, i) => {
-    const t = i / (n - 1);
-    const u = 1 - t;
-    const a = u * u * u;
-    const b = 3 * u * u * t;
-    const c = 3 * u * t * t;
-    const d = t * t * t;
-    return [a * q[0][0] + b * q[1][0] + c * q[2][0] + d * q[3][0], a * q[0][1] + b * q[1][1] + c * q[2][1] + d * q[3][1]] as V2;
-  });
-
-// un „tub” moale de-a lungul unei linii (trompă, braț, coadă), mai gros la bază, cu vârful rotunjit
-const tube = (c: V2[], w0: number, w1: number): string => {
-  const L: V2[] = [];
-  const R: V2[] = [];
-  c.forEach((pt, i) => {
-    const a = c[Math.max(0, i - 1)];
-    const b = c[Math.min(c.length - 1, i + 1)];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const nx = -(b[1] - a[1]) / len;
-    const ny = (b[0] - a[0]) / len;
-    const w = (w0 + (w1 - w0) * (i / (c.length - 1))) / 2;
-    L.push([pt[0] + nx * w, pt[1] + ny * w]);
-    R.push([pt[0] - nx * w, pt[1] - ny * w]);
-  });
-  const n = c.length - 1;
-  const len = Math.hypot(c[n][0] - c[n - 1][0], c[n][1] - c[n - 1][1]) || 1;
-  const cap: V2 = [c[n][0] + ((c[n][0] - c[n - 1][0]) / len) * w1 * 0.42, c[n][1] + ((c[n][1] - c[n - 1][1]) / len) * w1 * 0.42];
-  return blob([...L, cap, ...R.reverse()]);
-};
-
-const lerp2 = (a: V2, b: V2, k: number): V2 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-
-const Defs: React.FC<{ id: string; pal: Record<string, Pal> }> = ({ id, pal }) => (
-  <defs>
-    <SoftDefs id={id} />
-    {Object.entries(pal).map(([k, v]) => <Grad key={k} id={`${id}${k}`} pal={v} />)}
-  </defs>
-);
 
 // o dungă groasă, rotunjită (zebra, tigrul)
 const Stripe: React.FC<{ d: string; c: string; w?: number }> = ({ d, c, w = 13 }) => <path d={d} stroke={c} strokeWidth={w} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
@@ -653,14 +612,6 @@ const CROC: Record<string, Pal> = {
   inner: { hi: "#E9708E", base: "#C2425F", lo: "#8E2440", line: "#6E1830" },
   tooth: { hi: "#FFFFFF", base: "#FFFFFF", lo: "#EEEADF", line: "#A8A08C" },
 };
-// un punct rotit în jurul unui centru, în grade (ca rotate() din SVG)
-const turn = (pt: V2, c: V2, deg: number): V2 => {
-  const a = (deg * Math.PI) / 180;
-  const dx = pt[0] - c[0];
-  const dy = pt[1] - c[1];
-  return [c[0] + dx * Math.cos(a) - dy * Math.sin(a), c[1] + dx * Math.sin(a) + dy * Math.cos(a)];
-};
-const poly = (pts: V2[]) => `M ${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L ")} Z`;
 export const Crocodile: React.FC<Pose> = (p) => {
   const id = p.id;
   const g = gait(p, 0.45);

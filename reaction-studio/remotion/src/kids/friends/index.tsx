@@ -1,5 +1,7 @@
 import React from "react";
+import { BIRDS } from "./birds";
 import { FARM } from "./farm";
+import { BirdsScene } from "./BirdsScene";
 import { FarmScene } from "./FarmScene";
 import { JUNGLE } from "./jungle";
 import { JungleScene } from "./JungleScene";
@@ -8,17 +10,30 @@ import { Pose } from "./kit";
 export type { Pose } from "./kit";
 
 // Prietenii desenați de noi, după cheia din parada (aceeași ca în art.json: „categorie/nume”).
-const GROUPS: Record<string, Record<string, React.FC<Pose>>> = { ferma: FARM, jungla: JUNGLE };
+const GROUPS: Record<string, Record<string, React.FC<Pose>>> = { ferma: FARM, jungla: JUNGLE, pasari: BIRDS };
 export const FRIENDS: Record<string, React.FC<Pose>> = Object.fromEntries(
   Object.entries(GROUPS).flatMap(([cat, g]) => Object.entries(g).map(([k, v]) => [`${cat}/${k}`, v])),
 );
 
 // fundalurile desenate în cod, după categorie
-export const SCENES: Record<string, React.FC<{ f: number }>> = { ferma: FarmScene, jungla: JungleScene };
+export const SCENES: Record<string, React.FC<{ f: number }>> = { ferma: FarmScene, jungla: JungleScene, pasari: BirdsScene };
 
-// capul în abțibild: unde e capul fiecăruia (centrul x, y și mărimea casetei); girafa îl are mult mai sus,
-// crocodilul are botul lung spre stânga
-const HEAD: Record<string, [number, number, number]> = { "jungla/giraffe": [0, -552, 450], "jungla/crocodile": [-62, -300, 480] };
+// capul în abțibild: unde e capul fiecăruia (centrul x, y și mărimea casetei); girafa, flamingoul și struțul îl au
+// mult mai sus, iar crocodilul, lebăda și tucanul au botul sau ciocul spre stânga
+const HEAD: Record<string, [number, number, number]> = {
+  "jungla/giraffe": [0, -552, 450],
+  "jungla/crocodile": [-62, -300, 480],
+  "pasari/owl": [0, -360, 470],
+  "pasari/parrot": [0, -380, 400],
+  "pasari/penguin": [0, -350, 420],
+  "pasari/flamingo": [-40, -590, 300],
+  "pasari/rooster": [0, -400, 400],
+  "pasari/eagle": [0, -380, 380],
+  "pasari/swan": [-70, -548, 300],
+  "pasari/peacock": [0, -400, 340],
+  "pasari/toucan": [-80, -380, 440],
+  "pasari/ostrich": [0, -625, 280],
+};
 
 // un prieten pe ecran: picioarele la (x, y), înalt de h pixeli (600 de unități ale desenului = h), cu umbră pe cărare
 const UNIT = 600;
