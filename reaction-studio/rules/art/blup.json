@@ -1,0 +1,48 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "blup/a",
+   "kind": "char",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, stem, stalk, leaf, sprout, antenna, horns, legs, feet, shoes, hat, dark red, raspberry, cherry",
+   "seeds": [
+    3,
+    8,
+    15,
+    27,
+    42,
+    56
+   ],
+   "subject": "a cute hot pink jelly blob, rounded square body, glossy translucent pink jelly, big round eyes, thin dark eyebrows, wide open happy smile, two tiny rounded arms, no legs"
+  },
+  {
+   "id": "blup/b",
+   "kind": "char",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, stem, stalk, leaf, sprout, antenna, horns, legs, feet, shoes, hat, dark red, raspberry, cherry",
+   "seeds": [
+    3,
+    8,
+    15,
+    27,
+    42,
+    56
+   ],
+   "subject": "a cute pink slime blob mascot, soft squishy rounded body, glossy hot pink jelly, two big round eyes, open happy smile, small stubby arms, sitting on the ground"
+  },
+  {
+   "id": "blup/c",
+   "kind": "char",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, stem, stalk, leaf, sprout, antenna, horns, legs, feet, shoes, hat, dark red, raspberry, cherry",
+   "seeds": [
+    3,
+    8,
+    15,
+    27,
+    42,
+    56
+   ],
+   "subject": "a cute glossy pink jelly cube creature with rounded corners, hot pink gummy body, huge cute eyes, open mouth smile, short little arms waving"
+  }
+ ]
+}
