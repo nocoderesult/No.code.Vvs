@@ -2,7 +2,8 @@
 
 1. citește rezultatele postărilor de până acum (studio/kids_metrics.py);
 2. paza (studio/kids_guard.py + rules/platforms.json) decide ce canal are voie să posteze acum;
-3. învățarea (studio/kids_learn.py) alege muzica, categoriile, numărul de runde, titlul și descrierea episodului;
+3. învățarea (studio/kids_learn.py) alege formatul, iar la umbre și muzica, categoriile, numărul de runde, cârligul,
+   teaserul de la final, titlul și descrierea episodului;
 4. episodul nou „Alege umbra” e randat și postat pe canalele permise, cu textul potrivit fiecărei platforme.
 
 Canalele fără secrete sunt sărite. Istoricul: state/kids_posts.json, state/kids_metrics.json, state/kids_guard.json.
