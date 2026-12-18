@@ -329,7 +329,7 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     doar categoriile din `kids_parade.VEC` (acum ferma). Pe EN ferma poate ieși de azi; pe RO, după 25 dec., pentru
     că varianta veche (cu desene AI) a ieșit pe RO azi-dimineață și o categorie se repetă cel mult o dată pe săptămână.
 
-- **2026-12-18 (seara): „Mai puține emoji, vorbim cu părintele”**. Tu ai spus că pun prea multe emoji-uri, că textul
+- **2026-12-18 (după-amiaza): „Mai puține emoji, vorbim cu părintele”**. Tu ai spus că pun prea multe emoji-uri, că textul
   nu vorbește cu omul și că părinții se uită împreună cu copiii, plus să nu mai scriu „Ilustrații”. Am rescris toate
   textele (`studio/kids_texts.py`), la toate cele trei formate, în ambele limbi:
   - primul rând e pentru părinte: un moment pe care îl recunoaște sau o mică provocare pentru cel mic; cârligul se
@@ -343,3 +343,19 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
   - fără rândul „Ilustrații”/„Personaje și animație”; creditul muzicii rămâne (licența îl cere), acum cu adresa
     licenței. `kids_check` oprește orice text cu prea multe emoji, cu rând despre desene sau cu un nume fără forma
     lui cu articol. Postările deja publicate rămân cum sunt: API-urile nu ne lasă să le schimbăm descrierea.
+
+- **2026-12-18 (după-amiaza): jungla, desenată de noi**. Tu ai cerut să desenăm și celelalte categorii și să le
+  postăm. Prima a fost jungla (`remotion/src/kids/friends/jungle.tsx`, scena în `JungleScene.tsx`):
+  - cei 10 prieteni în aceeași rețetă ca ferma: leul cu coamă pufoasă (se umflă pe „Raaar!”), elefantul cu urechi
+    mari și trompa care se ridică pe „Tu, tuuu!”, girafa, zebra, maimuța care ridică brațele pe „U-u-u, a-a-a!”,
+    tigrul, ursul, hipopotamul, panda și crocodilul care clămpăne din fălci pe „Hap, hap!”;
+  - crocodilul desenat din față semăna cu o broască (cap rotund, ochi în creștet). L-am refăcut cu capul din trei
+    sferturi și botul lung spre stânga, cu dinții în zigzag și colții de jos peste buză: așa îl recunoaște un copil
+    din prima. Lecția: animalele care se recunosc după profil (crocodil, rechin, delfin, pește) se desenează cu
+    capul din profil sau din trei sferturi, chiar dacă restul corpului e din față;
+  - gâtul girafei iese acum din spatele corpului; lipit peste burtă părea o bucată de hârtie lipită;
+  - scena: cer, soare, nori care plutesc, munți, o cascadă mică în stânga, palmieri care se leagănă, liane și frunze
+    mari în colțuri. Mijlocul rămâne liber, ca la fermă;
+  - parada alege acum dintre ferma și jungla (`kids_parade.VEC`). Fiecare categorie iese cel mult o dată pe
+    săptămână pe fiecare limbă, deci postările vor alterna între ele.
+

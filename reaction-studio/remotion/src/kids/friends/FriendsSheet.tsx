@@ -2,12 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Blup3D } from "../Blup3D";
 import { FARM } from "./farm";
+import { JUNGLE } from "./jungle";
 import { Pose } from "./kit";
 
 // Planșa de verificare a prietenilor: toți odată, ca să vedem dacă par din aceeași lume cu Blup.
-export type FriendsSheetProps = { mode: "idle" | "talk" | "walk"; group: "farm" };
+export type FriendsSheetProps = { mode: "idle" | "talk" | "walk"; group: "farm" | "jungle" };
 
-const GROUPS = { farm: FARM };
+const GROUPS = { farm: FARM, jungle: JUNGLE };
 
 export const FriendsSheet: React.FC<FriendsSheetProps> = ({ mode, group }) => {
   const frame = useCurrentFrame();
@@ -15,12 +16,13 @@ export const FriendsSheet: React.FC<FriendsSheetProps> = ({ mode, group }) => {
   const cols = 6;
   const cw = 2400 / cols;
   const ch = 750;
+  const lift = group === "jungle" ? 40 : 0; // girafa e mai înaltă
   return (
     <AbsoluteFill style={{ background: "linear-gradient(#DDF1FF, #FFF8EC 70%)" }}>
       <svg width={2400} height={1500} viewBox="0 0 2400 1500">
         {[{ key: "blup", C: null }, ...list.map(([key, C]) => ({ key, C }))].map(({ key, C }, i) => {
           const cx = cw * (i % cols) + cw / 2;
-          const fy = ch * Math.floor(i / cols) + ch - 110;
+          const fy = ch * Math.floor(i / cols) + ch - 110 + lift;
           const f = frame + i * 7;
           const pose: Pose = {
             f,

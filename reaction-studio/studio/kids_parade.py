@@ -73,12 +73,14 @@ def emoji(slug: str, bank: dict) -> str:
 
 # Categoriile ale căror personaje (și fundal) sunt desenate de noi în cod, în stilul lui Blup
 # (remotion/src/kids/friends): nu mai folosesc imaginile generate. Culoarea e cea a abțibildului de sus.
-VEC = {"ferma"}
+VEC = {"ferma", "jungla"}
 # Întrebarea de dinainte de nume („Cine vine?” la animale, „Ce e asta?” la lucruri): copilul ghicește, apoi Blup spune
 # „E o vacă!”. Cheile vocilor: p_q_who / p_q_what (studio/kids_parade_voice.py, FIXED).
 ASK = {"ferma": "who", "jungla": "who", "mare": "who", "pasari": "who", "livada": "what", "legume": "what", "vehicule": "what"}
 VEC_COLOR = {"cow": "#FFC3D1", "pig": "#FFB6C9", "sheep": "#F4DDC2", "horse": "#D99A5B", "chicken": "#E8A060",
-             "duck": "#FFB25E", "goat": "#D9C3A5", "dog": "#EFB66B", "cat": "#F6A24C", "rabbit": "#FFC3D5"}
+             "duck": "#FFB25E", "goat": "#D9C3A5", "dog": "#EFB66B", "cat": "#F6A24C", "rabbit": "#FFC3D5",
+             "lion": "#FFD27A", "elephant": "#BFD0EA", "giraffe": "#FFD873", "zebra": "#E4E0EC", "monkey": "#D9A57A",
+             "tiger": "#FFAE6B", "bear": "#C99A70", "hippo": "#CDBDEB", "panda": "#E6E1DC", "crocodile": "#9ED78A"}
 
 
 def missing(cat: str, langs=("en", "ro")) -> list[str]:
