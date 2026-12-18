@@ -29,6 +29,18 @@
   "h": 1920,
   "src": "plaja__9.jpg"
  },
+ "bg/pasari": {
+  "img": "kids/3d/bg/pasari.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "pasari__9.jpg"
+ },
+ "bg/vehicule": {
+  "img": "kids/3d/bg/vehicule.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "vehicule__9.jpg"
+ },
  "ferma/cat": {
   "img": "kids/3d/ferma/cat.webp",
   "w": 489,
@@ -378,5 +390,145 @@
   "h": 760,
   "color": "#57627b",
   "src": "whale__11.jpg"
+ },
+ "pasari/eagle": {
+  "img": "kids/3d/pasari/eagle.webp",
+  "w": 609,
+  "h": 760,
+  "color": "#94643d",
+  "src": "eagle__12.jpg"
+ },
+ "pasari/flamingo": {
+  "img": "kids/3d/pasari/flamingo.webp",
+  "w": 645,
+  "h": 760,
+  "color": "#a95744",
+  "src": "flamingo__11.jpg"
+ },
+ "pasari/ostrich": {
+  "img": "kids/3d/pasari/ostrich.webp",
+  "w": 353,
+  "h": 760,
+  "color": "#a77b88",
+  "src": "ostrich__22.jpg"
+ },
+ "pasari/owl": {
+  "img": "kids/3d/pasari/owl.webp",
+  "w": 624,
+  "h": 760,
+  "color": "#8f6743",
+  "src": "owl__12.jpg"
+ },
+ "pasari/parrot": {
+  "img": "kids/3d/pasari/parrot.webp",
+  "w": 561,
+  "h": 760,
+  "color": "#8f5850",
+  "src": "parrot__12.jpg"
+ },
+ "pasari/peacock": {
+  "img": "kids/3d/pasari/peacock.webp",
+  "w": 649,
+  "h": 760,
+  "color": "#667976",
+  "src": "peacock__11.jpg"
+ },
+ "pasari/penguin": {
+  "img": "kids/3d/pasari/penguin.webp",
+  "w": 503,
+  "h": 760,
+  "color": "#8b7160",
+  "src": "penguin__11.jpg"
+ },
+ "pasari/rooster": {
+  "img": "kids/3d/pasari/rooster.webp",
+  "w": 612,
+  "h": 760,
+  "color": "#99605a",
+  "src": "rooster__11.jpg"
+ },
+ "pasari/swan": {
+  "img": "kids/3d/pasari/swan.webp",
+  "w": 599,
+  "h": 760,
+  "color": "#9b8d85",
+  "src": "swan__22.jpg"
+ },
+ "pasari/toucan": {
+  "img": "kids/3d/pasari/toucan.webp",
+  "w": 597,
+  "h": 760,
+  "color": "#a87043",
+  "src": "toucan__12.jpg"
+ },
+ "vehicule/airplane": {
+  "img": "kids/3d/vehicule/airplane.webp",
+  "w": 958,
+  "h": 684,
+  "color": "#4e808d",
+  "src": "airplane__12.jpg"
+ },
+ "vehicule/ambulance": {
+  "img": "kids/3d/vehicule/ambulance.webp",
+  "w": 808,
+  "h": 720,
+  "color": "#aa8580",
+  "src": "ambulance__11.jpg"
+ },
+ "vehicule/bicycle": {
+  "img": "kids/3d/vehicule/bicycle.webp",
+  "w": 754,
+  "h": 760,
+  "color": "#6d302f",
+  "src": "bicycle__21.jpg"
+ },
+ "vehicule/bus": {
+  "img": "kids/3d/vehicule/bus.webp",
+  "w": 826,
+  "h": 596,
+  "color": "#c29e25",
+  "src": "bus__12.jpg"
+ },
+ "vehicule/fire-engine": {
+  "img": "kids/3d/vehicule/fire-engine.webp",
+  "w": 851,
+  "h": 710,
+  "color": "#924136",
+  "src": "fire-engine__12.jpg"
+ },
+ "vehicule/helicopter": {
+  "img": "kids/3d/vehicule/helicopter.webp",
+  "w": 987,
+  "h": 712,
+  "color": "#a8603b",
+  "src": "helicopter__11.jpg"
+ },
+ "vehicule/locomotive": {
+  "img": "kids/3d/vehicule/locomotive.webp",
+  "w": 799,
+  "h": 760,
+  "color": "#828859",
+  "src": "locomotive__13.jpg"
+ },
+ "vehicule/police-car": {
+  "img": "kids/3d/vehicule/police-car.webp",
+  "w": 811,
+  "h": 670,
+  "color": "#8e8a9a",
+  "src": "police-car__14.jpg"
+ },
+ "vehicule/sailboat": {
+  "img": "kids/3d/vehicule/sailboat.webp",
+  "w": 601,
+  "h": 760,
+  "color": "#984640",
+  "src": "sailboat__11.jpg"
+ },
+ "vehicule/tractor": {
+  "img": "kids/3d/vehicule/tractor.webp",
+  "w": 819,
+  "h": 760,
+  "color": "#649a3f",
+  "src": "tractor__11.jpg"
  }
 }

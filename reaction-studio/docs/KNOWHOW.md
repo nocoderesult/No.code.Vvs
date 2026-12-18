@@ -202,6 +202,13 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
   - **Reguli pentru desene, învățate pe loc**: la personajele galbene cu ochi mari, modelul pune ochelari de înot și
     iese ceva prea asemănător cu personajele unui film cunoscut (banana, lămâia, ananasul). De aceea `glasses,
     goggles, eyewear` sunt acum în promptul negativ, iar variantele cu ochelari nu se aleg.
+  - **Vehiculele fără fețe și fără text**: un tren cu față seamănă cu un personaj de serial cunoscut, o mașină de curse
+    roșie cu ochi și număr cu unul de film, iar literele generate ies stâlcite („LICE” în loc de „POLICE”). Lotul
+    `rules/art/vehicule2.json` are în promptul negativ `face, eyes, mouth, smile, people, driver, text, letters,
+    numbers, logo`; vaporul și mașina de curse au fost înlocuite cu velierul și bicicleta.
+  - **Alege animale pe care modelul le nimerește**: colibri a ieșit de 4 ori fără ciocul lung și subțire (o dată cu două
+    ciocuri), iar „pui de lebădă” iese rățușcă. Colibri a fost înlocuit cu struțul (siluetă clară), iar la lebădă
+    promptul cere „long graceful curved neck”. Verifică mereu numărul de picioare: un struț a ieșit cu trei.
   - **Sunete corecte**: un părinte observă imediat un sunet greșit, așa că în paradă zebra nu are sunet (`SILENT` în
     `studio/kids_parade.py`): sunetul din banca de obiecte era de cal („Neigh!”). Girafa, hipopotamul și panda nu au
     sunet. Maimuța („Ooh-ooh, ah-ah!” / „U-u-u, a-a-a!”) și crocodilul („Snap, snap!” / „Hap, hap!”) au primit sunete

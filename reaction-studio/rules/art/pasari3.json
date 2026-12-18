@@ -1,0 +1,24 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "pasari/ostrich",
+   "kind": "char",
+   "seeds": [
+    21,
+    22
+   ],
+   "subject": "a cute ostrich character with a long neck, fluffy black and white feathers, long pink legs, big eyes, happy face, small beak, standing, full body"
+  },
+  {
+   "id": "pasari/ostrich",
+   "kind": "char",
+   "seeds": [
+    23,
+    24
+   ],
+   "subject": "a cute cartoon ostrich character, very long thin neck, small round head, big eyes, happy face, round fluffy black body with white tail feathers, two long legs, standing, full body"
+  }
+ ]
+}

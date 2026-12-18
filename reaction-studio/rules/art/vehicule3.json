@@ -1,0 +1,15 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "vehicule/bicycle",
+   "kind": "char",
+   "seeds": [
+    21
+   ],
+   "prompt": "a small red kids bicycle with training wheels, cute chunky toy vehicle, 3d cartoon style, rounded shapes, glossy plastic, vibrant colors, soft light, side view, full vehicle, centered, plain white background",
+   "negative": "text, letters, words, watermark, logo, signature, frame, border, blurry, lowres, jpeg artifacts, deformed, disfigured, ugly, bad anatomy, extra limbs, extra eyes, cropped, out of frame, photo, realistic photo, scary, creepy, horror, dark, gloomy, grayscale, nsfw, glasses, goggles, eyewear, face, eyes, mouth, smile, people, driver, text, letters, numbers, logo"
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "pasari/swan",
+   "kind": "char",
+   "seeds": [
+    21,
+    22
+   ],
+   "subject": "a cute elegant white swan character with a long graceful curved S-shaped neck, orange beak, big eyes, happy face, white wings folded, standing, full body"
+  },
+  {
+   "id": "pasari/hummingbird",
+   "kind": "char",
+   "seeds": [
+    21,
+    22
+   ],
+   "subject": "a cute tiny hummingbird character with a very long thin needle-like beak, shiny green feathers and a ruby red throat, big eyes, happy face, small wings spread, full body"
+  }
+ ]
+}

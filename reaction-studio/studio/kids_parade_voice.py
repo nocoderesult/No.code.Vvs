@@ -48,12 +48,12 @@ CATS = {
                "intro": {"en": "Let's meet ten yummy vegetables!", "ro": "Hai să cunoaștem zece legume gustoase!"}},
     "vehicule": {"items": [("fire-engine", "fire-engine"), ("police-car", "police-car"), ("ambulance", "ambulance"),
                            ("bus", "bus"), ("tractor", "tractor"), ("locomotive", "locomotive"), ("airplane", "airplane"),
-                           ("helicopter", "helicopter"), ("ship", "ship"), ("racing-car", "racing-car")],
+                           ("helicopter", "helicopter"), ("sailboat", "sailboat"), ("bicycle", "bicycle")],
                  "title": {"en": "VEHICLES", "ro": "MIJLOACE DE TRANSPORT"},
                  "intro": {"en": "Let's meet ten cool vehicles!", "ro": "Hai să cunoaștem zece mijloace de transport!"}},
     "pasari": {"items": [("owl", "owl"), ("parrot", "parrot"), ("penguin", "penguin"), ("flamingo", "flamingo"),
                          ("rooster", "rooster"), ("eagle", "eagle"), ("swan", "swan"), ("peacock", "peacock"),
-                         ("toucan", "toucan"), ("hummingbird", "hummingbird")],
+                         ("toucan", "toucan"), ("ostrich", "ostrich")],
                "title": {"en": "BIRDS", "ro": "PĂSĂRI"},
                "intro": {"en": "Let's meet ten pretty birds!", "ro": "Hai să cunoaștem zece păsări frumoase!"}},
 }
@@ -77,6 +77,8 @@ NEW = {
     "peacock": {"en": ("peacock", "It's a peacock!", None), "ro": ("păun", "E un păun!", None)},
     "toucan": {"en": ("toucan", "It's a toucan!", None), "ro": ("tucan", "E un tucan!", None)},
     "hummingbird": {"en": ("hummingbird", "It's a hummingbird!", None), "ro": ("colibri", "E un colibri!", None)},
+    # colibri a ieșit mereu fără ciocul lung (sau cu două ciocuri): struțul are o siluetă pe care modelul o nimerește
+    "ostrich": {"en": ("ostrich", "It's an ostrich!", None), "ro": ("struț", "E un struț!", None)},
 }
 # sunetele prietenilor din banca de obiecte care n-au încă unul (maimuța, crocodilul)
 SOUNDS = {
