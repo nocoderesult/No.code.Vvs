@@ -123,7 +123,7 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
 
     if any(lang not in posted(kids_words.SERIES) for lang in plan):
         return "cuvinte"
-    parade = bool(kids_parade.available(hist, now))
+    parade = bool(kids_parade.available(hist, now, tuple(plan)))
     if parade and any(lang not in posted(kids_parade.SERIES) for lang in plan):
         return "parada"
     f = kids_learn.choose().get("format")

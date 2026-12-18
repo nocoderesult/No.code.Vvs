@@ -1,0 +1,4 @@
+{"steps": 6, "cfg": 2.0, "items": [
+ {"id": "livada/banana", "kind": "char", "subject": "a cute curved yellow banana character with a happy face, big eyes, tiny arms and legs, small white sneakers", "seeds": [13, 14, 15]},
+ {"id": "livada/lemon", "kind": "char", "subject": "a cute bright yellow lemon character with a happy face, big eyes, tiny arms and legs, small white sneakers", "seeds": [13, 14, 15]}
+]}

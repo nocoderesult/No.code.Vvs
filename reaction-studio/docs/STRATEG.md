@@ -229,6 +229,13 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
    `python -m studio.kids_parade_voice` pentru vocile care lipsesc;
 4. `python -m studio.kids_check` arată categoria „gata”; de acum autopostarea o poate alege.
 
+Fiecare categorie se repetă cel mult o dată pe săptămână **pe fiecare limbă** (EN și RO au public diferit), deci
+parada apare de cel mult atâtea ori pe săptămână pe un cont câte categorii gata sunt. Dacă parada câștigă la
+învățare, cea mai bună investiție e **o categorie nouă pe săptămână**. Ideile următoare: legume (lotul
+`rules/art/legume.json` e deja făcut), păsări, insecte drăguțe, vehicule, dinozauri drăguți, animale de companie.
+Personajele galbene ies des cu ochelari de înot, prea asemănătoare cu personaje cunoscute: alege doar variante fără
+ochelari (promptul negativ îi exclude, dar nu mereu).
+
 **O regulă nouă de platformă:** câmpul în `rules/platforms.json`, folosirea lui în `studio/kids_guard.py` și un test în
 `studio/kids_check.py`.
 

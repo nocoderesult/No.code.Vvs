@@ -25,12 +25,16 @@ OUT = kids_match.OUT
 STATE = kids_match.STATE
 ART = PUB / "kids" / "3d" / "art.json"
 SERIES = "parada"
-FIRST = {"ferma": ["cow", "pig", "dog"], "livada": ["apple", "banana", "strawberry"], "jungla": ["lion", "elephant", "monkey"]}
-MUSIC = {"ferma": "fluffing-a-duck.mp3", "livada": "merry-go.mp3", "jungla": "monkeys-spinning-monkeys.mp3"}
+FIRST = {"ferma": ["cow", "pig", "dog"], "livada": ["apple", "banana", "strawberry"], "jungla": ["lion", "elephant", "monkey"],
+         "mare": ["octopus", "turtle", "dolphin"], "legume": ["carrot", "tomato", "broccoli"]}
+MUSIC = {"ferma": "fluffing-a-duck.mp3", "livada": "merry-go.mp3", "jungla": "monkeys-spinning-monkeys.mp3",
+         "mare": "carefree.mp3", "legume": "happy-bee.mp3"}
 TITLE = {
     "ferma": {"en": ["FARM ANIMALS"], "ro": ["ANIMALE", "DE LA FERMĂ"]},
     "livada": {"en": ["FRUITS"], "ro": ["FRUCTE"]},
     "jungla": {"en": ["WILD ANIMALS"], "ro": ["ANIMALE", "SĂLBATICE"]},
+    "mare": {"en": ["SEA ANIMALS"], "ro": ["ANIMALE", "DIN MARE"]},
+    "legume": {"en": ["VEGETABLES"], "ro": ["LEGUME"]},
 }
 # titlul de YouTube: ce caută părinții („farm animals for kids”, „animale de la fermă pentru copii”) + Blup
 YT_TITLE = {
@@ -40,6 +44,10 @@ YT_TITLE = {
                "ro": "10 fructe pentru copii {emo} | Învățăm fructele cu Blup · Ep. {ep} #shorts"},
     "jungla": {"en": "10 Wild Animals for Kids {emo} | Names & Sounds with Blup · Ep. {ep} #shorts",
                "ro": "10 animale sălbatice pentru copii {emo} | Nume și sunete cu Blup · Ep. {ep} #shorts"},
+    "mare": {"en": "10 Sea Animals for Kids {emo} | Learn Ocean Animals with Blup · Ep. {ep} #shorts",
+             "ro": "10 animale din mare pentru copii {emo} | Învățăm animalele mării cu Blup · Ep. {ep} #shorts"},
+    "legume": {"en": "10 Vegetables for Kids {emo} | Learn Vegetable Names with Blup · Ep. {ep} #shorts",
+               "ro": "10 legume pentru copii {emo} | Învățăm legumele cu Blup · Ep. {ep} #shorts"},
 }
 # o întrebare la început (descrierile cu întrebare au avut de 2,6 ori mai multe aprecieri la contul studiat), apoi ce face
 # copilul în clip; fără cereri de like/share (Meta le scade distribuția)
@@ -56,6 +64,14 @@ CAPTION = {
                      "sound together with your little one 🦁 Can you count all 10?\nA new Blup video every day 💗",
                "ro": "😍 Care animal sălbatic îți place cel mai mult? {emo}\nCunoaște 10 animale sălbatice cu Blup: spuneți "
                      "împreună numele și sunetul fiecăruia 🦁 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
+    "mare": {"en": "😍 Which sea animal is your favorite? {emo}\nMeet 10 sea animals with Blup and say each name together with "
+                   "your little one 🐙 Can you count all 10?\nA new Blup video every day 💗",
+             "ro": "😍 Care animal din mare îți place cel mai mult? {emo}\nCunoaște 10 animale din mare cu Blup și spuneți "
+                   "împreună numele fiecăruia 🐙 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
+    "legume": {"en": "😍 Which vegetable is your favorite? {emo}\nMeet 10 yummy vegetables with Blup and say each name together "
+                     "with your little one 🥕 Can you count all 10?\nA new Blup video every day 💗",
+               "ro": "😍 Care legumă îți place cel mai mult? {emo}\nCunoaște 10 legume gustoase cu Blup și spuneți împreună numele "
+                     "fiecăreia 🥕 Le numărați pe toate 10?\nUn clip nou cu Blup în fiecare zi 💗"},
 }
 HASHTAGS = {
     "ferma": {"en": ["#farmanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
@@ -64,6 +80,10 @@ HASHTAGS = {
                "ro": ["#fructe", "#copii", "#invatam", "#prescolari", "#desenepentrucopii", "#fructepentrucopii", "#blup"]},
     "jungla": {"en": ["#wildanimals", "#kidslearning", "#animalsounds", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
                "ro": ["#animalesalbatice", "#copii", "#sunetelanimalelor", "#invatam", "#prescolari", "#animale", "#blup"]},
+    "mare": {"en": ["#seaanimals", "#kidslearning", "#oceananimals", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
+             "ro": ["#animalemarine", "#copii", "#invatam", "#prescolari", "#animale", "#desenepentrucopii", "#blup"]},
+    "legume": {"en": ["#vegetables", "#kidslearning", "#healthyeating", "#toddlerlearning", "#preschool", "#kidsvideos", "#blup"],
+               "ro": ["#legume", "#copii", "#invatam", "#prescolari", "#desenepentrucopii", "#mancaresanatoasa", "#blup"]},
 }
 TAGS = {"en": ["farm animals", "animals for kids", "animal sounds", "fruits for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["animale de la fermă", "animale pentru copii", "sunetele animalelor", "fructe pentru copii", "învățăm", "Blup"]}
@@ -72,7 +92,9 @@ CREDITS = {
     "ro": "Ilustrații: personaje 3D făcute cu un model AI deschis (DreamShaper XL). Muzică: Kevin MacLeod (incompetech.com), licență CC BY 4.0.",
     "en": "Illustrations: 3D characters made with an open AI model (DreamShaper XL). Music: Kevin MacLeod (incompetech.com), licensed under CC BY 4.0.",
 }
-EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔"}
+EMOJI = {"sheep": "🐑", "goat": "🐐", "orange": "🍊", "hippopotamus": "🦛", "chicken": "🐔", "fish": "🐟", "starfish": "⭐",
+         "seahorse": "🌊", "jellyfish": "🪼", "potato": "🥔", "cucumber": "🥒", "pepper": "🫑", "pumpkin": "🎃", "peas": "🟢",
+         "eggplant": "🟣"}  # vânăta: nu 🍆 (are alt sens pe rețele)
 
 
 def _tracks(lang: str) -> dict:
@@ -119,23 +141,29 @@ def ready() -> list[str]:
 REPEAT_DAYS = 7  # aceeași categorie (aceiași 10 prieteni) cel mult o dată pe săptămână: altfel clipurile seamănă prea mult
 
 
-def available(hist: dict, now: dt.datetime | None = None) -> list[str]:
-    """Categoriile gata care n-au mai fost folosite în ultimele REPEAT_DAYS zile."""
+def _mine(e: dict, langs) -> bool:
+    """Episodul contează pentru limbile cerute? Conturile EN și RO au public diferit, deci o categorie folosită pe RO
+    rămâne nouă pentru EN. Episoadele vechi, fără limbă, contează pentru toate."""
+    return e.get("series") == SERIES and (not langs or not e.get("langs") or bool(set(langs) & set(e["langs"])))
+
+
+def available(hist: dict, now: dt.datetime | None = None, langs=None) -> list[str]:
+    """Categoriile gata care n-au mai fost folosite (pe limbile date) în ultimele REPEAT_DAYS zile."""
     now = now or dt.datetime.now(dt.timezone.utc)
     last: dict[str, dt.datetime] = {}
     for e in hist.get("episodes", []):
-        if e.get("series") == SERIES and e.get("cat") and e.get("time"):
+        if _mine(e, langs) and e.get("cat") and e.get("time"):
             t = dt.datetime.fromisoformat(e["time"])
             last[e["cat"]] = max(last.get(e["cat"], t), t)
     return [c for c in ready() if c not in last or (now - last[c]).total_seconds() >= REPEAT_DAYS * 86400]
 
 
-def pick(hist: dict) -> str:
-    """Categoria gata cea mai demult folosită (sau nefolosită încă), ca episoadele să nu semene între ele."""
-    cats = available(hist) or ready()
+def pick(hist: dict, langs=None) -> str:
+    """Categoria gata cea mai demult folosită (sau nefolosită încă) pe limbile date, ca episoadele să nu semene."""
+    cats = available(hist, langs=langs) or ready()
     if not cats:
         raise RuntimeError("nicio categorie gata pentru paradă: " + "; ".join(missing("ferma")[:6]))
-    last = {e.get("cat"): i for i, e in enumerate(hist.get("episodes", [])) if e.get("series") == SERIES}
+    last = {e.get("cat"): i for i, e in enumerate(hist.get("episodes", [])) if _mine(e, langs)}
     return min(cats, key=lambda c: (last.get(c, -1), list(CATS).index(c)))
 
 
@@ -148,6 +176,10 @@ def order(cat: str, rng: random.Random) -> list[tuple[str, str]]:
     return [first] + rest
 
 
+# fără sunet în paradă: zebra nu necheză ca un cal (sunetul din banca de obiecte e de cal)
+SILENT = {"zebra"}
+
+
 def props(lang: str, cat: str, items: list[tuple[str, str]]) -> dict:
     tr = _tracks(lang)
     art = json.loads(ART.read_text())
@@ -157,7 +189,7 @@ def props(lang: str, cat: str, items: list[tuple[str, str]]) -> dict:
     out = []
     for a, s in items:
         im = art[f"{cat}/{a}"]
-        snd = tr.get(f"s_{s}")
+        snd = None if s in SILENT else tr.get(f"s_{s}")
         out.append({"img": im["img"], "aspect": round(im["w"] / im["h"], 4), "name": _name(s, lang, bank).upper(),
                     "nameLine": tr[f"n_{s}"], "sound": snd, "soundText": snd["text"].upper() if snd else None,
                     "color": im.get("color", "#FFD93B")})
@@ -211,7 +243,7 @@ def texts(lang: str, cat: str, slugs: list[str], ep: int) -> dict:
 def make(langs=("en", "ro"), cat: str | None = None, seed: int | None = None) -> list[dict]:
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}
     seed = seed if seed is not None else int(dt.datetime.now().timestamp())
-    cat = cat or pick(hist)
+    cat = cat or pick(hist, langs)
     items = order(cat, random.Random(seed))
     slugs = [s for _, s in items]
     ep = f"parada-{cat}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"
@@ -226,7 +258,8 @@ def make(langs=("en", "ro"), cat: str | None = None, seed: int | None = None) ->
                 "music": MUSIC[cat], "choices": {"format": "parada"}, "number": num}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         res.append(meta)
-    hist["episodes"].append({"id": ep, "seed": seed, "format": "parada", "series": SERIES, "cat": cat, "objects": slugs,
+    hist["episodes"].append({"id": ep, "seed": seed, "format": "parada", "series": SERIES, "cat": cat, "langs": list(langs),
+                             "objects": slugs,
                              "choices": {"format": "parada"}, "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
