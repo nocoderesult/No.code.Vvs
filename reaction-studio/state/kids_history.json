@@ -179,6 +179,22 @@
     "format": "cuvinte"
    },
    "time": "2026-12-17T23:12:26+00:00"
+  },
+  {
+   "id": "cuvinte-20261218-001630",
+   "seed": 1797552990,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "elephant",
+    "frog",
+    "dog"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-18T00:20:56+00:00"
   }
  ]
 }

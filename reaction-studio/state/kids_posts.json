@@ -756,5 +756,115 @@
   },
   "id": "1751256826492860",
   "ok": true
+ },
+ {
+  "time": "2026-12-18T00:20:56+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cuvinte-20261218-001630-en.mp4",
+  "episode": "cuvinte-20261218-001630",
+  "objects": [
+   "cat",
+   "elephant",
+   "frog",
+   "dog"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "SmQC2tcvE3E",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T00:20:59+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cuvinte-20261218-001630-en.mp4",
+  "episode": "cuvinte-20261218-001630",
+  "objects": [
+   "cat",
+   "elephant",
+   "frog",
+   "dog"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "18123809273053065",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T00:22:33+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cuvinte-20261218-001630-en.mp4",
+  "episode": "cuvinte-20261218-001630",
+  "objects": [
+   "cat",
+   "elephant",
+   "frog",
+   "dog"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "29323393413968947",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T00:22:44+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cuvinte-20261218-001630-ro.mp4",
+  "episode": "cuvinte-20261218-001630",
+  "objects": [
+   "cat",
+   "elephant",
+   "frog",
+   "dog"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "nT4-IJzHlmM",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T00:22:47+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cuvinte-20261218-001630-ro.mp4",
+  "episode": "cuvinte-20261218-001630",
+  "objects": [
+   "cat",
+   "elephant",
+   "frog",
+   "dog"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "18124828540991889",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T00:24:16+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cuvinte-20261218-001630-ro.mp4",
+  "episode": "cuvinte-20261218-001630",
+  "objects": [
+   "cat",
+   "elephant",
+   "frog",
+   "dog"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "1815759842859396",
+  "ok": true
  }
 ]
