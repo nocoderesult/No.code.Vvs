@@ -50,6 +50,32 @@ Surse: [answer/9632097](https://support.google.com/youtube/answer/9632097), [ans
 - Concluzia: pe YouTube nu putem cere abonarea printr-un ecran de final. Urmăritorii vin din **serie**: același
   personaj, episoade numerotate, un teaser pentru episodul următor și un format recunoscut din prima secundă.
 
+### Descrierile: titlu, text, hashtag-uri, etichete
+
+Surse: [ghidul Google pentru Shorts „Made for Kids”](https://services.google.com/fh/files/helpcenter/best_practices_for_made_for_kids_youtube_shorts.pdf),
+[hashtag-urile pe YouTube](https://support.google.com/youtube/answer/6390658),
+[principiile de calitate pentru copii](https://support.google.com/youtube/answer/10774223),
+[politica de spam și metadate înșelătoare](https://support.google.com/youtube/answer/2801973),
+[comentariile la „made for kids”](https://support.google.com/youtube/answer/9706180),
+[limita de 5 hashtag-uri pe Instagram](https://www.socialmediatoday.com/news/instagram-implements-new-limits-on-hashtag-use/808309/),
+[AAP despre vizionarea împreună](https://www.aap.org/en/patient-care/media-and-children/center-of-excellence-on-social-media-and-youth-mental-health/qa-portal/qa-portal-library/qa-portal-library-questions/watching-ms.-rachel-how-to-advise-parents-of-infants-and-toddlers),
+[Tomopoulos et al. (NICHD)](https://www.nichd.nih.gov/sites/default/files/2018-03/TomopoulosEducMediaParentChild.pdf),
+plus datele noastre (jurnalul, 18 dec., „Descrierile”).
+
+- **YouTube, titlul**: „dă context, vorbește cu privitorul sau are umor”; #Shorts la final e recomandat; hashtag-urile
+  trebuie să descrie clipul, fără înșiruiri de cuvinte cheie. Titlul și începutul clipului contează cel mai mult.
+- **YouTube, descrierea și etichetele**: descrierea contează mai puțin decât titlul. Etichetele „nu sunt un factor
+  important” în căutare: ajută doar când oamenii scriu altfel numele (la noi: fără diacritice).
+- **YouTube, hashtag-urile**: cel mult 3 apar deasupra titlului, deci punem exact 3, potrivite.
+- **YouTube, „made for kids”**: comentariile sunt oprite, deci pe YouTube descrierea nu cere și nu trimite la ele.
+- **YouTube, calitate**: conținutul „educativ doar cu numele” (titlul promite o lecție pe care clipul n-o face) și
+  cuvintele cheie repetate sau exagerate sunt calitate slabă. Descrierile spun exact ce face copilul în clip.
+- **Instagram**: cel mult 5 hashtag-uri din dec. 2025 („câteva specifice merg mai bine decât multe generice”). Textul
+  descrierii e căutat de Instagram, deci numele personajelor intră în text, firesc.
+- **Vizionarea împreună**: implicarea unui adult e principalul lucru care îi ajută pe cei mici să învețe dintr-un clip
+  (AAP); părinții care pun întrebări și numesc lucrurile în timpul clipului au copii care folosesc mai multe cuvinte
+  (Tomopoulos et al.). De aceea fiecare descriere are un sfat concret: când să oprească clipul și ce să spună.
+
 ### Meta: „engagement bait” (momeala pentru reacții)
 
 Sursa: [transparency.meta.com, engagement bait](https://transparency.meta.com/features/approach-to-ranking/content-distribution-guidelines/engagement-bait/).
@@ -113,6 +139,12 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Formatul și variantele alese din rezultate; un abonat nou cântărește cât 10 like-uri | 10k urmăritori = scopul | `kids_learn.py` (`format`, `_eng`) |
 | Fără cereri de like/follow/share și fără cuvinte de momeală | Meta (engagement bait), YouTube (calitate) | `kids_guard.lint`, `rules/platforms.json` |
 | Fiecare episod e altfel: alte animale sau obiecte, voce verificată de Whisper, variante | YouTube (fără producție în masă) | `kids_words.pick`, `kids_match.pick`, `kids_check.py` |
+| Text separat pe platformă: YouTube fără trimiteri la comentarii (sunt oprite), Instagram/Facebook cu o întrebare pentru părinți | YouTube („made for kids”), Meta | `studio/kids_texts.py`, `kids_guard.caption_for`, `kids_check.check_post` |
+| Titlul: întrebarea din clip + subiectul în cuvintele părinților + Blup + „Ep. N” + #shorts, fără cuvinte cheie înșirate | Google (titluri), datele YouTube | `kids_texts.PARADE_TOPIC`, `kids_texts.words`, `kids_texts.MATCH_TITLE` |
+| Descrierea spune exact ce face copilul, lista personajelor cu sunetul lor și un sfat pentru vizionarea împreună | YouTube (calitate), AAP, Tomopoulos | `kids_texts.parade`, `kids_texts.words`, `kids_texts.match` |
+| Hashtag-uri pe limbă, din cele folosite de Shorts-urile mari pentru copii; 3 pe YouTube, 5 pe Instagram/Facebook | YouTube (3 deasupra titlului), Instagram (max. 5), datele noastre | `kids_texts.*_TAGS` |
+| Etichete YouTube pe episod, cu variantele fără diacritice | Google (etichetele ajută la scrieri diferite) | `yt_tags`, `kids_autopost` |
+| Creditul spune adevărul: „personaje originale, făcute de echipa Blup” doar la cele desenate de noi | transparență | `kids_parade.ART_CREDIT`, `kids_match.ART_CREDIT` |
 
 ## 3. Ce evităm
 
@@ -168,7 +200,8 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
       titlu mare pe o tăbliță de lemn și o paradă de personaje drăguțe pe o cărare prin grădină, fiecare cu numele lui
       pe o tăbliță.
     - Textul: emoji + întrebarea „care e preferatul tău?” (mediana 681 like-uri cu întrebare, față de 259 fără), apoi
-      1–2 rânduri și 5 hashtaguri: `#kidslearning #reels #fyp #viral #love`.
+      1–2 rânduri și 5 hashtaguri: `#kidslearning #reels #fyp #viral #love`. **Corectat mai jos** („Descrierile”): pe
+      14 conturi, întrebarea nu schimbă like-urile; diferența de aici ține de formatul postărilor, nu de text.
     - Clipurile lor nu pot fi descărcate prin API (au muzică cu drepturi, Instagram nu dă fișierul): am studiat
       98 de coperte, toate textele și orele.
   - **minitoonsofficial** (147k): clipuri AI de **10 secunde**, un singur personaj recurent (bebelușa „Milasha”) și un
@@ -249,3 +282,38 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
   - **Următorul pas**: după ce aprobi ferma, desenăm la fel și celelalte categorii, apoi înlocuim imaginile Fluent din
     „Cine se ascunde?” și „Găsește umbra” cu prietenii noștri.
 
+- **2026-12-18 (ziua): „Descrierile”**. Tu ai spus că descrierile nu sunt profesioniste și că trebuie studiate la mai
+  multe conturi. Am pornit un studiu nou prin API-urile oficiale (`blup-studiu`, rezultatul criptat): încă 10 conturi
+  Instagram (7 au răspuns: Clopoțelul Magic, NuNu TV, Moonbug, Lingokids, Blippi, Sesame Street, BabyBus), 6
+  hashtag-uri și 12 căutări YouTube noi (6 RO, 6 EN). Împreună cu primul studiu: **14 conturi Instagram cu 1.778 de
+  postări** și **257 de Shorts pentru copii** (102 în română, 155 în engleză).
+  - **Instagram, textul nu schimbă like-urile** (like-urile fiecărei postări împărțite la mediana contului ei):
+    întrebarea în text 1,02× față de 1,00×; întrebarea în primul rând 1,00×; îndemnurile „comment/tell us/share/
+    follow” 0,99×; textele peste 300 de caractere 0,93×; 0 hashtag-uri 0,94×. Concluzia veche (întrebarea aduce de
+    2,6 ori mai multe like-uri) venea dintr-un singur cont și nu se confirmă. Like-urile vin din clip; descrierea
+    trebuie să fie clară, scurtă, cu cuvintele pe care le caută părinții și sigură față de reguli.
+  - **Publicul românesc pentru copii nu e pe Instagram**: Clopoțelul Magic are 1,08 milioane de abonați pe YouTube și
+    6.269 de urmăritori pe Instagram (reels cu 13–43 like-uri); hashtag-ul `#suneteleanimalelor` are o singură
+    postare de top pe Instagram (4 like-uri), `#desenepentrucopii` are maximum 188, `#cantecepentrucopii` 662. Pe
+    YouTube însă aceleași cuvinte sunt peste tot. Deci pe RO contează YouTube și Facebook; Instagram RO e secundar.
+  - **YouTube RO** (top 40 din 102 Shorts pentru copii, după vizualizări): titlul are în mediană 74,5 caractere, 85%
+    au emoji, 57% folosesc „|” între părți, 5% au „?”, 2% au #shorts în titlu, 15% sunt cu MAJUSCULE. Descrierea are
+    în mediană 1.332 de caractere (versurile cântecului și textul canalului), 4 hashtag-uri; 38% cer abonarea, 12%
+    vorbesc cu părinții. Hashtag-urile cele mai folosite: `#cantecepentrucopii` (29), `#copii` (28), `#deseneanimate`
+    (26), `#gradinita` (24), `#bebelusi` (19), `#suneteleanimalelor` (9), `#animale` (8), `#ghicitori` (7),
+    `#animalepentrucopii` (6), `#invatamprinjoaca` (6), `#primelecuvinte` (5).
+  - **YouTube EN** (top 40 din 155): titlul 63,5 caractere, 15% au „?”, 52% emoji, 32% „|”, 25% #shorts; descrierea
+    282 de caractere în mediană, 22% goale, 2–3 hashtag-uri. Cele mai folosite: `#shorts`, `#kids`, `#kidslearning`,
+    `#kidssongs`, `#toddlerlearning`, `#nurseryrhymes`, `#preschool`, `#animalsounds`.
+  - **Exemple bune, de la care am luat structura**: „Cine Face-Așa? 🐶🐱🐴🐐 | Sunetele Animalelor pentru Copii |
+    Cezumi #Shorts” (întrebare + emoji + ce caută părinții + numele) și descrierea cu lista „🐶 Câinele – Ham, ham!”;
+    „Guess The Animal by Sound 🐱 | Cat Reveal | Animal Sounds for Kids #shorts” (40M).
+  - **Aplicat** (`studio/kids_texts.py`): text separat pentru YouTube și pentru Instagram/Facebook; titlul cu întrebarea
+    din clip („Cine vine?”, „Cine se ascunde?”, „A cui e umbra?”) și subiectul în cuvintele părinților; descrierea
+    YouTube spune exact ce face copilul, are lista personajelor cu sunetul lor, un sfat pentru vizionarea împreună,
+    seria și creditul corect; Instagram/Facebook încep cu o întrebare pentru părinți și au 5 hashtag-uri românești sau
+    englezești luate din datele de mai sus; etichete YouTube pe episod, cu variantele fără diacritice. `kids_check`
+    oprește orice trimitere la comentarii pe YouTube și verifică textele fiecărui format.
+  - **Parada a pornit din nou, doar cu personajele desenate de noi** (ai aprobat stilul nou): postarea automată alege
+    doar categoriile din `kids_parade.VEC` (acum ferma). Pe EN ferma poate ieși de azi; pe RO, după 25 dec., pentru
+    că varianta veche (cu desene AI) a ieșit pe RO azi-dimineață și o categorie se repetă cel mult o dată pe săptămână.

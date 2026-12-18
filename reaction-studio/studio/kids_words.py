@@ -16,7 +16,7 @@ import random
 import numpy as np
 from PIL import Image
 
-from . import kids_match
+from . import kids_match, kids_texts
 from .kids_words_voice import WORDS
 
 PUB = kids_match.PUB
@@ -31,19 +31,7 @@ ROUNDS = 4
 MUSIC = "carefree.mp3"  # 96 BPM, liniștită: formatul e calm, muzica stă jos sub voce și în pauze
 TEXT = {"en": {"header": "WHO'S HIDING?", "outro": "GREAT JOB!"},
         "ro": {"header": "CINE SE ASCUNDE?", "outro": "BRAVO!"}}
-YT_TITLE = {"en": "Who's Hiding? Animal Sounds for Toddlers {emo} | First Words with Blup · Ep. {ep} #shorts",
-            "ro": "Cine se ascunde? Sunetele animalelor pentru copii {emo} | Primele cuvinte cu Blup · Ep. {ep} #shorts"}
-# pentru părinți: ce e jocul + cum îl folosesc; fără cereri de like/share/comentariu (docs/KNOWHOW.md)
-CAPTION = {
-    "en": "😍 Which animal is your favorite? {emo}\nWho's hiding in the bush? 🌿 Listen to the sound, guess the animal, "
-          "then say the word with Blup!\nSay each word together with your little one 💗 A new Blup game every day.",
-    "ro": "😍 Care animal îți place cel mai mult? {emo}\nCine se ascunde în tufiș? 🌿 Ascultă sunetul, ghicește animalul "
-          "și spune cuvântul cu Blup!\nSpuneți cuvintele împreună cu cel mic 💗 Un joc nou cu Blup în fiecare zi.",
-}
-HASHTAGS = {
-    "en": ["#animalsounds", "#kidslearning", "#firstwords", "#toddlerlearning", "#learningforkids", "#kidsvideos", "#blup"],
-    "ro": ["#sunetelanimalelor", "#primelecuvinte", "#copii", "#animale", "#invatam", "#prescolari", "#blup"],
-}
+# textele postării (titlu YouTube, descrieri pe platforme, hashtag-uri): studio/kids_texts.py, „Cine se ascunde?”
 
 
 def color_of(slug: str) -> str:
@@ -131,16 +119,11 @@ def props(lang: str, slugs: list[str], ep: int, music: str = MUSIC) -> dict:
 
 
 def texts(lang: str, slugs: list[str], ep: int, music: str = MUSIC) -> dict:
-    emo = "".join(kids_match.emoji({"slug": s, "cat": "animale"}) for s in slugs[:3])
-    names = [WORDS[s][0 if lang == "en" else 1] for s in slugs]
-    inside = {"en": "In this episode: ", "ro": "În episod: "}[lang] + " · ".join(
-        f"{n} {kids_match.emoji({'slug': s, 'cat': 'animale'})}" for n, s in zip(names, slugs))
-    credit = kids_match.CREDITS[lang].replace(
-        "Kevin MacLeod", f"„{kids_match.TRACK_TITLE[music]}” Kevin MacLeod" if lang == "ro" else f"\"{kids_match.TRACK_TITLE[music]}\" Kevin MacLeod")
-    body = f"{CAPTION[lang].format(emo=emo)}\n{inside}"
-    tags = HASHTAGS[lang]
-    return {"title": YT_TITLE[lang].format(emo=emo, ep=ep), "body": body, "hashtags": tags, "credit": credit,
-            "caption": f"{body}\n\n{' '.join(tags)}\n\n{credit}"}
+    """Titlul, descrierile pe platforme și hashtag-urile (studio/kids_texts.py), cu animalele și sunetele lor."""
+    tracks = json.loads((PUB / "kids" / "v" / lang / "tracks.json").read_text())
+    rows = [(kids_texts.face(s, kids_match.emoji({"slug": s, "cat": "animale"})), WORDS[s][0 if lang == "en" else 1],
+             tracks.get(f"s_{s}", {}).get("text")) for s in slugs]
+    return kids_texts.words(lang, rows, ep, kids_match.ART_CREDIT[lang], kids_match.TRACK_TITLE[music])
 
 
 def make(langs=("en", "ro"), slugs: list[str] | None = None, seed: int | None = None) -> list[dict]:

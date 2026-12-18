@@ -179,7 +179,7 @@ def _run(dry: bool) -> int:
         choices = {**kids_learn.ensure_types(kids_learn.choose()), "format": "umbre"}
         print("alegeri:", json.dumps(choices, ensure_ascii=False))
         eps = kids_match.make(tuple(plan), choices=choices)
-    tags = TAGS_WORDS if fmt == "cuvinte" else kids_parade.TAGS if fmt == "parada" else TAGS
+    tags = TAGS_WORDS if fmt == "cuvinte" else TAGS  # rezervă: episoadele noi își au etichetele lor (yt_tags)
 
     # 4) postarea, cu textul potrivit fiecărei platforme
     ok_n = fail = 0
@@ -194,7 +194,8 @@ def _run(dry: bool) -> int:
                     rec["id"] = "dry-run"
                     guard.caption_for(plat, m)
                 elif plat == "youtube":
-                    r = youtube.upload(f"YT_{L}", video, guard.title_for(m), guard.caption_for(plat, m), lang, tags[lang])
+                    r = youtube.upload(f"YT_{L}", video, guard.title_for(m), guard.caption_for(plat, m), lang,
+                                       m.get("yt_tags") or tags[lang])
                     rec.update({"id": r["id"], "privacy": r["privacy"]})
                 elif plat == "instagram":
                     rec["id"] = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m))

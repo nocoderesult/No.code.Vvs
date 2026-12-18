@@ -17,12 +17,13 @@ import itertools
 import json
 import os
 import random
+import re
 import sys
 import tempfile
 from pathlib import Path
 
 from . import kids_guard as guard
-from . import kids_learn, kids_match
+from . import kids_learn, kids_match, kids_texts
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "remotion" / "public"
@@ -69,10 +70,10 @@ def check_options():
             bad(f"tiparul de greșeli „{f}” nu există în kids_match.TRIES_PATTERNS")
     for lang in ("en", "ro"):
         for t in kids_learn.DIMS["title"]:
-            if t not in kids_match.YT_TITLE[lang]:
+            if t not in kids_texts.MATCH_TITLE[lang]:
                 bad(f"titlul „{t}” lipsește în {lang}")
         for c in kids_learn.DIMS["caption"]:
-            if c not in kids_match.CAPTION[lang]:
+            if c not in kids_texts.MATCH_CAPTION[lang]:
                 bad(f"descrierea „{c}” lipsește în {lang}")
     for w in kids_learn.DIMS["wild"]:
         if w not in kids_match.WILD:
@@ -114,24 +115,41 @@ def check_bank():
         bad(f"banca are doar {len(bank)} obiecte: prea puține pentru episoade variate")
 
 
+# pe YouTube clipurile sunt „pentru copii”, deci comentariile sunt oprite: descrierea de acolo nu trimite la ele
+NO_COMMENTS = re.compile(r"comment|comentari|scrie-ne|scrieți|tell us|👇", re.I)
+
+
+def check_post(label: str, x: dict):
+    """Textele unei postări (docs/KNOWHOW.md, „Descrierile”): titlul încape, fiecare platformă primește cât îi permit
+    regulile, fără cuvinte de momeală, iar pe YouTube fără trimiteri la comentarii."""
+    R = guard.rules()
+    if len(guard.title_for(x)) > R["platforms"]["youtube"]["title_max"] or len(x["title"]) > 100:
+        bad(f"{label}: titlul e prea lung ({len(x['title'])})")
+    for plat, P in R["platforms"].items():
+        cap = guard.caption_for(plat, x)
+        if cap.count("#") > P["max_hashtags"]:
+            bad(f"{label} {plat}: prea multe hashtag-uri")
+        if len(cap) > P["caption_max"]:
+            bad(f"{label} {plat}: descriere prea lungă")
+    for w in guard.lint(" ".join(x.get(k, "") for k in ("title", "body", "body_yt"))):
+        bad(f"{label}: cuvânt de evitat „{w}”")
+    if NO_COMMENTS.search(x["title"] + " " + guard.caption_for("youtube", x)):
+        bad(f"{label} youtube: trimite la comentarii, dar la clipurile pentru copii ele sunt oprite")
+    for k in ("body_yt", "hashtags_yt", "yt_tags"):
+        if not x.get(k):
+            bad(f"{label}: lipsește „{k}” (textul separat pentru YouTube)")
+    if x.get("yt_tags") and len(",".join(x["yt_tags"])) > 450:
+        bad(f"{label}: etichetele YouTube depășesc 450 de caractere")
+
+
 def check_texts():
     bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
-    R = guard.rules()
     rng = random.Random(5)
     for lang, t, c in itertools.product(("en", "ro"), kids_learn.DIMS["title"], kids_learn.DIMS["caption"]):
         for n in kids_learn.DIMS["rounds"]:
             objs = kids_match.pick(bank, [], rng, n=n)
             m = kids_match.texts(objs, lang, kids_learn.DIMS["music"][0], t, c, ep=128)  # cu „Ep. N”, cel mai lung caz
-            if len(guard.title_for(m)) > R["platforms"]["youtube"]["title_max"]:
-                bad(f"{lang} {t}: titlu prea lung")
-            for plat in R["platforms"]:
-                cap = guard.caption_for(plat, m)
-                if cap.count("#") > R["platforms"][plat]["max_hashtags"]:
-                    bad(f"{lang} {plat}: prea multe hashtag-uri")
-                if len(cap) > R["platforms"][plat]["caption_max"]:
-                    bad(f"{lang} {plat}: descriere prea lungă")
-            for w in guard.lint(m["title"] + " " + m["body"]):
-                bad(f"{lang} {t}/{c}: cuvânt de evitat „{w}”")
+            check_post(f"umbre {lang} {t}/{c}", m)
 
 
 def check_voices():
@@ -206,15 +224,7 @@ def check_words():
         for i, r in enumerate(tl["rounds"]):
             if r["kAt"] - r["pause"] < 30 or r["rv"] - r["susp"] < 24:
                 bad(f"cuvinte {lang}: runda {i + 1} nu lasă destul timp copilului să răspundă")
-        x = kids_words.texts(lang, sample, 12)
-        if len(guard.title_for(x)) > guard.rules()["platforms"]["youtube"]["title_max"]:
-            bad(f"cuvinte {lang}: titlul e prea lung ({len(x['title'])})")
-        for plat, P in guard.rules()["platforms"].items():
-            cap = guard.caption_for(plat, x)
-            if cap.count("#") > P["max_hashtags"] or len(cap) > P["caption_max"]:
-                bad(f"cuvinte {lang} {plat}: descrierea depășește regulile platformei")
-        for w in guard.lint(x["title"] + " " + x["body"]):
-            bad(f"cuvinte {lang}: cuvânt de evitat „{w}”")
+        check_post(f"cuvinte {lang}", kids_words.texts(lang, sample, 128))
 
 
 def check_parade():
@@ -247,17 +257,16 @@ def check_parade():
             if not 30 <= secs <= 60:
                 bad(f"parada {cat} {lang}: clipul are {secs:.1f} s (trebuie 30–60 s)")
             # cel mai lung caz: cu „Data viitoare” la final
-            x = kids_parade.texts(lang, cat, [s for _, s in items], 12, next(iter(kids_parade.NEXT)))
-            if "🔜" not in x["body"]:
+            x = kids_parade.texts(lang, cat, [s for _, s in items], 128, next(iter(kids_parade.NEXT)))
+            if "🔜" not in x["body"] or "🔜" not in x["body_yt"]:
                 bad(f"parada {cat} {lang}: lipsește rândul „Data viitoare” din descriere")
-            if len(guard.title_for(x)) > guard.rules()["platforms"]["youtube"]["title_max"] or len(x["title"]) > 100:
-                bad(f"parada {cat} {lang}: titlul e prea lung ({len(x['title'])})")
-            for plat, P in guard.rules()["platforms"].items():
-                cap = guard.caption_for(plat, x)
-                if cap.count("#") > P["max_hashtags"] or len(cap) > P["caption_max"]:
-                    bad(f"parada {cat} {lang} {plat}: descrierea depășește regulile platformei")
-            for w in guard.lint(x["title"] + " " + x["body"]):
-                bad(f"parada {cat} {lang}: cuvânt de evitat „{w}”")
+            check_post(f"parada {cat} {lang}", x)
+    # postarea automată alege doar categoriile desenate de noi (nu și pe cele cu desene AI)
+    cats = kids_parade.postable()
+    if not cats and not kids_parade.PAUSED:
+        bad("parada: nicio categorie desenată de noi nu e gata, dar parada nu e pe pauză")
+    if any(c not in kids_parade.VEC for c in kids_parade.available({"episodes": []})):
+        bad("parada: postarea automată ar putea alege o categorie cu desene AI")
     # categoria se repetă cel mult o dată pe săptămână
     now = dt.datetime.now(dt.timezone.utc)
     if cats:
