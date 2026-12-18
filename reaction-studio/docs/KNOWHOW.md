@@ -152,3 +152,35 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     - la umbre: variante de cârlig, teaser cu episodul următor, „EP N” pe ecran și „Ep. N” în titlu.
   - Tactici în test: formatul (`umbre` vs `ascunde`), cârligul la umbre (`h0`/`h1`/`h2`) și teaserul de la final
     (`nu`/`da`). Toate trei sunt alese de învățare și măsurate pe fiecare canal.
+
+- **2026-12-18 (al doilea studiu, cu date oficiale)**: `blup-studiu` (Instagram Business Discovery + YouTube Data
+  API; rezultatul criptat, nu public). Conturi: happylittleworld16 (referința ta), minitoonsofficial, littlepukuai,
+  little_wonders_stories, cocomelon, msrachelforlittles, pinkfong.official; 10 căutări YouTube (EN + RO).
+  - **happylittleworld16**: 100.273 urmăritori în 3 luni (prima postare 15 sept. 2026), 1 reel pe zi, aproape toate la
+    09–12 UTC. Mediana like-urilor pe lună: 114 → 232 → 689 → 3.502: a crescut când a găsit formatul.
+    - Formatul câștigător: **liste „10 prieteni”** (10 fructe, 10 animale de la fermă, numere 1–10 cu animale,
+      A–Z cu animale): mediana 3.481 like-uri, față de 240 la restul (de ~14 ori). Topul: fructe 154.457, numărat
+      1–10 cu animale 94.128, 10 animale de la fermă (nume + sunete) 43.795, culori 19.235.
+    - Desenele: 3D în stil animație de cinema, făcute cu AI (în bio: „AI Videos | Kids | Animals & Birds”). Coperta:
+      titlu mare pe o tăbliță de lemn și o paradă de personaje drăguțe pe o cărare prin grădină, fiecare cu numele lui
+      pe o tăbliță.
+    - Textul: emoji + întrebarea „care e preferatul tău?” (mediana 681 like-uri cu întrebare, față de 259 fără), apoi
+      1–2 rânduri și 5 hashtaguri: `#kidslearning #reels #fyp #viral #love`.
+    - Clipurile lor nu pot fi descărcate prin API (au muzică cu drepturi, Instagram nu dă fișierul): am studiat
+      98 de coperte, toate textele și orele.
+  - **minitoonsofficial** (147k): clipuri AI de **10 secunde**, un singur personaj recurent (bebelușa „Milasha”) și un
+    crab, mini-poveste cu emoții mari (doarme → farsă → plânge → se bosumflă). Mediana 3.920 like-uri, maximul 964.419.
+  - **littlepukuai** (361k): „Cute AI Toddler Reels”, 3,5 postări pe zi.
+  - **YouTube**: Shorts „made for kids” cu peste 10 milioane de vizualizări au mediana de **32 s** (36 din 87 sunt sub
+    30 s). Cele mai mari canale românești de copii fac 3D cu AI și cântece: Clopoțelul Magic, „Animăluțele”,
+    170M vizualizări (18 s); Hai Hui cu Trupa Lui, „Un cocoș dă deșteptarea”, 135M (22 s), postează la 06–07 UTC.
+    „Guess The Animal by Sound” (Reyansh ToonVerse, 14 s): 40M.
+  - **Concluzii**:
+    1. Standardul vizual al nișei e 3D făcut cu AI (imagine → clip AI). Desenele noastre 2D plate rămân în urmă.
+    2. Formatul care crește un cont nou: liste „10 prieteni” calme, cu nume (și sunete la animale).
+    3. Clipuri mai scurte: 10–30 s.
+    4. Întrebarea „care e preferatul tău?” pe Instagram/Facebook (pe YouTube „made for kids” comentariile sunt oprite).
+  - **Aplicat acum**: varianta de text `c3` (întrebarea „preferatul”) intră la învățare; `#kidslearning` (hashtagul lor
+    principal) în EN; la „Cine se ascunde?” textul începe cu întrebarea „Care animal îți place cel mai mult?”.
+  - **Următorul pas**: format „10 prieteni cu Blup” cu personaje 3D; vocea nouă (Google Gemini TTS, gratuit, știe
+    română); clipuri de 20–30 s.
