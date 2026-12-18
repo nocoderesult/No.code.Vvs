@@ -4,12 +4,15 @@ import { Blup3D } from "../Blup3D";
 import { FARM } from "./farm";
 import { BIRDS } from "./birds";
 import { JUNGLE } from "./jungle";
+import { SEA } from "./sea";
+import { FRUITS } from "./fruits";
+import { VEGGIES } from "./veggies";
 import { Pose } from "./kit";
 
 // Planșa de verificare a prietenilor: toți odată, ca să vedem dacă par din aceeași lume cu Blup.
-export type FriendsSheetProps = { mode: "idle" | "talk" | "walk"; group: "farm" | "jungle" | "birds" };
+export type FriendsSheetProps = { mode: "idle" | "talk" | "walk"; group: "farm" | "jungle" | "birds" | "sea" | "fruit" | "veg" };
 
-const GROUPS = { farm: FARM, jungle: JUNGLE, birds: BIRDS };
+const GROUPS = { farm: FARM, jungle: JUNGLE, birds: BIRDS, sea: SEA, fruit: FRUITS, veg: VEGGIES };
 
 export const FriendsSheet: React.FC<FriendsSheetProps> = ({ mode, group }) => {
   const frame = useCurrentFrame();
