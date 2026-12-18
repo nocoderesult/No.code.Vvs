@@ -248,6 +248,33 @@
     "format": "parada"
    },
    "time": "2026-12-18T12:04:29+00:00"
+  },
+  {
+   "id": "parada-pasari-20261218-144111",
+   "seed": 1797604871,
+   "format": "parada",
+   "series": "parada",
+   "cat": "pasari",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "parrot",
+    "owl",
+    "penguin",
+    "rooster",
+    "ostrich",
+    "peacock",
+    "flamingo",
+    "swan",
+    "toucan",
+    "eagle"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-18T14:44:26+00:00"
   }
  ]
 }

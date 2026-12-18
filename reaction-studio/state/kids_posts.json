@@ -1085,5 +1085,55 @@
   },
   "id": "1149542744628091",
   "ok": true
+ },
+ {
+  "time": "2026-12-18T14:44:26+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "parada-pasari-20261218-144111-en.mp4",
+  "episode": "parada-pasari-20261218-144111",
+  "objects": [
+   "parrot",
+   "owl",
+   "penguin",
+   "rooster",
+   "ostrich",
+   "peacock",
+   "flamingo",
+   "swan",
+   "toucan",
+   "eagle"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "X1mlL7b-cXE",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-18T14:44:28+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "parada-pasari-20261218-144111-ro.mp4",
+  "episode": "parada-pasari-20261218-144111",
+  "objects": [
+   "parrot",
+   "owl",
+   "penguin",
+   "rooster",
+   "ostrich",
+   "peacock",
+   "flamingo",
+   "swan",
+   "toucan",
+   "eagle"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "j1eaaZdTkBg",
+  "privacy": "public",
+  "ok": true
  }
 ]
