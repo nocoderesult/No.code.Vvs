@@ -11,6 +11,18 @@
   "h": 1920,
   "src": "jungla__14.jpg"
  },
+ "bg/livada": {
+  "img": "kids/3d/bg/livada.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "livada__9.jpg"
+ },
+ "bg/mare": {
+  "img": "kids/3d/bg/mare.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "plaja__9.jpg"
+ },
  "ferma/cat": {
   "img": "kids/3d/ferma/cat.webp",
   "w": 489,
@@ -150,5 +162,124 @@
   "h": 760,
   "color": "#927f6d",
   "src": "zebra__11.jpg"
+ },
+ "livada/apple": {
+  "img": "kids/3d/livada/apple.webp",
+  "w": 459,
+  "h": 760,
+  "color": "#a04922",
+  "src": "apple__12.jpg"
+ },
+ "livada/banana": {
+  "img": "kids/3d/livada/banana.webp",
+  "w": 473,
+  "h": 760,
+  "color": "#d7ad35",
+  "src": "banana__12.jpg"
+ },
+ "livada/cherries": {
+  "img": "kids/3d/livada/cherries.webp",
+  "w": 577,
+  "h": 760,
+  "color": "#902f23",
+  "src": "cherries__11.jpg"
+ },
+ "livada/grapes": {
+  "img": "kids/3d/livada/grapes.webp",
+  "w": 488,
+  "h": 760,
+  "color": "#8f6697",
+  "src": "grapes__11.jpg"
+ },
+ "livada/orange": {
+  "img": "kids/3d/livada/orange.webp",
+  "w": 576,
+  "h": 760,
+  "color": "#cb7727",
+  "src": "orange__11.jpg"
+ },
+ "livada/pear": {
+  "img": "kids/3d/livada/pear.webp",
+  "w": 587,
+  "h": 760,
+  "color": "#949b3a",
+  "src": "pear__11.jpg"
+ },
+ "livada/pineapple": {
+  "img": "kids/3d/livada/pineapple.webp",
+  "w": 392,
+  "h": 760,
+  "color": "#a48834",
+  "src": "pineapple__12.jpg"
+ },
+ "livada/strawberry": {
+  "img": "kids/3d/livada/strawberry.webp",
+  "w": 450,
+  "h": 760,
+  "color": "#a65836",
+  "src": "strawberry__11.jpg"
+ },
+ "livada/watermelon": {
+  "img": "kids/3d/livada/watermelon.webp",
+  "w": 497,
+  "h": 760,
+  "color": "#7d8f2a",
+  "src": "watermelon__12.jpg"
+ },
+ "mare/crab": {
+  "img": "kids/3d/mare/crab.webp",
+  "w": 778,
+  "h": 616,
+  "color": "#b94a2e",
+  "src": "crab__11.jpg"
+ },
+ "mare/fish": {
+  "img": "kids/3d/mare/fish.webp",
+  "w": 830,
+  "h": 730,
+  "color": "#aa733c",
+  "src": "fish__12.jpg"
+ },
+ "mare/jellyfish": {
+  "img": "kids/3d/mare/jellyfish.webp",
+  "w": 668,
+  "h": 760,
+  "color": "#88435a",
+  "src": "jellyfish__11.jpg"
+ },
+ "mare/octopus": {
+  "img": "kids/3d/mare/octopus.webp",
+  "w": 724,
+  "h": 760,
+  "color": "#aa656f",
+  "src": "octopus__11.jpg"
+ },
+ "mare/seahorse": {
+  "img": "kids/3d/mare/seahorse.webp",
+  "w": 443,
+  "h": 760,
+  "color": "#c49126",
+  "src": "seahorse__11.jpg"
+ },
+ "mare/shark": {
+  "img": "kids/3d/mare/shark.webp",
+  "w": 593,
+  "h": 760,
+  "color": "#2d5a7a",
+  "src": "shark__11.jpg"
+ },
+ "mare/turtle": {
+  "img": "kids/3d/mare/turtle.webp",
+  "w": 502,
+  "h": 760,
+  "color": "#828a4d",
+  "src": "turtle__11.jpg"
+ },
+ "mare/whale": {
+  "img": "kids/3d/mare/whale.webp",
+  "w": 628,
+  "h": 760,
+  "color": "#57627b",
+  "src": "whale__11.jpg"
  }
 }

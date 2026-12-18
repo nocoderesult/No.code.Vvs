@@ -131,23 +131,29 @@ def ready() -> list[str]:
 REPEAT_DAYS = 7  # aceeași categorie (aceiași 10 prieteni) cel mult o dată pe săptămână: altfel clipurile seamănă prea mult
 
 
-def available(hist: dict, now: dt.datetime | None = None) -> list[str]:
-    """Categoriile gata care n-au mai fost folosite în ultimele REPEAT_DAYS zile."""
+def _mine(e: dict, langs) -> bool:
+    """Episodul contează pentru limbile cerute? Conturile EN și RO au public diferit, deci o categorie folosită pe RO
+    rămâne nouă pentru EN. Episoadele vechi, fără limbă, contează pentru toate."""
+    return e.get("series") == SERIES and (not langs or not e.get("langs") or bool(set(langs) & set(e["langs"])))
+
+
+def available(hist: dict, now: dt.datetime | None = None, langs=None) -> list[str]:
+    """Categoriile gata care n-au mai fost folosite (pe limbile date) în ultimele REPEAT_DAYS zile."""
     now = now or dt.datetime.now(dt.timezone.utc)
     last: dict[str, dt.datetime] = {}
     for e in hist.get("episodes", []):
-        if e.get("series") == SERIES and e.get("cat") and e.get("time"):
+        if _mine(e, langs) and e.get("cat") and e.get("time"):
             t = dt.datetime.fromisoformat(e["time"])
             last[e["cat"]] = max(last.get(e["cat"], t), t)
     return [c for c in ready() if c not in last or (now - last[c]).total_seconds() >= REPEAT_DAYS * 86400]
 
 
-def pick(hist: dict) -> str:
-    """Categoria gata cea mai demult folosită (sau nefolosită încă), ca episoadele să nu semene între ele."""
-    cats = available(hist) or ready()
+def pick(hist: dict, langs=None) -> str:
+    """Categoria gata cea mai demult folosită (sau nefolosită încă) pe limbile date, ca episoadele să nu semene."""
+    cats = available(hist, langs=langs) or ready()
     if not cats:
         raise RuntimeError("nicio categorie gata pentru paradă: " + "; ".join(missing("ferma")[:6]))
-    last = {e.get("cat"): i for i, e in enumerate(hist.get("episodes", [])) if e.get("series") == SERIES}
+    last = {e.get("cat"): i for i, e in enumerate(hist.get("episodes", [])) if _mine(e, langs)}
     return min(cats, key=lambda c: (last.get(c, -1), list(CATS).index(c)))
 
 
@@ -227,7 +233,7 @@ def texts(lang: str, cat: str, slugs: list[str], ep: int) -> dict:
 def make(langs=("en", "ro"), cat: str | None = None, seed: int | None = None) -> list[dict]:
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}
     seed = seed if seed is not None else int(dt.datetime.now().timestamp())
-    cat = cat or pick(hist)
+    cat = cat or pick(hist, langs)
     items = order(cat, random.Random(seed))
     slugs = [s for _, s in items]
     ep = f"parada-{cat}-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"
@@ -242,7 +248,8 @@ def make(langs=("en", "ro"), cat: str | None = None, seed: int | None = None) ->
                 "music": MUSIC[cat], "choices": {"format": "parada"}, "number": num}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         res.append(meta)
-    hist["episodes"].append({"id": ep, "seed": seed, "format": "parada", "series": SERIES, "cat": cat, "objects": slugs,
+    hist["episodes"].append({"id": ep, "seed": seed, "format": "parada", "series": SERIES, "cat": cat, "langs": list(langs),
+                             "objects": slugs,
                              "choices": {"format": "parada"}, "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))

@@ -260,6 +260,13 @@ def check_parade():
         hist = {"episodes": [{"series": kids_parade.SERIES, "cat": cats[0], "time": (now - dt.timedelta(days=1)).isoformat()}]}
         if cats[0] in kids_parade.available(hist, now):
             bad("parada: o categorie folosită ieri ar fi aleasă din nou")
+        # conturile EN și RO au public diferit: ce s-a postat ieri pe RO e încă nou pentru EN, nu și pentru RO
+        hist = {"episodes": [{"series": kids_parade.SERIES, "cat": cats[0], "langs": ["ro"],
+                              "time": (now - dt.timedelta(days=1)).isoformat()}]}
+        if cats[0] in kids_parade.available(hist, now, ("ro",)) or cats[0] not in kids_parade.available(hist, now, ("en",)):
+            bad("parada: repetarea categoriei nu se socotește separat pe fiecare limbă")
+        if kids_parade.pick(hist, ("ro",)) == cats[0] and len(cats) > 1:
+            bad("parada: pe RO s-ar alege din nou categoria de ieri")
 
 
 def check_logic():
