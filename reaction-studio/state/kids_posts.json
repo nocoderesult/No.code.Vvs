@@ -1185,5 +1185,151 @@
   "id": "HU1g_T1UO4I",
   "privacy": "public",
   "ok": true
+ },
+ {
+  "time": "2026-12-19T17:38:45+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "parada-livada-20261219-173417-en.mp4",
+  "episode": "parada-livada-20261219-173417",
+  "objects": [
+   "banana",
+   "pear",
+   "cherries",
+   "strawberry",
+   "pineapple",
+   "red-apple",
+   "grapes",
+   "lemon",
+   "orange",
+   "watermelon"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "htqZz-EY_Jg",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T17:38:47+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "parada-livada-20261219-173417-en.mp4",
+  "episode": "parada-livada-20261219-173417",
+  "objects": [
+   "banana",
+   "pear",
+   "cherries",
+   "strawberry",
+   "pineapple",
+   "red-apple",
+   "grapes",
+   "lemon",
+   "orange",
+   "watermelon"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "17945524416401659",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T17:40:32+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "parada-livada-20261219-173417-en.mp4",
+  "episode": "parada-livada-20261219-173417",
+  "objects": [
+   "banana",
+   "pear",
+   "cherries",
+   "strawberry",
+   "pineapple",
+   "red-apple",
+   "grapes",
+   "lemon",
+   "orange",
+   "watermelon"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "1034821903015618",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T17:40:41+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "parada-livada-20261219-173417-ro.mp4",
+  "episode": "parada-livada-20261219-173417",
+  "objects": [
+   "banana",
+   "pear",
+   "cherries",
+   "strawberry",
+   "pineapple",
+   "red-apple",
+   "grapes",
+   "lemon",
+   "orange",
+   "watermelon"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "2W7q5AOpToE",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T17:40:44+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "parada-livada-20261219-173417-ro.mp4",
+  "episode": "parada-livada-20261219-173417",
+  "objects": [
+   "banana",
+   "pear",
+   "cherries",
+   "strawberry",
+   "pineapple",
+   "red-apple",
+   "grapes",
+   "lemon",
+   "orange",
+   "watermelon"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "17895742956687233",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T17:42:24+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "parada-livada-20261219-173417-ro.mp4",
+  "episode": "parada-livada-20261219-173417",
+  "objects": [
+   "banana",
+   "pear",
+   "cherries",
+   "strawberry",
+   "pineapple",
+   "red-apple",
+   "grapes",
+   "lemon",
+   "orange",
+   "watermelon"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "1794121168352456",
+  "ok": true
  }
 ]

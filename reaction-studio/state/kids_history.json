@@ -327,6 +327,33 @@
     "format": "parada"
    },
    "time": "2026-12-19T07:10:23+00:00"
+  },
+  {
+   "id": "parada-livada-20261219-173417",
+   "seed": 1797701657,
+   "format": "parada",
+   "series": "parada",
+   "cat": "livada",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "banana",
+    "pear",
+    "cherries",
+    "strawberry",
+    "pineapple",
+    "red-apple",
+    "grapes",
+    "lemon",
+    "orange",
+    "watermelon"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-19T17:38:45+00:00"
   }
  ]
 }
