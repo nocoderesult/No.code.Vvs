@@ -78,7 +78,7 @@ Pașii de mai jos sunt aceiași, descriși de mână, dacă vrei să-i faci făr
 
 | Platformă | Postare publică automată | Ce trebuie |
 |---|---|---|
-| Instagram Reels | da, imediat | cont Professional legat de o Pagină de Facebook, plus o aplicație Meta în modul dezvoltare (pentru conturile tale nu e nevoie de aprobare) |
+| Instagram Reels | da, imediat | cont Professional legat de o Pagină de Facebook, plus o aplicație Meta în modul Live (fără App Review: pentru conturile tale ajung permisiunile standard; în modul Development, postările de pe Facebook le vede doar administratorul aplicației) |
 | Facebook Reels | da, imediat | același token de Pagină |
 | YouTube Shorts | **privat** până la auditul API-ului | proiectele noi postează automat doar privat până trec auditul gratuit al YouTube (câteva săptămâni) |
 | TikTok | **privat** până la auditul aplicației | aplicațiile TikTok neaprobate postează doar privat; auditul se cere din portalul de dezvoltatori |

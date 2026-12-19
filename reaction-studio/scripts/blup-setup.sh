@@ -303,7 +303,8 @@ ask META_APP_ID "App ID:"
 ask_secret META_APP_SECRET "App secret:"
 write_env META_APP_ID "$META_APP_ID"
 write_env META_APP_SECRET "$META_APP_SECRET"
-note "Aplicația poate rămâne în modul Development: pentru conturile tale nu e nevoie de aprobarea Meta."
+note "La final treci aplicația în modul Live (fără App Review): App settings → Basic → Privacy Policy URL, Terms of Service URL,"
+note "User data deletion, App icon, Category → Save changes, apoi Publish. În modul Development, postările de pe Facebook le vezi doar tu."
 pause
 fi
 
