@@ -1160,5 +1160,30 @@
   "id": "ACjuKclLufo",
   "privacy": "public",
   "ok": true
+ },
+ {
+  "time": "2026-12-19T07:10:23+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "parada-mare-20261219-070806-ro.mp4",
+  "episode": "parada-mare-20261219-070806",
+  "objects": [
+   "octopus",
+   "starfish",
+   "spouting-whale",
+   "fish",
+   "dolphin",
+   "jellyfish",
+   "seahorse",
+   "crab",
+   "shark",
+   "turtle"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "HU1g_T1UO4I",
+  "privacy": "public",
+  "ok": true
  }
 ]
