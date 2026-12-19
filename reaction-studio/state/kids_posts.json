@@ -1331,5 +1331,151 @@
   },
   "id": "1794121168352456",
   "ok": true
+ },
+ {
+  "time": "2026-12-19T20:18:17+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "parada-legume-20261219-201433-en.mp4",
+  "episode": "parada-legume-20261219-201433",
+  "objects": [
+   "broccoli",
+   "pumpkin",
+   "carrot",
+   "cucumber",
+   "ear-of-corn",
+   "pepper",
+   "peas",
+   "potato",
+   "eggplant",
+   "tomato"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "rGL2g6fcreU",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T20:18:19+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "parada-legume-20261219-201433-en.mp4",
+  "episode": "parada-legume-20261219-201433",
+  "objects": [
+   "broccoli",
+   "pumpkin",
+   "carrot",
+   "cucumber",
+   "ear-of-corn",
+   "pepper",
+   "peas",
+   "potato",
+   "eggplant",
+   "tomato"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "18180233185460130",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T20:19:39+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "parada-legume-20261219-201433-en.mp4",
+  "episode": "parada-legume-20261219-201433",
+  "objects": [
+   "broccoli",
+   "pumpkin",
+   "carrot",
+   "cucumber",
+   "ear-of-corn",
+   "pepper",
+   "peas",
+   "potato",
+   "eggplant",
+   "tomato"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "2022752679129922",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T20:19:48+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "parada-legume-20261219-201433-ro.mp4",
+  "episode": "parada-legume-20261219-201433",
+  "objects": [
+   "broccoli",
+   "pumpkin",
+   "carrot",
+   "cucumber",
+   "ear-of-corn",
+   "pepper",
+   "peas",
+   "potato",
+   "eggplant",
+   "tomato"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "MDPNLN3axPQ",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T20:19:50+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "parada-legume-20261219-201433-ro.mp4",
+  "episode": "parada-legume-20261219-201433",
+  "objects": [
+   "broccoli",
+   "pumpkin",
+   "carrot",
+   "cucumber",
+   "ear-of-corn",
+   "pepper",
+   "peas",
+   "potato",
+   "eggplant",
+   "tomato"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "17912740578601330",
+  "ok": true
+ },
+ {
+  "time": "2026-12-19T20:21:06+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "parada-legume-20261219-201433-ro.mp4",
+  "episode": "parada-legume-20261219-201433",
+  "objects": [
+   "broccoli",
+   "pumpkin",
+   "carrot",
+   "cucumber",
+   "ear-of-corn",
+   "pepper",
+   "peas",
+   "potato",
+   "eggplant",
+   "tomato"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "1485770173758349",
+  "ok": true
  }
 ]

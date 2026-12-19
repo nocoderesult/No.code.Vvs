@@ -354,6 +354,33 @@
     "format": "parada"
    },
    "time": "2026-12-19T17:38:45+00:00"
+  },
+  {
+   "id": "parada-legume-20261219-201433",
+   "seed": 1797711273,
+   "format": "parada",
+   "series": "parada",
+   "cat": "legume",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "broccoli",
+    "pumpkin",
+    "carrot",
+    "cucumber",
+    "ear-of-corn",
+    "pepper",
+    "peas",
+    "potato",
+    "eggplant",
+    "tomato"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-19T20:18:17+00:00"
   }
  ]
 }
