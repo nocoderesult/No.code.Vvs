@@ -381,6 +381,32 @@
     "format": "parada"
    },
    "time": "2026-12-19T20:18:17+00:00"
+  },
+  {
+   "id": "parada-mare-20261220-022618",
+   "seed": 1797733578,
+   "format": "parada",
+   "series": "parada",
+   "cat": "mare",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "octopus",
+    "fish",
+    "crab",
+    "shark",
+    "dolphin",
+    "jellyfish",
+    "turtle",
+    "spouting-whale",
+    "starfish",
+    "seahorse"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-20T02:28:33+00:00"
   }
  ]
 }

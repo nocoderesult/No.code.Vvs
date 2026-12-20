@@ -1477,5 +1477,78 @@
   },
   "id": "1485770173758349",
   "ok": true
+ },
+ {
+  "time": "2026-12-20T02:28:33+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "parada-mare-20261220-022618-en.mp4",
+  "episode": "parada-mare-20261220-022618",
+  "objects": [
+   "octopus",
+   "fish",
+   "crab",
+   "shark",
+   "dolphin",
+   "jellyfish",
+   "turtle",
+   "spouting-whale",
+   "starfish",
+   "seahorse"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "2rJ3X28dUaE",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T02:28:35+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "parada-mare-20261220-022618-en.mp4",
+  "episode": "parada-mare-20261220-022618",
+  "objects": [
+   "octopus",
+   "fish",
+   "crab",
+   "shark",
+   "dolphin",
+   "jellyfish",
+   "turtle",
+   "spouting-whale",
+   "starfish",
+   "seahorse"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "18198909862409630",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T02:29:59+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "parada-mare-20261220-022618-en.mp4",
+  "episode": "parada-mare-20261220-022618",
+  "objects": [
+   "octopus",
+   "fish",
+   "crab",
+   "shark",
+   "dolphin",
+   "jellyfish",
+   "turtle",
+   "spouting-whale",
+   "starfish",
+   "seahorse"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "1603238291831647",
+  "ok": true
  }
 ]
