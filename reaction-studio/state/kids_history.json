@@ -407,6 +407,22 @@
     "format": "parada"
    },
    "time": "2026-12-20T02:28:33+00:00"
+  },
+  {
+   "id": "cuvinte-20261220-145004",
+   "seed": 1797778204,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "duck",
+    "pig",
+    "horse",
+    "cow"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-20T14:51:45+00:00"
   }
  ]
 }
