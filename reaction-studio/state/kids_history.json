@@ -27,7 +27,11 @@
   "zebra",
   "grapes",
   "canoe",
-  "kangaroo"
+  "kangaroo",
+  "ship",
+  "llama",
+  "balloon",
+  "bicycle"
  ],
  "episodes": [
   {
@@ -423,6 +427,30 @@
     "format": "ascunde"
    },
    "time": "2026-12-20T14:51:45+00:00"
+  },
+  {
+   "id": "umbre-20261220-190206",
+   "seed": 1797793326,
+   "format": "match",
+   "objects": [
+    "ship",
+    "llama",
+    "balloon",
+    "bicycle"
+   ],
+   "choices": {
+    "wild": "jucării",
+    "music": "happy-bee.mp3",
+    "rounds": 4,
+    "fails": "mai_multe",
+    "title": "t1",
+    "caption": "c2",
+    "hook": "h2",
+    "teaser": "nu",
+    "format": "umbre"
+   },
+   "tease": null,
+   "time": "2026-12-20T19:04:04+00:00"
   }
  ]
 }

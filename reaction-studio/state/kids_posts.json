@@ -1605,5 +1605,163 @@
   },
   "id": "1827885238514726",
   "ok": true
+ },
+ {
+  "time": "2026-12-20T19:04:04+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "umbre-20261220-190206-en.mp4",
+  "episode": "umbre-20261220-190206",
+  "objects": [
+   "ship",
+   "llama",
+   "balloon",
+   "bicycle"
+  ],
+  "choices": {
+   "format": "umbre",
+   "wild": "jucării",
+   "music": "happy-bee.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t1",
+   "caption": "c2",
+   "hook": "h2",
+   "teaser": "nu"
+  },
+  "id": "5YtufbRi7yk",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T19:04:05+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "umbre-20261220-190206-en.mp4",
+  "episode": "umbre-20261220-190206",
+  "objects": [
+   "ship",
+   "llama",
+   "balloon",
+   "bicycle"
+  ],
+  "choices": {
+   "format": "umbre",
+   "wild": "jucării",
+   "music": "happy-bee.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t1",
+   "caption": "c2",
+   "hook": "h2",
+   "teaser": "nu"
+  },
+  "id": "18117237490887232",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T19:05:41+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "umbre-20261220-190206-en.mp4",
+  "episode": "umbre-20261220-190206",
+  "objects": [
+   "ship",
+   "llama",
+   "balloon",
+   "bicycle"
+  ],
+  "choices": {
+   "format": "umbre",
+   "wild": "jucării",
+   "music": "happy-bee.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t1",
+   "caption": "c2",
+   "hook": "h2",
+   "teaser": "nu"
+  },
+  "id": "1625773272637683",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T19:05:48+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "umbre-20261220-190206-ro.mp4",
+  "episode": "umbre-20261220-190206",
+  "objects": [
+   "ship",
+   "llama",
+   "balloon",
+   "bicycle"
+  ],
+  "choices": {
+   "format": "umbre",
+   "wild": "jucării",
+   "music": "happy-bee.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t1",
+   "caption": "c2",
+   "hook": "h2",
+   "teaser": "nu"
+  },
+  "id": "zEQArbJtoZc",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T19:05:50+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "umbre-20261220-190206-ro.mp4",
+  "episode": "umbre-20261220-190206",
+  "objects": [
+   "ship",
+   "llama",
+   "balloon",
+   "bicycle"
+  ],
+  "choices": {
+   "format": "umbre",
+   "wild": "jucării",
+   "music": "happy-bee.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t1",
+   "caption": "c2",
+   "hook": "h2",
+   "teaser": "nu"
+  },
+  "id": "18423977785087780",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T19:07:28+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "umbre-20261220-190206-ro.mp4",
+  "episode": "umbre-20261220-190206",
+  "objects": [
+   "ship",
+   "llama",
+   "balloon",
+   "bicycle"
+  ],
+  "choices": {
+   "format": "umbre",
+   "wild": "jucării",
+   "music": "happy-bee.mp3",
+   "rounds": 4,
+   "fails": "mai_multe",
+   "title": "t1",
+   "caption": "c2",
+   "hook": "h2",
+   "teaser": "nu"
+  },
+  "id": "991410867157033",
+  "ok": true
  }
 ]
