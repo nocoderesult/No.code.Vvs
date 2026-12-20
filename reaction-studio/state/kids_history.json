@@ -451,6 +451,22 @@
    },
    "tease": null,
    "time": "2026-12-20T19:04:04+00:00"
+  },
+  {
+   "id": "cuvinte-20261220-222547",
+   "seed": 1797805547,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "elephant",
+    "chicken",
+    "lion"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-20T22:27:53+00:00"
   }
  ]
 }

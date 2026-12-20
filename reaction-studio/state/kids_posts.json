@@ -1763,5 +1763,60 @@
   },
   "id": "991410867157033",
   "ok": true
+ },
+ {
+  "time": "2026-12-20T22:27:53+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cuvinte-20261220-222547-en.mp4",
+  "episode": "cuvinte-20261220-222547",
+  "objects": [
+   "cat",
+   "elephant",
+   "chicken",
+   "lion"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "ey7_QIqtTE8",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T22:27:54+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cuvinte-20261220-222547-en.mp4",
+  "episode": "cuvinte-20261220-222547",
+  "objects": [
+   "cat",
+   "elephant",
+   "chicken",
+   "lion"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "18028399082934343",
+  "ok": true
+ },
+ {
+  "time": "2026-12-20T22:29:22+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cuvinte-20261220-222547-en.mp4",
+  "episode": "cuvinte-20261220-222547",
+  "objects": [
+   "cat",
+   "elephant",
+   "chicken",
+   "lion"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "2795881040828869",
+  "ok": true
  }
 ]
