@@ -1818,5 +1818,60 @@
   },
   "id": "2795881040828869",
   "ok": true
+ },
+ {
+  "time": "2026-12-21T01:32:44+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cuvinte-20261221-013057-en.mp4",
+  "episode": "cuvinte-20261221-013057",
+  "objects": [
+   "pig",
+   "cow",
+   "dog",
+   "duck"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "bC9IKhTgMTk",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-21T01:32:46+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cuvinte-20261221-013057-en.mp4",
+  "episode": "cuvinte-20261221-013057",
+  "objects": [
+   "pig",
+   "cow",
+   "dog",
+   "duck"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "18012541404008225",
+  "ok": true
+ },
+ {
+  "time": "2026-12-21T01:34:14+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cuvinte-20261221-013057-en.mp4",
+  "episode": "cuvinte-20261221-013057",
+  "objects": [
+   "pig",
+   "cow",
+   "dog",
+   "duck"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "4739915579623289",
+  "ok": true
  }
 ]

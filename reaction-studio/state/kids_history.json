@@ -467,6 +467,22 @@
     "format": "ascunde"
    },
    "time": "2026-12-20T22:27:53+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-013057",
+   "seed": 1797816657,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "pig",
+    "cow",
+    "dog",
+    "duck"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T01:32:44+00:00"
   }
  ]
 }
