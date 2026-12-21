@@ -126,6 +126,13 @@ Gata când:
   Notezi în „Jurnal de studiu” ce ai văzut, cu linkuri, și alegi **o singură tactică nouă** de testat, ca variantă
   într-o dimensiune din `kids_learn.DIMS` (o tactică pe rând, ca să știm ce a mers). Nu copia ce încalcă regulile din
   KNOWHOW (cereri de like/follow, momeală de click, ritm „hiper”).
+- **Regula utilizatorului pentru orice studiu cerut de el** (al concurenței, al stilului, „ce prinde”): minim
+  **300 de conturi** și **clipurile lor**, nu doar cifrele. Cum: lista de conturi (branduri, creatori, mențiuni din
+  descrieri, liste publice) intră în `Blup studiu` (`.github/workflows/blup-studiu.yml`, câmpul `instagram`, peste 30
+  de conturi = studiul mare din `studio/kids_study.py`: o cerere pe cont, grila profilului, primul cadru, foaia cu
+  8 cadre și cifrele fiecărui clip de top). Rezultatul se deschide doar local (e criptat) și se privește: planșe cu
+  toate conturile, apoi detaliat primele 40 după cât de bine merg față de mărimea lor. Concluziile intră în
+  `docs/KNOWHOW.md` cu cifre (câte conturi, câte clipuri, ce diferență).
 
 - **Unelte și metode noi (în fiecare zi).** Cauți ce a apărut nou și gratuit pentru animație 2D, sunet, voce, muzică
   și montaj, și cum lucrează studiourile de desene pentru copii. Unde cauți:
