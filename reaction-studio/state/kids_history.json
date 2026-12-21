@@ -529,6 +529,22 @@
     "format": "tv"
    },
    "time": "2026-12-21T05:16:42+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-055754",
+   "seed": 1797832674,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "elephant",
+    "lion",
+    "horse"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T05:59:39+00:00"
   }
  ]
 }

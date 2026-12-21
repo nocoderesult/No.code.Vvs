@@ -2027,5 +2027,60 @@
   "thumb_try": "2026-12-21T05:16:50+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you",
   "ok": true
+ },
+ {
+  "time": "2026-12-21T05:59:39+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cuvinte-20261221-055754-ro.mp4",
+  "episode": "cuvinte-20261221-055754",
+  "objects": [
+   "cat",
+   "elephant",
+   "lion",
+   "horse"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "0_y1jRaNrSc",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-21T05:59:40+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cuvinte-20261221-055754-ro.mp4",
+  "episode": "cuvinte-20261221-055754",
+  "objects": [
+   "cat",
+   "elephant",
+   "lion",
+   "horse"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "18107847926369243",
+  "ok": true
+ },
+ {
+  "time": "2026-12-21T06:01:12+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cuvinte-20261221-055754-ro.mp4",
+  "episode": "cuvinte-20261221-055754",
+  "objects": [
+   "cat",
+   "elephant",
+   "lion",
+   "horse"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "1977845606562280",
+  "ok": true
  }
 ]
