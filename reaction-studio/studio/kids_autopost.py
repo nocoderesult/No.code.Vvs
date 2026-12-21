@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_learn, kids_match, kids_metrics, kids_parade, kids_words
+from . import kids_learn, kids_match, kids_metrics, kids_parade, kids_tv, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -122,6 +122,9 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
         ids = {e["id"] for e in hist.get("episodes", []) if e.get("series") == series}
         return {p.get("lang") for p in posts if p.get("ok") and p.get("episode") in ids}
 
+    # clipul lung pentru televizor (doar YouTube), o dată pe săptămână, după ce primul a fost postat la cerere
+    if kids_tv.auto_ready(plan, posts, now):
+        return "tv"
     if any(lang not in posted(kids_words.SERIES) for lang in plan):
         return "cuvinte"
     parade = not kids_parade.PAUSED and bool(kids_parade.available(hist, now, tuple(plan)))
@@ -169,9 +172,19 @@ def _run(dry: bool) -> int:
     # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
     ensure_assets()
     fmt = os.environ.get("FORMAT") or "auto"
-    if fmt not in ("umbre", "cuvinte", "parada"):
+    if fmt not in ("umbre", "cuvinte", "parada", "tv"):
         fmt = pick_format(plan, posts, start)
-    if fmt == "parada":  # „10 prieteni cu Blup” — parada de personaje 3D
+    if fmt == "tv":  # „Marea paradă a lui Blup”: clipul lung pe lat, doar pe YouTube (Instagram/Facebook rămân pentru rularea următoare)
+        langs = kids_tv.langs_for(plan, start, manual=os.environ.get("FORMAT") == "tv")
+        plan = {lang: ["youtube"] for lang in langs}
+        if not plan:
+            print("format: clipul lung, dar niciun canal YouTube nu are voie acum")
+            _save_tokens(tt_before)
+            return 1 if wrong else 0
+        choices = {"format": "tv"}
+        print("format: Marea paradă a lui Blup (clipul lung, pe lat, doar YouTube):", ", ".join(langs))
+        eps = kids_tv.make(langs)
+    elif fmt == "parada":  # „10 prieteni cu Blup” — parada de personaje 3D
         choices = {"format": "parada"}
         print("format: 10 prieteni cu Blup (parada)")
         eps = kids_parade.make(tuple(plan))
@@ -201,6 +214,13 @@ def _run(dry: bool) -> int:
                     r = youtube.upload(f"YT_{L}", video, guard.title_for(m), guard.caption_for(plat, m), lang,
                                        m.get("yt_tags") or tags[lang])
                     rec.update({"id": r["id"], "privacy": r["privacy"]})
+                    if m.get("thumb"):  # coperta proprie (clipul lung); dacă YouTube n-o primește, clipul rămâne postat
+                        try:
+                            youtube.thumbnail(f"YT_{L}", r["id"], Path(m["thumb"]))
+                            rec["thumb"] = True
+                        except Exception as e:  # noqa: BLE001
+                            rec["thumb"] = guard.redact(f"{type(e).__name__}: {str(e)[:200]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip())
+                            print(f"[{lang}] youtube: coperta nu a fost primită ({rec['thumb']})")
                 elif plat == "instagram":
                     rec["id"] = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m))
                 elif plat == "facebook":

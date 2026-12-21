@@ -1,5 +1,5 @@
 import React from "react";
-import { V2, bez, cloud, oval, tube } from "./kit";
+import { Band, bez, cloud, oval, SceneSvg, tube, V2, WIDE_X0 } from "./kit";
 
 // Fundalul mării, desenat de noi: sub apă, pe fundul nisipos. Sus lumina de la suprafață și razele care coboară,
 // departe recifurile care se pierd în albastru și un banc de peștișori, pe margini alge lungi care se leagănă,
@@ -234,13 +234,14 @@ const Reef: React.FC<{ y: number; r: number; fill: string; seed: number }> = ({ 
   );
 };
 
-export const SeaScene: React.FC<{ f: number }> = ({ f }) => {
+export const SeaScene: React.FC<{ f: number; wide?: boolean }> = ({ f, wide }) => {
   const pathD = `M ${edge(790, -1)} 790 L ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940 L ${edge(1940, -1)} 1940 Z`;
-  const swim = (sp: number, x0: number) => ((x0 + f * sp) % 1500) - 200;
+  // pe lat, bancurile de pești înoată peste tot ecranul lat
+  const swim = (sp: number, x0: number) => (wide ? ((x0 - WIDE_X0 + f * sp) % 2900) + WIDE_X0 - 260 : ((x0 + f * sp) % 1500) - 200);
   const surf = (x: number) => 46 + 10 * Math.sin(x * 0.012 + f * 0.05) + 5 * Math.sin(x * 0.031 - f * 0.07);
   const surfD = `M -20 -20 L -20 ${surf(-20).toFixed(1)} ${Array.from({ length: 23 }, (_, i) => -20 + i * 50).map((x) => `L ${x} ${surf(x).toFixed(1)}`).join(" ")} L 1100 -20 Z`;
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+    <SceneSvg wide={wide}>
       <defs>
         <linearGradient id="seaWater" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8FE6F4" />
@@ -317,10 +318,12 @@ export const SeaScene: React.FC<{ f: number }> = ({ f }) => {
         </linearGradient>
       </defs>
       {/* apa, suprafața și lumina de sus */}
-      <rect width={1080} height={1920} fill="url(#seaWater)" />
+      <Band wide={wide}>
+        <rect width={1080} height={1920} fill="url(#seaWater)" />
+      </Band>
       <path d={surfD} fill="#C6F4FA" opacity={0.85} />
       <ellipse cx={420} cy={-40} rx={620} ry={360} fill="url(#seaGlow)" />
-      {[[200, 120, 0], [430, 300, 1.3], [640, 520, 2.1], [860, 760, 3.4], [80, -60, 4.2]].map(([x0, x1, ph], i) => {
+      {[[200, 120, 0], [430, 300, 1.3], [640, 520, 2.1], [860, 760, 3.4], [80, -60, 4.2], ...(wide ? [[-420, -560, 0.7], [-160, -300, 2.6], [1240, 1120, 1.9], [1520, 1440, 3.8]] : [])].map(([x0, x1, ph], i) => {
         const op = 0.16 + 0.1 * Math.sin(f * 0.03 + ph);
         const w0 = 34 + 10 * Math.sin(f * 0.02 + ph);
         return <path key={i} d={`M ${x0 - w0} -10 L ${x0 + w0} -10 L ${x1 + 130} 1000 L ${x1 - 130} 1000 Z`} fill="url(#seaRay)" opacity={op} />;
@@ -330,10 +333,14 @@ export const SeaScene: React.FC<{ f: number }> = ({ f }) => {
         <School x={swim(0.4, 1100)} y={520} f={f + 40} />
       </g>
       {/* recifurile din depărtare */}
-      <Reef y={770} r={40} fill="#4FA6C8" seed={5} />
-      <Reef y={786} r={30} fill="#6AB8C0" seed={11} />
+      <Band wide={wide}>
+        <Reef y={770} r={40} fill="#4FA6C8" seed={5} />
+        <Reef y={786} r={30} fill="#6AB8C0" seed={11} />
+      </Band>
       {/* fundul nisipos */}
-      <path d="M -40 790 C 300 778 780 778 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#seaSand)" />
+      <Band wide={wide}>
+        <path d="M -40 790 C 300 778 780 778 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#seaSand)" />
+      </Band>
       {[[120, 900, 140], [880, 940, 150], [160, 1150, 170], [930, 1190, 160], [90, 1460, 190], [990, 1500, 170]].map(([x, y, w], i) => (
         <path key={`r${i}`} d={`M ${x - w / 2} ${y} Q ${x - w / 4} ${y - 9} ${x} ${y} Q ${x + w / 4} ${y + 9} ${x + w / 2} ${y}`} stroke="#D2B27A" strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.55} />
       ))}
@@ -363,13 +370,42 @@ export const SeaScene: React.FC<{ f: number }> = ({ f }) => {
       <Rock x={880} y={1300} s={1.05} />
       <Conch x={800} y={1430} s={1.1} />
       {/* în față, în colțuri: un coral roz mare și un evantai mov, cu bureți portocalii */}
-      <BranchCoral x={70} y={1930} s={2.3} g="seaPink" line="#C24A78" dot="#FFF0F6" />
-      <Kelp x={200} y={1960} h={340} f={f} ph={3.1} w={40} />
-      <FanCoral x={1010} y={1920} s={1.9} f={f} />
-      <Sponges x={880} y={1950} s={1.25} g="seaSpongeO" line="#B8642A" top="#8A4410" />
+      {/* pe lat, colțurile verticalului ajung jos la mijloc: acolo nu le punem (vin altele în colțurile ecranului lat) */}
+      {!wide ? (
+        <>
+          <BranchCoral x={70} y={1930} s={2.3} g="seaPink" line="#C24A78" dot="#FFF0F6" />
+          <Kelp x={200} y={1960} h={340} f={f} ph={3.1} w={40} />
+          <FanCoral x={1010} y={1920} s={1.9} f={f} />
+          <Sponges x={880} y={1950} s={1.25} g="seaSpongeO" line="#B8642A" top="#8A4410" />
+        </>
+      ) : null}
       <Bubbles x={60} y={1500} h={700} f={f} n={5} seed={13} r={11} />
       <Bubbles x={1010} y={1540} h={760} f={f} n={4} seed={17} r={10} />
+      {wide ? (
+        <>
+          {/* pe lat, marginile ecranului lat: alge, corali, scoici și bule, puse anume (nu în oglindă) */}
+          {[[-260, 960, 150], [-520, 1240, 170], [1320, 1000, 150], [1580, 1260, 170]].map(([x, y, w], i) => (
+            <path key={`wr${i}`} d={`M ${x - w / 2} ${y} Q ${x - w / 4} ${y - 9} ${x} ${y} Q ${x + w / 4} ${y + 9} ${x + w / 2} ${y}`} stroke="#D2B27A" strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.55} />
+          ))}
+          <Kelp x={-300} y={1040} h={520} f={f} ph={0.5} w={32} />
+          <Kelp x={-380} y={990} h={380} f={f} ph={2.2} w={26} c="url(#seaKelpB)" line="#2A7A5E" />
+          <BranchCoral x={-520} y={1130} s={1.0} g="seaOrange" line="#B8642A" dot="#FFF0D8" />
+          <Sponges x={-170} y={960} s={0.55} g="seaSpongeO" line="#B8642A" top="#8A4410" />
+          <Scallop x={-420} y={1380} s={0.95} c="#FFE3B8" />
+          <Bubbles x={-300} y={900} h={520} f={f} n={4} seed={23} r={8} />
+          <Kelp x={1380} y={1060} h={560} f={f} ph={1.4} w={32} />
+          <Kelp x={1300} y={1000} h={360} f={f} ph={3.0} w={26} c="url(#seaKelpB)" line="#2A7A5E" />
+          <BrainCoral x={1560} y={1040} s={0.85} />
+          <Rock x={1470} y={1300} s={0.95} />
+          <Conch x={1330} y={1440} s={1.0} />
+          <Bubbles x={1500} y={960} h={560} f={f} n={4} seed={29} r={9} />
+          {/* colțurile de jos ale ecranului lat */}
+          <BranchCoral x={-640} y={1660} s={1.9} g="seaPink" line="#C24A78" dot="#FFF0F6" />
+          <FanCoral x={1730} y={1660} s={1.6} f={f} flip />
+          <Sponges x={1580} y={1680} s={1.05} g="seaSpongeP" line="#6A3EA8" top="#5A2E8E" />
+        </>
+      ) : null}
       <path d={oval(540, 2100, 900, 300)} fill="#0E4A6A" opacity={0.1} />
-    </svg>
+    </SceneSvg>
   );
 };

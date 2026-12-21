@@ -1,5 +1,5 @@
 import React from "react";
-import { cloud, oval } from "./kit";
+import { Band, SceneSvg, WIDE_CLOUDS, WIDE_SUN, cloud, oval, wideDrift } from "./kit";
 
 // Fundalul junglei, desenat de noi: cer cald, o cascadă mică în depărtare, coronamente rotunde, doi palmieri, frunze
 // mari pe margini, liane sus în colțuri și cărarea de pământ. Mijlocul rămâne liber (acolo vin prietenii), iar sus la
@@ -131,11 +131,11 @@ const Rock: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
   </g>
 );
 
-export const JungleScene: React.FC<{ f: number }> = ({ f }) => {
+export const JungleScene: React.FC<{ f: number; wide?: boolean }> = ({ f, wide }) => {
   const drift = (sp: number, x0: number) => ((x0 + f * sp + 300) % 1680) - 300;
   const pathD = `M ${edge(790, -1)} 790 L ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940 L ${edge(1940, -1)} 1940 Z`;
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+    <SceneSvg wide={wide}>
       <defs>
         <linearGradient id="jsSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#72CDEB" />
@@ -189,26 +189,58 @@ export const JungleScene: React.FC<{ f: number }> = ({ f }) => {
           <stop offset="1" stopColor="#A4B3AE" />
         </radialGradient>
       </defs>
-      <rect width={1080} height={1920} fill="url(#jsSky)" />
-      <circle cx={900} cy={150} r={190} fill="url(#jsGlow)" />
-      <circle cx={900} cy={150} r={78} fill="url(#jsSun)" />
-      <Cloud x={drift(0.22, 160)} y={140} s={0.85} />
-      <Cloud x={drift(0.17, 760)} y={560} s={0.7} />
+      <Band wide={wide}>
+        <rect width={1080} height={1920} fill="url(#jsSky)" />
+      </Band>
+      {wide ? (
+        <>
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={190} fill="url(#jsGlow)" />
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={78} fill="url(#jsSun)" />
+          {WIDE_CLOUDS.map(([x0, y, sc, v], i) => (
+            <Cloud key={i} x={wideDrift(f, v, x0)} y={y} s={sc} />
+          ))}
+        </>
+      ) : (
+        <>
+          <circle cx={900} cy={150} r={190} fill="url(#jsGlow)" />
+          <circle cx={900} cy={150} r={78} fill="url(#jsSun)" />
+          <Cloud x={drift(0.22, 160)} y={140} s={0.85} />
+          <Cloud x={drift(0.17, 760)} y={560} s={0.7} />
+        </>
+      )}
       {/* munții din depărtare și cascada */}
-      <path d="M -40 760 C 60 600 160 520 260 560 C 340 500 420 470 520 560 C 620 520 760 560 860 600 C 960 560 1040 590 1120 640 L 1120 900 L -40 900 Z" fill="url(#jsMount)" />
-      <path d="M 120 760 L 132 560 C 150 520 250 520 268 560 L 282 760 Z" fill="url(#jsCliff)" stroke="#6E9282" strokeWidth={4} strokeLinejoin="round" />
-      <path d={cloud(200, 546, 86, 22, 6, 0.3)} fill="#7CC27A" stroke="#4F9A52" strokeWidth={3} />
-      <rect x={176} y={556} width={50} height={204} rx={12} fill="#E9F9FF" />
-      {[188, 201, 214].map((x, i) => (
-        <path key={x} d={`M ${x} 560 L ${x} 760`} stroke="#A8DDF2" strokeWidth={4} strokeDasharray="26 20" strokeDashoffset={-f * 3 - i * 14} strokeLinecap="round" />
-      ))}
-      <path d={cloud(201, 742, 64, 22, 5, 0.35)} fill="#FFFFFF" opacity={0.85} />
-      <Canopy y={762} r={56} fill="#93D3A4" seed={1} />
+      <Band wide={wide}>
+        <path d="M -40 760 C 60 600 160 520 260 560 C 340 500 420 470 520 560 C 620 520 760 560 860 600 C 960 560 1040 590 1120 640 L 1120 900 L -40 900 Z" fill="url(#jsMount)" />
+      </Band>
+      {/* pe lat, cascada se mută în stânga: la locul ei de pe verticală ar sta sub tăblița cu titlul */}
+      <g transform={wide ? "translate(-560 0)" : undefined}>
+        <path d="M 120 760 L 132 560 C 150 520 250 520 268 560 L 282 760 Z" fill="url(#jsCliff)" stroke="#6E9282" strokeWidth={4} strokeLinejoin="round" />
+        <path d={cloud(200, 546, 86, 22, 6, 0.3)} fill="#7CC27A" stroke="#4F9A52" strokeWidth={3} />
+        <rect x={176} y={556} width={50} height={204} rx={12} fill="#E9F9FF" />
+        {[188, 201, 214].map((x, i) => (
+          <path key={x} d={`M ${x} 560 L ${x} 760`} stroke="#A8DDF2" strokeWidth={4} strokeDasharray="26 20" strokeDashoffset={-f * 3 - i * 14} strokeLinecap="round" />
+        ))}
+        <path d={cloud(201, 742, 64, 22, 5, 0.35)} fill="#FFFFFF" opacity={0.85} />
+      </g>
+      <Band wide={wide}>
+        <Canopy y={762} r={56} fill="#93D3A4" seed={1} />
+      </Band>
       <Palm x={150} y={800} s={0.95} lean={0.6} f={f} ph={0} />
       <Palm x={958} y={792} s={1.08} lean={-0.5} f={f} ph={1.7} />
-      <Canopy y={806} r={44} fill="#74C26D" seed={2} line="#5CAA58" />
+      {wide ? (
+        <>
+          <Palm x={-330} y={796} s={1.0} lean={0.4} f={f} ph={0.9} />
+          <Palm x={-560} y={804} s={0.82} lean={-0.3} f={f} ph={2.4} />
+          <Palm x={1400} y={798} s={0.95} lean={-0.6} f={f} ph={3.1} />
+        </>
+      ) : null}
+      <Band wide={wide}>
+        <Canopy y={806} r={44} fill="#74C26D" seed={2} line="#5CAA58" />
+      </Band>
       {/* jos, pământul junglei și cărarea */}
-      <path d="M -40 812 C 300 794 780 794 1120 812 L 1120 1940 L -40 1940 Z" fill="url(#jsField)" />
+      <Band wide={wide}>
+        <path d="M -40 812 C 300 794 780 794 1120 812 L 1120 1940 L -40 1940 Z" fill="url(#jsField)" />
+      </Band>
       <path d={pathD} fill="url(#jsPath)" />
       <path d={`M ${edge(790, -1)} 790 L ${edge(1940, -1)} 1940`} stroke="#C99D5E" strokeWidth={6} opacity={0.55} />
       <path d={`M ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940`} stroke="#C99D5E" strokeWidth={6} opacity={0.55} />
@@ -225,11 +257,33 @@ export const JungleScene: React.FC<{ f: number }> = ({ f }) => {
       <Fern x={970} y={1270} s={1.15} flip />
       <Hibiscus x={196} y={1290} s={1.0} c="#FF6F8E" line="#C93E62" />
       <Hibiscus x={900} y={1330} s={0.9} c="#FFB3C7" line="#D9708F" />
+      {wide ? (
+        <>
+          <Fern x={-240} y={1000} s={0.85} />
+          <Rock x={-420} y={1180} s={1.0} />
+          <Fern x={-560} y={1420} s={1.2} flip />
+          <Hibiscus x={-300} y={1360} s={1.05} c="#FF8A5C" line="#C9552E" />
+          <Fern x={1320} y={1010} s={0.85} flip />
+          <Rock x={1500} y={1210} s={0.95} />
+          <Fern x={1640} y={1440} s={1.2} />
+          <Hibiscus x={1380} y={1380} s={1.0} c="#FF6F8E" line="#C93E62" />
+          {/* pe lat, lianele și frunzișul de sus vin în colțurile ecranului lat (sus de tot camera nu vede) */}
+          <g transform="translate(0 330)">
+            <Vine x={-600} len={330} bend={26} f={f} ph={0.4} />
+            <Vine x={-520} len={230} bend={-18} f={f} ph={1.8} />
+            <Vine x={1690} len={340} bend={-28} f={f} ph={1.1} />
+            <Vine x={1610} len={240} bend={22} f={f} ph={2.6} />
+            <path d={cloud(-600, 0, 190, 76, 7, 0.25)} fill="url(#jsLeafB)" stroke="#2E7A2A" strokeWidth={4} />
+            <path d={cloud(1690, 4, 190, 80, 7, 0.25)} fill="url(#jsLeafB)" stroke="#2E7A2A" strokeWidth={4} />
+          </g>
+        </>
+      ) : null}
       {/* frunzele mari din față, în colțuri */}
-      <BigLeaf x={-30} y={1940} s={1.25} rot={-8} f={f} ph={0.3} fill="url(#jsLeafB)" />
-      <BigLeaf x={-20} y={1760} s={0.95} rot={-30} f={f} ph={1.1} fill="url(#jsLeafA)" />
-      <BigLeaf x={1110} y={1940} s={1.25} rot={-8} flip f={f} ph={2.0} fill="url(#jsLeafB)" />
-      <BigLeaf x={1100} y={1780} s={0.95} rot={-30} flip f={f} ph={2.6} fill="url(#jsLeafA)" />
+      {/* pe lat, în colțurile de jos ale ecranului lat */}
+      <BigLeaf x={wide ? -660 : -30} y={wide ? 1700 : 1940} s={1.25} rot={-8} f={f} ph={0.3} fill="url(#jsLeafB)" />
+      <BigLeaf x={wide ? -630 : -20} y={wide ? 1560 : 1760} s={0.95} rot={-30} f={f} ph={1.1} fill="url(#jsLeafA)" />
+      <BigLeaf x={wide ? 1740 : 1110} y={wide ? 1700 : 1940} s={1.25} rot={-8} flip f={f} ph={2.0} fill="url(#jsLeafB)" />
+      <BigLeaf x={wide ? 1710 : 1100} y={wide ? 1580 : 1780} s={0.95} rot={-30} flip f={f} ph={2.6} fill="url(#jsLeafA)" />
       <Hibiscus x={150} y={1640} s={1.3} c="#FF8A5C" line="#C9552E" />
       <Hibiscus x={940} y={1700} s={1.3} c="#FF6F8E" line="#C93E62" />
       {/* lianele, sus în colțuri */}
@@ -240,6 +294,6 @@ export const JungleScene: React.FC<{ f: number }> = ({ f }) => {
       <path d={cloud(60, -10, 170, 70, 7, 0.25)} fill="url(#jsLeafB)" stroke="#2E7A2A" strokeWidth={4} />
       <path d={cloud(1030, -6, 170, 74, 7, 0.25)} fill="url(#jsLeafB)" stroke="#2E7A2A" strokeWidth={4} />
       <path d={oval(540, 2100, 900, 300)} fill="#1F5E25" opacity={0.12} />
-    </svg>
+    </SceneSvg>
   );
 };

@@ -1,5 +1,5 @@
 import React from "react";
-import { cloud, oval } from "./kit";
+import { Band, cloud, oval, SceneSvg, WIDE_CLOUDS, WIDE_SUN, wideDrift } from "./kit";
 
 // Fundalul livezii, desenat de noi: o livadă primăvara, cu pomii înfloriți. Cer senin, soarele în dreapta, nori,
 // dealuri cu rânduri de pomi, un gard de lemn cu poarta deschisă spre cărare, doi pomi mari înfloriți pe margini
@@ -174,11 +174,11 @@ const FlowerBush: React.FC<{ x: number; y: number; s: number; flip?: boolean; c:
   </g>
 );
 
-export const OrchardScene: React.FC<{ f: number }> = ({ f }) => {
+export const OrchardScene: React.FC<{ f: number; wide?: boolean }> = ({ f, wide }) => {
   const drift = (sp: number, x0: number) => ((x0 + f * sp + 300) % 1680) - 300;
   const pathD = `M ${edge(790, -1)} 790 L ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940 L ${edge(1940, -1)} 1940 Z`;
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+    <SceneSvg wide={wide}>
       <defs>
         <linearGradient id="orSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#86D0F2" />
@@ -236,19 +236,37 @@ export const OrchardScene: React.FC<{ f: number }> = ({ f }) => {
           <stop offset="1" stopColor="#B8803E" />
         </linearGradient>
       </defs>
-      <rect width={1080} height={1920} fill="url(#orSky)" />
-      <circle cx={975} cy={110} r={170} fill="url(#orGlow)" />
-      <circle cx={975} cy={110} r={66} fill="url(#orSun)" />
-      <Cloud x={drift(0.2, 260)} y={160} s={0.85} />
-      <Cloud x={drift(0.15, 900)} y={600} s={0.7} />
+      <Band wide={wide}>
+        <rect width={1080} height={1920} fill="url(#orSky)" />
+      </Band>
+      {wide ? (
+        <>
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={170} fill="url(#orGlow)" />
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={66} fill="url(#orSun)" />
+          {WIDE_CLOUDS.map(([x0, y, sc, v], i) => (
+            <Cloud key={i} x={wideDrift(f, v, x0)} y={y} s={sc} />
+          ))}
+        </>
+      ) : (
+        <>
+          <circle cx={975} cy={110} r={170} fill="url(#orGlow)" />
+          <circle cx={975} cy={110} r={66} fill="url(#orSun)" />
+          <Cloud x={drift(0.2, 260)} y={160} s={0.85} />
+          <Cloud x={drift(0.15, 900)} y={600} s={0.7} />
+        </>
+      )}
       {/* dealurile cu rânduri de pomișori */}
-      <path d="M -40 760 C 140 640 320 620 480 690 C 620 630 800 610 940 670 C 1020 650 1070 660 1120 690 L 1120 900 L -40 900 Z" fill="url(#orHill)" />
-      <Grove y={740} r={20} seed={2} />
-      <Grove y={772} r={26} seed={7} />
+      <Band wide={wide}>
+        <path d="M -40 760 C 140 640 320 620 480 690 C 620 630 800 610 940 670 C 1020 650 1070 660 1120 690 L 1120 900 L -40 900 Z" fill="url(#orHill)" />
+        <Grove y={740} r={20} seed={2} />
+        <Grove y={772} r={26} seed={7} />
+      </Band>
       {/* iarba și cărarea */}
-      <path d="M -40 790 C 300 778 780 778 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#orGrass)" />
-      <Fence x0={-10} x1={edge(830, -1) - 24} y={830} h={58} />
-      <Fence x0={edge(830, 1) + 24} x1={1100} y={830} h={58} />
+      <Band wide={wide}>
+        <path d="M -40 790 C 300 778 780 778 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#orGrass)" />
+      </Band>
+      <Fence x0={wide ? -780 : -10} x1={edge(830, -1) - 24} y={830} h={58} />
+      <Fence x0={edge(830, 1) + 24} x1={wide ? 1860 : 1100} y={830} h={58} />
       <path d={pathD} fill="url(#orPath)" />
       <path d={`M ${edge(790, -1)} 790 L ${edge(1940, -1)} 1940`} stroke="#CFA66A" strokeWidth={6} opacity={0.55} />
       <path d={`M ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940`} stroke="#CFA66A" strokeWidth={6} opacity={0.55} />
@@ -257,6 +275,19 @@ export const OrchardScene: React.FC<{ f: number }> = ({ f }) => {
         <ellipse key={x} cx={x} cy={y} rx={14 * s} ry={7 * s} fill="#D2AE74" opacity={0.6} />
       ))}
       {/* pomii mari înfloriți, coșul și scara */}
+      {wide ? (
+        <>
+          {/* pe lat, livada continuă pe margini */}
+          <BlossomTree x={-610} y={960} s={0.62} f={f} ph={1.1} flip />
+          <BlossomTree x={1690} y={955} s={0.6} f={f} ph={3.3} />
+          <BlossomTree x={-330} y={1010} s={0.84} f={f} ph={0.6} />
+          <BlossomTree x={1420} y={1000} s={0.8} f={f} ph={2.9} flip />
+          <Petals f={f} x0={-640} x1={-240} y0={600} n={8} seed={13} />
+          <Petals f={f} x0={1320} x1={1720} y0={600} n={8} seed={17} />
+          <Butterfly f={f} cx={-380} cy={1160} rx={120} ry={46} ph={1.2} c="#FFB3C7" line="#D9708F" />
+          <Butterfly f={f} cx={1480} cy={1180} rx={110} ry={50} ph={3.6} c="#C9B6FF" line="#7A50C9" />
+        </>
+      ) : null}
       <BlossomTree x={110} y={1060} s={1.02} f={f} ph={0} />
       <BlossomTree x={975} y={1030} s={0.92} f={f} ph={2.3} flip />
       <Ladder x={860} y={1040} s={0.92} />
@@ -275,12 +306,24 @@ export const OrchardScene: React.FC<{ f: number }> = ({ f }) => {
       {[[380, 960], [700, 970], [140, 1420], [940, 1450]].map(([x, y], i) => (
         <path key={`g${i}`} d={`M ${x - 16} ${y} Q ${x - 14} ${y - 26} ${x - 22} ${y - 40} M ${x} ${y} Q ${x} ${y - 30} ${x + 2} ${y - 48} M ${x + 16} ${y} Q ${x + 16} ${y - 24} ${x + 24} ${y - 38}`} stroke="#4E9A3E" strokeWidth={5} fill="none" strokeLinecap="round" />
       ))}
+      {wide ? (
+        <>
+          {[[-200, 1240, 1], [-470, 1330, 1.1], [1280, 1250, 1], [1560, 1340, 1.1]].map(([x, y, sc], i) => (
+            <Daisy key={`wd${i}`} x={x} y={y} s={sc} />
+          ))}
+          {[[-340, 1480, 1.15], [1420, 1500, 1.15]].map(([x, y, sc], i) => (
+            <Dandelion key={`wp${i}`} x={x} y={y} s={sc} />
+          ))}
+          <FlowerBush x={-650} y={1660} s={1.5} c="#FFFFFF" line="#E2A6C0" />
+          <FlowerBush x={1730} y={1670} s={1.5} flip c="#FFC6DA" line="#E07AA0" />
+        </>
+      ) : null}
       {/* tufele cu flori din față, în colțuri */}
       <FlowerBush x={60} y={1960} s={1.5} c="#FFFFFF" line="#E2A6C0" />
       <FlowerBush x={1030} y={1970} s={1.5} flip c="#FFC6DA" line="#E07AA0" />
       <Daisy x={190} y={1700} s={1.4} />
       <Dandelion x={880} y={1740} s={1.3} />
       <path d={oval(540, 2100, 900, 300)} fill="#1F5E25" opacity={0.1} />
-    </svg>
+    </SceneSvg>
   );
 };

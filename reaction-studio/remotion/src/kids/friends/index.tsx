@@ -21,8 +21,8 @@ export const FRIENDS: Record<string, React.FC<Pose>> = Object.fromEntries(
   Object.entries(GROUPS).flatMap(([cat, g]) => Object.entries(g).map(([k, v]) => [`${cat}/${k}`, v])),
 );
 
-// fundalurile desenate în cod, după categorie
-export const SCENES: Record<string, React.FC<{ f: number }>> = { ferma: FarmScene, jungla: JungleScene, pasari: BirdsScene, mare: SeaScene, livada: OrchardScene, legume: GardenScene };
+// fundalurile desenate în cod, după categorie; wide: varianta lată, pentru televizor (ParadeShow cu tv)
+export const SCENES: Record<string, React.FC<{ f: number; wide?: boolean }>> = { ferma: FarmScene, jungla: JungleScene, pasari: BirdsScene, mare: SeaScene, livada: OrchardScene, legume: GardenScene };
 
 // capul în abțibild: unde e capul fiecăruia (centrul x, y și mărimea casetei); girafa, flamingoul și struțul îl au
 // mult mai sus, iar crocodilul, lebăda, tucanul, peștele, delfinul, balena și rechinul au botul spre stânga

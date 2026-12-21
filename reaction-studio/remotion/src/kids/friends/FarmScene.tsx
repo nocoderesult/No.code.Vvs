@@ -1,5 +1,5 @@
 import React from "react";
-import { cloud, oval } from "./kit";
+import { Band, SceneSvg, WIDE_CLOUDS, WIDE_SUN, cloud, oval, wideDrift } from "./kit";
 
 // Fundalul fermei, desenat de noi: cer, soare, câțiva nori, dealuri, un hambar mic, gardul și cărarea.
 // Puține lucruri, culori blânde, ca personajele să iasă în față (camerele foarte încărcate le iau copiilor atenția:
@@ -74,11 +74,11 @@ const Tuft: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
   <path transform={`translate(${x} ${y}) scale(${s})`} d="M -20 0 Q -16 -24 -22 -40 Q -6 -22 -4 0 M -6 0 Q 0 -34 4 -48 Q 8 -26 8 0 M 6 0 Q 14 -22 26 -34 Q 20 -14 20 0 Z" fill="#4FAE45" stroke="#3E8E3A" strokeWidth={3} strokeLinejoin="round" />
 );
 
-export const FarmScene: React.FC<{ f: number }> = ({ f }) => {
+export const FarmScene: React.FC<{ f: number; wide?: boolean }> = ({ f, wide }) => {
   const drift = (sp: number, x0: number) => ((x0 + f * sp + 300) % 1680) - 300;
   const pathD = `M ${edge(790, -1)} 790 L ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940 L ${edge(1940, -1)} 1940 Z`;
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+    <SceneSvg wide={wide}>
       <defs>
         <linearGradient id="fsSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#7CCBF5" />
@@ -124,21 +124,56 @@ export const FarmScene: React.FC<{ f: number }> = ({ f }) => {
           <stop offset="1" stopColor="#C93A30" />
         </linearGradient>
       </defs>
-      <rect width={1080} height={1920} fill="url(#fsSky)" />
-      {/* soarele, blând */}
-      <circle cx={900} cy={150} r={190} fill="url(#fsGlow)" />
-      <circle cx={900} cy={150} r={78} fill="url(#fsSun)" />
-      <Cloud x={drift(0.25, 140)} y={130} s={0.9} id="fsCloud" />
-      <Cloud x={drift(0.18, 820)} y={640} s={0.8} id="fsCloud" />
-      <Cloud x={drift(0.22, 180)} y={690} s={0.62} id="fsCloud" />
+      <Band wide={wide}>
+        <rect width={1080} height={1920} fill="url(#fsSky)" />
+      </Band>
+      {/* soarele, blând (pe lat, mai jos: camera de televizor nu vede cerul de sus) */}
+      {wide ? (
+        <>
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={190} fill="url(#fsGlow)" />
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={78} fill="url(#fsSun)" />
+          {WIDE_CLOUDS.map(([x0, y, sc, v], i) => (
+            <Cloud key={i} x={wideDrift(f, v, x0)} y={y} s={sc} id="fsCloud" />
+          ))}
+        </>
+      ) : (
+        <>
+          <circle cx={900} cy={150} r={190} fill="url(#fsGlow)" />
+          <circle cx={900} cy={150} r={78} fill="url(#fsSun)" />
+          <Cloud x={drift(0.25, 140)} y={130} s={0.9} id="fsCloud" />
+          <Cloud x={drift(0.18, 820)} y={640} s={0.8} id="fsCloud" />
+          <Cloud x={drift(0.22, 180)} y={690} s={0.62} id="fsCloud" />
+        </>
+      )}
       {/* dealurile din depărtare */}
-      <path d="M -40 800 C 120 650 300 640 470 730 C 600 690 760 600 1120 700 L 1120 900 L -40 900 Z" fill="url(#fsFar)" />
+      <Band wide={wide}>
+        <path d="M -40 800 C 120 650 300 640 470 730 C 600 690 760 600 1120 700 L 1120 900 L -40 900 Z" fill="url(#fsFar)" />
+      </Band>
       <Tree x={880} y={712} s={0.62} />
       <Tree x={960} y={718} s={0.48} />
-      <path d="M -40 830 C 160 720 330 740 520 800 C 700 760 880 740 1120 790 L 1120 960 L -40 960 Z" fill="url(#fsMid)" />
-      <Barn x={190} y={780} s={0.78} />
+      {wide ? (
+        <>
+          <Tree x={-214} y={688} s={0.56} />
+          <Tree x={-560} y={734} s={0.44} />
+          <Tree x={1236} y={716} s={0.5} />
+        </>
+      ) : null}
+      <Band wide={wide}>
+        <path d="M -40 830 C 160 720 330 740 520 800 C 700 760 880 740 1120 790 L 1120 960 L -40 960 Z" fill="url(#fsMid)" />
+      </Band>
+      {/* pe lat, hambarul stă mai la stânga, sub abțibilduri nu (rândul lor de sus ar trece peste acoperiș) */}
+      <Barn x={wide ? -270 : 190} y={wide ? 792 : 780} s={0.78} />
+      {wide ? (
+        <>
+          <Tree x={1420} y={800} s={0.74} />
+          <Tree x={1520} y={812} s={0.58} />
+          <Tree x={-430} y={792} s={0.7} />
+        </>
+      ) : null}
       {/* câmpul */}
-      <path d="M -40 812 C 300 790 780 790 1120 812 L 1120 1940 L -40 1940 Z" fill="url(#fsField)" />
+      <Band wide={wide}>
+        <path d="M -40 812 C 300 790 780 790 1120 812 L 1120 1940 L -40 1940 Z" fill="url(#fsField)" />
+      </Band>
       {/* cărarea */}
       <path d={pathD} fill="url(#fsPath)" />
       <path d={`M ${edge(790, -1)} 790 L ${edge(1940, -1)} 1940`} stroke="#D2A86A" strokeWidth={6} opacity={0.6} />
@@ -146,8 +181,8 @@ export const FarmScene: React.FC<{ f: number }> = ({ f }) => {
       {/* mijlocul cărării, bătătorit și mai deschis (tot în perspectivă) */}
       <path d={`M ${540 - (edge(800, 1) - 540) * 0.38} 800 L ${540 + (edge(800, 1) - 540) * 0.38} 800 L ${540 + (edge(1940, 1) - 540) * 0.38} 1940 L ${540 - (edge(1940, 1) - 540) * 0.38} 1940 Z`} fill="#FBF0D6" opacity={0.4} />
       {/* gardul, de o parte și de alta a cărării */}
-      <Fence x0={-20} x1={410} y={905} h={66} />
-      <Fence x0={672} x1={1100} y={905} h={66} />
+      <Fence x0={wide ? -780 : -20} x1={410} y={905} h={66} />
+      <Fence x0={672} x1={wide ? 1860 : 1100} y={905} h={66} />
       {/* puțină iarbă și câteva flori, doar pe margini */}
       <Tuft x={120} y={1120} s={1.2} />
       <Tuft x={960} y={1180} s={1.3} />
@@ -159,8 +194,22 @@ export const FarmScene: React.FC<{ f: number }> = ({ f }) => {
       <Flower x={1010} y={1380} s={0.85} c="#C9B6FF" />
       <Flower x={170} y={1760} s={1.4} c="#FFB3C7" />
       <Flower x={930} y={1800} s={1.4} c="#FFFFFF" />
+      {wide ? (
+        <>
+          <Tuft x={-260} y={1150} s={1.3} />
+          <Tuft x={-540} y={1400} s={1.6} />
+          <Tuft x={1330} y={1120} s={1.3} />
+          <Tuft x={1580} y={1430} s={1.7} />
+          <Flower x={-190} y={1340} s={1.1} c="#FFB3C7" />
+          <Flower x={-420} y={1250} s={0.95} c="#FFFFFF" />
+          <Flower x={-360} y={1520} s={1.3} c="#C9B6FF" />
+          <Flower x={1260} y={1380} s={1.1} c="#FFFFFF" />
+          <Flower x={1470} y={1280} s={0.95} c="#FFB3C7" />
+          <Flower x={1440} y={1540} s={1.3} c="#FFFFFF" />
+        </>
+      ) : null}
       {/* jos, iarba e puțin mai închisă, ca privirea să stea pe cărare */}
       <path d={oval(540, 2100, 900, 300)} fill="#2F7A2A" opacity={0.12} />
-    </svg>
+    </SceneSvg>
   );
 };

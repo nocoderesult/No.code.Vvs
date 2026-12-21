@@ -39,3 +39,13 @@ def upload(prefix: str, video: Path, title: str, description: str, lang: str, ta
     up.raise_for_status()
     j = up.json()
     return {"id": j["id"], "privacy": j.get("status", {}).get("privacyStatus", "")}
+
+
+def thumbnail(prefix: str, video_id: str, image: Path) -> None:
+    """Coperta proprie a clipului (JPG sub 2 MB). YouTube o acceptă doar pe canalele verificate cu telefonul; altfel
+    răspunde 403 și clipul rămâne cu una dintre copertele alese de YouTube din cadrele lui."""
+    tok = _token(prefix)
+    with open(image, "rb") as f:
+        r = requests.post(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media",
+                          headers={"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"}, data=f, timeout=120)
+    r.raise_for_status()
