@@ -111,6 +111,12 @@ def decide() -> int:
     return 0
 
 
+# „Găsește umbra” stă pe pauză cât timp folosește încă desenele gata făcute (Microsoft Fluent), pe care utilizatorul nu
+# le vrea („Nu le fă cu Microsoft fluent”): rulările programate fac „Cine se ascunde?” (desenat de noi) în locul lui.
+# Se pune pe False când MatchShow folosește prietenii desenați (friends/). La cerere (FORMAT=umbre) merge în continuare.
+UMBRE_PAUSED = True
+
+
 def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -> str:
     """Formatul rulărilor „auto” (cele programate). Un format nou pornește cu câte un episod pe fiecare limbă („Cine se
     ascunde?”, apoi parada „10 prieteni cu Blup”), apoi învățarea (dimensiunea „format” din kids_learn) alege din
@@ -136,6 +142,8 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
     f = kids_learn.choose().get("format")
     if f == "parada":
         return "parada" if parade else "cuvinte"
+    if f != "ascunde" and UMBRE_PAUSED:
+        return "cuvinte"
     return "cuvinte" if f == "ascunde" else "umbre"
 
 
