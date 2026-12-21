@@ -100,6 +100,28 @@ def check(plat: str, L: str) -> dict:
     return who
 
 
+PAGE_FIELDS = ("is_published", "followers_count", "fan_count", "verification_status", "category", "link")
+
+
+def page_info(L: str) -> str:
+    """Pagina Facebook, pentru diagnoză (nu oprește nimic): e publicată, câți urmăritori are, are restricții de țară
+    sau de vârstă? Un câmp fără permisiune apare cu „?”, fără să le strice pe celelalte."""
+    pid, tok = os.environ[f"FB_{L}_PAGE_ID"], os.environ[f"FB_{L}_TOKEN"]
+    out = []
+    for f in PAGE_FIELDS:
+        try:
+            out.append(f"{f}={_get(f'{meta.G}/{pid}', params={'fields': f, 'access_token': tok}).get(f)}")
+        except Exception as e:  # noqa: BLE001
+            out.append(f"{f}=? ({str(e)[:80]})")
+    try:
+        st = _get(f"{meta.G}/{pid}/settings", params={"access_token": tok}).get("data") or []
+        lim = [f"{x.get('setting')}={x.get('value')}" for x in st if "RESTRICT" in str(x.get("setting", "")).upper()]
+        out.append("restricții: " + (", ".join(lim) if lim else "niciuna"))
+    except Exception as e:  # noqa: BLE001
+        out.append(f"restricții=? ({str(e)[:80]})")
+    return " · ".join(out)
+
+
 def post_status(rec: dict) -> str:
     """Starea unei postări, citită direct de la platformă (verificarea de după postare)."""
     plat, L, pid = rec["platform"], rec["lang"].upper(), str(rec["id"])
@@ -250,6 +272,15 @@ def main() -> int:
             f.write("### Conturile Blup conectate\n\n| Platformă | Limba | Cont | Stare |\n|---|---|---|---|\n")
             f.writelines(f"| {a} | {b} | {c.replace('|', '/')} | {d.replace('|', '/')} |\n" for a, b, c, d in rows)
     print("Toate conturile conectate sunt ale lui Blup." if not bad else f"{bad} problemă(e) — vezi mai sus.")
+    pages = [(L, page_info(L)) for L in LANGS if meta.configured_fb(f"FB_{L}")]
+    if pages:
+        print("\nPaginile Facebook:")
+        for L, info in pages:
+            print(f"facebook {L}: {info}")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write("\n### Paginile Facebook\n\n| Limba | Pagina |\n|---|---|\n")
+                f.writelines(f"| {L} | {info.replace('|', '/')} |\n" for L, info in pages)
     posts = recent_posts()
     if posts:
         print("\nPostările din ultimele 48 h, starea de acum:")
