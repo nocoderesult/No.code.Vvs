@@ -292,8 +292,16 @@ făcute (Microsoft Fluent): arată a „AI slop”. Jocul folosește acum priete
 sunetul încă o dată, cu gura la vedere, și abia apoi Blup îi spune numele (copilul leagă sunetul de animal). Raftul de
 sus arată capetele lor, la final dansează în rând. În `kids_words.POOL` intră doar animale desenate, cu un sunet al lor
 (ursul și tigrul fac tot „Raaar”, ca leul) și cu vocile gata în ambele limbi; broasca a ieșit (nu e desenată încă).
-Episodul are acum 44–51 s. „Găsește umbra” (`MatchShow`) încă folosește desenele Fluent: următorul de refăcut;
-până atunci stă pe pauză în rulările programate (`kids_autopost.UMBRE_PAUSED = True`, „Cine se ascunde?” îi ia locul).
+Episodul are acum 44–51 s.
+
+**„Găsește umbra” cu prietenii desenați (21 dec.)**: obiectele sunt tot prietenii desenați (`FRIENDS_MODE` în
+`studio/kids_match.py`, `vec` în `MatchShow.tsx`). Umbrele sunt siluetele lor exacte, în poza de repaus: le face
+`studio/kids_friends_fit.py` (compoziția `FriendsSil` → `friends/fit.ts` cu cutia fiecăruia + `friends_sil.png` pentru
+măști). Rulează-l din nou când desenezi un prieten nou, altfel `kids_check` se plânge. Umbrele-momeală se aleg după cât
+seamănă conturul (`viou`). Prietenii au toți capul mare și corpul mic, deci pragurile sunt mai sus decât la
+ilustrațiile vechi: 0,30–0,60, iar la ultima rundă 0,50–0,72. Runda 1 e un animal de la fermă cunoscut (cârligul),
+apoi câte o categorie diferită. „wild” de la învățare: mâncare → fructe/legume, natură → mare/păsări, restul → oricare.
+Prietenul găsit își face sunetul cu gura în cartonaș.
 
 **Clipul lung pentru televizor, „Marea paradă a lui Blup” (21 dec.)**: pe YouTube, Shorts-urile „pentru copii” n-au
 adus nicio vizionare în primele zile, iar copiii mici se uită mult pe televizor, unde merg clipurile lungi. Clipul lung

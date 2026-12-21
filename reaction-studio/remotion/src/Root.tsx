@@ -14,6 +14,8 @@ import { ParadeTV, ParadeTVProps, tvPlan } from "./kids/ParadeTV";
 import { ParadeThumb, ParadeThumbProps } from "./kids/ParadeThumb";
 import { BrandAvatar, BrandCover } from "./kids/BrandKit";
 import { FriendsSheet } from "./kids/friends/FriendsSheet";
+import { FriendsSil, SIL_CELL, SIL_COLS } from "./kids/friends/FriendsSil";
+import { FRIENDS } from "./kids/friends";
 import { Max25Still, Max25Test } from "./max25/Max25Test";
 import { Countdown, CountdownProps, countdownTimeline } from "./reel/Countdown";
 import { Reel } from "./reel/Reel";
@@ -123,6 +125,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="CoolFull" component={CoolFull} durationInFrames={120} fps={30} width={1080} height={1920} defaultProps={{ expr: "idle" as const, at: 0.8 }} />
       <Composition id="MotionV3" component={MotionV3} durationInFrames={390} fps={30} width={1080} height={1920} defaultProps={{ talk: emptySpeech }} />
       <Composition id="SheetV3" component={SheetV3} durationInFrames={120} fps={30} width={2400} height={1800} defaultProps={{ at: 0.7 }} />
+      <Composition id="FriendsSil" component={FriendsSil} durationInFrames={1} fps={30} width={SIL_CELL * SIL_COLS} height={SIL_CELL * Math.ceil(Object.keys(FRIENDS).length / SIL_COLS)} defaultProps={{ keys: Object.keys(FRIENDS) }} />
       <Composition id="FriendsSheet" component={FriendsSheet} durationInFrames={120} fps={30} width={2400} height={1500} defaultProps={{ mode: "idle" as const, group: "farm" as const }} />
       <Composition id="CharacterSheet" component={CharacterSheet} durationInFrames={90} fps={30} width={2000} height={1500} defaultProps={{ at: 0.6 }} />
       <Composition id="CharacterFull" component={CharacterFull} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{ expr: "shock" as const, at: 0.4 }} />
