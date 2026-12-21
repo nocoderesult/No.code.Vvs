@@ -55,6 +55,13 @@ const MUSIC_BED = 0.78;
 const MUSIC_UNDER = 0.2;
 const P1 = 26; // pauza „cine e?” (copilul ghicește)
 const P2 = 36; // pauza „acum tu!” (copilul repetă cuvântul)
+// finalul în buclă: celelalte animale sar în tufiș câte unul (HIDE_STEP cadre între ele, JUMP cadre săritura), apoi vin
+// PRE cadre în care primul animal sare și el în tufiș și aterizează cu LAND cadre înainte de început (cadrul 0)
+const HIDE_STEP = 5;
+const JUMP = 14;
+const LAND = -2;
+const PRE = 24;
+const PARTY_Y = 820;
 
 const sec = (t: SpeechTrack) => Math.round(t.duration * FPS);
 
@@ -86,8 +93,16 @@ export const wordsPlan = (p: WordsProps) => {
   });
   const outro = t;
   const outroAt = outro + 8;
-  const total = outro + Math.max(100, sec(p.lines.outro) + 58);
-  return { beat, off, hookAt, listenAt, rs, outro, outroAt, total };
+  // finalul în buclă (ca la cele mai văzute Shorts): după „Bravo!”, animalele sar înapoi în tufiș unul câte unul, iar
+  // ultimele PRE cadre sunt chiar cadrele „de dinainte de început”: primul animal sare în tufiș, i se văd urechile, apare
+  // semnul întrebării. Când platforma pornește clipul din nou, nu se vede unde s-a terminat. Lungimea totală e un număr
+  // întreg de bătăi, ca muzica să reia pe ritm.
+  const backLen = 8 + Math.max(0, p.items.length - 2) * HIDE_STEP + JUMP;
+  const minTotal = outro + Math.max(60, sec(p.lines.outro) + 12) + backLen + PRE;
+  const total = Math.round(Math.ceil(minTotal / beat) * beat);
+  const loopAt = total - PRE;
+  const back = loopAt - backLen;
+  return { beat, off, hookAt, listenAt, rs, outro, outroAt, back, loopAt, total };
 };
 export const wordsTimeline = (p: WordsProps) => ({ total: wordsPlan(p).total });
 
@@ -276,8 +291,9 @@ const BigWord: React.FC<{ text: string; at: number; out: number; pulses: number[
   );
 };
 
-const Sparkles: React.FC<{ at: number; x: number; y: number; color: string; seed: number; n?: number; life?: number; leaves?: boolean }> = ({ at, x, y, color, seed, n = 30, life = 36, leaves }) => {
-  const f = useCurrentFrame();
+const Sparkles: React.FC<{ at: number; x: number; y: number; color: string; seed: number; n?: number; life?: number; leaves?: boolean; frame?: number }> = ({ at, x, y, color, seed, n = 30, life = 36, leaves, frame }) => {
+  const cf = useCurrentFrame();
+  const f = frame ?? cf;
   const l = f - at;
   if (l < 0 || l > life) return null;
   const R = rnd(seed);
@@ -301,10 +317,11 @@ const Sparkles: React.FC<{ at: number; x: number; y: number; color: string; seed
   );
 };
 
-const Confetti: React.FC<{ at: number; seed: number }> = ({ at, seed }) => {
+const Confetti: React.FC<{ at: number; seed: number; until?: number }> = ({ at, seed, until }) => {
   const f = useCurrentFrame();
   const l = f - at;
-  if (l < 0) return null;
+  const fade = until === undefined ? 1 : 1 - clamp01((f - (until - 12)) / 12);
+  if (l < 0 || fade <= 0) return null;
   const R = rnd(seed);
   const cols = ["#FFD93B", "#FF6B90", "#3DDC84", "#7FCBF0", "#B9A4F0", "#FFFFFF", "#FF9A1F"];
   return (
@@ -316,51 +333,99 @@ const Confetti: React.FC<{ at: number; seed: number }> = ({ at, seed }) => {
         const x = x0 + 40 * Math.sin(l * 0.12 + i);
         const w = 14 + R() * 14;
         const rot = R() * 360 + l * (5 + R() * 9);
-        return <rect key={i} x={x} y={y} width={w} height={w * 0.6} rx={3} fill={cols[i % cols.length]} transform={`rotate(${rot} ${x + w / 2} ${y + w * 0.3})`} opacity={0.95} />;
+        return <rect key={i} x={x} y={y} width={w} height={w * 0.6} rx={3} fill={cols[i % cols.length]} transform={`rotate(${rot} ${x + w / 2} ${y + w * 0.3})`} opacity={0.95 * fade} />;
       })}
     </svg>
   );
 };
 
 export const WordsShow: React.FC<WordsProps> = (p) => {
-  const f = useCurrentFrame();
+  const F = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { beat, off, hookAt, listenAt, rs, outro, outroAt, total } = wordsPlan(p);
+  const { beat, off, hookAt, listenAt, rs, outro, outroAt, back, loopAt, total } = wordsPlan(p);
+  // finalul în buclă: ultimele PRE cadre sunt cadrele „de dinainte de început” (f < 0), deci se poartă exact ca începutul;
+  // de la întoarcerea în tufiș încolo, tot ce se mișcă în cerc (raze, frunze, ritm) merge după fv, ca la reluare să nu
+  // se vadă nicio săritură
+  const f = F >= loopAt ? F - total : F;
+  const fv = F >= back ? F - total : F;
   const n = p.items.length;
   const inOutro = f >= outro;
+  const hiding = inOutro && f >= back; // animalele se întorc în tufiș
   const ri = inOutro ? n - 1 : Math.max(0, rs.findIndex((r) => f < r.end));
   const R = rs[ri];
   const it = p.items[ri];
-  const phase = (((f - off) / beat) % 1 + 1) % 1;
+  const phase = (((fv - off) / beat) % 1 + 1) % 1;
+  const onBeat = Math.abs(Math.sin(phase * Math.PI)); // 0 pe bătaie, 1 între bătăi (salt pe ritm)
+
+  // finalul: animalele găsite dansează pe un rând, apoi sar înapoi în tufiș, ultimul primul; primul animal sare ultimul,
+  // în cadrele de dinainte de început, și rămâne cu urechile la vedere (așa începe clipul)
+  const slotX = (j: number) => 540 + (j - (n - 1) / 2) * (SLOT + 22);
+  const partyS = n > 4 ? 190 : 220;
+  const hideStart = (j: number) => back + 4 + (n - 1 - j) * HIDE_STEP;
+  const hideLand = (j: number) => hideStart(j) + JUMP;
+  const partyFig = (j: number, g: number, gv: number) => {
+    const k = sp(g - outro - 4 - j * 3, fps, 9, 190, 0.55);
+    const u = ease(clamp01((g - outro) / 14));
+    const cx = 540 + (j - (n - 1) / 2) * (n > 4 ? 190 : 232);
+    return {
+      x: slotX(j) + (cx - slotX(j)) * u,
+      y: SHELF_Y + (PARTY_Y - SHELF_Y) * u + Math.sin(((gv - off) / beat) * Math.PI + j) * 9,
+      s: partyS * k,
+      rot: 4 * Math.sin(gv * 0.12 + j * 1.3),
+      walk: 0.6,
+      act: 0.4 + 0.3 * Math.sin(gv * 0.2 + j),
+    };
+  };
+  // săritura în tufiș: din locul de pe rând până în spatele tufișului (sau, pentru primul, cu urechile la vedere)
+  const jumpTo = (a: ReturnType<typeof partyFig>, u: number, toY: number) => {
+    const e = ease(u);
+    return { ...a, x: a.x + (AX - a.x) * e, y: a.y + (toY - a.y) * e - 300 * Math.sin(u * Math.PI), s: a.s + (AS - a.s) * e, rot: a.rot * (1 - e) + 12 * Math.sin(u * Math.PI), walk: a.walk * (1 - e), act: a.act * (1 - e) };
+  };
+  // aterizările în tufiș, în cadrele de dinainte de început (pentru tremuratul tufișului, continuu la reluare)
+  const lands = [LAND, ...Array.from({ length: n - 1 }, (_, j) => hideLand(j + 1) - total)];
 
   // fundalul: fiecare animal are culoarea lui; noua culoare se deschide ca un cerc din tufiș
-  const segBg = (s: number) => (s < n ? p.items[s].bg : OUTRO_BG);
-  const seg = inOutro ? n : ri;
-  const segStart = inOutro ? outro : R.r0;
+  const segBg = (s: number) => (s < n ? p.items[s].bg : s === n ? OUTRO_BG : p.items[0].bg);
+  const seg = inOutro ? (hiding ? n + 1 : n) : ri;
+  const segStart = inOutro ? (hiding ? back : outro) : R.r0;
   const wipeT = seg === 0 ? 1 : clamp01((f - segStart) / WIPE);
   const wipeR = 1500 * (1 - Math.pow(1 - wipeT, 3));
-  const WC: [number, number] = inOutro ? [540, 820] : [BUSH_X, BUSH_Y - 120];
+  const WC: [number, number] = inOutro && !hiding ? [540, 820] : [BUSH_X, BUSH_Y - 120];
 
   // —— tufișul ——
-  const bushS = inOutro ? 1 - ease(clamp01((f - outro) / 10)) : ri === 0 ? 1 : sp(f - R.r0 - 2, fps, 10, 190, 0.6);
+  const bushS = inOutro ? (hiding ? sp(f - back, fps, 10, 190, 0.6) : 1 - ease(clamp01((f - outro) / 10))) : ri === 0 ? 1 : sp(f - R.r0 - 2, fps, 10, 190, 0.6);
   let shake = 0.12;
+  if (hiding) {
+    shake = 0.5;
+    for (let j = 1; j < n; j++) {
+      const l = f - hideLand(j);
+      if (l >= 0) shake += 1.7 * Math.exp(-l / 7);
+    }
+  }
   if (!inOutro) {
-    if (ri === 0 && f < R.sAt) shake = 0.5; // la început: cineva se mișcă în tufiș
+    if (ri === 0 && f < R.sAt) {
+      // la început (cârligul): primul animal tocmai a sărit în tufiș, tufișul se zgâlțâie din primul cadru
+      shake = 0.5;
+      for (const L of lands) if (f >= L) shake += 1.7 * Math.exp(-(f - L) / 7);
+    }
     const sl = f - R.sAt;
     if (sl >= 0 && sl < sec(it.sound) + 3) shake = Math.max(shake, 0.7 + 1.6 * (it.sound.amp[sl] ?? 0));
+    if (f >= R.aAt && f < R.susp) shake = Math.max(shake, 0.45); // cineva se mișcă acolo
     if (f >= R.susp && f < R.rv) shake = Math.max(shake, 0.75);
     const rl = f - R.rv;
     if (rl >= 0 && rl < 18) shake += 2.6 * Math.exp(-rl / 4);
   }
 
   // —— animalul: ascuns, se văd urechile, sare afară, sare de bucurie, zboară în raft ——
-  const slotX = (j: number) => 540 + (j - (n - 1) / 2) * (SLOT + 22);
   const animal = (() => {
     if (inOutro) return null;
     const bump = (a: number, b: number) => (f < a || f >= b ? 0 : Math.sin(((f - a) / (b - a)) * Math.PI));
     let peek = 0;
     if (ri === 0) peek = Math.max(peek, f < 22 ? 1 : bump(-22, 44)); // coperta: urechile la vedere
-    peek = Math.max(peek, bump(R.susp + 1, R.rv - 1));
+    // „Cine face așa?” și pauza în care copilul ghicește: urechile ies (un indiciu) și rămân, mișcându-se (ceva se mișcă
+    // tot timpul, dar fără grabă)
+    const pk = f >= R.aAt + 4 && f < R.rv ? clamp01((f - (R.aAt + 4)) / 6) : 0;
+    peek = Math.max(peek, pk);
     let x = AX;
     const hide = it.vec ? A_HIDE_V : A_HIDE;
     const peekY = it.vec ? A_PEEK_V : A_PEEK;
@@ -369,7 +434,22 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
     let s = AS;
     let sx = 1;
     let sy = 1;
-    let rot = 0;
+    let rot = pk * 7 * Math.sin(fv * 0.55);
+    if (ri === 0 && f < 30) {
+      // primul animal: înainte de început sare în tufiș (doar la reluare), apoi urechile se așază cu un mic arc
+      const jl = f - (LAND - JUMP);
+      if (f < LAND && it.vec) {
+        const a = partyFig(0, F, fv);
+        const j = jl < 0 ? a : jumpTo(a, jl / JUMP, peekY);
+        return { x: j.x, y: j.y, s: j.s, sx: 1, sy: 1, rot: j.rot, show: true, walk: j.walk, act: j.act };
+      }
+      const l = f - LAND;
+      if (l >= 0) {
+        const sq = Math.exp(-l / 5) * Math.cos(l * 0.9) * 0.14;
+        sx = 1 + sq;
+        sy = 1 - sq;
+      }
+    }
     if (f >= R.rv) {
       const k = sp(f - R.rv, fps, 8, 210, 0.55);
       y = peekY + (showY - peekY) * k;
@@ -381,6 +461,15 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       for (const [at, h] of [[R.nAt, 26], [R.kAt, 26], [R.cheer, 54]] as [number, number][]) {
         const l = f - at;
         if (l >= 0 && l < 12) y -= h * Math.sin((l / 12) * Math.PI);
+      }
+      // dansează pe ritmul muzicii (ca la Hey Bear): mai tare în pauza în care copilul repetă cuvântul
+      if (f >= R.rv + 12 && f < R.ex) {
+        const big = f >= R.cAt && f < R.kAt;
+        y -= (big ? 16 : 8) * onBeat;
+        const sq = (big ? 0.06 : 0.03) * Math.exp(-phase * 7);
+        sx *= 1 + sq;
+        sy *= 1 - sq;
+        if (big) rot += 4 * Math.sin(((fv - off) / beat) * Math.PI);
       }
       // își face sunetul: „vorbește” cu tot corpul (ca în paradă)
       const al = f - R.ag;
@@ -400,10 +489,10 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       rot = 0;
     }
     const hidden = f < R.rv && peek < 0.01 && bushS < 0.97;
-    return { x, y, s, sx, sy, rot, show: f < R.end && !hidden };
+    return { x, y, s, sx, sy, rot, show: f < R.end && !hidden, walk: 0, act: 0 };
   })();
 
-  const aPose: Pose = { f, walk: 0, talk: 0, act: 0, look: [0, 0.1], seed: ri + 1, id: `wa${ri}` };
+  const aPose: Pose = { f, walk: animal?.walk ?? 0, talk: 0, act: animal?.act ?? 0, look: [0, 0.1], seed: ri + 1, id: `wa${ri}` };
   if (!inOutro && it.vec) {
     const sd = sec(it.sound);
     const hl = f - R.sAt; // din tufiș (nu se vede, dar gura merge)
@@ -420,13 +509,14 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
 
   // —— Blup: vorbește copilului, ascultă tufișul, se miră, numește animalul, îl lasă pe copil să spună ——
   const blupAt = (g: number): { expr: Expr; arms: Arms } => {
+    if (g >= back) return { expr: "excited", arms: "wave" }; // „Hai iar!”: ca la început
     if (g >= outro) return { expr: g - outro < 10 ? "wow" : "excited", arms: "cheer" };
     const Rg = rs[Math.max(0, rs.findIndex((r) => g < r.end))];
     if (Rg === rs[0] && g < Rg.sAt) return { expr: "excited", arms: "wave" };
     if (g < Rg.sAt) return { expr: "happy", arms: "down" };
     if (g < Rg.aAt) return { expr: "curious", arms: g >= Rg.sAt - 4 ? "listen" : "down" }; // mâna la ureche: ascultă sunetul
     if (g < Rg.susp) return { expr: "curious", arms: "shrug" };
-    if (g < Rg.rv) return { expr: "think", arms: "shrug" };
+    if (g < Rg.rv) return { expr: "curious", arms: "listen" }; // „Tu știi?”: așteaptă răspunsul copilului
     if (g < Rg.rv + 9) return { expr: "wow", arms: "cheer" };
     if (g < Rg.cAt) return { expr: "excited", arms: "point" };
     if (g < Rg.pause) return { expr: "happy", arms: "wave" };
@@ -436,10 +526,11 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
   };
   const st = blupAt(f);
   let exprStart = f;
-  for (let g = f - 1; g >= f - 40 && g >= 0; g--) {
+  for (let g = f - 1; g >= f - 40 && g >= back - total; g--) {
     if (blupAt(g).expr !== st.expr) break;
     exprStart = g;
   }
+  const exprStartV = F >= back && F < loopAt ? exprStart - total : exprStart; // în cadrele lui fv
   // vocea lui Blup (gura) — sunetul animalului vine din tufiș, nu din gura lui Blup
   const voices: [number, SpeechTrack][] = [[hookAt, p.lines.hook], [listenAt, p.lines.listen]];
   rs.forEach((r, i) => {
@@ -457,11 +548,14 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       if (g >= a - 2 && g <= b + 2) return MUSIC_UNDER;
       d = Math.min(d, g < a ? a - g : g - b);
     }
-    const fade = interpolate(g, [total - 24, total], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    return (MUSIC_UNDER + (MUSIC_BED - MUSIC_UNDER) * clamp01((d - 2) / 8)) * fade;
+      // la final muzica nu se stinge (liniștea spune „s-a terminat”): coboară doar la nivelul de la început, sub voce,
+    // iar clipul durează un număr întreg de bătăi, deci la reluare ritmul continuă
+    const endK = interpolate(g, [total - 14, total - 2], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    return MUSIC_UNDER + (MUSIC_BED - MUSIC_UNDER) * clamp01((d - 2) / 8) * endK;
   };
 
-  const ou = inOutro ? clamp01((f - outro) / 12) : 0;
+  const back01 = hiding ? clamp01((f - back) / 14) : 0;
+  const ou = inOutro ? clamp01((f - outro) / 12) * (1 - back01) : 0;
   const oe = ease(ou);
   const bx = BX + (540 - BX) * oe;
   const by = BY + (1440 - BY) * oe;
@@ -472,7 +566,8 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
     if (cl >= 0 && cl < 26) hop = 46 * Math.abs(Math.sin((cl / 13) * Math.PI)) * Math.exp(-cl / 20);
     const rl = f - R.rv;
     if (rl >= 0 && rl < 10) hop = Math.max(hop, 30 * Math.sin((rl / 10) * Math.PI));
-  } else hop = (f - outro < 12 ? 80 * Math.sin(ou * Math.PI) : 0) + 30 * Math.abs(Math.sin(phase * Math.PI));
+  } else if (hiding) hop = (back01 < 1 ? 60 * Math.sin(back01 * Math.PI) : 0) + (7 + 23 * (1 - back01)) * onBeat;
+  else hop = (f - outro < 12 ? 80 * Math.sin(ou * Math.PI) : 0) + 30 * onBeat;
   const eye: [number, number] = [bx, by - 44 * bs];
   const lookAt = (x: number, y: number): [number, number] => {
     const dx = x - eye[0];
@@ -482,23 +577,24 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
   };
   const toViewer: [number, number] = [0.06, -0.08];
   let look: [number, number] = lookAt(AX, A_SHOW);
-  if (inOutro) look = [0.15 * Math.sin(f * 0.1), -0.22];
+  if (hiding) look = toViewer;
+  else if (inOutro) look = [0.15 * Math.sin(f * 0.1), -0.22];
   else if (ri === 0 && f < listenAt) look = toViewer;
-  else if (f >= R.aAt && f < R.susp) look = toViewer;
+  else if (f >= R.aAt && f < R.rv) look = toViewer; // întreabă copilul și așteaptă răspunsul
   else if (f >= R.sAt - 10 && f < R.rv) look = lookAt(BUSH_X, BUSH_Y - 170);
   else if (f >= R.cAt && f < R.kAt) look = toViewer;
   const impacts = rs.map((r) => r.rv + 2).concat(rs.map((r) => r.cheer + 2), [outro + 10]);
 
   // —— raftul de sus: câte un loc pentru fiecare animal; se umple când animalul ajunge acolo ——
   const shelf = (
-    <div style={{ position: "absolute", top: SHELF_Y - SLOT / 2, left: 0, right: 0, height: SLOT, opacity: inOutro ? 1 - clamp01((f - outro) / 8) : 1 }}>
+    <div style={{ position: "absolute", top: SHELF_Y - SLOT / 2, left: 0, right: 0, height: SLOT, opacity: hiding ? clamp01((f - back - 8) / 10) : inOutro ? 1 - clamp01((f - outro) / 8) : 1 }}>
       {p.items.map((x, j) => {
         const arrived = rs[j].end;
-        const filled = inOutro || f >= arrived;
+        const filled = inOutro ? !hiding : f >= arrived;
         const k = filled ? (inOutro ? 1 : sp(f - arrived, fps, 8, 230, 0.5)) : 0;
-        const cur = !inOutro && j === ri && !filled;
+        const cur = (hiding ? j === 0 : !inOutro && j === ri) && !filled;
         return (
-          <div key={j} style={{ position: "absolute", left: slotX(j) - SLOT / 2, top: 0, width: SLOT, height: SLOT, borderRadius: 22, background: filled ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.34)", border: `4px solid ${cur ? "#FFD93B" : "rgba(255,255,255,0.85)"}`, boxShadow: "0 5px 0 rgba(20,12,50,0.18)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${cur ? 1.08 + 0.04 * Math.sin(f * 0.2) : 1})` }}>
+          <div key={j} style={{ position: "absolute", left: slotX(j) - SLOT / 2, top: 0, width: SLOT, height: SLOT, borderRadius: 22, background: filled ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.34)", border: `4px solid ${cur ? "#FFD93B" : "rgba(255,255,255,0.85)"}`, boxShadow: "0 5px 0 rgba(20,12,50,0.18)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${cur ? 1.08 + 0.04 * Math.sin(fv * 0.2) : 1})` }}>
             {filled && x.vec ? (
               <div style={{ position: "relative", width: SLOT - 8, height: SLOT - 8, borderRadius: 16, overflow: "hidden", transform: `scale(${k.toFixed(4)})` }}>
                 <VecHead vec={x.vec} pose={{ f: f + j * 7, walk: 0, talk: 0, act: 0, look: [0, 0.1], seed: j + 5, id: `wh${j}` }} />
@@ -542,12 +638,12 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
           <>
             <Stage color={segBg(seg - 1)} f={f} uid="a" />
             <AbsoluteFill style={{ clipPath: `circle(${wipeR.toFixed(1)}px at ${WC[0]}px ${WC[1]}px)` }}>
-              <Stage color={segBg(seg)} f={f} uid="b" />
+              <Stage color={segBg(seg)} f={fv} uid="b" />
             </AbsoluteFill>
             <div style={{ position: "absolute", left: WC[0] - wipeR, top: WC[1] - wipeR, width: wipeR * 2, height: wipeR * 2, borderRadius: "50%", border: `${(14 * (1 - wipeT)).toFixed(1)}px solid rgba(255,255,255,${(0.85 * (1 - wipeT)).toFixed(3)})` }} />
           </>
         ) : (
-          <Stage color={segBg(seg)} f={f} uid="b" />
+          <Stage color={segBg(seg)} f={fv} uid="b" />
         )}
       </AbsoluteFill>
       {/* eticheta de sus: jocul + episodul */}
@@ -565,7 +661,23 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       {shelf}
       <AbsoluteFill style={zoomStyle}>
         {animal && animal.show && !flying ? animalImg(animal) : null}
-        {!inOutro ? <Bush s={bushS} shake={shake} f={f} uid="t" /> : bushS > 0 ? <Bush s={bushS} shake={0} f={f} uid="t" /> : null}
+        {/* finalul: toate animalele găsite dansează, „Bravo!”, apoi sar înapoi în tufiș (ultimul primul) */}
+        {inOutro && p.items.every((x) => x.vec) ? (
+          <AbsoluteFill style={{ filter: "drop-shadow(0 14px 12px rgba(20,12,50,0.28))" }}>
+            {p.items.map((x, j) => {
+              let a = partyFig(j, f, fv);
+              if (hiding && j > 0) {
+                if (f >= hideLand(j)) return null;
+                if (f >= hideStart(j)) a = jumpTo(a, (f - hideStart(j)) / JUMP, A_HIDE_V);
+              }
+              if (a.s < 2) return null;
+              return <VecFigure key={j} vec={x.vec as string} x={a.x} y={a.y + a.s * 0.55} h={a.s * 1.2} rot={a.rot} shadow={0} pose={{ f: fv + j * 11, walk: a.walk, talk: 0, act: a.act, look: [0, 0.12], seed: j + 1, id: `wo${j}` }} />;
+            })}
+          </AbsoluteFill>
+        ) : null}
+        {!inOutro || bushS > 0 ? <Bush s={bushS} shake={!inOutro || hiding ? shake : 0} f={fv} uid="t" /> : null}
+        {hiding ? p.items.map((_, j) => (j > 0 ? <Sparkles key={`hl${j}`} at={hideLand(j)} x={BUSH_X} y={BUSH_Y - 200} color="#4CC46A" seed={40 + j} n={12} life={26} leaves /> : null)) : null}
+        {!inOutro && ri === 0 && f < 30 ? <Sparkles at={LAND} frame={f} x={BUSH_X} y={BUSH_Y - 200} color="#4CC46A" seed={40} n={14} life={26} leaves /> : null}
         {!inOutro && f >= R.rv ? <Sparkles at={R.rv} x={BUSH_X} y={BUSH_Y - 200} color="#4CC46A" seed={ri + 21} n={18} life={30} leaves /> : null}
         {/* bula cu sunetul, din partea dreaptă a tufișului */}
         {bubbleIn > 0.01 ? (
@@ -579,27 +691,12 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
           </div>
         ) : null}
         {qIn > 0.01 ? (
-          <div style={{ position: "absolute", left: BUSH_X - 110, top: 610 - 18 * Math.abs(Math.sin(phase * Math.PI)), width: 220, display: "flex", justifyContent: "center", transform: `scale(${qIn.toFixed(4)}) rotate(${(8 * Math.sin(f * 0.15)).toFixed(2)}deg)` }}>
+          <div style={{ position: "absolute", left: BUSH_X - 110, top: 610 - 18 * Math.abs(Math.sin(phase * Math.PI)), width: 220, display: "flex", justifyContent: "center", transform: `scale(${qIn.toFixed(4)}) rotate(${(8 * Math.sin(fv * 0.15)).toFixed(2)}deg)` }}>
             <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: 210, lineHeight: 1, color: "#FFFFFF", WebkitTextStroke: `30px ${INK}`, paintOrder: "stroke fill", textShadow: "0 14px 0 rgba(20,12,50,0.25)" }}>?</span>
           </div>
         ) : null}
         {!inOutro ? (
           <BigWord key={ri} text={it.word} at={R.nAt - 2} out={R.ex + 6} pulses={[R.nAt, R.kAt]} y={it.vec ? WY_V : WY} size={Math.min(it.vec ? WSIZE_V : 140, wordSize(it.word))} shift={ri * 3} hiFrom={R.pause} hiTo={R.kAt} />
-        ) : null}
-        {/* finalul: toate animalele găsite, „Bravo!” */}
-        {inOutro && p.items.every((x) => x.vec) ? (
-          <AbsoluteFill style={{ filter: "drop-shadow(0 14px 12px rgba(20,12,50,0.28))" }}>
-            {p.items.map((x, j) => {
-              const k = sp(f - outro - 4 - j * 3, fps, 9, 190, 0.55);
-              const u = ease(clamp01((f - outro) / 14));
-              const cx = 540 + (j - (n - 1) / 2) * (n > 4 ? 190 : 232);
-              const xx = slotX(j) + (cx - slotX(j)) * u;
-              const yy = SHELF_Y + (820 - SHELF_Y) * u + Math.sin(((f - off) / beat) * Math.PI + j) * 9;
-              const s = (n > 4 ? 190 : 220) * k;
-              if (s < 2) return null;
-              return <VecFigure key={j} vec={x.vec as string} x={xx} y={yy + s * 0.55} h={s * 1.2} rot={4 * Math.sin(f * 0.12 + j * 1.3)} shadow={0} pose={{ f: f + j * 11, walk: 0.6, talk: 0, act: 0.4 + 0.3 * Math.sin(f * 0.2 + j), look: [0, 0.12], seed: j + 9, id: `wo${j}` }} />;
-            })}
-          </AbsoluteFill>
         ) : null}
         {inOutro && !p.items.every((x) => x.vec)
           ? p.items.map((x, j) => {
@@ -612,9 +709,9 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
               return <Img key={j} src={staticFile(x.img)} style={{ position: "absolute", left: xx - s / 2, top: yy - s / 2, width: s, height: s, filter: "drop-shadow(0 14px 12px rgba(20,12,50,0.28))" }} />;
             })
           : null}
-        {inOutro ? <BigWord text={p.text.outro} at={outro + 12} out={total + 30} pulses={[outroAt + 10, Math.round(outroAt + 10 + 2 * beat)]} y={560} size={wordSize(p.text.outro, 170)} shift={2} /> : null}
+        {inOutro ? <BigWord text={p.text.outro} at={outro + 12} out={back + 6} pulses={[outroAt + 10, Math.round(outroAt + 10 + 2 * beat)]} y={560} size={wordSize(p.text.outro, 170)} shift={2} /> : null}
         <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-          <Blup3D x={bx} y={by} scale={bs} expr={st.expr} exprStart={exprStart} arms={st.arms} talk={talking ? talking[1] : null} talkStart={talking ? talking[0] : 0} hop={hop} look={look} impacts={impacts} id="bw" />
+          <Blup3D x={bx} y={by} scale={bs} expr={st.expr} exprStart={exprStartV} arms={st.arms} talk={talking ? talking[1] : null} talkStart={talking ? talking[0] : 0} hop={hop} look={look} impacts={impacts} frame={fv} id="bw" />
         </svg>
         {/* „acum tu!”: unde de sunet lângă mâna ridicată a lui Blup */}
         {!inOutro && f >= R.pause && f < R.kAt ? (
@@ -639,7 +736,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
           <Sparkles at={r.cheer} x={AX} y={A_SHOW - 40} color={p.items[i].color} seed={i + 11} n={34} life={36} />
         </React.Fragment>
       ))}
-      <Confetti at={outro + 3} seed={13} />
+      <Confetti at={outro + 3} seed={13} until={back + 12} />
       {/* sunetul */}
       <Audio src={staticFile(p.music.src)} volume={duck} />
       {rs.map((r, i) => (
@@ -661,6 +758,22 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
           {r.ag >= 0 ? <Sequence from={r.ag} layout="none"><Audio src={staticFile(p.items[i].sound.audio)} /></Sequence> : null}
         </React.Fragment>
       ))}
+      <Sequence from={0} layout="none"><Audio src={staticFile("kids/rustle.wav")} volume={0.5} /></Sequence>
+      {rs.map((r, i) => (
+        <Sequence key={`ru${i}`} from={r.rv} layout="none"><Audio src={staticFile("kids/rustle.wav")} volume={0.42} /></Sequence>
+      ))}
+      {p.items.map((_, j) => {
+        const st0 = j > 0 ? hideStart(j) : total + LAND - JUMP;
+        const ld = j > 0 ? hideLand(j) : total + LAND - 2;
+        return (
+          <React.Fragment key={`hd${j}`}>
+            <Sequence from={st0} layout="none"><Audio src={staticFile("kids/sfx2/spring_03.wav")} volume={0.3} /></Sequence>
+            <Sequence from={ld} layout="none"><Audio src={staticFile("kids/rustle.wav")} volume={0.45} /></Sequence>
+            <Sequence from={ld} layout="none"><Audio src={staticFile("kids/sfx2/plop_01.wav")} volume={0.3} /></Sequence>
+          </React.Fragment>
+        );
+      })}
+      <Sequence from={total - 20} layout="none"><Audio src={staticFile("kids/sfx2/question_003.wav")} volume={0.3} /></Sequence>
       <Sequence from={outro} layout="none"><Audio src={staticFile("sfx/whoosh.wav")} volume={0.3} /></Sequence>
       <Sequence from={outro + 2} layout="none"><Audio src={staticFile("kids/sfx2/confirmation_002.wav")} volume={0.5} /></Sequence>
       <Sequence from={outro + 3} layout="none"><Audio src={staticFile("kids/confetti.wav")} volume={0.38} /></Sequence>

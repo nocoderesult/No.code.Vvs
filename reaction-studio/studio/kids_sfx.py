@@ -124,6 +124,23 @@ def riser():
     return _norm(x, 0.5)
 
 
+def rustle(d=0.6, seed=5):
+    """Foșnetul tufișului: rafale scurte de zgomot filtrat, ca frunzele scuturate când un animal sare în tufiș sau iese.
+    Are generatorul lui de numere, ca să nu schimbe celelalte sunete la o nouă generare."""
+    r = np.random.default_rng(seed)
+    t = _t(d)
+    n = len(t)
+    x = np.zeros(n)
+    k = 0
+    while k < n:
+        m = int(SR * r.uniform(0.02, 0.06))
+        b = _hp(_lp(r.standard_normal(m), r.uniform(5000, 8500)), r.uniform(1300, 2300))
+        x[k:k + m] += (b * np.sin(np.linspace(0, np.pi, m)) ** 1.5 * r.uniform(0.35, 1.0))[: n - k]
+        k += int(SR * r.uniform(0.015, 0.045))
+    x *= np.minimum(1, t / 0.02) * np.clip((d - t) / 0.25, 0, 1) ** 1.5
+    return _norm(x, 0.55)
+
+
 def _note(f, dur, kind="pluck"):
     t = _t(dur)
     if kind == "bass":
@@ -178,7 +195,7 @@ def build(out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, fn in [("blup", blup), ("jiggle", jiggle), ("tick", tick), ("tock", lambda: tick(1300)), ("drumroll", drumroll),
                      ("tada", tada), ("siren", siren), ("chomp", chomp), ("roar", roar), ("honk", honk),
-                     ("whoosh_dark", whoosh_dark), ("confetti", confetti), ("jingle", jingle)]:
+                     ("whoosh_dark", whoosh_dark), ("confetti", confetti), ("jingle", jingle), ("rustle", rustle)]:
         _write(out_dir / f"{name}.wav", fn())
 
 

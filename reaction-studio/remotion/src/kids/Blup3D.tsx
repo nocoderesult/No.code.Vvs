@@ -109,10 +109,13 @@ export type Blup3DProps = {
   look?: [number, number];
   impacts?: number[];
   id?: string;
+  // cadrul după care se mișcă (implicit cadrul clipului); finalul în buclă îl dă pe cel de „dinainte de început”
+  frame?: number;
 };
 
 export const Blup3D: React.FC<Blup3DProps> = (p) => {
-  const frame = useCurrentFrame();
+  const cf = useCurrentFrame();
+  const frame = p.frame ?? cf;
   const { fps } = useVideoConfig();
   const id = p.id ?? "b3";
   const le = frame - p.exprStart;

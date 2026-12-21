@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import random
 
 from . import kids_match, kids_parade, kids_texts
@@ -94,7 +95,12 @@ def timeline(p: dict) -> dict:
         rs.append({"r0": r0, "sAt": s_at, "aAt": a_at, "susp": susp, "rv": rv, "ag": ag, "nAt": n_at, "cAt": c_at, "pause": pause,
                    "kAt": k_at, "cheer": cheer, "ex": ex, "end": end})
         t = end
-    return {"rounds": rs, "outro": t, "total": t + max(100, sec(p["lines"]["outro"]) + 58)}
+    # finalul în buclă: animalele sar înapoi în tufiș, iar ultimele PRE cadre sunt cele de dinainte de început; lungimea
+    # e un număr întreg de bătăi (Math.round din JS: jumătatea se rotunjește în sus)
+    pre, back_len = 24, 8 + max(0, len(p["items"]) - 2) * 5 + 14
+    beat = p["music"]["period"] * fps
+    total = math.floor(math.ceil((t + max(60, sec(p["lines"]["outro"]) + 12) + back_len + pre) / beat) * beat + 0.5)
+    return {"rounds": rs, "outro": t, "back": total - pre - back_len, "loop": total - pre, "total": total}
 
 
 def props(lang: str, slugs: list[str], ep: int, music: str = MUSIC) -> dict:
