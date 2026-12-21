@@ -215,6 +215,7 @@ def _run(dry: bool) -> int:
                                        m.get("yt_tags") or tags[lang])
                     rec.update({"id": r["id"], "privacy": r["privacy"]})
                     if m.get("thumb"):  # coperta proprie (clipul lung); dacă YouTube n-o primește, clipul rămâne postat
+                        rec["thumb_try"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
                         try:
                             youtube.thumbnail(f"YT_{L}", r["id"], Path(m["thumb"]))
                             rec["thumb"] = True
@@ -248,6 +249,11 @@ def _run(dry: bool) -> int:
                 print(f"[{lang}] {plat}: EROARE {rec['error']} → {rec['guard']}")
                 traceback.print_exc()
             posts.append(rec)
+    if not dry:  # copertele clipurilor lungi refuzate înainte (canal neverificat): încă o încercare, cel mult la 12 ore
+        try:
+            kids_tv.fix_thumbs(posts)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
     POSTS.parent.mkdir(parents=True, exist_ok=True)
     POSTS.write_text(json.dumps(posts[-2000:], ensure_ascii=False, indent=1))
     _save_tokens(tt_before)

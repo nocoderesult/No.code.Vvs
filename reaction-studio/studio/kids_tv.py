@@ -205,6 +205,37 @@ def thumb(lang: str, n: int, out: Path, job: Path) -> Path:
     return out
 
 
+def fix_thumbs(posts: list[dict], now: dt.datetime | None = None) -> int:
+    """Copertele refuzate de YouTube (canalul nu era încă verificat cu telefonul) se încearcă din nou, cel mult o dată
+    la 12 ore pe clip: după verificare, clipurile lungi deja postate își primesc singure coperta. Întoarce câte au mers."""
+    from . import kids_guard
+    from .publish import youtube
+    now = now or dt.datetime.now(dt.timezone.utc)
+    ids = {e["id"] for e in _hist().get("episodes", []) if e.get("series") == SERIES}
+    done = 0
+    for rec in posts:
+        if rec.get("platform") != "youtube" or not rec.get("ok") or rec.get("episode") not in ids or rec.get("thumb") is True:
+            continue
+        last = rec.get("thumb_try")
+        if last and (now - dt.datetime.fromisoformat(last)).total_seconds() < 12 * 3600:
+            continue
+        prefix = f"YT_{rec['lang'].upper()}"
+        if not youtube.configured(prefix):
+            continue
+        rec["thumb_try"] = now.isoformat(timespec="seconds")
+        try:
+            job = kids_match.PUB / "render" / rec["episode"]
+            img = thumb(rec["lang"], len(rec.get("objects") or []) or 60, job / f"thumb-{rec['lang']}.jpg", job)
+            youtube.thumbnail(prefix, rec["id"], img)
+            rec["thumb"] = True
+            done += 1
+            print(f"[{rec['lang']}] youtube: coperta clipului lung {rec['id']} a fost primită")
+        except Exception as e:  # noqa: BLE001 — încă neverificat: rămâne cu coperta aleasă de YouTube
+            rec["thumb"] = kids_guard.redact(f"{type(e).__name__}: {str(e)[:200]} {getattr(getattr(e, 'response', None), 'text', '')[:200]}".strip())
+            print(f"[{rec['lang']}] youtube: coperta tot nu e primită pentru {rec['id']}")
+    return done
+
+
 def make(langs=("en", "ro"), seed: int | None = None) -> list[dict]:
     hist = json.loads(kids_match.STATE.read_text()) if kids_match.STATE.exists() else {"used": [], "episodes": []}
     seed = seed if seed is not None else int(dt.datetime.now().timestamp())
