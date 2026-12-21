@@ -563,8 +563,13 @@ def main() -> int:
     if "--render" in sys.argv and not problems:
         print("• randare de test (EN)")
         bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
-        objs = kids_match.pick(bank, [], random.Random(7))
-        p = kids_match.props(objs, bank, "en", 7)
+        # proba randează exact ce se postează: din 21 dec. prietenii desenați de noi (FRIENDS_MODE), nu Fluent
+        if kids_match.FRIENDS_MODE:
+            objs = kids_match.pick_friends([], random.Random(7))
+            p = kids_match.props_friends(objs, "en", 7)
+        else:
+            objs = kids_match.pick(bank, [], random.Random(7))
+            p = kids_match.props(objs, bank, "en", 7)
         kids_match.render(p, ROOT / "data" / "kids" / "renders" / "check-en.mp4", PUB / "render" / "check")
         print("  ✓ data/kids/renders/check-en.mp4")
     print("\nTOTUL E ÎN REGULĂ" if not problems else f"\n{len(problems)} PROBLEME")

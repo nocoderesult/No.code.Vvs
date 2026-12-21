@@ -248,6 +248,9 @@ _V = {
 }
 
 
+VOWEL_HOLD = {"AI": 2.2, "O": 2.2, "E": 1.8, "U": 1.8}
+
+
 def _visemes(words: list[dict], events: list[dict]) -> list[dict]:
     out = [{"t": 0.0, "v": "X"}]
     for w in words:
@@ -261,8 +264,13 @@ def _visemes(words: list[dict], events: list[dict]) -> list[dict]:
         if not seq:
             continue
         dur = max(0.05, w["end"] - w["start"])
-        for i, v in enumerate(seq):
-            out.append({"t": round(w["start"] + dur * i / len(seq), 3), "v": v})
+        # vocalele țin mai mult decât consoanele (în vorbire, cam de două ori): gura stă deschisă pe vocală și trece
+        # repede prin consoane, nu le dă tuturor literelor același timp
+        wts = [VOWEL_HOLD.get(v, 1.0) for v in seq]
+        acc = 0.0
+        for v, wt in zip(seq, wts):
+            out.append({"t": round(w["start"] + dur * acc / sum(wts), 3), "v": v})
+            acc += wt
         out.append({"t": round(w["end"], 3), "v": "X"})
     for e in events:
         if e["type"] == "laugh":

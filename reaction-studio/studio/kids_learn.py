@@ -35,7 +35,7 @@ DIMS: dict[str, list] = {
     "music": ["happy-bee.mp3", "pixel-peeker-polka---faster.mp3", "monkeys-spinning-monkeys.mp3", "merry-go.mp3", "fluffing-a-duck.mp3"],
     "rounds": [4, 5, 6],
     "fails": ["clasic", "mai_multe", "mai_putine"],
-    "title": ["t0", "t1", "t2"],
+    "title": ["t0", "t1", "t2", "t3"],
     "caption": ["c0", "c1", "c2", "c3"],
     # know-how (docs/KNOWHOW.md): cârligul (clasic / „găsește toate cele N” / „înaintea lui Blup”) și teaserul de la
     # final cu episodul următor („Data viitoare… a cui e umbra asta?”)
