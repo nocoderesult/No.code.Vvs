@@ -2,7 +2,7 @@
   "_despre": "Sursele oficiale pe care strategul le verifică zilnic. last = ultima verificare, note = ce contează pentru noi.",
   "instagram": [
     {"name": "Instagram Community Guidelines", "url": "https://help.instagram.com/477434105621119", "last": "2026-12-16", "note": "conținut original, fără spam; conturile pentru copii sunt administrate de adulți"},
-    {"name": "Instagram: ce e recomandat (Recommendations Guidelines)", "url": "https://help.instagram.com/313829416281232", "last": "2026-12-16", "note": "conținutul neoriginal/reîncărcat nu e recomandat"},
+    {"name": "Instagram: ce e recomandat (Recommendations Guidelines)", "url": "https://help.instagram.com/313829416281232", "last": "2026-12-21", "note": "conținutul neoriginal/reîncărcat nu e recomandat; 2 dec. 2026: conținutul AI realist neetichetat iese din recomandări (noi: desene în cod, nu realiste)"},
     {"name": "Instagram Platform changelog", "url": "https://developers.facebook.com/docs/instagram-platform/changelog", "last": "2026-12-16", "note": "schimbări de API: metrici (views), limite de publicare"},
     {"name": "Content Publishing (limite API)", "url": "https://developers.facebook.com/docs/instagram-platform/content-publishing/", "last": "2026-12-16", "note": "100 postări API / 24 h"}
   ],
@@ -11,14 +11,14 @@
     {"name": "Meta Platform Terms / Developer Policies", "url": "https://developers.facebook.com/devpolicy/", "last": "2026-12-16", "note": ""}
   ],
   "youtube": [
-    {"name": "YouTube: conținut pentru copii (made for kids)", "url": "https://support.google.com/youtube/answer/9528076", "last": "2026-12-16", "note": "marcăm toate videoclipurile made for kids"},
+    {"name": "YouTube: conținut pentru copii (made for kids)", "url": "https://support.google.com/youtube/answer/9528076", "last": "2026-12-21", "note": "marcăm toate videoclipurile made for kids"},
     {"name": "YouTube Partner Program: conținut inautentic/repetitiv", "url": "https://support.google.com/youtube/answer/1311392", "last": "2026-12-16", "note": "iulie 2026: șabloane generice/repetitive neeligibile → variație reală de la episod la episod"},
     {"name": "YouTube: principiile de calitate pentru copii", "url": "https://support.google.com/youtube/answer/10774223", "last": "2026-12-16", "note": "educativ, creativ, fără presiune comercială asupra copiilor"},
     {"name": "YouTube API Services: politici și audit", "url": "https://developers.google.com/youtube/terms/developer-policies", "last": "2026-12-16", "note": "proiectele neauditate încarcă privat"}
   ],
   "tiktok": [
     {"name": "TikTok Community Guidelines", "url": "https://www.tiktok.com/community-guidelines", "last": "2026-12-16", "note": ""},
-    {"name": "TikTok Content Sharing Guidelines (API)", "url": "https://developers.tiktok.com/doc/content-sharing-guidelines", "last": "2026-12-16", "note": "neauditat: doar privat, conturi private, max 5 utilizatori/24 h"},
+    {"name": "TikTok Content Sharing Guidelines (API)", "url": "https://developers.tiktok.com/doc/content-sharing-guidelines", "last": "2026-12-21", "note": "neauditat: doar privat, conturi private, max 5 utilizatori/24 h"},
     {"name": "TikTok Content Posting API: Direct Post", "url": "https://developers.tiktok.com/doc/content-posting-api-reference-direct-post", "last": "2026-12-16", "note": ""}
   ]
 }

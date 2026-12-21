@@ -321,10 +321,13 @@ def words(lang: str, rows: list[tuple[str, str, str | None]], ep: int, track: st
 MATCH_TITLE = {
     "en": {"t0": ("Find the Right Shadow!", "& more", "Shadow Matching Game for Kids"),
            "t1": ("Can You Match the Shadow?", "", "Shadow Puzzle for Toddlers"),
-           "t2": ("Whose Shadow Is It?", "& more", "Shadow Game with Blup")},
+           "t2": ("Whose Shadow Is It?", "& more", "Shadow Game with Blup"),
+           # 21 dec.: cârligul „ghicește cine e” (jocurile de ghicit cu animale; parada cu prieteni câștigă la învățare)
+           "t3": ("Guess Who by the Shadow!", "& more", "Shadow Guessing Game for Kids")},
     "ro": {"t0": ("Alege umbra potrivită!", "și altele", "Jocul umbrelor pentru copii"),
            "t1": ("Găsești umbra corectă?", "", "Joc de atenție pentru copii mici"),
-           "t2": ("A cui e umbra?", "și altele", "Jocul umbrelor cu Blup")},
+           "t2": ("A cui e umbra?", "și altele", "Jocul umbrelor cu Blup"),
+           "t3": ("Ghicești cine e după umbră?", "și alții", "Ghicitoare cu umbre pentru copii")},
 }
 MATCH_CAPTION = {
     "en": {"c0": "How many shadows can your little one find before Blup does?",
