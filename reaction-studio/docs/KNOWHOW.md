@@ -179,7 +179,22 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 4. **Mai multe animale și categorii** pentru „Cine se ascunde?”: vehicule (sunetul mașinii, trenului), instrumente.
 5. **TikTok**, după auditul aplicației.
 
-## 5. Jurnal de studiu
+## 5. Jurnal de unelte și metode
+
+Unelte și metode noi, gratuite, care pot face clipurile mai bune (animație, sincronizarea gurii, sunet, voce, muzică,
+montaj). Strategul adaugă rânduri în fiecare zi (`docs/STRATEG.md`, pasul 4). O unealtă e „adoptată” doar după ce a
+trecut proba și arată sau sună mai bine decât înainte.
+
+| Data | Unealta sau metoda | Licență, cost | Ce îmbunătățește | Verdict |
+|---|---|---|---|---|
+| 2026-12-21 | Formele gurii pe sunete, ca în desenele animate (graficul Preston Blair: M/B/P închis, A larg, E lat cu dinții, O rotund, U țuguiat, F/V cu dinții pe buză, L cu limba sus, C/D/G cu dinții apropiați), din vizemele pe care replicile le aveau deja | metodă, gratuită | Blup vorbește cu gura potrivită fiecărui sunet, nu doar deschis-închis după volum; vocalele țin mai mult decât consoanele (cam de două ori, ca în vorbire) | **adoptat** (`remotion/src/kids/Blup3D.tsx`, `studio/voice.py`) |
+| 2026-12-21 | [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync) | MIT, gratuit, pe procesor; are recunoaștere fonetică pentru orice limbă | formele gurii după sunetul real, nu împărțite pe litere | de încercat: următorul pas la sincronizare |
+| 2026-12-21 | [Heos LipSync](https://heosphorus.itch.io/heos-lipsync) | licența nu e scrisă | 3 forme simple de gură | respins: licență neclară |
+| 2026-12-21 | Remotion 4.0.4xx–5xx: Studio interactiv (cadre cheie, editor de easing), galeria „Elements” ([tracker](https://autoae.online/blog/remotion-updates-2026), [v4.0.506](https://newreleases.io/project/github/remotion-dev/remotion/release/v4.0.506)) | licența Remotion, gratuită pentru echipe mici | animații gata făcute, reglaj fin al mișcării | de urmărit |
+| 2026-12-21 | Voci românești deschise: [Ro_FastPitch](https://huggingface.co/TeodoraR/Ro_FastPitch/blob/main/README.md) (Apache-2.0), adaptorul F5-TTS pentru română ([arXiv 2512.12297](https://arxiv.org/pdf/2512.12297v1)); comparația [„How Open is Open TTS?”](https://arxiv.org/html/2603.24116v2) | Apache-2.0; adaptorul: licență neverificată | o voce RO mai naturală | de urmărit (acum: OmniVoice, Apache-2.0) |
+| 2026-12-21 | [Wyzowl SFX Kit](https://wyzowl.com/sfx-kit/), 320 de sunete | CC0, gratuit | sunete pentru fiecare mișcare (whoosh, pop, sclipire) | de încercat |
+
+## 6. Jurnal de studiu
 
 Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu linkuri) și ce tactică testează.
 
@@ -387,3 +402,17 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     închiși (clipea). Clipitul celor de la coadă e decalat acum, ca nimeni să nu clipească în primele cadre;
   - **Ordinea postării**: categoriile noi ies primele, câte o dată pe fiecare cont, în ordinea în care le-am desenat
     (păsările, marea, fructele, legumele), cu limita de 3 postări pe zi pe cont și 2 ore și jumătate între ele.
+
+- **2026-12-21 (strategul zilnic)**:
+  - Studiate:
+    - studiul de caz „3D animated jungle guessing game” (alici.ai): cârligul e o întrebare „ghicești cine e?”, spusă
+      din prima secundă, cu siluetă și sunetul animalului; publicul răspunde în gând sau în comentarii
+      (https://alici.ai/formulas/media/champs-space/88d7cc25-2a10-50da-8beb-4f399261dec3-3d-animated-jungle-guessing-game);
+    - Small World Play, Shorts cu numele animalelor: vizualizări foarte mici (cel mai bun ~22 în eșantionul vidIQ),
+      semn că lista simplă de animale fără joc nu prinde (https://vidiq.com/youtube-stats/channel/@smallworldplay/videos/index.md);
+    - ghidul AIR Media-Tech 2026 pentru clipuri virale pentru copii: formatele care se pot repeta ca serie câștigă
+      (https://air.io/es/trending/13-viral-youtube-kids-videos-get-inspired-with-these-trending-ideas).
+  - Datele noastre: parada cu prieteni (personaje cu sunet) are cel mai bun scor la învățare (+0,41, n=8), iar pe
+    Instagram RO parada de la fermă a adus 561 de vizualizări, față de 76–116 la umbrele cu obiecte.
+  - Tactica nouă în test: titlul „ghicește cine e” la umbre (`t3`: „Guess Who by the Shadow!” / „Ghicești cine e după
+    umbră?”), acum că umbrele sunt ale prietenilor desenați. Doar această tactică, în `DIMS["title"]`.

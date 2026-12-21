@@ -1,6 +1,6 @@
 import React from "react";
 import { spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SpeechTrack } from "../character/types";
+import { SpeechTrack, Viseme } from "../character/types";
 import { N, SHAPES, V2 } from "./shapes";
 
 // Blup 3D: jeleu lucios ca o bomboană gumată, în același stil cu ilustrațiile 3D (fără contur negru): gradient de
@@ -24,6 +24,76 @@ const smooth = (pts: V2[]): string => {
     d += ` C ${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
   }
   return `${d} Z`;
+};
+
+// Sincronizarea gurii ca în desenele animate (formele Preston Blair): fiecare sunet are forma lui de gură, din
+// vizemele replicii (studio/voice.py: M/B/P închis, A larg, E lat cu dinții, O rotund, U țuguiat, F/V cu dinții pe
+// buză, L cu limba sus, C/D/G cu dinții apropiați), iar cât de deschisă e gura vine din volumul vocii.
+const visAt = (tr: SpeechTrack, t: number): Viseme => {
+  let v: Viseme = "X";
+  for (const q of tr.visemes ?? []) {
+    if (q.t > t) break;
+    v = q.v;
+  }
+  return v;
+};
+
+const LIP = "#C81E4E";
+const TONGUE = "#FF7A95";
+
+// o = deschiderea (0..1, din volum); s = zâmbetul (1 = colțurile gurii în sus, la expresiile vesele).
+// Formele sunt exagerate (gură mai mare, deschidere mai largă), ca în desenele pentru cei mici: se citesc de departe.
+const MOUTH_K = 1.15;
+const talkMouth = (v: Viseme, o: number, s: number, id: string): React.ReactElement => {
+  const y0 = 26;
+  const big = (el: React.ReactElement) => <g transform={`translate(0 ${y0}) scale(${MOUTH_K}) translate(0 ${-y0})`}>{el}</g>;
+  const line = (w: number, bend: number, sw: number) => (
+    <path d={`M ${-w} ${y0 + 4} Q 0 ${y0 + 4 + bend} ${w} ${y0 + 4}`} stroke={INK} strokeWidth={sw} fill="none" strokeLinecap="round" />
+  );
+  // între cuvinte: zâmbetul obișnuit al lui Blup (puțin mai mic), ca să nu sară gura la final
+  if (v === "X") return big(line(20 + 8 * s, 3 + 19 * s, 8));
+  if (v === "MBP") return big(line(26, 2 + 8 * s, 10));
+  if (v === "O" || v === "U") {
+    const rx = v === "O" ? 19 + o * 5 : 12 + o * 3;
+    const ry = v === "O" ? 17 + o * 19 : 12 + o * 6;
+    const cy = y0 + ry * 0.9;
+    return big(
+      <g>
+        <ellipse cx={0} cy={cy} rx={rx} ry={ry} fill={INK} stroke={v === "U" ? LIP : "none"} strokeWidth={5} />
+        <ellipse cx={0} cy={cy + ry * 0.55} rx={rx * 0.55} ry={ry * 0.28} fill={TONGUE} />
+      </g>,
+    );
+  }
+  const spec: Record<Exclude<Viseme, "X" | "MBP" | "O" | "U">, { w: number; h: number; top: number; bottom: number }> = {
+    AI: { w: 35, h: 20 + o * 46, top: 8, bottom: 0 },
+    E: { w: 38, h: 14 + o * 28, top: 9, bottom: 0 },
+    L: { w: 31, h: 16 + o * 30, top: 7, bottom: 0 },
+    FV: { w: 28, h: 13 + o * 4, top: 9, bottom: 0 },
+    CDG: { w: 32, h: 12 + o * 12, top: 6, bottom: 5 },
+  };
+  const { w, h, top, bottom } = spec[v];
+  const dip = s * (3 + h * 0.22) - (1 - s) * h * 0.3;
+  const d = `M ${-w} ${y0} Q 0 ${y0 + dip} ${w} ${y0} Q ${w * 0.92} ${y0 + h} 0 ${y0 + h + 1} Q ${-w * 0.92} ${y0 + h} ${-w} ${y0} Z`;
+  const cid = `${id}mouth`;
+  return big(
+    <g>
+      <defs>
+        <clipPath id={cid}>
+          <path d={d} />
+        </clipPath>
+      </defs>
+      <path d={d} fill={INK} />
+      <g clipPath={`url(#${cid})`}>
+        <rect x={-w} y={y0 - 6} width={2 * w} height={top + 6 + Math.max(0, dip)} fill="#fff" />
+        {bottom > 0 ? <rect x={-w} y={y0 + h - bottom} width={2 * w} height={bottom + 4} fill="#fff" /> : null}
+        {v === "L" ? <ellipse cx={0} cy={y0 + top + 7} rx={12} ry={7} fill={TONGUE} /> : null}
+        {v === "AI" || v === "E" ? <ellipse cx={0} cy={y0 + h} rx={w * 0.45} ry={3 + o * 7} fill={TONGUE} /> : null}
+      </g>
+      {v === "FV" ? (
+        <path d={`M ${-w * 0.8} ${y0 + h - 1} Q 0 ${y0 + top + 1} ${w * 0.8} ${y0 + h - 1}`} stroke={LIP} strokeWidth={7} fill="none" strokeLinecap="round" />
+      ) : null}
+    </g>,
+  );
 };
 
 export type Blup3DProps = {
@@ -68,15 +138,24 @@ export const Blup3D: React.FC<Blup3DProps> = (p) => {
   });
   const d = smooth(pts);
   const ground = 178;
-  const sy = 1 - squash + breathe - pop * 0.4;
-  const sx = 1 + squash * 0.7 - breathe + pop * 0.6;
-  // vorbirea
+  // vorbirea: volumul (netezit pe 2 cadre) deschide gura, vizema replicii îi dă forma
   let amp = 0;
+  let vis: Viseme = "X";
+  let inLine = false;
   if (p.talk && p.talkStart !== undefined) {
     const tf = frame - p.talkStart;
-    if (tf >= 0 && tf < p.talk.amp.length) amp = p.talk.amp[tf] ?? 0;
+    if (tf >= 0 && tf < p.talk.amp.length) {
+      inLine = true;
+      const a0 = p.talk.amp[tf] ?? 0;
+      amp = 0.65 * a0 + 0.35 * (tf > 0 ? p.talk.amp[tf - 1] ?? a0 : a0);
+      vis = visAt(p.talk, tf / fps);
+    }
   }
   const talking = amp > 0.05;
+  // jeleul se mișcă puțin odată cu vorba (acțiune secundară), ca să nu vorbească doar gura
+  const tb = talking ? 0.014 * clamp(amp, 0, 1) : 0;
+  const sy = 1 - squash + breathe - pop * 0.4 + tb;
+  const sx = 1 + squash * 0.7 - breathe + pop * 0.6 - tb * 0.6;
   const e = p.expr;
   const [lx, ly] = p.look ?? [0, -0.2];
   const blinkT = (frame + 23) % 97;
@@ -111,25 +190,13 @@ export const Blup3D: React.FC<Blup3DProps> = (p) => {
     return -sd * ang;
   };
   const mouth = (() => {
-    if (talking && (e === "excited" || e === "laugh" || e === "happy" || e === "wow")) {
-      const o = clamp(amp, 0, 1);
-      const h = 14 + o * 40;
-      return (
-        <g>
-          <path d={`M -34 24 Q 0 ${28 + h * 0.25} 34 24 Q 30 ${24 + h} 0 ${26 + h} Q -30 ${24 + h} -34 24 Z`} fill={INK} />
-          <rect x={-24} y={24} width={48} height={8} rx={4} fill="#fff" />
-          <ellipse cx={0} cy={22 + h * 0.85} rx={14} ry={3 + o * 7} fill="#FF7A95" />
-        </g>
-      );
-    }
-    if (talking) {
-      const o = clamp(amp, 0, 1);
-      return (
-        <g>
-          <ellipse cx={0} cy={34} rx={22 - o * 4} ry={6 + o * 24} fill={INK} />
-          <ellipse cx={0} cy={44 + o * 8} rx={12} ry={4 + o * 8} fill="#FF7A95" />
-        </g>
-      );
+    if (inLine) {
+      const o = clamp(amp * 1.15, 0, 1);
+      const s = e === "excited" || e === "laugh" || e === "happy" ? 1 : e === "wow" ? 0.3 : 0;
+      // vizemele sunt împărțite pe litere, nu pe sunetul real: gura se închide (M/B/P) doar când vocea e încet,
+      // iar un sunet tare nu rămâne niciodată cu gura închisă
+      const v: Viseme = !talking ? (vis === "MBP" ? "MBP" : "X") : vis === "MBP" ? (o > 0.55 ? "CDG" : "MBP") : vis === "X" ? "E" : vis;
+      return talkMouth(v, o, s, id);
     }
     if (e === "wow") return <ellipse cx={0} cy={38} rx={22} ry={28} fill={INK} />;
     if (e === "curious") return <ellipse cx={4} cy={34} rx={11} ry={13} fill={INK} />;

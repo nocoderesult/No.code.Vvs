@@ -2,7 +2,9 @@
 
 Ești strategul seriei „Alege umbra” cu Blup: canale separate în engleză și română pe YouTube, Instagram, Facebook și
 TikTok. Postarea merge singură la 4 ore (GitHub Actions). Treaba ta, o dată pe zi: afli ce merge și ce nu, verifici
-regulile platformelor, te inspiri din ce merge acum la alții, îmbunătățești episoadele, testezi și urci pe `main`.
+regulile platformelor, te inspiri din ce merge acum la alții, cauți unelte și metode noi, gratuite, de animație și
+sunet profesionist, îmbunătățești episoadele (cel puțin o schimbare care se vede sau se aude în clip), testezi și urci
+pe `main`.
 Proprietarul nu intervine. Tu decizi, implementezi, verifici și raportezi. Ținta: creștere organică spre 10.000 de
 urmăritori, iar fiecare episod să fie mai bun decât cel dinainte, la calitate de top 1%.
 
@@ -23,7 +25,12 @@ Toate căile de mai jos sunt relative la `reaction-studio/`. Cum merge postarea,
   - textele trec de `guard.lint`.
 - **Materialele:** doar ale noastre, CC0, MIT sau CC BY, cu creditul în descriere (`kids_match.TRACK_TITLE`,
   `remotion/public/kids/music/CREDITS.txt`). Personajele, cântecele și clipurile altor creatori rămân doar inspirație.
-- **Unelte gratuite.** Generarea plătită (fal.ai, Higgsfield, ElevenLabs etc.) cere acordul scris al proprietarului.
+- **Unelte gratuite.** Generarea plătită (fal.ai, Higgsfield, ElevenLabs, GPU-uri închiriate etc.) cere acordul scris
+  al proprietarului. O unealtă nouă intră în clipuri doar dacă:
+  - e gratuită și are o licență care permite folosirea în clipuri publicate (MIT, Apache-2.0, BSD, CC0, CC BY);
+  - merge pe procesor, local sau în GitHub Actions, în timpul unei rulări;
+  - nu face imagini sau video realiste generate cu AI (Instagram le scoate din recomandări din 2 dec. 2026, iar
+    proprietarul nu vrea „AI slop”): personajele rămân desenate în cod, ale noastre.
 - **Workflow-ul** `.github/workflows/blup-autopost.yml` se schimbă doar când postarea nu poate merge altfel. După
   schimbare faci proba pe GitHub (pasul 6). Dacă push-ul e refuzat, descrii schimbarea în raport.
 
@@ -120,16 +127,34 @@ Gata când:
   într-o dimensiune din `kids_learn.DIMS` (o tactică pe rând, ca să știm ce a mers). Nu copia ce încalcă regulile din
   KNOWHOW (cereri de like/follow, momeală de click, ritm „hiper”).
 
+- **Unelte și metode noi (în fiecare zi).** Cauți ce a apărut nou și gratuit pentru animație 2D, sunet, voce, muzică
+  și montaj, și cum lucrează studiourile de desene pentru copii. Unde cauți:
+  - versiunile noi Remotion (https://github.com/remotion-dev/remotion/releases) și pachetele lui (`@remotion/*`);
+  - GitHub, depozitele noi sau active din ultima lună pe teme ca `remotion`, `lottie`, `rive`, `lip-sync`,
+    `text-to-speech`, `sound-effects`, `procedural-animation`;
+  - Hugging Face, modelele de voce (text-to-speech) în trend, doar cele cu licență bună și cu română;
+  - bibliotecile de sunete și muzică CC0 sau CC BY (Kenney, Freesound CC0, OpenGameArt);
+  - articole și interviuri despre cum se animă serialele pentru preșcolari (principiile animației, sincronizarea
+    gurii, ritmul, sunetul).
+
+  Fiecare găsire intră în „Jurnal de unelte și metode” din `docs/KNOWHOW.md`: data, numele, linkul, licența, ce
+  îmbunătățește și verdictul („adoptat”, „încercat, respins: de ce”, „de urmărit”). O unealtă e adoptată doar după ce
+  a trecut proba (pasul 6) și arată mai bine decât înainte.
+
 Gata când:
 - raportul are 3 idei cu exemple, iar cel puțin una devine azi o variantă nouă (pasul 5);
-- jurnalul de studiu din `docs/KNOWHOW.md` are intrarea de azi.
+- jurnalul de studiu din `docs/KNOWHOW.md` are intrarea de azi;
+- jurnalul de unelte și metode are cel puțin o intrare nouă de azi.
 
 ### 5. Îmbunătățirea de azi
 
 În fiecare zi:
 - fiecare variantă **retrasă** din raportul învățării e scoasă din `kids_learn.DIMS` și înlocuită cu o variantă nouă în
   aceeași dimensiune;
-- se adaugă cel puțin o variantă nouă, din inspirație sau din ipoteze (rețetele sunt mai jos).
+- se adaugă cel puțin o variantă nouă, din inspirație sau din ipoteze (rețetele sunt mai jos);
+- **o îmbunătățire care se vede sau se aude în clip**, din unealta sau metoda de azi ori din know-how: mișcarea
+  personajelor, desenul, decorul, sunetul, vocea, muzica sau ritmul. Una singură pe zi, ca să știm ce a mers. Cadrele
+  „înainte” și „după” intră în raport.
 
 O dată pe săptămână (vezi rapoartele din `docs/raport/`), o schimbare mare, prin rotație:
 - un format nou de joc;
@@ -166,11 +191,15 @@ După o schimbare mare (format nou, dependențe noi, Remotion), faci și proba p
 - `gh api -X POST repos/nocoderesult/No.code.Vvs/actions/workflows/blup-autopost.yml/dispatches -f ref=main -f "inputs[proba]=1"`;
 - videoclipurile probei apar la artefactul `proba-blup` al rulării.
 
+Când lucrezi în sesiunea principală (cea cu proprietarul), îi trimiți clipul de probă în română, cu
+`SendUserFile`, înainte să ajungă la postare.
+
 Gata când:
 - `kids_check` scrie `TOTUL E ÎN REGULĂ`;
 - proba se termină fără eroare;
 - cadrele arată bine;
-- sunetul e în limite.
+- sunetul e în limite;
+- îmbunătățirea de azi se vede (sau se aude) în clipul de probă.
 
 ### 7. Raportul
 
@@ -183,7 +212,7 @@ Scrii `docs/raport/AAAA-LL-ZZ.md`, scurt, în română:
 6. planul pentru mâine și pentru săptămână;
 7. „Ce trebuie să faci tu”, doar dacă există ceva.
 
-Gata când: raportul are toate cele 7 părți.
+Gata când: raportul are toate cele 7 părți, iar la 3 scrii și îmbunătățirea din clip, cu cadrele înainte și după.
 
 ### 8. Publicarea
 
@@ -193,6 +222,11 @@ for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main 
 ```
 
 Robotul de postare urcă starea (`state/`) la fiecare 4 ore, de aceea faci `pull --rebase` înainte de push.
+
+În sesiunea principală, push-ul merge doar pe ramura ei de lucru (`claude/elegant-davinci-j8hhme`). Acolo publici
+printr-un pull request pe care îl unești singur (proprietarul a cerut „fără aprobări”):
+`gh api repos/nocoderesult/No.code.Vvs/pulls -f title=… -f head=claude/elegant-davinci-j8hhme -f base=main -F body=@…`,
+apoi `gh api -X PUT repos/nocoderesult/No.code.Vvs/pulls/<nr>/merge -f merge_method=merge`.
 
 Gata când: `git log origin/main -1` arată commit-ul tău.
 
