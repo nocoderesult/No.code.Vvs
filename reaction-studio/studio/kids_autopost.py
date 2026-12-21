@@ -111,10 +111,10 @@ def decide() -> int:
     return 0
 
 
-# „Găsește umbra” stă pe pauză cât timp folosește încă desenele gata făcute (Microsoft Fluent), pe care utilizatorul nu
-# le vrea („Nu le fă cu Microsoft fluent”): rulările programate fac „Cine se ascunde?” (desenat de noi) în locul lui.
-# Se pune pe False când MatchShow folosește prietenii desenați (friends/). La cerere (FORMAT=umbre) merge în continuare.
-UMBRE_PAUSED = True
+# „Găsește umbra” a stat pe pauză cât timp folosea desenele gata făcute (Microsoft Fluent), pe care utilizatorul nu le
+# vrea („Nu le fă cu Microsoft fluent”). Din 21 dec. folosește prietenii desenați de noi (kids_match.FRIENDS_MODE), deci
+# merge din nou. True = rulările programate fac „Cine se ascunde?” în locul lui; la cerere (FORMAT=umbre) merge oricum.
+UMBRE_PAUSED = False
 
 
 def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -> str:
