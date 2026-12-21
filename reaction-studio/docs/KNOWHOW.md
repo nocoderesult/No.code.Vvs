@@ -474,4 +474,7 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
   - Rezultat („Distractatronul”, RO, pisică/elefant/leu/cal): mișcare 92% → 97%, prima secundă 6,2% → 7,1% din ecran
     pe cadru, 0 s fără mișcare, ultimul cadru față de primul 3,8 (o trecere obișnuită de la un cadru la altul e ~3,6).
     Clipul are 47,5 s (+0,6 s, mersul dintre tufișuri).
-  - Urmează: aceeași lume la „Găsește umbra” și la paradă.
+  - Tot atunci, „Găsește umbra” a trecut în aceeași lume: fără studio colorat și fără podium, Blup stă pe cărare, iar
+    între runde camera merge cu el până la locul rundei următoare. Cârligul ei (primele 2 secunde) e încă prea
+    nemișcat: 55 din primele 60 de cadre au sub 1,2% mișcare, și înainte, și acum (vezi sarcina „cartonașele pe ritm”).
+  - Urmează: aceeași lume la paradă.

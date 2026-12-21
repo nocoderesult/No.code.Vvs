@@ -4,12 +4,15 @@ import { BALOO } from "../fonts";
 import { SpeechTrack } from "../character/types";
 import { Arms, Blup3D, Expr } from "./Blup3D";
 import { Pose, VecFit } from "./friends";
+import { World } from "./World";
 
 // „Alege umbra” cu Blup (v4). Formatul copiat după cel mai mare outlier din cercetare („Alege Silueta”, 124 mil.,
 // de 939× peste media canalului): obiectul colorat + trei umbre, iar copilul caută umbra potrivită.
 // Ce adăugăm noi: Blup e jucătorul. Ține obiectul deasupra capului, se gândește, îl aruncă spre o umbră, uneori
 // greșește (nu se potrivește, „bonk”, X roșu, „Ups!”) — copilul strigă „NU!” —, apoi îl pune în umbra bună:
 // clic perfect, sclipiri, numele obiectului și sunetul lui. Evenimentele importante cad pe bătăile muzicii.
+// Lumea: nu mai e un studio colorat cu podium, ci lumea lui Blup (World.tsx), aceeași ca la „Cine se ascunde?”;
+// Blup stă pe cărare, iar între runde camera merge cu el pe cărare (țopăie), apoi vin cartonașele noi.
 // Stil unitar: ilustrații 3D lucioase, Blup din jeleu lucios, cartonașe albe cu volum, fundal pastel de studio.
 // v5 (vec): obiectele sunt prietenii desenați de noi (friends/), nu ilustrații gata făcute; umbrele sunt siluetele
 // lor exacte (VecFit cu sil), iar prietenul își mișcă gura când își face sunetul în cartonaș.
@@ -55,9 +58,7 @@ const BACK = 9; // întoarcerea la Blup
 // muzica (normalizată la -20 LUFS): între replici ~8 dB sub voce, sub voce ~18 dB sub ea (voce clară, ritm viu)
 const MUSIC_BED = 0.85;
 const MUSIC_UNDER = 0.26;
-const OUTRO_BG = "#B9A4F0";
-const WIPE = 10; // cadre pentru tranziția-cerc dintre runde
-const WIPE_C = [540, 760]; // centrul cercului: între cartonașe și Blup
+const STEP = 1100; // cât merge camera pe cărare între două runde
 const INK = "#241A4E";
 
 type Try = { slot: number; ok: boolean; t0: number; hit: number; back: number; catchF: number };
@@ -137,30 +138,8 @@ const mix = (a: string, b: string, k: number) => {
   const B = hex(b);
   return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, "0")).join("")}`;
 };
-// culoare mai saturată (HSL), pentru fundaluri vii dar nu țipătoare
-const vivid = (c: string, k: number) => {
-  const [r, g, b] = hex(c).map((x) => x / 255);
-  const mx = Math.max(r, g, b);
-  const mn = Math.min(r, g, b);
-  const l = (mx + mn) / 2;
-  const d = mx - mn;
-  if (d === 0) return c;
-  const s0 = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-  let h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h /= 6;
-  const s = Math.min(1, s0 + k);
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const pp = 2 * l - q;
-  const h2 = (t: number) => {
-    const tt = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
-    if (tt < 1 / 6) return pp + (q - pp) * 6 * tt;
-    if (tt < 1 / 2) return q;
-    if (tt < 2 / 3) return pp + (q - pp) * (2 / 3 - tt) * 6;
-    return pp;
-  };
-  return `#${[h2(h + 1 / 3), h2(h), h2(h - 1 / 3)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("")}`;
-};
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+const smooth = (u: number) => u * u * (3 - 2 * u);
 const bez = (a: [number, number], c: [number, number], b: [number, number], u: number): [number, number] => [
   (1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0],
   (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1],
@@ -173,63 +152,6 @@ const rnd = (seed: number) => {
   };
 };
 const sp = (f: number, fps: number, damping = 11, stiffness = 190, mass = 0.6) => (f < 0 ? 0 : spring({ frame: f, fps, config: { damping, stiffness, mass } }));
-
-// —— fundalul de studio ——
-const Stage: React.FC<{ color: string; f: number; uid?: string }> = ({ color: base, f, uid = "s" }) => {
-  const color = vivid(base, 0.28);
-  const light = mix(color, "#FFFFFF", 0.58);
-  const deep = mix(color, "#2A1F5C", 0.34);
-  const R = rnd(5);
-  const bokeh = Array.from({ length: 18 }, () => ({ x: R() * 1080, y: R() * 1920, r: 12 + R() * 38, o: 0.08 + R() * 0.16, v: 0.3 + R() * 0.9 }));
-  return (
-    <AbsoluteFill>
-      <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 44%, ${light} 0%, ${color} 46%, ${deep} 100%)` }} />
-      <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-        <defs>
-          <radialGradient id={`stg-ray-${uid}`} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-          <mask id={`stg-mask-${uid}`}>
-            <circle cx={540} cy={800} r={900} fill={`url(#stg-ray-${uid})`} />
-          </mask>
-          <linearGradient id={`stg-floor-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0" />
-            <stop offset="1" stopColor={deep} stopOpacity="0.55" />
-          </linearGradient>
-          <linearGradient id={`stg-pod-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#FFFFFF" />
-            <stop offset="1" stopColor={mix(color, "#FFFFFF", 0.55)} />
-          </linearGradient>
-          <linearGradient id={`stg-podside-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={mix(color, "#2A1F5C", 0.15)} />
-            <stop offset="1" stopColor={mix(color, "#2A1F5C", 0.45)} />
-          </linearGradient>
-        </defs>
-        <g mask={`url(#stg-mask-${uid})`} opacity={0.16}>
-          <g transform={`translate(540 800) rotate(${f * 0.22})`}>
-            {Array.from({ length: 20 }).map((_, i) => {
-              const a0 = (i / 20) * Math.PI * 2;
-              const a1 = a0 + Math.PI / 20;
-              return <path key={i} d={`M 0 0 L ${Math.cos(a0) * 1400} ${Math.sin(a0) * 1400} L ${Math.cos(a1) * 1400} ${Math.sin(a1) * 1400} Z`} fill="#fff" />;
-            })}
-          </g>
-        </g>
-        {bokeh.map((b, i) => {
-          const y = ((b.y - f * b.v) % 2000 + 2000) % 2000 - 40;
-          return <circle key={i} cx={b.x + 18 * Math.sin(f * 0.02 + i)} cy={y} r={b.r} fill="#fff" opacity={b.o} />;
-        })}
-        <rect x={0} y={1380} width={1080} height={540} fill={`url(#stg-floor-${uid})`} />
-        {/* podiumul lui Blup */}
-        <path d="M 250 1488 L 250 1548 Q 540 1622 830 1548 L 830 1488 Z" fill={`url(#stg-podside-${uid})`} />
-        <ellipse cx={540} cy={1488} rx={290} ry={56} fill={`url(#stg-pod-${uid})`} />
-        <ellipse cx={540} cy={1488} rx={290} ry={56} fill="none" stroke="#fff" strokeWidth={5} opacity={0.9} />
-        <ellipse cx={540} cy={1486} rx={238} ry={40} fill="none" stroke={mix(color, "#FFFFFF", 0.3)} strokeWidth={4} opacity={0.7} />
-      </svg>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(20,12,50,0.28) 100%)" }} />
-    </AbsoluteFill>
-  );
-};
 
 // —— un cartonaș cu umbră ——
 type CardState = { k: number; img: string; vec?: string; pose?: Pose; appear: number; exit: number; shake: number; wrong: number; dim: number; right: number; colored: boolean; focus: number; flash: number; shine: number; shade: string; pulse: number };
@@ -397,11 +319,18 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
   const it = p.items[ri];
   const beatPhase = (((f - off) / beat) % 1 + 1) % 1;
 
-  // fundalul: fiecare rundă are culoarea ei; la schimbare, noua scenă se deschide ca un cerc (iris) pe „whoosh”
-  const segBg = (i: number) => (i < n ? p.items[i].bg : OUTRO_BG);
-  const seg = inOutro ? n : ri;
-  const wipeT = seg === 0 ? 1 : clamp01((f - (seg < n ? rs[seg].r0 : outro)) / WIPE);
-  const wipeR = 1340 * (1 - Math.pow(1 - wipeT, 3));
+  // camera: stă pe loc cât se joacă o rundă; când pleacă cartonașele, merge cu Blup pe cărare până la locul rundei
+  // următoare (după ultima rundă ajunge la capătul ocolului, care arată exact ca începutul)
+  const loop = n * STEP;
+  const panWin = (k: number): [number, number] => [rs[k - 1].end - 12, (k < n ? rs[k].r0 : outro) + 14];
+  let cam = 0;
+  let panU = -1;
+  for (let k = 1; k <= n; k++) {
+    const [a, b] = panWin(k);
+    const u = clamp01((f - a) / (b - a));
+    cam += STEP * smooth(u);
+    if (f >= a && f < b) panU = u;
+  }
 
   // —— obiectul colorat: în mâinile lui Blup, în zbor, încercând o umbră sau în umbra lui ——
   const held = (): { x: number; y: number; s: number; rot: number; sx: number; sy: number } => ({ x: HOLD[0], y: HOLD[1] + 9 * Math.sin(f * 0.13), s: HOLD_S, rot: 4 * Math.sin(f * 0.07), sx: 1, sy: 1 });
@@ -486,7 +415,8 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     return [dx / L, dy / L];
   };
   let look: [number, number];
-  if (inTease) look = lookAt(540, 800);
+  if (panU >= 0) look = [0.92, 0.16]; // merge pe cărare: se uită înainte
+  else if (inTease) look = lookAt(540, 800);
   else if (inOutro) look = [0.15 * Math.sin(f * 0.1), -0.2];
   else if (f >= R.think0 && f < R.think1 && obj.show && !obj.inCard) {
     const k = Math.min(2, Math.floor(((f - R.think0) / (R.think1 - R.think0)) * 3));
@@ -499,6 +429,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
   else
     for (const tr of R.tries)
       if (f >= tr.t0 && f < tr.t0 + 12) hop = 34 * Math.sin(((f - tr.t0) / 12) * Math.PI);
+  if (panU >= 0) hop = Math.max(hop, 26 * Math.abs(Math.sin(Math.PI * 4 * panU))); // țopăie ca o bulă de jeleu
   const impacts: number[] = [];
   rs.forEach((r) => {
     r.tries.forEach((tr) => {
@@ -589,17 +520,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `translateY(${camY}px) scale(${camS})` }}>
-        {wipeT < 1 ? (
-          <>
-            <Stage color={segBg(seg - 1)} f={f} uid="a" />
-            <AbsoluteFill style={{ clipPath: `circle(${wipeR.toFixed(1)}px at ${WIPE_C[0]}px ${WIPE_C[1]}px)` }}>
-              <Stage color={segBg(seg)} f={f} uid="b" />
-            </AbsoluteFill>
-            <div style={{ position: "absolute", left: WIPE_C[0] - wipeR, top: WIPE_C[1] - wipeR, width: wipeR * 2, height: wipeR * 2, borderRadius: "50%", border: `${(16 * (1 - wipeT)).toFixed(1)}px solid rgba(255,255,255,${(0.9 * (1 - wipeT)).toFixed(3)})`, boxShadow: `0 0 ${(40 * (1 - wipeT)).toFixed(1)}px rgba(255,255,255,${(0.6 * (1 - wipeT)).toFixed(3)})` }} />
-          </>
-        ) : (
-          <Stage color={segBg(seg)} f={f} uid="b" />
-        )}
+        <World cam={cam} t={f} T={total} loop={loop} spots={[]} />
         {/* titlul doar la început, apoi progresul */}
         {f < R.think1 && ri === 0 ? <Word text={p.text.title} at={-30} out={rs[0].think1} y={318} size={titleSize(p.text.title)} /> : pips}
         {p.text.badge && !(f < R.think1 && ri === 0) ? <EpBadge n={p.text.badge} k={sp(f - rs[0].think1, fps, 9, 200, 0.5)} /> : null}
