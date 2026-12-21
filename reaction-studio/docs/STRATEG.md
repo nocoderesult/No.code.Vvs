@@ -183,6 +183,10 @@ python -m studio.kids_autopost --dry      # tot fluxul, fără postare; starea r
   `ffmpeg -i data/kids/renders/check-en.mp4 -vf fps=1/6,scale=360:-1,tile=6x1 /tmp/foaie.png`.
 - Măsori sunetul, care trebuie să fie între -15 și -13 LUFS:
   `ffmpeg -i data/kids/renders/check-en.mp4 -af ebur128 -f null - 2>&1 | grep "I:"`.
+- Treci clipul prin „Distractatron” (metoda CoComelon, `studio/kids_attention.py`):
+  `python -m studio.kids_attention data/kids/renders/check-en.mp4`. Compari cu proba de dinainte de schimbare: nicio
+  gaură nouă (o secundă fără mișcare și fără sunet nou), prima secundă se mișcă, iar la formatele cu final în buclă
+  ultimul cadru seamănă cu primul. Cifrele „înainte” și „după” intră în raport.
 - Dacă ai schimbat vocile, rulezi întâi `bash scripts/voice-setup.sh` și `python -m studio.kids_voice`. O replică nouă
   neclară se reface cu `python -m studio.kids_voice retake <cheie> …` sau se reformulează, până când Whisper o aude
   (potrivire ≥ 0,7; la onomatopee, sunet activ ≥ 0,3 s).

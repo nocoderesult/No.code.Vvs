@@ -193,6 +193,11 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-21 | Remotion 4.0.4xx–5xx: Studio interactiv (cadre cheie, editor de easing), galeria „Elements” ([tracker](https://autoae.online/blog/remotion-updates-2026), [v4.0.506](https://newreleases.io/project/github/remotion-dev/remotion/release/v4.0.506)) | licența Remotion, gratuită pentru echipe mici | animații gata făcute, reglaj fin al mișcării | de urmărit |
 | 2026-12-21 | Voci românești deschise: [Ro_FastPitch](https://huggingface.co/TeodoraR/Ro_FastPitch/blob/main/README.md) (Apache-2.0), adaptorul F5-TTS pentru română ([arXiv 2512.12297](https://arxiv.org/pdf/2512.12297v1)); comparația [„How Open is Open TTS?”](https://arxiv.org/html/2603.24116v2) | Apache-2.0; adaptorul: licență neverificată | o voce RO mai naturală | de urmărit (acum: OmniVoice, Apache-2.0) |
 | 2026-12-21 | [Wyzowl SFX Kit](https://wyzowl.com/sfx-kit/), 320 de sunete | CC0, gratuit | sunete pentru fiecare mișcare (whoosh, pop, sclipire) | de încercat |
+| 2026-12-21 | „Distractatronul” nostru (`studio/kids_attention.py`), după metoda CoComelon: copilul se uită la episod, alături rulează un ecran cu ceva banal, iar scena la care privirea fuge e refăcută ([MDLinx](https://www.mdlinx.com/article/this-top-10-kid-s-show-actually-hurts-development/1hVi0uNITiQ8zXOKEoVIem), [Upworthy](https://www.upworthy.com/is-cocomelon-ruining-kids-experts-weigh-in/?nb=1)). Noi măsurăm cadru cu cadru mișcarea de pe ecran și sunetele noi | metodă, gratuită (ffmpeg, numpy, librosa) | găsește secundele în care nu se mișcă nimic și nu se aude nimic nou (acolo s-ar uita copilul în altă parte), măsoară prima secundă și legătura dintre ultimul și primul cadru | **adoptat**: la „Cine se ascunde?” secundele moarte au scăzut de la 11,9 s la 0 s, mișcarea de la 74% la 92% din clip |
+| 2026-12-21 | Final în buclă: ultimul cadru e cadrul de dinainte de început, deci reluarea nu se vede ([vidIQ](https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts), [eMarketer](https://www.emarketer.com/content/emarketer-exclusive-data-shows-wellness-brands-dominate-youtube-shorts-engagement)); pe Reels, timpul de vizionare e semnalul cel mai important ([Buffer](https://buffer.com/resources//instagram-algorithms/)) | metodă | mai multe reluări, deci mai mult timp de vizionare; muzica nu se mai stinge la final (liniștea spune „s-a terminat”) | **adoptat** la „Cine se ascunde?”: diferența ultim–prim cadru a scăzut de la 23,6 la 3,2 |
+| 2026-12-21 | Dans pe ritmul muzicii, ca la Hey Bear Sensory ([ScreenWise](https://screenwiseapp.com/media/hey-bear-sensory-youtube), [Romper](https://www.romper.com/parenting/hey-bear-sensory-youtube-dancing-veggie-videos)) | metodă | animalul găsit dansează pe bătăi, mai tare când copilul repetă cuvântul | **adoptat** la „Cine se ascunde?” |
+| 2026-12-21 | Pauza ca la Ms Rachel: cine întreabă se uită la copil și așteaptă, cu mâna la ureche ([Mary Barbera](https://marybarbera.com/miss-rachel-songs-for-littles-speech-delay/)); un indiciu la vedere (urechile ies din tufiș cât timp Blup întreabă) | metodă | pauza în care copilul răspunde nu mai e nemișcată și e mai ușor de ghicit | **adoptat** la „Cine se ascunde?” |
+| 2026-12-21 | Foșnetul tufișului, sintetizat din cod (`kids_sfx.rustle`) | al nostru, gratuit | fiecare săritură în tufiș și fiecare ieșire are sunetul ei | **adoptat** |
 
 ## 6. Jurnal de studiu
 
@@ -416,3 +421,28 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     Instagram RO parada de la fermă a adus 561 de vizualizări, față de 76–116 la umbrele cu obiecte.
   - Tactica nouă în test: titlul „ghicește cine e” la umbre (`t3`: „Guess Who by the Shadow!” / „Ghicești cine e după
     umbră?”), acum că umbrele sunt ale prietenilor desenați. Doar această tactică, în `DIMS["title"]`.
+
+- **2026-12-21 (seara, sesiunea principală: „învață de la cele mai bune conturi, la toate aspectele”)**:
+  - Studiate:
+    - CoComelon (Moonbug) își testează episoadele cu „Distractatron”: scena la care privirea copilului fuge spre un
+      ecran cu ceva banal e refăcută (https://www.mdlinx.com/article/this-top-10-kid-s-show-actually-hurts-development/1hVi0uNITiQ8zXOKEoVIem);
+    - Hey Bear Sensory: contrast puternic, personaje care dansează pe muzică ritmată, mișcare continuă
+      (https://screenwiseapp.com/media/hey-bear-sensory-youtube);
+    - top 100 Shorts (9 dec. 2026): durata mediană ~26 s, 76 din 100 sunt „pentru copii”, cel mai văzut e un cântec de
+      numărat (https://viralteca.com/top-100/shorts); cârligul se joacă în prima secundă
+      (https://www.tubebuddy.com/blog/10-youtube-shorts-niches/);
+    - buclele: o reluare contează ca vizualizare pe Shorts, procentul vizionat poate trece de 100%
+      (https://vidiq.com/blog/post/double-youtube-watch-time-looping-shorts);
+    - Ms Rachel: pauze cu privirea la copil, repetiție, previzibilitate
+      (https://marybarbera.com/miss-rachel-songs-for-littles-speech-delay/);
+    - Reels: timpul de vizionare și trimiterile către alții cântăresc cel mai mult (https://buffer.com/resources//instagram-algorithms/).
+  - Datele noastre (Instagram, timpul mediu de vizionare): „Cine se ascunde?” ~10 s din 46 s, umbrele 5–8 s din ~31 s,
+    parada 4–21 s. Cei mai mulți pleacă după primul animal.
+  - „Distractatronul” (`python -m studio.kids_attention clip.mp4`) pe clipurile de azi: la „Cine se ascunde?”, pauzele
+    în care copilul trebuie să răspundă erau aproape nemișcate (~1,2 s de fiecare dată, 11,9 s în total sub 2% mișcare);
+    la „Găsește umbra”, primele 2 secunde (cârligul!) erau aproape nemișcate: se mișca doar gura lui Blup.
+  - Schimbat la „Cine se ascunde?”: final în buclă (animalele sar înapoi în tufiș, ultimul cadru = cadrul de dinainte de
+    început, lungimea e un număr întreg de bătăi, muzica nu se mai stinge); în primul cadru primul animal tocmai a sărit
+    în tufiș (tufișul se zgâlțâie, se aude foșnetul); urechile ies ca indiciu cât timp Blup întreabă; Blup se uită la
+    copil cu mâna la ureche în pauză; animalul găsit dansează pe ritm. Rezultat: secunde moarte 11,9 s → 0 s,
+    mișcare 74% → 92%, ultimul cadru față de primul 23,6 → 3,2.
