@@ -318,11 +318,20 @@ def check_tv():
     rulările programate îl fac cel mult o dată pe săptămână și abia după ce primul a fost postat la cerere."""
     from . import kids_parade, kids_tv
 
-    if 'id="ParadeTV"' not in (ROOT / "remotion" / "src" / "Root.tsx").read_text():
-        bad("tv: compoziția ParadeTV nu e înregistrată în Root.tsx")
+    root = (ROOT / "remotion" / "src" / "Root.tsx").read_text()
+    for comp in ("ParadeTV", "ParadeThumb"):
+        if f'id="{comp}"' not in root:
+            bad(f"tv: compoziția {comp} nu e înregistrată în Root.tsx")
+
     if not set(kids_tv.ORDER) <= set(kids_parade.postable()):
         print(f"  tv: nu toate paradele sunt gata ({sorted(set(kids_tv.ORDER) - set(kids_parade.postable()))}); clipul lung așteaptă")
         return
+    for c in kids_tv.THUMB_CAST:
+        if c["vec"].split("/")[0] not in kids_tv.ORDER:
+            bad(f"tv: coperta are un prieten dintr-o categorie care nu e în clip ({c['vec']})")
+    for lang in ("en", "ro"):
+        if not kids_tv.THUMB_TITLE[lang] or kids_texts.emoji_count(" ".join(kids_tv.THUMB_TITLE[lang])):
+            bad(f"tv {lang}: tăblița de pe copertă e goală sau are emoji")
     for ep in (1, 2):
         cats = kids_tv.order(ep)
         if sorted(cats) != sorted(kids_tv.ORDER):

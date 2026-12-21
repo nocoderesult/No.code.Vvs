@@ -214,6 +214,13 @@ def _run(dry: bool) -> int:
                     r = youtube.upload(f"YT_{L}", video, guard.title_for(m), guard.caption_for(plat, m), lang,
                                        m.get("yt_tags") or tags[lang])
                     rec.update({"id": r["id"], "privacy": r["privacy"]})
+                    if m.get("thumb"):  # coperta proprie (clipul lung); dacă YouTube n-o primește, clipul rămâne postat
+                        try:
+                            youtube.thumbnail(f"YT_{L}", r["id"], Path(m["thumb"]))
+                            rec["thumb"] = True
+                        except Exception as e:  # noqa: BLE001
+                            rec["thumb"] = guard.redact(f"{type(e).__name__}: {str(e)[:200]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip())
+                            print(f"[{lang}] youtube: coperta nu a fost primită ({rec['thumb']})")
                 elif plat == "instagram":
                     rec["id"] = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m))
                 elif plat == "facebook":

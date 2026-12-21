@@ -15,6 +15,8 @@ from __future__ import annotations
 import datetime as dt
 import json
 import random
+import subprocess
+from pathlib import Path
 
 from . import kids_match, kids_parade, kids_texts
 
@@ -182,6 +184,27 @@ def texts(lang: str, p: dict) -> dict:
                            yt_tags=YT_TAGS[lang], credit=credit(lang, tracks))
 
 
+# coperta (remotion/src/kids/ParadeThumb.tsx): Blup în mijloc și câte un prieten din fiecare paradă, pe cărarea de la fermă
+THUMB_TITLE = {"en": ["FRIENDS!"], "ro": ["DE PRIETENI!"]}  # cu numărul în steluță: „60 FRIENDS!” / „60 DE PRIETENI!”
+THUMB_CAST = [{"vec": "legume/carrot", "x": 420, "y": 830, "h": 280}, {"vec": "mare/octopus", "x": 1500, "y": 830, "h": 280},
+              {"vec": "ferma/cow", "x": 590, "y": 950, "h": 360}, {"vec": "jungla/lion", "x": 1330, "y": 950, "h": 360},
+              {"vec": "livada/strawberry", "x": 230, "y": 1040, "h": 380}, {"vec": "pasari/parrot", "x": 1690, "y": 1040, "h": 380}]
+
+
+def thumb(lang: str, n: int, out: Path, job: Path) -> Path:
+    """Coperta pentru YouTube: 1280×720, JPG (sub 2 MB)."""
+    job.mkdir(parents=True, exist_ok=True)
+    pf = job / f"thumb-{lang}.json"
+    pf.write_text(json.dumps({"lang": lang, "scene": "ferma", "title": THUMB_TITLE[lang], "count": str(n), "cast": THUMB_CAST},
+                             ensure_ascii=False))
+    r = subprocess.run(["npx", "remotion", "still", "src/index.ts", "ParadeThumb", str(out.resolve()), f"--props={pf.resolve()}",
+                        "--frame=0", "--jpeg-quality=90", "--scale=0.6667", "--log=error"],
+                       cwd=kids_match.REMOTION, capture_output=True, text=True, timeout=600)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr[-1500:] or r.stdout[-1500:])
+    return out
+
+
 def make(langs=("en", "ro"), seed: int | None = None) -> list[dict]:
     hist = json.loads(kids_match.STATE.read_text()) if kids_match.STATE.exists() else {"used": [], "episodes": []}
     seed = seed if seed is not None else int(dt.datetime.now().timestamp())
@@ -196,8 +219,13 @@ def make(langs=("en", "ro"), seed: int | None = None) -> list[dict]:
         out = kids_match.OUT / f"{ep}-{lang}.mp4"
         kids_match.render(p, out, job, comp="ParadeTV")
         slugs = [s for its in items for _, s in its]
+        cover = None
+        try:
+            cover = str(thumb(lang, len(slugs), out.with_suffix(".jpg"), job))
+        except Exception as e:  # noqa: BLE001 — fără copertă proprie, YouTube alege una din cadre
+            print(f"[{lang}] coperta nu s-a randat: {str(e)[:300]}")
         meta = {"file": str(out), "lang": lang, "episode": ep, **texts(lang, p), "objects": slugs, "cats": cats,
-                "choices": {"format": FORMAT}, "number": num, "platforms": ["youtube"]}
+                "choices": {"format": FORMAT}, "number": num, "platforms": ["youtube"], "thumb": cover}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         cats_all[lang] = cats
         res.append(meta)

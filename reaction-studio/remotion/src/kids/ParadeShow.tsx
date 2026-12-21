@@ -143,8 +143,9 @@ export const TV_H = 1080;
 const TV_S = 0.85; // camera de televizor vede 2259 × 1271 din lume
 const TV_X0 = 540 - TV_W / TV_S / 2; // cărarea rămâne la mijlocul ecranului
 const TV_Y0 = 330; // sus: cerul, cu loc pentru tăbliță și abțibilduri; jos: tăblița cu numele încape întreagă
+export const TV_CAM = { x: -TV_X0 * TV_S, y: -TV_Y0 * TV_S, s: TV_S };
 const TV: Layout = {
-  cam: { x: -TV_X0 * TV_S, y: -TV_Y0 * TV_S, s: TV_S },
+  cam: TV_CAM,
   hostX: -90,
   hostY: 1322,
   hostH: 340,
@@ -251,7 +252,7 @@ const tvTitle = (lines: string[]) => {
   return { lines: [line], size, w: Math.min(1320, Math.round(Array.from(line).length * size * 0.62 + 170)), h: Math.round(size * 1.02 + 54), top: 44 };
 };
 
-const TitleSign: React.FC<{ lines: string[]; count: string; tv?: boolean }> = ({ lines: given, count, tv }) => {
+export const TitleSign: React.FC<{ lines: string[]; count: string; tv?: boolean }> = ({ lines: given, count, tv }) => {
   const f = useCurrentFrame();
   const t = tv ? tvTitle(given) : null;
   const lines = t ? t.lines : given;
