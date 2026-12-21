@@ -292,7 +292,8 @@ făcute (Microsoft Fluent): arată a „AI slop”. Jocul folosește acum priete
 sunetul încă o dată, cu gura la vedere, și abia apoi Blup îi spune numele (copilul leagă sunetul de animal). Raftul de
 sus arată capetele lor, la final dansează în rând. În `kids_words.POOL` intră doar animale desenate, cu un sunet al lor
 (ursul și tigrul fac tot „Raaar”, ca leul) și cu vocile gata în ambele limbi; broasca a ieșit (nu e desenată încă).
-Episodul are acum 44–51 s. „Găsește umbra” (`MatchShow`) încă folosește desenele Fluent: următorul de refăcut.
+Episodul are acum 44–51 s. „Găsește umbra” (`MatchShow`) încă folosește desenele Fluent: următorul de refăcut;
+până atunci stă pe pauză în rulările programate (`kids_autopost.UMBRE_PAUSED = True`, „Cine se ascunde?” îi ia locul).
 
 **Clipul lung pentru televizor, „Marea paradă a lui Blup” (21 dec.)**: pe YouTube, Shorts-urile „pentru copii” n-au
 adus nicio vizionare în primele zile, iar copiii mici se uită mult pe televizor, unde merg clipurile lungi. Clipul lung
