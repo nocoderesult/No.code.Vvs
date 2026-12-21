@@ -194,9 +194,11 @@ def check_words():
     root = (ROOT / "remotion" / "src" / "Root.tsx").read_text()
     if 'id="WordsShow"' not in root:
         bad("cuvinte: compoziția WordsShow nu e înregistrată în Root.tsx")
-    for s in kids_words.POOL:
-        if not (PUB / "kids" / "obj512" / f"{s}.png").exists():
-            bad(f"cuvinte: lipsește ilustrația obj512/{s}.png")
+    from . import kids_parade
+    for s in kids_words.POOL:  # animalele sunt prietenii desenați de noi (aceiași ca în paradă), nu ilustrații
+        cat, _, name = kids_words.vec_of(s).partition("/")
+        if cat not in kids_parade.VEC or name not in [a for a, _ in kids_parade.CATS[cat]["items"]] or s not in kids_parade.VEC_COLOR:
+            bad(f"cuvinte: „{s}” nu e desenat ({kids_words.vec_of(s)})")
     if not set(kids_words.FIRST) <= set(kids_words.POOL):
         bad("cuvinte: FIRST trebuie să fie din POOL")
     for seed in range(20):
@@ -231,11 +233,13 @@ def check_words():
         sample = kids_words.POOL[: kids_words.ROUNDS]
         tl = kids_words.timeline(kids_words.props(lang, sample, 12))
         secs = tl["total"] / 30
-        if not 28 <= secs <= 48:
-            bad(f"cuvinte {lang}: episodul are {secs:.1f} s (trebuie 28–48 s: calm, dar fără să plictisească)")
+        if not 28 <= secs <= 52:  # v3: animalul își face sunetul și la vedere (+1 s pe rundă)
+            bad(f"cuvinte {lang}: episodul are {secs:.1f} s (trebuie 28–52 s: calm, dar fără să plictisească)")
         for i, r in enumerate(tl["rounds"]):
             if r["kAt"] - r["pause"] < 30 or r["rv"] - r["susp"] < 24:
                 bad(f"cuvinte {lang}: runda {i + 1} nu lasă destul timp copilului să răspundă")
+            if r["ag"] < r["rv"] or r["nAt"] <= r["ag"]:
+                bad(f"cuvinte {lang}: runda {i + 1}: animalul trebuie să-și facă sunetul la vedere înainte să-i spună Blup numele")
         for ep in (128, 129):  # cârligul se schimbă de la un episod la altul: verificăm fiecare variantă
             check_post(f"cuvinte {lang} ep{ep}", kids_words.texts(lang, sample, ep))
     for s in kids_words.POOL:
