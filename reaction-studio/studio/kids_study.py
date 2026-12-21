@@ -57,24 +57,36 @@ PROFILE = "username,name,biography,website,followers_count,follows_count,media_c
 RATE_CODES = {4, 17, 32, 613, 80001, 80002, 80008}
 _LOCK = threading.Lock()
 _STOP = threading.Event()
-_STATE = {"pause_until": 0.0, "calls": 0, "throttled": 0, "usage_max": 0, "strikes": 0, "deadline": 1e18}
+_STATE = {"pause_until": 0.0, "calls": 0, "throttled": 0, "usage_max": 0, "strikes": 0, "deadline": 1e18,
+          "cap": 101, "capped": False}
 
 
 def _usage(r: requests.Response) -> int:
+    """Consumul din antete, în procente (aplicația + Instagram); ultimele valori rămân în _STATE["uz"] pentru jurnal."""
     vals: list = []
+    comp: dict = {}
     try:
-        for h in ("x-business-use-case-usage", "x-app-usage", "x-ad-account-usage"):
+        for h, tag in (("x-app-usage", "app"), ("x-business-use-case-usage", "ig"), ("x-ad-account-usage", "ad")):
             raw = r.headers.get(h)
             if not raw:
                 continue
             d = json.loads(raw)
-            if h == "x-business-use-case-usage":
-                vals += [u.get(k, 0) for lst in d.values() for u in lst
-                         for k in ("call_count", "total_cputime", "total_time")]
+            if tag == "ig":
+                for lst in d.values():
+                    for u in lst:
+                        for k in ("call_count", "total_cputime", "total_time"):
+                            comp[f"ig_{k.split('_')[-1]}"] = max(comp.get(f"ig_{k.split('_')[-1]}", 0), u.get(k, 0))
+                        if u.get("estimated_time_to_regain_access"):
+                            comp["ig_wait_min"] = u["estimated_time_to_regain_access"]
             else:
-                vals += [v for v in d.values() if isinstance(v, (int, float))]
+                for k, v in d.items():
+                    if isinstance(v, (int, float)):
+                        comp[f"{tag}_{k.split('_')[-1]}"] = v
+            vals += [v for k, v in comp.items() if not k.endswith("wait_min")]
     except (ValueError, AttributeError, TypeError):
         pass
+    if comp:
+        _STATE["uz"] = comp
     return int(max(vals)) if vals else 0
 
 
@@ -102,7 +114,12 @@ def _get(url: str, params: dict) -> requests.Response | None:
         with _LOCK:
             _STATE["calls"] += 1
             _STATE["usage_max"] = max(_STATE["usage_max"], u)
-            if u >= 85:
+            if _STATE["calls"] % 20 == 0 and _STATE.get("uz"):
+                print("consum: " + ", ".join(f"{k} {v}" for k, v in sorted(_STATE["uz"].items())), flush=True)
+            if u >= _STATE["cap"]:  # lăsăm loc postărilor automate (aceeași aplicație): mă opresc, reiau peste o oră
+                _STATE["capped"] = True
+                _STOP.set()
+            elif u >= 85:
                 _STATE["pause_until"] = max(_STATE["pause_until"], time.time() + 90)
             if code in RATE_CODES or r.status_code in (429, 500, 502, 503):
                 _STATE["throttled"] += 1
@@ -178,16 +195,16 @@ def ig_hashtags(tags: list[str]) -> dict:
     uid, tok = os.environ["IG_EN_USER_ID"], os.environ["IG_EN_TOKEN"]
     out: dict = {}
     for t in tags:
-        r = requests.get(f"{G}/ig_hashtag_search", params={"user_id": uid, "q": t, "access_token": tok}, timeout=60)
-        if r.status_code != 200 or not r.json().get("data"):
-            out[t] = {"error": _err(r) if r.status_code != 200 else "negăsit"}
+        r = _get(f"{G}/ig_hashtag_search", {"user_id": uid, "q": t, "access_token": tok})
+        if r is None or r.status_code != 200 or not r.json().get("data"):
+            out[t] = {"error": _err(r) if r is None or r.status_code != 200 else "negăsit"}
             continue
         hid = r.json()["data"][0]["id"]
         got: list = []
         url, params = f"{G}/{hid}/top_media", {"user_id": uid, "fields": MEDIA_MIN, "limit": 50, "access_token": tok}
         for _ in range(2):
-            r = requests.get(url, params=params, timeout=60)
-            if r.status_code != 200:
+            r = _get(url, params or {})
+            if r is None or r.status_code != 200:
                 if not got:
                     got = [{"error": _err(r)}]
                 break
@@ -197,6 +214,32 @@ def ig_hashtags(tags: list[str]) -> dict:
                 break
         out[t] = {"id": hid, "top": got}
     return out
+
+
+def tag_videos(res: dict, per_tag: int, deadline: float) -> dict:
+    """Clipurile de top de la hashtaguri: foaia de cadre, primul cadru și cifrele (copie mică la primele 30)."""
+    d = OUT / "tags"
+    d.mkdir(parents=True, exist_ok=True)
+    pick: dict = {}
+    for t, v in res.items():
+        for m in sorted(_videos(v.get("top", [])), key=lambda m: -_likes(m))[:per_tag]:
+            pick[m["id"]] = m
+    order = sorted(pick.values(), key=lambda m: -_likes(m))
+    small = {m["id"] for m in order[:30]}
+
+    def one(m: dict) -> tuple[str, dict]:
+        if time.time() > deadline - 60:
+            return m["id"], {"error": "timp"}
+        f = d / f"{m['id']}.mp4"
+        if not _fetch(m.get("media_url"), f):
+            return m["id"], {"error": "descărcare"}
+        try:
+            return m["id"], analyse(f, d / m["id"], small=m["id"] in small)
+        finally:
+            f.unlink(missing_ok=True)
+
+    with cf.ThreadPoolExecutor(max_workers=6) as ex:
+        return dict(ex.map(one, order))
 
 
 def _fetch(url: str | None, f: Path, limit_mb: int = 80) -> bool:
@@ -216,11 +259,6 @@ def _fetch(url: str | None, f: Path, limit_mb: int = 80) -> bool:
     except (requests.RequestException, OSError):
         f.unlink(missing_ok=True)
         return False
-
-
-def _download(items: list[dict], dest: Path) -> list[str]:
-    dest.mkdir(parents=True, exist_ok=True)
-    return [f"{m['id']}.mp4" for m in items if _fetch(m.get("media_url"), dest / f"{m['id']}.mp4")]
 
 
 def _videos(items: list[dict]) -> list[dict]:
@@ -485,11 +523,21 @@ def run() -> int:
     tags = [t.strip().lstrip("#") for t in os.environ.get("IG_TAGS", "").split(",") if t.strip()]
     yt = [q.strip() for q in os.environ.get("YT_STUDY", "").split("|") if q.strip()]
     n_vid = int(os.environ.get("STUDY_VIDEOS") or "8")
-    bulk = len(ig) > 30
+    bulk = len(ig) > 30 or len(tags) > 8
     pages = 1 if bulk else 3
     t0 = time.time()
     deadline = t0 + 60 * float(os.environ.get("STUDY_MINUTES") or "23")
     _STATE["deadline"] = deadline
+    if bulk:
+        _STATE["cap"] = 65
+    if tags:  # întâi hashtagurile: câte ~3 cereri aduc zeci de clipuri de top de la conturi diferite
+        res = ig_hashtags(tags)
+        res["_analysed"] = tag_videos(res, 20 if bulk else n_vid, deadline)
+        (OUT / "hashtags.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
+        ok = sum(1 for t in tags if "top" in res.get(t, {}))
+        nv = len({m["id"] for t in tags for m in _videos(res.get(t, {}).get("top", []))})
+        print(f"hashtaguri: {ok}/{len(tags)} găsite, {nv} clipuri, "
+              f"{sum(1 for v in res['_analysed'].values() if 'error' not in v)} analizate")
     if ig:
         for e in ig:  # numele nu apar niciodată în jurnal (repo public): le mai maschez o dată, cu tot cu variante
             for u in e.split("|"):
@@ -521,20 +569,11 @@ def run() -> int:
                    "clipuri_analizate": sum(len(p.get("analysed", {})) for p in ok),
                    "coperti": sum(len(p.get("covers", [])) for p in ok),
                    "apeluri": _STATE["calls"], "limitari": _STATE["throttled"], "consum_max_pct": _STATE["usage_max"],
-                   "minute": round((time.time() - t0) / 60, 1)}
+                   "oprit_la_prag": _STATE["capped"], "minute": round((time.time() - t0) / 60, 1)}
         (OUT / "rezumat.json").write_text(json.dumps({**summary, "intrari": {str(i): {
             "entry": p.get("entry"), "username": p.get("username"), "error": p.get("error")} for i, p in done.items()}},
             ensure_ascii=False, indent=1))
         print("rezumat instagram: " + ", ".join(f"{k} {v}" for k, v in summary.items()))
-    if tags:
-        res = ig_hashtags(tags)
-        allv = [m for t in res.values() for m in _videos(t.get("top", []))]
-        uniq = list({m["id"]: m for m in allv}.values())
-        best = sorted(uniq, key=lambda m: -(m.get("like_count") or 0))[:n_vid]
-        res["_downloaded"] = _download(best, OUT / "tags")
-        (OUT / "hashtags.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
-        ok = sum(1 for t in tags if "top" in res.get(t, {}))
-        print(f"hashtaguri: {ok}/{len(tags)} găsite, {len(uniq)} clipuri, {len(res['_downloaded'])} descărcate")
     if yt:
         res = yt_study(yt)
         (OUT / "youtube.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
