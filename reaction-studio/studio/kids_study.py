@@ -12,6 +12,14 @@ clipuri, pentru analiza cadrelor) se criptează cu cheia publică a strategului 
 repo-ul e public: clipurile altor creatori nu ajung la nimeni altcineva. În jurnale (publice) se scriu doar cifre,
 iar numele conturilor sunt mascate.
 
+Studiul mare (regula: când se cere studiu, minim 300 de conturi și clipurile lor): peste 30 de conturi într-o
+pornire, fiecare cont se ia cu o singură cerere (profil + ultimele 50 de postări), mai multe deodată, cu pauze
+singure când API-ul spune că ne apropiem de limită. Pentru fiecare cont rămân: grila ultimelor 12 postări (cum arată
+profilul), coperțile clipurilor fără adresă (muzică cu drepturi) și, pentru clipurile cu cele mai multe like-uri:
+o foaie cu 8 cadre, primul cadru mare (cârligul), cifrele pe cadre (lumină, saturație, cald/rece, mișcare, tăieturi)
+și volumul (LUFS); clipul cu cele mai multe like-uri rămâne și ca o copie mică. Un cont poate avea variante
+(„a_b|a.b”): se ia prima care există.
+
   python -m studio.kids_study cheie DIR            # perechea de chei; afișează cheia publică pentru workflow
   python -m studio.kids_study deschide ART CHEIE OUT  # decriptează artifactul descărcat (ART = dosarul lui)
   IG_STUDY=cont1,cont2 IG_TAGS=tag1,tag2 YT_STUDY="interogare 1|interogare 2" python -m studio.kids_study
@@ -19,11 +27,16 @@ iar numele conturilor sunt mascate.
 from __future__ import annotations
 
 import base64
+import concurrent.futures as cf
 import datetime as dt
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 import requests
@@ -39,29 +52,97 @@ MEDIA_MIN = "id,caption,timestamp,like_count,comments_count,media_type,media_url
 PROFILE = "username,name,biography,website,followers_count,follows_count,media_count,profile_picture_url"
 
 
-def _bd(username: str, media: str, after: str | None = None) -> requests.Response:
+# Limitele Graph API: la aceste coduri aștept și reîncerc (4 aplicație, 17 utilizator, 32 pagină, 613 apeluri pe oră,
+# 80001/80002/80008 limitele pe cont Instagram); antetele „usage” spun cât am consumat, în procente.
+RATE_CODES = {4, 17, 32, 613, 80001, 80002, 80008}
+_LOCK = threading.Lock()
+_STOP = threading.Event()
+_STATE = {"pause_until": 0.0, "calls": 0, "throttled": 0, "usage_max": 0, "strikes": 0, "deadline": 1e18}
+
+
+def _usage(r: requests.Response) -> int:
+    vals: list = []
+    try:
+        for h in ("x-business-use-case-usage", "x-app-usage", "x-ad-account-usage"):
+            raw = r.headers.get(h)
+            if not raw:
+                continue
+            d = json.loads(raw)
+            if h == "x-business-use-case-usage":
+                vals += [u.get(k, 0) for lst in d.values() for u in lst
+                         for k in ("call_count", "total_cputime", "total_time")]
+            else:
+                vals += [v for v in d.values() if isinstance(v, (int, float))]
+    except (ValueError, AttributeError, TypeError):
+        pass
+    return int(max(vals)) if vals else 0
+
+
+def _get(url: str, params: dict) -> requests.Response | None:
+    """GET cu pauze la limite; None dacă rețeaua cade de tot. Nu scrie niciodată adresa (are numele și cheia)."""
+    r = None
+    for attempt in range(4):
+        if _STOP.is_set() or time.time() > _STATE["deadline"] + 60:
+            return r
+        wait = _STATE["pause_until"] - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            r = requests.get(url, params=params, timeout=60)
+        except requests.RequestException:
+            time.sleep(4 * (attempt + 1))
+            continue
+        u = _usage(r)
+        code = None
+        if r.status_code != 200:
+            try:
+                code = r.json().get("error", {}).get("code")
+            except ValueError:
+                pass
+        with _LOCK:
+            _STATE["calls"] += 1
+            _STATE["usage_max"] = max(_STATE["usage_max"], u)
+            if u >= 85:
+                _STATE["pause_until"] = max(_STATE["pause_until"], time.time() + 90)
+            if code in RATE_CODES or r.status_code in (429, 500, 502, 503):
+                _STATE["throttled"] += 1
+                _STATE["strikes"] += 1
+                _STATE["pause_until"] = max(_STATE["pause_until"], time.time() + 45 * (attempt + 1))
+                if _STATE["strikes"] >= 8:  # limita nu trece: opresc cererile noi, păstrez ce am
+                    _STOP.set()
+                retry = True
+            else:
+                _STATE["strikes"] = 0
+                retry = False
+        if not retry:
+            return r
+    return r
+
+
+def _bd(username: str, media: str, after: str | None = None) -> requests.Response | None:
     uid, tok = os.environ["IG_EN_USER_ID"], os.environ["IG_EN_TOKEN"]
     edge = f"media.after({after}).limit(50){{{media}}}" if after else f"media.limit(50){{{media}}}"
     head = "" if after else PROFILE + ","
-    return requests.get(f"{G}/{uid}", params={"fields": f"business_discovery.username({username}){{{head}{edge}}}",
-                                              "access_token": tok}, timeout=60)
+    return _get(f"{G}/{uid}", {"fields": f"business_discovery.username({username}){{{head}{edge}}}",
+                               "access_token": tok})
 
 
-def _err(r: requests.Response) -> str:
+def _err(r: requests.Response | None) -> str:
+    if r is None:
+        return "rețea"
     try:
         return r.json().get("error", {}).get("message", r.text[:200])
     except ValueError:
         return r.text[:200]
 
 
-def ig_discovery(username: str, pages: int = 3) -> dict:
-    """Profilul public + până la pages×50 postări (cele mai noi întâi)."""
+def _one(username: str, pages: int) -> dict:
     media = MEDIA_FULL
     r = _bd(username, media)
-    if r.status_code != 200:  # unele câmpuri nu există la toate versiunile: reîncerc cu setul minim
-        media = MEDIA_MIN
+    if r is not None and r.status_code != 200 and "nonexisting field" in _err(r).lower():
+        media = MEDIA_MIN  # unele câmpuri nu există la toate versiunile: reîncerc cu setul minim
         r = _bd(username, media)
-    if r.status_code != 200:
+    if r is None or r.status_code != 200:
         return {"username": username, "error": _err(r)}
     bd = r.json()["business_discovery"]
     items = bd.get("media", {}).get("data", [])
@@ -70,13 +151,26 @@ def ig_discovery(username: str, pages: int = 3) -> dict:
         if not after:
             break
         r = _bd(username, media, after)
-        if r.status_code != 200:
+        if r is None or r.status_code != 200:
             break
         m = r.json()["business_discovery"].get("media", {})
         items += m.get("data", [])
         after = m.get("paging", {}).get("cursors", {}).get("after")
     bd["media"] = items
     return bd
+
+
+def ig_discovery(entry: str, pages: int = 3) -> dict:
+    """Profilul public + până la pages×50 postări (cele mai noi întâi). „a|b” = variante ale aceluiași cont."""
+    prof: dict = {"username": entry, "error": "gol"}
+    tried = []
+    for u in [x.strip().lstrip("@") for x in entry.split("|") if x.strip()]:
+        tried.append(u)
+        prof = _one(u, pages)
+        if "error" not in prof or _STOP.is_set():
+            break
+    prof["entry"], prof["tried"] = entry, tried
+    return prof
 
 
 def ig_hashtags(tags: list[str]) -> dict:
@@ -105,32 +199,211 @@ def ig_hashtags(tags: list[str]) -> dict:
     return out
 
 
+def _fetch(url: str | None, f: Path, limit_mb: int = 80) -> bool:
+    if not url:
+        return False
+    try:
+        with requests.get(url, timeout=120, stream=True) as r:
+            r.raise_for_status()
+            n = 0
+            with open(f, "wb") as fh:
+                for chunk in r.iter_content(1 << 16):
+                    n += len(chunk)
+                    if n > limit_mb << 20:
+                        raise requests.RequestException("prea mare")
+                    fh.write(chunk)
+        return True
+    except (requests.RequestException, OSError):
+        f.unlink(missing_ok=True)
+        return False
+
+
 def _download(items: list[dict], dest: Path) -> list[str]:
-    got = []
     dest.mkdir(parents=True, exist_ok=True)
-    for m in items:
-        f = dest / f"{m['id']}.mp4"
-        try:
-            with requests.get(m["media_url"], timeout=120, stream=True) as r:
-                r.raise_for_status()
-                with open(f, "wb") as fh:
-                    for chunk in r.iter_content(1 << 16):
-                        fh.write(chunk)
-            got.append(f.name)
-        except requests.RequestException:
-            f.unlink(missing_ok=True)
-    return got
+    return [f"{m['id']}.mp4" for m in items if _fetch(m.get("media_url"), dest / f"{m['id']}.mp4")]
 
 
 def _videos(items: list[dict]) -> list[dict]:
     return [m for m in items if m.get("media_type") == "VIDEO" and m.get("media_url")]
 
 
-def ig_download(prof: dict, dest: Path, top: int = 8, recent: int = 4) -> list[str]:
-    """Clipurile cu cele mai multe like-uri + cele mai noi, ca să vedem cadrele, ritmul și sunetul."""
-    vids = _videos(prof.get("media", []))
-    best = sorted(vids, key=lambda m: -(m.get("like_count") or 0))[:top]
-    return _download(best + [m for m in vids[:recent] if m not in best], dest)
+def _likes(m: dict) -> int:
+    try:
+        return int(m.get("like_count") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+_FF: dict = {}
+
+
+def ffmpeg() -> str | None:
+    """ffmpeg din sistem sau, dacă lipsește din runner, binarul static din pachetul imageio-ffmpeg."""
+    if "exe" not in _FF:
+        exe = shutil.which("ffmpeg")
+        if not exe:
+            try:
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "imageio-ffmpeg"], check=True,
+                               capture_output=True, timeout=600)
+                import imageio_ffmpeg  # noqa: PLC0415
+                exe = imageio_ffmpeg.get_ffmpeg_exe()
+            except (subprocess.SubprocessError, ImportError, OSError, RuntimeError):
+                exe = None
+        _FF["exe"] = exe
+    return _FF["exe"]
+
+
+def _probe(ff: str, f: Path) -> dict:
+    p = subprocess.run([ff, "-hide_banner", "-i", str(f)], capture_output=True, text=True, timeout=120)
+    e = p.stderr
+    out: dict = {"audio": " Audio: " in e}
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", e)
+    if m:
+        out["dur"] = round(int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]), 2)
+    m = re.search(r"Video: [^\n]*?, (\d{2,5})x(\d{2,5})", e)
+    if m:
+        out["w"], out["h"] = int(m[1]), int(m[2])
+    m = re.search(r"([\d.]+) fps", e)
+    if m:
+        out["fps"] = float(m[1])
+    return out
+
+
+def _series(stats: Path) -> list[list[float]]:
+    """Cadrele la 5/s: [t, lumină Y, saturație, U, V, diferența față de cadrul dinainte, scorul de tăietură]."""
+    rows: list = []
+    cur: dict = {}
+    keys = ("YAVG", "SATAVG", "UAVG", "VAVG", "YDIF", "score")
+    for line in stats.read_text(errors="ignore").splitlines():
+        if line.startswith("frame:"):
+            if cur:
+                rows.append(cur)
+            m = re.search(r"pts_time:([\d.]+)", line)
+            cur = {"t": float(m[1]) if m else 0.0}
+        elif "=" in line:
+            k, _, v = line.strip().partition("=")
+            try:
+                cur[k.rsplit(".", 1)[-1]] = float(v)
+            except ValueError:
+                pass
+    if cur:
+        rows.append(cur)
+    return [[round(r.get("t", 0), 2)] + [round(r.get(k, 0.0), 1) for k in keys] for r in rows]
+
+
+def analyse(f: Path, stem: Path, small: bool = False) -> dict:
+    """Foaia cu 8 cadre, cifrele pe cadre și volumul (o trecere), primul cadru; opțional o copie mică."""
+    ff = ffmpeg()
+    if not ff:
+        return {"error": "fără ffmpeg"}
+    info = _probe(ff, f)
+    dur = info.get("dur") or 0
+    if dur <= 0.3:
+        return {**info, "error": "durată"}
+    stats = stem.with_name(stem.name + ".stats.txt")
+    rate = 8 / max(dur * 0.9, 0.3)
+    # plăcile foii au laturi pare (yuv420p nu acceptă înălțimi impare la pad)
+    fc = (f"[0:v]split=2[a][b];"
+          f"[a]fps=5,scale=96:-2,scdet=threshold=100,signalstats,metadata=print:file={stats.as_posix()}[a1];"
+          f"[b]fps={rate:.5f},scale=126:224:force_original_aspect_ratio=decrease,"
+          f"pad=126:224:(ow-iw)/2:(oh-ih)/2,tile=8x1[sheet]")
+    cmd = [ff, "-hide_banner", "-nostats", "-y", "-threads", "2", "-i", str(f), "-filter_complex", fc, "-map", "[a1]"]
+    if info.get("audio"):
+        cmd += ["-map", "0:a:0", "-af", "ebur128=framelog=quiet"]
+    cmd += ["-f", "null", "-", "-map", "[sheet]", "-frames:v", "1", "-q:v", "4", str(stem) + ".sheet.jpg"]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+        subprocess.run([ff, "-hide_banner", "-nostats", "-y", "-i", str(f), "-vf", "scale=270:-2", "-frames:v", "1",
+                        "-q:v", "3", str(stem) + ".first.jpg"], capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return {**info, "error": "timp"}
+    m = re.search(r"I:\s+(-?[\d.]+) LUFS", p.stderr)
+    if m:
+        info["lufs"] = float(m[1])
+    m = re.search(r"LRA:\s+([\d.]+) LU", p.stderr)
+    if m:
+        info["lra"] = float(m[1])
+    if stats.exists():
+        info["series"] = _series(stats)
+        stats.unlink()
+    if small:
+        try:
+            subprocess.run([ff, "-hide_banner", "-nostats", "-y", "-i", str(f), "-vf", "scale=216:-2", "-c:v", "libx264",
+                            "-preset", "veryfast", "-crf", "32", "-c:a", "aac", "-b:a", "32k", "-ac", "1",
+                            "-movflags", "+faststart", str(stem) + ".mic.mp4"], capture_output=True, timeout=240)
+        except subprocess.TimeoutExpired:
+            pass
+    return info
+
+
+def grid(items: list[dict], out: Path) -> int:
+    """Grila profilului (ultimele 12 postări, 3×4, plăci 3:4 ca în aplicație)."""
+    ff = ffmpeg()
+    if not ff:
+        return 0
+    tmp = out.parent / "_grid"
+    tmp.mkdir(exist_ok=True)
+    files = []
+    for k, m in enumerate(items[:12]):
+        url = m.get("thumbnail_url") if m.get("media_type") == "VIDEO" else m.get("media_url")
+        f = tmp / f"t{k:02d}"
+        if _fetch(url, f, limit_mb=15):
+            files.append(f)
+    if files:
+        args: list = []
+        for f in files:
+            args += ["-i", str(f)]
+        n = len(files)
+        chains = "".join(f"[{i}:v]scale=150:200:force_original_aspect_ratio=increase,crop=150:200,setsar=1,format=yuv420p[v{i}];"
+                         for i in range(n))
+        pad = "".join(f"color=c=white:s=150x200:d=1,format=yuv420p[p{i}];" for i in range(n, 12))
+        lay = "|".join(f"{(i % 3) * 150}_{(i // 3) * 200}" for i in range(12))
+        ins = "".join(f"[v{i}]" if i < n else f"[p{i}]" for i in range(12))
+        fc = chains + pad + f"{ins}xstack=inputs=12:layout={lay}[g]"
+        try:
+            subprocess.run([ff, "-hide_banner", "-nostats", "-y", *args, "-filter_complex", fc, "-map", "[g]",
+                            "-frames:v", "1", "-q:v", "4", str(out)], capture_output=True, timeout=180)
+        except subprocess.TimeoutExpired:
+            pass
+    shutil.rmtree(tmp, ignore_errors=True)
+    return len(files) if out.exists() else 0
+
+
+def study_account(entry: str, pages: int, n_vid: int, bulk: bool, deadline: float) -> dict:
+    """Un cont: profilul + postările, grila, coperțile și analiza clipurilor cu cele mai multe like-uri."""
+    if _STOP.is_set() or time.time() > deadline:
+        return {"username": entry, "entry": entry, "error": "neprocesat"}
+    prof = ig_discovery(entry, pages)
+    if "error" in prof:
+        return prof
+    u = prof.get("username") or entry.split("|")[0]
+    d = OUT / "ig" / u
+    d.mkdir(parents=True, exist_ok=True)
+    media = prof.get("media", [])
+    if time.time() > deadline - 120:
+        prof["note"] = "fără media (timp)"
+        return prof
+    prof["grid"] = grid(media, d / "grid.jpg")
+    vids = _videos(media)
+    best = sorted(vids, key=lambda m: -_likes(m))[:n_vid]
+    recent = [m for m in vids[:1 if bulk else 4] if m not in best]
+    prof["analysed"], prof["downloaded"] = {}, []
+    for k, m in enumerate(best + recent):
+        if time.time() > deadline - 60:
+            break
+        f = d / f"{m['id']}.mp4"
+        if not _fetch(m.get("media_url"), f):
+            continue
+        prof["analysed"][m["id"]] = analyse(f, d / m["id"], small=bulk and k == 0)
+        if bulk:
+            f.unlink(missing_ok=True)
+        else:
+            prof["downloaded"].append(f.name)
+    # clipurile fără adresă (muzică cu drepturi): măcar coperta, la cele mai apreciate
+    covers = sorted([m for m in media if m.get("media_type") == "VIDEO" and not m.get("media_url")
+                     and m.get("thumbnail_url")], key=lambda m: -_likes(m))[:n_vid]
+    prof["covers"] = [m["id"] for m in covers if _fetch(m["thumbnail_url"], d / f"{m['id']}.cover.jpg", 15)]
+    return prof
 
 
 def _yt_token() -> str:
@@ -212,14 +485,47 @@ def run() -> int:
     tags = [t.strip().lstrip("#") for t in os.environ.get("IG_TAGS", "").split(",") if t.strip()]
     yt = [q.strip() for q in os.environ.get("YT_STUDY", "").split("|") if q.strip()]
     n_vid = int(os.environ.get("STUDY_VIDEOS") or "8")
-    for i, u in enumerate(ig):
-        prof = ig_discovery(u)
-        if "error" in prof:
-            print(f"instagram #{i + 1}: eroare")
-        else:
-            prof["downloaded"] = ig_download(prof, OUT / "ig" / u, top=n_vid)
-            print(f"instagram #{i + 1}: {len(prof.get('media', []))} postări, {len(prof['downloaded'])} clipuri descărcate")
-        (OUT / f"ig_{u}.json").write_text(json.dumps(prof, ensure_ascii=False, indent=1))
+    bulk = len(ig) > 30
+    pages = 1 if bulk else 3
+    t0 = time.time()
+    deadline = t0 + 60 * float(os.environ.get("STUDY_MINUTES") or "23")
+    _STATE["deadline"] = deadline
+    if ig:
+        for e in ig:  # numele nu apar niciodată în jurnal (repo public): le mai maschez o dată, cu tot cu variante
+            for u in e.split("|"):
+                if u.strip():
+                    print(f"::add-mask::{u.strip()}")
+        print(f"ffmpeg: {'da' if ffmpeg() else 'nu'}; conturi: {len(ig)}; pagini: {pages}; clipuri/cont: {n_vid}")
+    done: dict = {}
+    with cf.ThreadPoolExecutor(max_workers=6 if bulk else 2) as ex:
+        futs = {ex.submit(study_account, e, pages, n_vid, bulk, deadline): i for i, e in enumerate(ig)}
+        for fut in cf.as_completed(futs):
+            i = futs[fut]
+            try:
+                prof = fut.result()
+            except Exception:  # noqa: BLE001 — un cont stricat nu oprește studiul; fără detalii în jurnal
+                prof = {"username": ig[i], "entry": ig[i], "error": "excepție"}
+            done[i] = prof
+            name = prof.get("username") if "error" not in prof else ig[i].split("|")[0]
+            (OUT / f"ig_{name}.json").write_text(json.dumps(prof, ensure_ascii=False, indent=1))
+            if "error" in prof:
+                print(f"instagram #{i + 1}: {'neprocesat' if prof['error'] == 'neprocesat' else 'eroare'}")
+            else:
+                print(f"instagram #{i + 1}: {len(prof.get('media', []))} postări, {len(prof.get('analysed', {}))} "
+                      f"clipuri analizate, {len(prof.get('covers', []))} coperți, grilă {prof.get('grid', 0)}")
+    if ig:
+        ok = [p for p in done.values() if "error" not in p]
+        summary = {"conturi": len(ig), "gasite": len(ok),
+                   "erori": sum(1 for p in done.values() if p.get("error") not in (None, "neprocesat")),
+                   "neprocesate": sum(1 for p in done.values() if p.get("error") == "neprocesat"),
+                   "clipuri_analizate": sum(len(p.get("analysed", {})) for p in ok),
+                   "coperti": sum(len(p.get("covers", [])) for p in ok),
+                   "apeluri": _STATE["calls"], "limitari": _STATE["throttled"], "consum_max_pct": _STATE["usage_max"],
+                   "minute": round((time.time() - t0) / 60, 1)}
+        (OUT / "rezumat.json").write_text(json.dumps({**summary, "intrari": {str(i): {
+            "entry": p.get("entry"), "username": p.get("username"), "error": p.get("error")} for i, p in done.items()}},
+            ensure_ascii=False, indent=1))
+        print("rezumat instagram: " + ", ".join(f"{k} {v}" for k, v in summary.items()))
     if tags:
         res = ig_hashtags(tags)
         allv = [m for t in res.values() for m in _videos(t.get("top", []))]
