@@ -312,6 +312,49 @@ def check_parade():
             bad("parada: fără istoric, toate categoriile desenate ar trebui să fie noi")
 
 
+def check_tv():
+    """„Marea paradă a lui Blup” (clipul lung pentru YouTube): toate paradele intră, durata e de clip lung, capitolele
+    sunt valide pentru YouTube (primul la 0:00, cel puțin 3, fiecare de cel puțin 10 s), textele sunt curate, iar
+    rulările programate îl fac cel mult o dată pe săptămână și abia după ce primul a fost postat la cerere."""
+    from . import kids_parade, kids_tv
+
+    if 'id="ParadeTV"' not in (ROOT / "remotion" / "src" / "Root.tsx").read_text():
+        bad("tv: compoziția ParadeTV nu e înregistrată în Root.tsx")
+    if not set(kids_tv.ORDER) <= set(kids_parade.postable()):
+        print(f"  tv: nu toate paradele sunt gata ({sorted(set(kids_tv.ORDER) - set(kids_parade.postable()))}); clipul lung așteaptă")
+        return
+    for ep in (1, 2):
+        cats = kids_tv.order(ep)
+        if sorted(cats) != sorted(kids_tv.ORDER):
+            bad(f"tv: ordinea episodului {ep} nu are fiecare paradă o singură dată")
+        for lang in ("en", "ro"):
+            p = kids_tv.props(lang, cats, kids_tv.lineup(cats, 7))
+            if not all(pp.get("cont") for pp in p["parts"][:-1]) or p["parts"][-1].get("cont"):
+                bad(f"tv {lang}: doar ultima paradă trebuie să se încheie cu „pa-pa”")
+            secs = kids_tv.total_sec(p)
+            if not 240 <= secs <= 480:
+                bad(f"tv {lang}: clipul are {secs:.0f} s (trebuie 4–8 minute)")
+            ch = kids_tv.chapters(p)
+            if ch[0][0] != 0 or len(ch) < 3 or any(b[0] - a[0] < 10 for a, b in zip(ch, ch[1:])) or secs - ch[-1][0] < 10:
+                bad(f"tv {lang}: capitolele nu sunt valide pentru YouTube ({ch})")
+            m = kids_tv.texts(lang, p)
+            check_post(f"tv {lang} ep{ep}", m)
+            if "#shorts" in m["title"].lower():
+                bad(f"tv {lang}: titlul clipului lung are #shorts")
+            body = guard.caption_for("youtube", m)
+            if any(kids_tv.stamp(t) not in body for t, _ in ch):
+                bad(f"tv {lang}: capitolele lipsesc din descrierea YouTube")
+            if len(", ".join(m["yt_tags"])) > 450:
+                bad(f"tv {lang}: etichetele YouTube depășesc limita (500 de caractere)")
+    now = dt.datetime.now(dt.timezone.utc)
+    week = {"episodes": [{"id": "tv-x", "series": kids_tv.SERIES, "langs": ["ro"], "time": (now - dt.timedelta(days=2)).isoformat()}]}
+    if kids_tv.due(week, "ro", now) or not kids_tv.due(week, "en", now):
+        bad("tv: săptămâna dintre clipurile lungi nu se socotește separat pe fiecare limbă")
+    plan = {"en": ["youtube", "instagram"], "ro": ["instagram"]}
+    if kids_tv.auto_ready(plan, [], now):
+        bad("tv: o rulare programată ar face clipul lung înainte ca primul să fie postat la cerere")
+
+
 def check_logic():
     """Paza și învățarea pe un istoric simulat, într-un folder temporar (nu atinge starea reală)."""
     tmp = Path(tempfile.mkdtemp())
@@ -456,7 +499,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("logică", check_logic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("logică", check_logic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

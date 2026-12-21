@@ -34,6 +34,7 @@ export type ParadeProps = {
   // ask: întrebarea „Cine vine?” / „Ce e asta?” de dinainte de nume (copilul ghicește, apoi Blup spune „E o vacă!”)
   lines: { intro: SpeechTrack; fav: SpeechTrack; bye: SpeechTrack; ask?: SpeechTrack | null };
   tv?: boolean; // pe lat (1920×1080, pentru televizor): aceeași paradă, văzută printr-o cameră mai largă
+  cont?: boolean; // în clipul lung: fără „pa-pa”; după inimioare, trecerea duce direct în parada următoare
 };
 
 const FPS = 30;
@@ -104,7 +105,7 @@ export const paradePlan = (p: ParadeProps) => {
   const favAt = o0 + 24;
   const think = favAt + sec(p.lines.fav);
   const byeAt = think + THINK;
-  const total = byeAt + sec(p.lines.bye) + 30;
+  const total = p.cont ? byeAt + 12 : byeAt + sec(p.lines.bye) + 30;
   return { introAt, scatter, rs, o0, favAt, think, byeAt, total };
 };
 export const paradeTimeline = (p: ParadeProps) => ({ total: paradePlan(p).total });
@@ -590,7 +591,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   walkers.reverse();
 
   // —— Blup: în fața cozii la început/sfârșit, în stânga cărării în timpul paradei ——
-  const speaking: [number, SpeechTrack][] = [[introAt, p.lines.intro], ...rs.map((r, i) => [r.nAt, p.items[i].nameLine] as [number, SpeechTrack]), [favAt, p.lines.fav], [byeAt, p.lines.bye]];
+  const speaking: [number, SpeechTrack][] = [[introAt, p.lines.intro], ...rs.map((r, i) => [r.nAt, p.items[i].nameLine] as [number, SpeechTrack]), [favAt, p.lines.fav], ...(p.cont ? [] : [[byeAt, p.lines.bye] as [number, SpeechTrack]])];
   const askT = p.lines.ask;
   if (askT) rs.forEach((r) => speaking.push([r.qAt, askT]));
   // întrebarea (arată spre cărare), apoi pauza în care ascultă răspunsul copilului
@@ -684,7 +685,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
             return <Heart key={`h${i}`} x={q.x} y={q.y - q.h - 20} at={think + i * 4} size={Math.max(46, q.h * 0.28)} />;
           })
         : null)}
-      <Confetti at={byeAt + 2} seed={21} until={total - 2} tv={p.tv} />
+      {p.cont ? null : <Confetti at={byeAt + 2} seed={21} until={total - 2} tv={p.tv} />}
 
       {/* —— sunetul —— */}
       <Audio src={staticFile(p.music.src)} volume={duck} />
@@ -705,9 +706,13 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       <Sequence from={o0} layout="none"><Audio src={staticFile("kids/sfx2/maximize_006.wav")} volume={0.36} /></Sequence>
       <Sequence from={favAt} layout="none"><Audio src={staticFile(p.lines.fav.audio)} /></Sequence>
       <Sequence from={think} layout="none"><Audio src={staticFile("kids/sfx2/question_001.wav")} volume={0.3} /></Sequence>
-      <Sequence from={byeAt} layout="none"><Audio src={staticFile(p.lines.bye.audio)} /></Sequence>
-      <Sequence from={byeAt + 2} layout="none"><Audio src={staticFile("kids/confetti.wav")} volume={0.36} /></Sequence>
-      <Sequence from={byeAt + 4} layout="none"><Audio src={staticFile("kids/sfx2/confirmation_002.wav")} volume={0.4} /></Sequence>
+      {p.cont ? null : (
+        <>
+          <Sequence from={byeAt} layout="none"><Audio src={staticFile(p.lines.bye.audio)} /></Sequence>
+          <Sequence from={byeAt + 2} layout="none"><Audio src={staticFile("kids/confetti.wav")} volume={0.36} /></Sequence>
+          <Sequence from={byeAt + 4} layout="none"><Audio src={staticFile("kids/sfx2/confirmation_002.wav")} volume={0.4} /></Sequence>
+        </>
+      )}
     </AbsoluteFill>
   );
 };
