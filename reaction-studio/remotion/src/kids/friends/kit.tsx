@@ -259,3 +259,56 @@ export const Defs: React.FC<{ id: string; pal: Record<string, Pal> }> = ({ id, p
     {Object.entries(pal).map(([k, v]) => <Grad key={k} id={`${id}${k}`} pal={v} />)}
   </defs>
 );
+
+// —— fundalurile pe lat (televizor: ParadeShow cu tv) ——
+// Lumea are aceleași coordonate ca pe verticală; pe lat se vede cam de la x = -600 la 1680. Benzile care țin toată
+// lățimea (cerul, dealurile, câmpul, apa) se continuă în oglindă la stânga și la dreapta desenului vertical: fiecare
+// bandă e tăiată exact la marginile lui (0 și 1080) și oglindită acolo, deci cusătura nu se vede. Cărarea, soarele,
+// norii și lucrurile mărunte nu se oglindesc (ar apărea de două ori); pe margini vin altele, puse anume pentru lat.
+export const WIDE_X0 = -760;
+export const WIDE_X1 = 1840;
+
+export const SceneSvg: React.FC<{ wide?: boolean; children: React.ReactNode }> = ({ wide, children }) =>
+  wide ? (
+    <svg width={WIDE_X1 - WIDE_X0} height={1920} viewBox={`${WIDE_X0} 0 ${WIDE_X1 - WIDE_X0} 1920`} style={{ position: "absolute", left: WIDE_X0, top: 0 }}>
+      <defs>
+        <clipPath id="wideBand" clipPathUnits="userSpaceOnUse">
+          {/* cu 2 unități peste margini: copiile se suprapun puțin, ca netezirea marginilor să nu lase o linie */}
+          <rect x={-2} y={-2000} width={1084} height={6000} />
+        </clipPath>
+      </defs>
+      {children}
+    </svg>
+  ) : (
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+      {children}
+    </svg>
+  );
+
+// o bandă: pe verticală exact ca înainte; pe lat de trei ori (oglinda stângă, oglinda dreaptă, mijlocul), tăiată la 0–1080
+export const Band: React.FC<{ wide?: boolean; children: React.ReactNode }> = ({ wide, children }) =>
+  wide ? (
+    <>
+      <g transform="scale(-1 1)">
+        <g clipPath="url(#wideBand)">{children}</g>
+      </g>
+      <g transform="translate(2160 0) scale(-1 1)">
+        <g clipPath="url(#wideBand)">{children}</g>
+      </g>
+      <g clipPath="url(#wideBand)">{children}</g>
+    </>
+  ) : (
+    <>{children}</>
+  );
+
+// norii pe lat: plutesc pe toată lățimea și stau mai jos (camera de televizor nu vede cerul de sus)
+export const wideDrift = (f: number, sp: number, x0: number) => ((((x0 - WIDE_X0 + f * sp) % (WIDE_X1 - WIDE_X0 + 400)) + (WIDE_X1 - WIDE_X0 + 400)) % (WIDE_X1 - WIDE_X0 + 400)) + WIDE_X0 - 200;
+export const WIDE_CLOUDS: [number, number, number, number][] = [
+  // x0, y, mărime, viteză
+  [-520, 420, 0.8, 0.2],
+  [380, 395, 0.66, 0.16],
+  [1180, 450, 0.74, 0.22],
+  [-120, 610, 0.56, 0.14],
+  [1560, 640, 0.6, 0.18],
+];
+export const WIDE_SUN: [number, number] = [1330, 480];

@@ -33,6 +33,7 @@ export type ParadeProps = {
   music: { src: string; period: number; offset: number };
   // ask: întrebarea „Cine vine?” / „Ce e asta?” de dinainte de nume (copilul ghicește, apoi Blup spune „E o vacă!”)
   lines: { intro: SpeechTrack; fav: SpeechTrack; bye: SpeechTrack; ask?: SpeechTrack | null };
+  tv?: boolean; // pe lat (1920×1080, pentru televizor): aceeași paradă, văzută printr-o cameră mai largă
 };
 
 const FPS = 30;
@@ -115,13 +116,55 @@ const ROWS = [
   { y: 1268, h: 318, xs: [540, 345, 735, 150, 930] },
   { y: 1018, h: 244, xs: [540, 355, 725, 170, 910] },
 ];
-const queue = (i: number, n: number) => {
-  const row = ROWS[Math.min(1, Math.floor(i / 5))];
-  const k = i % 5;
-  const x = n <= 5 ? 540 + (k - (n - 1) / 2) * 195 : row.xs[k];
-  return { x, y: row.y, h: row.h, side: x === 540 ? (i % 2 === 0 ? -1 : 1) : x < 540 ? -1 : 1 };
-};
 const HOST_LINE = { x: 540, y: 1590, h: 330 };
+
+// —— așezarea: verticală (Shorts/Reels, 1080×1920) sau pe lat (televizor, 1920×1080) ——
+// Pe lat, lumea (fundalul, prietenii, Blup) e aceeași, cu aceleași coordonate, văzută printr-o cameră mai largă (cam);
+// doar tăblița cu titlul, abțibildurile și confetti se așază din nou pe ecranul lat. Pe televizor e loc: Blup stă în
+// stânga, coada e mai largă, iar cei care pleacă au mai mult de mers până ies din cadru.
+type Layout = {
+  cam: { x: number; y: number; s: number } | null; // unde ajunge colțul lumii pe ecran și cât de mare e
+  hostX: number;
+  hostY: number; // unde stă Blup în timpul paradei (pe verticală, la fel de jos ca prietenul din față)
+  hostH: number;
+  hostLine: { x: number; y: number; h: number }; // Blup în fața cozii (început și sfârșit)
+  qx: number; // mijlocul cozii
+  rows: { y: number; h: number; xs: number[] }[];
+  gap: number; // distanța dintre prieteni când sunt cel mult cinci
+  run: number; // cât fug în lateral la început și cât au de venit la sfârșit
+  exit: number; // cât merge cel din față până iese din cadru
+  view: [number, number]; // marginile lumii care se văd pe orizontală
+  bubble: [number, number]; // balonul cu sunetul, față de creștetul prietenului din față
+};
+const VERT: Layout = { cam: null, hostX: HOST_X, hostY: FRONT_Y, hostH: HOST_H, hostLine: HOST_LINE, qx: 540, rows: ROWS, gap: 195, run: 760, exit: 900, view: [0, 1080], bubble: [90, -128] };
+export const TV_W = 1920;
+export const TV_H = 1080;
+const TV_S = 0.85; // camera de televizor vede 2259 × 1271 din lume
+const TV_X0 = 540 - TV_W / TV_S / 2; // cărarea rămâne la mijlocul ecranului
+const TV_Y0 = 330; // sus: cerul, cu loc pentru tăbliță și abțibilduri; jos: tăblița cu numele încape întreagă
+const TV: Layout = {
+  cam: { x: -TV_X0 * TV_S, y: -TV_Y0 * TV_S, s: TV_S },
+  hostX: -90,
+  hostY: 1322,
+  hostH: 340,
+  hostLine: { x: -150, y: 1340, h: 360 },
+  qx: 730,
+  rows: [
+    { y: 1330, h: 330, xs: [730, 470, 990, 210, 1250] },
+    { y: 1085, h: 255, xs: [600, 860, 340, 1120, 1380] },
+  ],
+  gap: 260,
+  run: 1300,
+  exit: 1500,
+  view: [TV_X0, TV_X0 + TV_W / TV_S],
+  bubble: [236, 26], // lângă cap, nu deasupra (sus, pe lat, sunt abțibildurile)
+};
+const queue = (i: number, n: number, L: Layout) => {
+  const row = L.rows[Math.min(1, Math.floor(i / 5))];
+  const k = i % 5;
+  const x = n <= 5 ? L.qx + (k - (n - 1) / 2) * L.gap : row.xs[k];
+  return { x, y: row.y, h: row.h, side: x === L.qx ? (i % 2 === 0 ? -1 : 1) : x < L.qx ? -1 : 1 };
+};
 
 // —— personajul: imaginea 3D decupată, cu umbră pe cărare ——
 const Figure: React.FC<{ img: string; aspect: number; x: number; y: number; h: number; rot?: number; sx?: number; sy?: number; flip?: boolean; shadow?: number }> = ({ img, aspect, x, y, h, rot = 0, sx = 1, sy = 1, flip, shadow = 1 }) => {
@@ -200,14 +243,23 @@ const titleSize = (lines: string[]) => {
   return Math.min(lines.length > 1 ? 96 : 112, Math.floor(840 / (longest * 0.64)));
 };
 
-const TitleSign: React.FC<{ lines: string[]; count: string }> = ({ lines, count }) => {
+// pe lat: un singur rând, la mijlocul ecranului lat
+const tvTitle = (lines: string[]) => {
+  const line = lines.join(" ");
+  const size = Math.min(88, Math.floor(1120 / (Array.from(line).length * 0.64)));
+  return { lines: [line], size, w: Math.min(1320, Math.round(Array.from(line).length * size * 0.62 + 170)), h: Math.round(size * 1.02 + 54), top: 44 };
+};
+
+const TitleSign: React.FC<{ lines: string[]; count: string; tv?: boolean }> = ({ lines: given, count, tv }) => {
   const f = useCurrentFrame();
-  const size = titleSize(lines);
-  const h = Math.round(lines.length * size * 1.02 + 54);
-  const w = 960;
+  const t = tv ? tvTitle(given) : null;
+  const lines = t ? t.lines : given;
+  const size = t ? t.size : titleSize(lines);
+  const h = t ? t.h : Math.round(lines.length * size * 1.02 + 54);
+  const w = t ? t.w : 960;
   const swing = 1.6 * Math.sin(f * 0.07);
   return (
-    <div style={{ position: "absolute", left: (1080 - w) / 2, top: 236, width: w, height: h, transformOrigin: "50% -60px", transform: `rotate(${swing.toFixed(2)}deg)` }}>
+    <div style={{ position: "absolute", left: ((t ? TV_W : 1080) - w) / 2, top: t ? t.top : 236, width: w, height: h, transformOrigin: "50% -60px", transform: `rotate(${swing.toFixed(2)}deg)` }}>
       {/* frânghiile */}
       <svg width={w} height={120} style={{ position: "absolute", left: 0, top: -110, overflow: "visible" }}>
         {[w * 0.2, w * 0.8].map((x, i) => (
@@ -274,7 +326,7 @@ const NameSign: React.FC<{ text: string; num: number; at: number; out: number; r
 };
 
 // balonul cu sunetul („MUUU!”), lângă capul personajului
-const SoundBubble: React.FC<{ text: string; at: number; out: number; amp: number[]; x: number; y: number }> = ({ text, at, out, amp, x, y }) => {
+const SoundBubble: React.FC<{ text: string; at: number; out: number; amp: number[]; x: number; y: number; view: [number, number] }> = ({ text, at, out, amp, x, y, view }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (f < at || f >= out) return null;
@@ -284,7 +336,7 @@ const SoundBubble: React.FC<{ text: string; at: number; out: number; amp: number
   const len = Array.from(text).length;
   const size = Math.min(84, Math.floor(460 / (len * 0.62)));
   const w = len * size * 0.66 + 84; // lățimea estimată a balonului: nu iese din ecran
-  const left = Math.max(24, Math.min(x, 1056 - w));
+  const left = Math.max(view[0] + 24, Math.min(x, view[1] - 24 - w));
   return (
     <div style={{ position: "absolute", left, top: y, transformOrigin: "0% 100%", transform: `scale(${((0.3 + 0.7 * k) * (1 + 0.1 * a) * (1 - 0.4 * gone)).toFixed(4)}) rotate(${(-6 + 4 * Math.sin(f * 0.5)).toFixed(2)}deg)`, opacity: 1 - gone }}>
       <div style={{ position: "relative", padding: "16px 34px 8px", borderRadius: 70, background: "#FFFFFF", border: "8px solid #2B1A0E", boxShadow: "0 10px 0 rgba(43,26,14,0.25)", fontFamily: BALOO, fontWeight: 800, fontSize: size, lineHeight: 1.1, color: "#FF4458", whiteSpace: "nowrap" }}>
@@ -299,16 +351,16 @@ const SoundBubble: React.FC<{ text: string; at: number; out: number; amp: number
 };
 
 // abțibildurile celor întâlniți (sus): un cerc gol cu „?”, apoi personajul care sare înăuntru
-const Stickers: React.FC<{ items: ParadeItem[]; rs: Round[]; show: number; cy: number }> = ({ items, rs, show, cy }) => {
+const Stickers: React.FC<{ items: ParadeItem[]; rs: Round[]; show: number; cy: number; tv?: boolean }> = ({ items, rs, show, cy, tv }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (show <= 0) return null;
   const n = items.length;
-  const S = 74;
-  const gap = Math.min(88, 880 / n);
-  const x0 = 540 - ((n - 1) * gap) / 2;
+  const S = tv ? 84 : 74;
+  const gap = tv ? Math.min(104, 1100 / n) : Math.min(88, 880 / n);
+  const x0 = (tv ? TV_W / 2 : 540) - ((n - 1) * gap) / 2;
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, opacity: show }}>
+    <div style={{ position: "absolute", left: 0, top: 0, width: tv ? TV_W : 1080, height: tv ? TV_H : 1920, opacity: show }}>
       {items.map((it, i) => {
         const r = rs[i];
         const k = sp(f - r.nAt - 2, fps, 9, 220, 0.5); // abțibildul se lipește când aflăm cine e
@@ -357,7 +409,7 @@ const Sparkles: React.FC<{ at: number; x: number; y: number; color: string; seed
   );
 };
 
-const Confetti: React.FC<{ at: number; seed: number; until: number }> = ({ at, seed, until }) => {
+const Confetti: React.FC<{ at: number; seed: number; until: number; tv?: boolean }> = ({ at, seed, until, tv }) => {
   const f = useCurrentFrame();
   const l = f - at;
   if (l < 0 || f >= until) return null;
@@ -365,9 +417,9 @@ const Confetti: React.FC<{ at: number; seed: number; until: number }> = ({ at, s
   const R = rnd(seed);
   const cols = ["#FFD93B", "#FF6B90", "#3DDC84", "#7FCBF0", "#B9A4F0", "#FFFFFF", "#FF9A1F"];
   return (
-    <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-      {Array.from({ length: 96 }).map((_, i) => {
-        const x0 = R() * 1080;
+    <svg viewBox={tv ? `0 0 ${TV_W} ${TV_H}` : "0 0 1080 1920"} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      {Array.from({ length: tv ? 120 : 96 }).map((_, i) => {
+        const x0 = R() * (tv ? TV_W : 1080);
         const vy = 7 + R() * 9;
         const y = -60 - R() * 520 + vy * l;
         const x = x0 + 40 * Math.sin(l * 0.12 + i);
@@ -402,12 +454,15 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   const plan = paradePlan(p);
   const { introAt, scatter, rs, o0, favAt, think, byeAt, total } = plan;
   const n = p.items.length;
+  const L = p.tv ? TV : VERT;
   const beat = p.music.period * FPS;
   const phase = (((f - p.music.offset * FPS) / beat) % 1 + 1) % 1;
   const beatHop = Math.pow(Math.max(0, Math.sin(phase * Math.PI)), 3);
 
+  const tvT = p.tv ? tvTitle(p.title) : null;
   const size = titleSize(p.title);
   const signH = Math.round(p.title.length * size * 1.02 + 54);
+  const stickersY = tvT ? tvT.top + tvT.h + 66 : 236 + signH + 70;
 
   // —— fundalul: zoom foarte lent spre capătul cărării ——
   const zoom = 1 + 0.07 * (f / Math.max(1, total));
@@ -415,7 +470,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   // —— coada de pe cărare (început și sfârșit) ——
   const queueFig = (i: number) => {
     const it = p.items[i];
-    const q = queue(i, n);
+    const q = queue(i, n, L);
     let x = q.x;
     let y = q.y;
     let rot = 0;
@@ -428,7 +483,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       if (l > 14) vis = false;
       else if (l > 0) {
         const u = clamp01(l / 14);
-        x += side * 760 * easeInOut(u);
+        x += side * L.run * easeInOut(u);
         y -= 90 * Math.sin(u * Math.PI);
         rot = side * 14 * u;
       } else {
@@ -441,7 +496,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       if (l < 0) vis = false;
       else if (l < 16) {
         const u = clamp01(l / 16);
-        x += side * 760 * (1 - easeOut(u));
+        x += side * L.run * (1 - easeOut(u));
         y -= 110 * Math.sin(u * Math.PI);
         rot = side * 10 * (1 - u);
       } else {
@@ -458,7 +513,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       const moving = f < o0 ? f - scatter - i * 1.2 > 0 : f - o0 - i * 2.4 < 16;
       // la coadă se uită spre Blup (jos, la mijloc) și din când în când spre copil
       const glance = Math.sin(f * 0.031 + i * 1.7) > 0.55;
-      const look: [number, number] = glance ? [0, 0.1] : [x < 520 ? 0.5 : x > 560 ? -0.5 : 0, 0.45];
+      const look: [number, number] = glance ? [0, 0.1] : [x < L.hostLine.x - 20 ? 0.5 : x > L.hostLine.x + 20 ? -0.5 : 0, 0.45];
       // +30 la cadre: nimeni nu clipește în primele cadre (coperta clipului e cadrul 0)
       return <VecFigure key={`q${i}`} vec={it.vec} x={x} y={y} h={q.h} rot={rot} sy={sy} sx={2 - sy} pose={{ f: f + i * 5 + 30, walk: moving ? 1 : 0, talk: 0, act: 0, look, seed: i, id: `q${i}` }} />;
     }
@@ -522,7 +577,7 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
     } else {
       const u = clamp01((f - r.x0) / EXIT);
       const step = Math.sin(((f - r.x0) / 6) * Math.PI);
-      x = FRONT_X + r.dir * 900 * easeInOut(u);
+      x = FRONT_X + r.dir * L.exit * easeInOut(u);
       h = FRONT_H * (1 - 0.08 * u);
       y = FRONT_Y - Math.abs(step) * 24 * vecK;
       rot = r.dir * 7 * vecK + step * 4 * vecK;
@@ -552,9 +607,9 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   const toSide = clamp01((f - scatter) / 14);
   const toFront = clamp01((f - o0 - 6) / 16);
   const sideK = f < o0 ? easeInOut(toSide) : 1 - easeInOut(toFront);
-  const hx = HOST_LINE.x + (HOST_X - HOST_LINE.x) * sideK;
-  const hy = HOST_LINE.y + (FRONT_Y - HOST_LINE.y) * sideK - 120 * Math.sin(Math.PI * (f < o0 ? toSide : toFront)) * (toSide > 0 && toSide < 1 || toFront > 0 && toFront < 1 ? 1 : 0);
-  const hh = HOST_LINE.h + (HOST_H - HOST_LINE.h) * sideK;
+  const hx = L.hostLine.x + (L.hostX - L.hostLine.x) * sideK;
+  const hy = L.hostLine.y + (L.hostY - L.hostLine.y) * sideK - 120 * Math.sin(Math.PI * (f < o0 ? toSide : toFront)) * (toSide > 0 && toSide < 1 || toFront > 0 && toFront < 1 ? 1 : 0);
+  const hh = L.hostLine.h + (L.hostH - L.hostLine.h) * sideK;
   let hop = 0;
   for (const r of rs) {
     const l = f - (r.qAt >= 0 ? r.nAt : r.arr); // Blup sare de bucurie când aflăm cine e (sau când ajunge)
@@ -586,10 +641,22 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
   const cur = rs.findIndex((r) => f >= r.arr && f < r.x0 + 4);
   const stickersOn = f < scatter ? 0 : f < o0 ? clamp01((f - scatter) / 10) : 1 - clamp01((f - o0) / 10);
 
+  // pe lat, lumea se vede prin camera de televizor; pe verticală, direct (fără niciun element în plus)
+  const cam = L.cam;
+  const world = (key: string, children: React.ReactNode) =>
+    cam ? (
+      <div key={key} style={{ position: "absolute", left: cam.x, top: cam.y, width: 1080, height: 1920, transform: `scale(${cam.s})`, transformOrigin: "0 0" }}>
+        {children}
+      </div>
+    ) : (
+      <React.Fragment key={key}>{children}</React.Fragment>
+    );
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#8FD3F4", overflow: "hidden" }}>
+      {world("lume", <>
       <AbsoluteFill style={{ transform: `scale(${zoom.toFixed(5)})`, transformOrigin: "52% 46%" }}>
-        {p.scene && SCENES[p.scene] ? React.createElement(SCENES[p.scene], { f }) : <Img src={staticFile(p.bg)} style={{ width: 1080, height: 1920 }} />}
+        {p.scene && SCENES[p.scene] ? React.createElement(SCENES[p.scene], p.tv ? { f, wide: true } : { f }) : <Img src={staticFile(p.bg)} style={{ width: 1080, height: 1920 }} />}
       </AbsoluteFill>
       {/* steluțele de bun venit: în spatele prietenului, ca să nu-i acopere fața */}
       {rs.map((r, i) => (
@@ -602,21 +669,22 @@ export const ParadeShow: React.FC<ParadeProps> = (p) => {
       {p.host.img ? (
         <Figure img={p.host.img} aspect={p.host.aspect} x={hx} y={hy - 70 * hop} h={hh} rot={hostRot} sx={hostSx} sy={hostSy} />
       ) : (
-        <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+        <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0, overflow: cam ? "visible" : undefined }}>
           <Blup3D x={hx} y={hy} scale={hh / 380} expr={hop > 0.2 ? "excited" : listening ? "curious" : "happy"} exprStart={0} arms={hop > 0.2 ? "cheer" : listening ? "listen" : asking ? "point" : talking ? "wave" : "down"} look={listening ? [0.2, -0.1] : asking ? [0.7, -0.2] : undefined} talk={talking ? talking[1] : null} talkStart={talking ? talking[0] : 0} hop={hop} id="bp" />
         </svg>
       )}
       {cur >= 0 ? <NameSign key={`ns${cur}`} text={p.items[cur].name} num={cur + 1} at={rs[cur].arr + 1} out={rs[cur].x0} reveal={rs[cur].qAt >= 0 ? rs[cur].nAt : undefined} /> : null}
-      {rs.map((r, i) => (p.items[i].sound && p.items[i].soundText ? <SoundBubble key={`sb${i}`} text={p.items[i].soundText as string} at={r.sAt} out={r.sEnd + 6} amp={p.items[i].sound?.amp ?? []} x={FRONT_X + 90} y={FRONT_Y - FRONT_H - 128} /> : null))}
-      <Stickers items={p.items} rs={rs} show={stickersOn} cy={236 + signH + 70} />
-      <TitleSign lines={p.title} count={p.count} />
-      {f >= think && f < byeAt + 10
+      {rs.map((r, i) => (p.items[i].sound && p.items[i].soundText ? <SoundBubble key={`sb${i}`} text={p.items[i].soundText as string} at={r.sAt} out={r.sEnd + 6} amp={p.items[i].sound?.amp ?? []} x={FRONT_X + L.bubble[0]} y={FRONT_Y - FRONT_H + L.bubble[1]} view={L.view} /> : null))}
+      </>)}
+      <Stickers items={p.items} rs={rs} show={stickersOn} cy={stickersY} tv={p.tv} />
+      <TitleSign lines={p.title} count={p.count} tv={p.tv} />
+      {world("inimi", f >= think && f < byeAt + 10
         ? p.items.map((_, i) => {
-            const q = queue(i, n);
+            const q = queue(i, n, L);
             return <Heart key={`h${i}`} x={q.x} y={q.y - q.h - 20} at={think + i * 4} size={Math.max(46, q.h * 0.28)} />;
           })
-        : null}
-      <Confetti at={byeAt + 2} seed={21} until={total - 2} />
+        : null)}
+      <Confetti at={byeAt + 2} seed={21} until={total - 2} tv={p.tv} />
 
       {/* —— sunetul —— */}
       <Audio src={staticFile(p.music.src)} volume={duck} />
