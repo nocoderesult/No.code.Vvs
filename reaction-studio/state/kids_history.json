@@ -483,6 +483,29 @@
     "format": "ascunde"
    },
    "time": "2026-12-21T01:32:44+00:00"
+  },
+  {
+   "id": "tv-20261221-024356",
+   "seed": 1797821036,
+   "format": "tv",
+   "series": "tv",
+   "langs": [
+    "ro"
+   ],
+   "cats": {
+    "ro": [
+     "ferma",
+     "livada",
+     "jungla",
+     "legume",
+     "mare",
+     "pasari"
+    ]
+   },
+   "choices": {
+    "format": "tv"
+   },
+   "time": "2026-12-21T02:53:34+00:00"
   }
  ]
 }
