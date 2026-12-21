@@ -362,6 +362,11 @@ def check_tv():
     plan = {"en": ["youtube", "instagram"], "ro": ["instagram"]}
     if kids_tv.auto_ready(plan, [], now):
         bad("tv: o rulare programată ar face clipul lung înainte ca primul să fie postat la cerere")
+    # coperta refuzată se reîncearcă doar pe clipurile lungi, cel mult o dată la 12 ore (aici fără secrete: nu se atinge nimic)
+    recs = [{"platform": "youtube", "ok": True, "episode": "nu-e-tv", "lang": "en", "id": "x"},
+            {"platform": "youtube", "ok": True, "episode": "nu-e-tv", "lang": "ro", "id": "y", "thumb": True}]
+    if kids_tv.fix_thumbs(recs, now) or any("thumb_try" in r for r in recs):
+        bad("tv: reîncercarea copertei atinge și clipuri care nu sunt lungi")
 
 
 def check_logic():
