@@ -27,7 +27,11 @@
   "zebra",
   "grapes",
   "canoe",
-  "kangaroo"
+  "kangaroo",
+  "ship",
+  "llama",
+  "balloon",
+  "bicycle"
  ],
  "episodes": [
   {
@@ -381,6 +385,104 @@
     "format": "parada"
    },
    "time": "2026-12-19T20:18:17+00:00"
+  },
+  {
+   "id": "parada-mare-20261220-022618",
+   "seed": 1797733578,
+   "format": "parada",
+   "series": "parada",
+   "cat": "mare",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "octopus",
+    "fish",
+    "crab",
+    "shark",
+    "dolphin",
+    "jellyfish",
+    "turtle",
+    "spouting-whale",
+    "starfish",
+    "seahorse"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-20T02:28:33+00:00"
+  },
+  {
+   "id": "cuvinte-20261220-145004",
+   "seed": 1797778204,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "duck",
+    "pig",
+    "horse",
+    "cow"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-20T14:51:45+00:00"
+  },
+  {
+   "id": "umbre-20261220-190206",
+   "seed": 1797793326,
+   "format": "match",
+   "objects": [
+    "ship",
+    "llama",
+    "balloon",
+    "bicycle"
+   ],
+   "choices": {
+    "wild": "jucării",
+    "music": "happy-bee.mp3",
+    "rounds": 4,
+    "fails": "mai_multe",
+    "title": "t1",
+    "caption": "c2",
+    "hook": "h2",
+    "teaser": "nu",
+    "format": "umbre"
+   },
+   "tease": null,
+   "time": "2026-12-20T19:04:04+00:00"
+  },
+  {
+   "id": "cuvinte-20261220-222547",
+   "seed": 1797805547,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "elephant",
+    "chicken",
+    "lion"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-20T22:27:53+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-013057",
+   "seed": 1797816657,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "pig",
+    "cow",
+    "dog",
+    "duck"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T01:32:44+00:00"
   }
  ]
 }
