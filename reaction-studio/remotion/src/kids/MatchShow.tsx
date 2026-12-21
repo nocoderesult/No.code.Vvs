@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, us
 import { BALOO } from "../fonts";
 import { SpeechTrack } from "../character/types";
 import { Arms, Blup3D, Expr } from "./Blup3D";
+import { Pose, VecFit } from "./friends";
 
 // „Alege umbra” cu Blup (v4). Formatul copiat după cel mai mare outlier din cercetare („Alege Silueta”, 124 mil.,
 // de 939× peste media canalului): obiectul colorat + trei umbre, iar copilul caută umbra potrivită.
@@ -10,9 +11,13 @@ import { Arms, Blup3D, Expr } from "./Blup3D";
 // greșește (nu se potrivește, „bonk”, X roșu, „Ups!”) — copilul strigă „NU!” —, apoi îl pune în umbra bună:
 // clic perfect, sclipiri, numele obiectului și sunetul lui. Evenimentele importante cad pe bătăile muzicii.
 // Stil unitar: ilustrații 3D lucioase, Blup din jeleu lucios, cartonașe albe cu volum, fundal pastel de studio.
+// v5 (vec): obiectele sunt prietenii desenați de noi (friends/), nu ilustrații gata făcute; umbrele sunt siluetele
+// lor exacte (VecFit cu sil), iar prietenul își mișcă gura când își face sunetul în cartonaș.
 
 export type MatchItem = {
   img: string;
+  vec?: string; // prietenul desenat (friends/), în locul ilustrației
+  decoyVecs?: string[]; // umbrele-momeală, tot prieteni desenați
   word: string;
   name: SpeechTrack;
   sound?: SpeechTrack | null;
@@ -32,7 +37,7 @@ export type MatchProps = {
   // badge = numărul episodului din serie; tease = „NEXT TIME...” (doar cu teaser)
   text: { title: string; outro: string; badge?: string; tease?: string };
   // teaserul de la final: silueta obiectului cu care începe episodul următor + „Data viitoare… a cui e umbra asta?”
-  tease?: { img: string; line: SpeechTrack } | null;
+  tease?: { img: string; vec?: string; line: SpeechTrack } | null;
 };
 
 const FPS = 30;
@@ -227,7 +232,7 @@ const Stage: React.FC<{ color: string; f: number; uid?: string }> = ({ color: ba
 };
 
 // —— un cartonaș cu umbră ——
-type CardState = { k: number; img: string; appear: number; exit: number; shake: number; wrong: number; dim: number; right: number; colored: boolean; focus: number; flash: number; shine: number; shade: string; pulse: number };
+type CardState = { k: number; img: string; vec?: string; pose?: Pose; appear: number; exit: number; shake: number; wrong: number; dim: number; right: number; colored: boolean; focus: number; flash: number; shine: number; shade: string; pulse: number };
 const Card: React.FC<CardState> = (c) => {
   const x = CX[c.k] - CARD / 2 + c.shake;
   const s = c.appear * (1 - 0.35 * c.exit) * (1 + 0.05 * c.focus) * (1 + 0.06 * c.pulse);
@@ -236,7 +241,9 @@ const Card: React.FC<CardState> = (c) => {
   return (
     <div style={{ position: "absolute", left: x, top: CY - CARD / 2 - 60 * c.exit, width: CARD, height: CARD, transform: `scale(${s}) rotate(${(c.k - 1) * 2.5 * (1 - c.right)}deg)`, opacity: (1 - c.exit) * (1 - 0.42 * c.dim) }}>
       <div style={{ position: "absolute", inset: 0, borderRadius: 64, background: c.wrong > 0 ? `linear-gradient(180deg, #FFFFFF 0%, ${mix("#FFE1E5", "#F4F1FF", 1 - Math.min(1, c.wrong))} 100%)` : "linear-gradient(180deg, #FFFFFF 0%, #F1EEFF 100%)", boxShadow: `${ring}inset 0 -10px 0 rgba(36,26,78,0.06), inset 0 8px 0 #FFFFFF, 0 16px 0 ${c.shade}, 0 30px 44px rgba(20,12,50,0.32)` }} />
-      {!c.colored ? (
+      {c.vec && c.pose ? (
+        <VecFit vec={c.vec} x={CARD / 2} y={CARD / 2} size={SIL} pose={c.pose} sil={!c.colored} shine={c.colored ? c.shine : 0} />
+      ) : !c.colored ? (
         <div style={{ position: "absolute", left: (CARD - SIL) / 2, top: (CARD - SIL) / 2, width: SIL, height: SIL, background: "linear-gradient(180deg, #4A3C8C 0%, #221A50 70%)", ...mask }} />
       ) : (
         <>
@@ -355,7 +362,7 @@ const EpBadge: React.FC<{ n: string; k: number }> = ({ n, k }) => (
 );
 
 // —— cartonașul-teaser: silueta obiectului din episodul următor, cu un „?” care pulsează ——
-const TeaseCard: React.FC<{ img: string; at: number; f: number }> = ({ img, at, f }) => {
+const TeaseCard: React.FC<{ img: string; vec?: string; at: number; f: number }> = ({ img, vec, at, f }) => {
   const { fps } = useVideoConfig();
   const k = sp(f - at, fps, 10, 170, 0.55);
   const W = 420;
@@ -365,7 +372,11 @@ const TeaseCard: React.FC<{ img: string; at: number; f: number }> = ({ img, at, 
   return (
     <div style={{ position: "absolute", left: 540 - W / 2, top: 800 - W / 2, width: W, height: W, transform: `scale(${k.toFixed(4)}) rotate(${(3 * Math.sin(f * 0.12)).toFixed(2)}deg)` }}>
       <div style={{ position: "absolute", inset: 0, borderRadius: 80, background: "linear-gradient(180deg, #FFFFFF 0%, #F1EEFF 100%)", boxShadow: "inset 0 -10px 0 rgba(36,26,78,0.06), inset 0 8px 0 #FFFFFF, 0 16px 0 rgba(42,31,92,0.45), 0 30px 44px rgba(20,12,50,0.32)" }} />
-      <div style={{ position: "absolute", left: (W - S) / 2, top: (W - S) / 2, width: S, height: S, background: "linear-gradient(180deg, #4A3C8C 0%, #221A50 70%)", ...mask }} />
+      {vec ? (
+        <VecFit vec={vec} x={W / 2} y={W / 2} size={S} sil pose={{ f: 0, walk: 0, talk: 0, act: 0, look: [0, 0], seed: 0, id: "tz" }} />
+      ) : (
+        <div style={{ position: "absolute", left: (W - S) / 2, top: (W - S) / 2, width: S, height: S, background: "linear-gradient(180deg, #4A3C8C 0%, #221A50 70%)", ...mask }} />
+      )}
       <div style={{ position: "absolute", right: -34, top: -34, width: 112, height: 112, borderRadius: "50%", background: "#FFD93B", border: "6px solid #FFFFFF", boxShadow: "0 6px 0 rgba(20,12,50,0.2)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${(q * (1 + 0.06 * Math.sin(f * 0.3))).toFixed(4)})` }}>
         <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: 78, lineHeight: 1, color: INK, marginTop: 6 }}>?</span>
       </div>
@@ -435,6 +446,17 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     }
     return o;
   })();
+
+  // prietenul din mâinile lui Blup se uită și el la umbre: la cea la care se gândește Blup, apoi la cea spre care zboară
+  const heldPose: Pose = { f, walk: 0, talk: 0, act: 0, look: [0, 0.1], seed: ri, id: `h${ri}` };
+  if (!inOutro) {
+    const flyTo = R.tries.find((tr) => f >= tr.t0 - 6 && f < (tr.ok ? tr.hit : tr.back));
+    if (flyTo) heldPose.look = [Math.max(-0.8, Math.min(0.8, (CX[flyTo.slot] - obj.x) / 260)), -0.6];
+    else if (f >= R.think0 && f < R.think1) {
+      const k = Math.min(2, Math.floor(((f - R.think0) / (R.think1 - R.think0)) * 3));
+      heldPose.look = [(k - 1) * 0.7, -0.6];
+    }
+  }
 
   // —— Blup: expresia, brațele, privirea, săriturile ——
   const blupAt = (g: number): { expr: Expr; arms: Arms } => {
@@ -516,6 +538,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     const decoys = p.items[ri].decoys;
     const di = [0, 1, 2].filter((x) => x !== it.slot).indexOf(k);
     const img = k === it.slot ? it.img : decoys[di] ?? it.img;
+    const vec = it.vec ? (k === it.slot ? it.vec : it.decoyVecs?.[di] ?? it.vec) : undefined;
     const appear = sp(f - (R.enter + k * 3), fps, 10, 170, 0.6);
     const exit = inOutro || ri < n - 1 ? clamp01((f - (R.end - 7)) / 7) : clamp01((f - (outro - 7)) / 7);
     let shake = 0;
@@ -534,7 +557,15 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
     const flash = colored ? Math.max(0, 1 - (f - R.win) / 6) * 0.9 : 0;
     const shine = colored ? (f - R.win - 8) / 18 : 0;
     const pulse = colored ? Math.exp(-(f - R.win) / 5) * Math.cos((f - R.win) * 0.8) : 0;
-    return { k, img, appear, exit, shake, wrong, dim, right, colored, focus, flash, shine, shade: mix(it.bg, "#2A1F5C", 0.35), pulse };
+    // silueta stă în poza de repaus (f = 0); colorat, prietenul pornește din aceeași poză, apoi trăiește
+    const pose: Pose = { f: colored ? f - R.win : 0, walk: 0, talk: 0, act: 0, look: colored ? [0, 0.1] : [0, 0], seed: k, id: `c${ri}${k}` };
+    if (colored && it.sound) {
+      const sl = f - R.sfxAt;
+      const sd = sec(it.sound);
+      if (sl >= 0 && sl < sd) pose.talk = it.sound.amp[sl] ?? 0;
+      if (sl >= -4) pose.act = clamp01((sl + 4) / 6) * (1 - clamp01((sl - sd) / 10));
+    }
+    return { k, img, vec, pose, appear, exit, shake, wrong, dim, right, colored, focus, flash, shine, shade: mix(it.bg, "#2A1F5C", 0.35), pulse };
   });
 
   // —— cadrul: mică zguduitură la potrivire ——
@@ -579,6 +610,12 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
           <div style={{ position: "absolute", left: 60, right: 60, top: 360, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "26px 38px", opacity: 1 - tq, transform: `translateY(${(-60 * tq).toFixed(1)}px) scale(${(1 - 0.2 * tq).toFixed(4)})` }}>
             {p.items.map((x, i) => {
               const k = sp(f - outro - i * 3, fps, 9, 190, 0.55);
+              if (x.vec)
+                return (
+                  <div key={i} style={{ position: "relative", width: 236, height: 236, transform: `scale(${k}) translateY(${Math.sin(((f - off) / beat) * Math.PI + i) * 8}px)`, filter: "drop-shadow(0 16px 14px rgba(20,12,50,0.3))" }}>
+                    <VecFit vec={x.vec} x={118} y={118} size={236} rot={4 * Math.sin(f * 0.12 + i * 1.3)} pose={{ f: f + i * 11, walk: 0.5, talk: 0, act: 0.4 + 0.3 * Math.sin(f * 0.2 + i), look: [0, 0.12], seed: i + 9, id: `o${i}` }} />
+                  </div>
+                );
               return <Img key={i} src={staticFile(x.img)} style={{ width: 236, height: 236, transform: `scale(${k}) translateY(${Math.sin(((f - off) / beat) * Math.PI + i) * 8}px)`, filter: "drop-shadow(0 16px 14px rgba(20,12,50,0.3))" }} />;
             })}
           </div>
@@ -588,7 +625,7 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
         {inTease && p.tease ? (
           <>
             <Word text={p.text.tease ?? "NEXT TIME..."} at={teaseAt + 2} out={total + 10} y={404} size={titleSize(p.text.tease ?? "NEXT TIME...", 96)} />
-            <TeaseCard img={p.tease.img} at={teaseAt + 6} f={f} />
+            <TeaseCard img={p.tease.img} vec={p.tease.vec} at={teaseAt + 6} f={f} />
           </>
         ) : null}
         {/* obiectul în mâinile lui Blup sau în zbor */}
@@ -597,7 +634,11 @@ export const MatchShow: React.FC<MatchProps> = (p) => {
             {!obj.inCard && Math.hypot(obj.x - HOLD[0], obj.y - HOLD[1]) < 30 ? (
               <div style={{ position: "absolute", left: "8%", right: "8%", bottom: -34, height: 40, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(255,255,255,0.75), rgba(255,255,255,0) 70%)" }} />
             ) : null}
-            <Img src={staticFile(it.img)} style={{ width: "100%", height: "100%", filter: "drop-shadow(0 18px 16px rgba(20,12,50,0.32))" }} />
+            {it.vec ? (
+              <VecFit vec={it.vec} x={obj.s / 2} y={obj.s / 2} size={obj.s} pose={heldPose} style={{ filter: "drop-shadow(0 18px 16px rgba(20,12,50,0.32))" }} />
+            ) : (
+              <Img src={staticFile(it.img)} style={{ width: "100%", height: "100%", filter: "drop-shadow(0 18px 16px rgba(20,12,50,0.32))" }} />
+            )}
           </div>
         ) : null}
         {/* „bonk”: steluțe amețite când nu se potrivește */}

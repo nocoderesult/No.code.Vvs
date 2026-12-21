@@ -164,6 +164,43 @@ def check_texts():
             check_post(f"umbre {lang} {t}/{c}", m)
 
 
+def check_match_friends():
+    """„Găsește umbra” (v5) cu prietenii desenați: siluetele și cutiile sunt la zi, fiecare are voce în ambele limbi,
+    umbrele-momeală sunt altele decât ținta și între ele, iar textele postării sunt curate."""
+    if not kids_match.FRIENDS_MODE:
+        return
+    fs = kids_match.friends()
+    meta = json.loads(kids_match.FIT_JSON.read_text()) if kids_match.FIT_JSON.exists() else {}
+    fit_ts = (ROOT / "remotion" / "src" / "kids" / "friends" / "fit.ts").read_text()
+    if not kids_match.SIL_PNG.exists() or sorted(meta.get("keys", [])) != sorted(o["vec"] for o in fs):
+        bad("umbre: siluetele prietenilor nu sunt la zi (python -m studio.kids_friends_fit)")
+        return
+    for o in fs:
+        if f'"{o["vec"]}"' not in fit_ts:
+            bad(f"umbre: lipsește cutia lui {o['vec']} din friends/fit.ts (python -m studio.kids_friends_fit)")
+    for lang in ("en", "ro"):
+        from . import kids_parade
+        tr = kids_parade._tracks(lang)
+        for o in fs:
+            if f"n_{o['slug']}" not in tr:
+                bad(f"umbre {lang}: lipsește vocea numelui pentru {o['vec']}")
+    for seed in range(12):
+        rng = random.Random(seed)
+        n = kids_learn.DIMS["rounds"][seed % len(kids_learn.DIMS["rounds"])]
+        objs = kids_match.pick_friends([], rng, n=n, wild=kids_learn.DIMS["wild"][seed % len(kids_learn.DIMS["wild"])])
+        if len({o["vec"] for o in objs}) != n:
+            bad(f"umbre: același prieten de două ori în episod ({[o['vec'] for o in objs]})")
+        p = kids_match.props_friends(objs, "ro" if seed % 2 else "en", seed, tease=objs[-1]["slug"])
+        seen: set[str] = set()
+        for it in p["items"]:
+            d = it["decoyVecs"]
+            if len(d) != 2 or len(set(d)) != 2 or it["vec"] in d or seen & set(d):
+                bad(f"umbre: umbre-momeală greșite pentru {it['vec']}: {d}")
+            seen |= set(d) | {it["vec"]}
+        for lang, t, c in ((L, kids_learn.DIMS["title"][seed % 3], kids_learn.DIMS["caption"][seed % 4]) for L in ("en", "ro")):
+            check_post(f"umbre (prieteni) {lang} {t}/{c}", kids_match.texts(objs, lang, kids_learn.DIMS["music"][0], t, c, ep=128))
+
+
 def check_voices():
     bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
     for lang in ("en", "ro"):
@@ -517,7 +554,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("logică", check_logic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("logică", check_logic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

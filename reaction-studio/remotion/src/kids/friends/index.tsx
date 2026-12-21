@@ -11,6 +11,7 @@ import { OrchardScene } from "./OrchardScene";
 import { VEGGIES } from "./veggies";
 import { GardenScene } from "./GardenScene";
 import { SeaScene } from "./SeaScene";
+import { FIT } from "./fit";
 import { Pose } from "./kit";
 
 export type { Pose } from "./kit";
@@ -102,6 +103,71 @@ export const VecHead: React.FC<{ vec: string; pose: Pose }> = ({ vec, pose }) =>
   return (
     <svg viewBox={box(vec)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
       <C {...pose} />
+    </svg>
+  );
+};
+
+// un prieten încadrat într-un pătrat (centrul x, y, latura size), după cutia lui din fit.ts: oricât de înalt (girafa)
+// sau de lat (balena), încape la fel de frumos în cartonaș. sil: umbra lui (degradeul mov al cartonașelor „Găsește
+// umbra”), în aceeași poză ca desenul colorat, ca să se potrivească exact; shine (0..1): luciul care trece peste el.
+export const fitBox = (vec: string) => {
+  const [bx, by, bw, bh] = FIT[vec] ?? [-260, -540, 520, 550];
+  const side = Math.max(bw, bh);
+  return { cx: bx + bw / 2, cy: by + bh / 2, side };
+};
+export const VecFit: React.FC<{ vec: string; x: number; y: number; size: number; pose: Pose; sil?: boolean; shine?: number; rot?: number; sx?: number; sy?: number; style?: React.CSSProperties }> = ({ vec, x, y, size, pose, sil, shine = 0, rot = 0, sx = 1, sy = 1, style }) => {
+  const C = FRIENDS[vec];
+  if (!C) return null;
+  const { cx, cy, side } = fitBox(vec);
+  const id = pose.id;
+  const fig = <C {...pose} />;
+  const tf = `rotate(${rot.toFixed(2)} ${cx.toFixed(1)} ${cy.toFixed(1)}) translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`;
+  const white = (
+    <filter id={`${id}w`} x="-20%" y="-20%" width="140%" height="140%">
+      <feFlood floodColor="#FFFFFF" />
+      <feComposite in2="SourceAlpha" operator="in" />
+    </filter>
+  );
+  const box = { x: cx - side, y: cy - side, width: side * 2, height: side * 2 };
+  return (
+    <svg viewBox={`${cx - side / 2} ${cy - side / 2} ${side} ${side}`} style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, overflow: "visible", ...style }}>
+      {sil ? (
+        <>
+          <defs>
+            {white}
+            <mask id={`${id}m`} maskUnits="userSpaceOnUse" {...box}>
+              <g filter={`url(#${id}w)`} transform={tf}>{fig}</g>
+            </mask>
+            <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1={0} y1={cy - side / 2} x2={0} y2={cy + side / 2}>
+              <stop offset="0" stopColor="#4A3C8C" />
+              <stop offset="0.7" stopColor="#221A50" />
+            </linearGradient>
+          </defs>
+          <rect {...box} fill={`url(#${id}g)`} mask={`url(#${id}m)`} />
+        </>
+      ) : (
+        <>
+          <g transform={tf}>{fig}</g>
+          {shine > 0 && shine < 1 ? (
+            <>
+              <defs>
+                {white}
+                <mask id={`${id}sm`} maskUnits="userSpaceOnUse" {...box}>
+                  <g filter={`url(#${id}w)`} transform={tf}>
+                    <C {...pose} id={`${id}s`} />
+                  </g>
+                </mask>
+                <linearGradient id={`${id}sg`} gradientUnits="userSpaceOnUse" x1={cx - side / 2} y1={cy - side / 2} x2={cx + side / 2} y2={cy + side / 2 * 0.47}>
+                  <stop offset={Math.max(0, shine * 2 - 0.65)} stopColor="#FFFFFF" stopOpacity={0} />
+                  <stop offset={Math.min(1, Math.max(0, shine * 2 - 0.5))} stopColor="#FFFFFF" stopOpacity={0.85} />
+                  <stop offset={Math.min(1, Math.max(0, shine * 2 - 0.35))} stopColor="#FFFFFF" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <rect {...box} fill={`url(#${id}sg)`} mask={`url(#${id}sm)`} />
+            </>
+          ) : null}
+        </>
+      )}
     </svg>
   );
 };
