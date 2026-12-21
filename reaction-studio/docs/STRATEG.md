@@ -286,6 +286,14 @@ logo`, ca în `rules/art/vehicule2.json`.
 Personajele galbene ies des cu ochelari de înot, prea asemănătoare cu personaje cunoscute: alege doar variante fără
 ochelari (promptul negativ îi exclude, dar nu mereu).
 
+**„Cine se ascunde?” cu animalele desenate de noi (21 dec.)**: utilizatorul a cerut să nu mai folosim desenele gata
+făcute (Microsoft Fluent): arată a „AI slop”. Jocul folosește acum prietenii desenați în cod (aceiași ca în paradă,
+`vec` în `WordsShow.tsx`): la pândă se văd creștetul și urechile peste tufiș, iar după ce iese, animalul își face
+sunetul încă o dată, cu gura la vedere, și abia apoi Blup îi spune numele (copilul leagă sunetul de animal). Raftul de
+sus arată capetele lor, la final dansează în rând. În `kids_words.POOL` intră doar animale desenate, cu un sunet al lor
+(ursul și tigrul fac tot „Raaar”, ca leul) și cu vocile gata în ambele limbi; broasca a ieșit (nu e desenată încă).
+Episodul are acum 44–51 s. „Găsește umbra” (`MatchShow`) încă folosește desenele Fluent: următorul de refăcut.
+
 **Clipul lung pentru televizor, „Marea paradă a lui Blup” (21 dec.)**: pe YouTube, Shorts-urile „pentru copii” n-au
 adus nicio vizionare în primele zile, iar copiii mici se uită mult pe televizor, unde merg clipurile lungi. Clipul lung
 (`studio/kids_tv.py`, `remotion/src/kids/ParadeTV.tsx`) pune cele 6 parade desenate una după alta, pe lat (1920×1080,
