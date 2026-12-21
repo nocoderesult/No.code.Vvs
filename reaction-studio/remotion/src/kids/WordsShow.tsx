@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, us
 import { BALOO } from "../fonts";
 import { SpeechTrack } from "../character/types";
 import { Arms, Blup3D, Expr } from "./Blup3D";
+import { Pose, VecFigure, VecHead } from "./friends";
 
 // „Cine se ascunde?” — Primele cuvinte cu Blup (v2). Prima versiune (un cuvânt pe secundă) era o enumerare prea
 // rapidă pentru un copil mic. Acum fiecare animal e un mic joc cu sens, după cum învață copiii de 1–3 ani
@@ -10,8 +11,10 @@ import { Arms, Blup3D, Expr } from "./Blup3D";
 // pauză (copilul ghicește; se văd urechile), animalul sare din tufiș, Blup spune cuvântul, „Spune cu mine!”,
 // pauză (copilul repetă; literele se aprind pe rând), Blup confirmă, bravo, animalul zboară în raftul de sus.
 // Ritm calm, aceeași structură la fiecare animal (previzibilă), text minim: copiii înțeleg și fără să citească.
+// v3 (vec): animalele sunt prietenii desenați de noi (friends/), nu ilustrații gata făcute; după ce iese din tufiș,
+// animalul își face sunetul încă o dată, cu gura, ca să lege copilul sunetul de animal; abia apoi Blup îi spune numele.
 
-export type HideItem = { img: string; word: string; name: SpeechTrack; sound: SpeechTrack; soundText: string; color: string; bg: string };
+export type HideItem = { img: string; vec?: string; word: string; name: SpeechTrack; sound: SpeechTrack; soundText: string; color: string; bg: string };
 export type WordsLines = { hook: SpeechTrack; listen: SpeechTrack; ask: SpeechTrack; say: SpeechTrack; turn: SpeechTrack; outro: SpeechTrack };
 export type WordsProps = {
   lang: "ro" | "en";
@@ -26,6 +29,14 @@ const AX = 610; // animalul: ascuns, cu urechile la vedere, afară
 const A_HIDE = 1205;
 const A_PEEK = 1022;
 const A_SHOW = 770;
+// prietenii desenați (vec): picioarele lor stau mai jos decât marginea ilustrației, deci ascunși și „cu urechile la
+// vedere” au alte înălțimi (ascuns: tot corpul în spatele tufișului; la pândă: creștetul și urechile peste frunze)
+const A_HIDE_V = 1115;
+const A_PEEK_V = 990;
+const A_SHOW_V = 790; // puțin mai jos decât ilustrația: cuvântul de deasupra nu le acoperă urechile
+const WY_V = 468;
+const WSIZE_V = 124;
+const AG = 9; // după ce iese, animalul își face sunetul din nou (după aterizare)
 const AS = 400;
 const BUSH_X = 610;
 const BUSH_Y = 1110;
@@ -47,7 +58,7 @@ const P2 = 36; // pauza „acum tu!” (copilul repetă cuvântul)
 
 const sec = (t: SpeechTrack) => Math.round(t.duration * FPS);
 
-type Round = { r0: number; sAt: number; aAt: number; susp: number; rv: number; nAt: number; cue: SpeechTrack; cAt: number; pause: number; kAt: number; cheer: number; ex: number; end: number };
+type Round = { r0: number; sAt: number; aAt: number; susp: number; rv: number; ag: number; nAt: number; cue: SpeechTrack; cAt: number; pause: number; kAt: number; cheer: number; ex: number; end: number };
 
 export const wordsPlan = (p: WordsProps) => {
   const beat = p.music.period * FPS;
@@ -61,7 +72,8 @@ export const wordsPlan = (p: WordsProps) => {
     const aAt = sAt + sec(it.sound) + 3;
     const susp = aAt + sec(p.lines.ask);
     const rv = susp + P1;
-    const nAt = rv + 4;
+    const ag = it.vec ? rv + AG : -1; // sunetul încă o dată, acum cu gura la vedere
+    const nAt = it.vec ? ag + sec(it.sound) + 3 : rv + 4;
     const cue = i === 0 ? p.lines.say : p.lines.turn;
     const cAt = nAt + sec(it.name) + 3;
     const pause = cAt + sec(cue);
@@ -70,7 +82,7 @@ export const wordsPlan = (p: WordsProps) => {
     const ex = cheer + 14;
     const end = ex + 12;
     t = end;
-    return { r0, sAt, aAt, susp, rv, nAt, cue, cAt, pause, kAt, cheer, ex, end };
+    return { r0, sAt, aAt, susp, rv, ag, nAt, cue, cAt, pause, kAt, cheer, ex, end };
   });
   const outro = t;
   const outroAt = outro + 8;
@@ -350,14 +362,17 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
     if (ri === 0) peek = Math.max(peek, f < 22 ? 1 : bump(-22, 44)); // coperta: urechile la vedere
     peek = Math.max(peek, bump(R.susp + 1, R.rv - 1));
     let x = AX;
-    let y = A_HIDE + (A_PEEK - A_HIDE) * peek;
+    const hide = it.vec ? A_HIDE_V : A_HIDE;
+    const peekY = it.vec ? A_PEEK_V : A_PEEK;
+    const showY = it.vec ? A_SHOW_V : A_SHOW;
+    let y = hide + (peekY - hide) * peek;
     let s = AS;
     let sx = 1;
     let sy = 1;
     let rot = 0;
     if (f >= R.rv) {
       const k = sp(f - R.rv, fps, 8, 210, 0.55);
-      y = A_PEEK + (A_SHOW - A_PEEK) * k;
+      y = peekY + (showY - peekY) * k;
       const land = f - R.rv - 7;
       const sq = land >= 0 ? Math.exp(-land / 4) * Math.cos(land * 0.9) * 0.12 : 0;
       sx = 1 + sq;
@@ -367,17 +382,41 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
         const l = f - at;
         if (l >= 0 && l < 12) y -= h * Math.sin((l / 12) * Math.PI);
       }
+      // își face sunetul: „vorbește” cu tot corpul (ca în paradă)
+      const al = f - R.ag;
+      if (R.ag >= 0 && al >= 0 && al < sec(it.sound)) {
+        const a = it.sound.amp[al] ?? 0;
+        sy *= 1 + 0.08 * a;
+        sx *= 1 - 0.03 * a;
+        rot += 4 * Math.sin(al * 0.9) * a;
+      }
     }
     if (f >= R.ex) {
       const u = ease(clamp01((f - R.ex) / (R.end - R.ex)));
       const tx = slotX(ri);
       x = AX + (tx - AX) * u;
-      y = A_SHOW + (SHELF_Y - A_SHOW) * u - 160 * Math.sin(u * Math.PI);
+      y = showY + (SHELF_Y - showY) * u - 160 * Math.sin(u * Math.PI);
       s = AS + (SLOT - AS) * u;
       rot = 0;
     }
-    return { x, y, s, sx, sy, rot, show: f < R.end };
+    const hidden = f < R.rv && peek < 0.01 && bushS < 0.97;
+    return { x, y, s, sx, sy, rot, show: f < R.end && !hidden };
   })();
+
+  const aPose: Pose = { f, walk: 0, talk: 0, act: 0, look: [0, 0.1], seed: ri + 1, id: `wa${ri}` };
+  if (!inOutro && it.vec) {
+    const sd = sec(it.sound);
+    const hl = f - R.sAt; // din tufiș (nu se vede, dar gura merge)
+    if (hl >= 0 && hl < sd) aPose.talk = it.sound.amp[hl] ?? 0;
+    const al = f - R.ag;
+    if (al >= -4) aPose.act = clamp01((al + 4) / 6) * (1 - clamp01((al - sd) / 10));
+    if (al >= 0 && al < sd) {
+      aPose.talk = it.sound.amp[al] ?? 0;
+      aPose.look = [0, 0.05]; // îi spune copilului
+    } else if (f >= R.nAt && f < R.cAt) aPose.look = [-0.6, 0.4]; // se uită la Blup, care îi spune numele
+    else if (f >= R.cheer && f < R.ex) aPose.look = [0.12 * Math.sin(f * 0.15), -0.05];
+    if (f >= R.ex) aPose.look = [Math.max(-0.8, Math.min(0.8, (slotX(ri) - AX) / 300)), -0.7]; // zboară în raft
+  }
 
   // —— Blup: vorbește copilului, ascultă tufișul, se miră, numește animalul, îl lasă pe copil să spună ——
   const blupAt = (g: number): { expr: Expr; arms: Arms } => {
@@ -411,6 +450,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
   // muzica: jos sub voce, sub sunetul animalului și în pauzele în care copilul răspunde
   const quiet: [number, number][] = voices.map(([s0, t]) => [s0, s0 + t.duration * fps] as [number, number]);
   rs.forEach((r, i) => quiet.push([r.sAt, r.sAt + p.items[i].sound.duration * fps], [r.susp, r.rv], [r.pause, r.kAt]));
+  rs.forEach((r, i) => (r.ag >= 0 ? quiet.push([r.ag, r.ag + p.items[i].sound.duration * fps]) : null));
   const duck = (g: number) => {
     let d = 99;
     for (const [a, b] of quiet) {
@@ -459,7 +499,11 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
         const cur = !inOutro && j === ri && !filled;
         return (
           <div key={j} style={{ position: "absolute", left: slotX(j) - SLOT / 2, top: 0, width: SLOT, height: SLOT, borderRadius: 22, background: filled ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.34)", border: `4px solid ${cur ? "#FFD93B" : "rgba(255,255,255,0.85)"}`, boxShadow: "0 5px 0 rgba(20,12,50,0.18)", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${cur ? 1.08 + 0.04 * Math.sin(f * 0.2) : 1})` }}>
-            {filled ? (
+            {filled && x.vec ? (
+              <div style={{ position: "relative", width: SLOT - 8, height: SLOT - 8, borderRadius: 16, overflow: "hidden", transform: `scale(${k.toFixed(4)})` }}>
+                <VecHead vec={x.vec} pose={{ f: f + j * 7, walk: 0, talk: 0, act: 0, look: [0, 0.1], seed: j + 5, id: `wh${j}` }} />
+              </div>
+            ) : filled ? (
               <Img src={staticFile(x.img)} style={{ width: SLOT - 10, height: SLOT - 10, transform: `scale(${k.toFixed(4)})` }} />
             ) : (
               <span style={{ fontFamily: BALOO, fontWeight: 800, fontSize: 40, color: "#FFFFFF", lineHeight: 1, WebkitTextStroke: `5px ${INK}`, paintOrder: "stroke fill" }}>?</span>
@@ -481,7 +525,10 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
   const zoom = seg > 0 && kickL >= 0 && kickL < 14 ? 1 + 0.025 * Math.exp(-kickL / 4.5) : 1;
   const zoomStyle: React.CSSProperties = { transform: `scale(${zoom.toFixed(4)})`, transformOrigin: `${WC[0]}px ${WC[1]}px` };
 
-  const animalImg = (a: NonNullable<typeof animal>) => (
+  const animalImg = (a: NonNullable<typeof animal>) =>
+    it.vec ? (
+      <VecFigure vec={it.vec} x={a.x} y={a.y + a.s * 0.55} h={a.s * 1.2} rot={a.rot} sx={a.sx} sy={a.sy} shadow={0} pose={aPose} />
+    ) : (
     <div style={{ position: "absolute", left: a.x - a.s / 2, top: a.y - a.s / 2, width: a.s, height: a.s, transform: `rotate(${a.rot.toFixed(2)}deg) scale(${a.sx.toFixed(4)}, ${a.sy.toFixed(4)})`, transformOrigin: "50% 90%" }}>
       <Img src={staticFile(it.img)} style={{ width: "100%", height: "100%", filter: "drop-shadow(0 18px 16px rgba(20,12,50,0.3))" }} />
     </div>
@@ -537,10 +584,24 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
           </div>
         ) : null}
         {!inOutro ? (
-          <BigWord key={ri} text={it.word} at={R.rv + 2} out={R.ex + 6} pulses={[R.nAt, R.kAt]} y={WY} size={wordSize(it.word)} shift={ri * 3} hiFrom={R.pause} hiTo={R.kAt} />
+          <BigWord key={ri} text={it.word} at={R.nAt - 2} out={R.ex + 6} pulses={[R.nAt, R.kAt]} y={it.vec ? WY_V : WY} size={Math.min(it.vec ? WSIZE_V : 140, wordSize(it.word))} shift={ri * 3} hiFrom={R.pause} hiTo={R.kAt} />
         ) : null}
         {/* finalul: toate animalele găsite, „Bravo!” */}
-        {inOutro
+        {inOutro && p.items.every((x) => x.vec) ? (
+          <AbsoluteFill style={{ filter: "drop-shadow(0 14px 12px rgba(20,12,50,0.28))" }}>
+            {p.items.map((x, j) => {
+              const k = sp(f - outro - 4 - j * 3, fps, 9, 190, 0.55);
+              const u = ease(clamp01((f - outro) / 14));
+              const cx = 540 + (j - (n - 1) / 2) * (n > 4 ? 190 : 232);
+              const xx = slotX(j) + (cx - slotX(j)) * u;
+              const yy = SHELF_Y + (820 - SHELF_Y) * u + Math.sin(((f - off) / beat) * Math.PI + j) * 9;
+              const s = (n > 4 ? 190 : 220) * k;
+              if (s < 2) return null;
+              return <VecFigure key={j} vec={x.vec as string} x={xx} y={yy + s * 0.55} h={s * 1.2} rot={4 * Math.sin(f * 0.12 + j * 1.3)} shadow={0} pose={{ f: f + j * 11, walk: 0.6, talk: 0, act: 0.4 + 0.3 * Math.sin(f * 0.2 + j), look: [0, 0.12], seed: j + 9, id: `wo${j}` }} />;
+            })}
+          </AbsoluteFill>
+        ) : null}
+        {inOutro && !p.items.every((x) => x.vec)
           ? p.items.map((x, j) => {
               const k = sp(f - outro - 4 - j * 3, fps, 9, 190, 0.55);
               const u = ease(clamp01((f - outro) / 14));
@@ -597,6 +658,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
           <Sequence from={r.ex} layout="none"><Audio src={staticFile("sfx/swoosh_in.wav")} volume={0.3} /></Sequence>
           <Sequence from={r.end - 1} layout="none"><Audio src={staticFile("kids/sfx2/plop_02.wav")} volume={0.4} /></Sequence>
           <Sequence from={r.sAt} layout="none"><Audio src={staticFile(p.items[i].sound.audio)} /></Sequence>
+          {r.ag >= 0 ? <Sequence from={r.ag} layout="none"><Audio src={staticFile(p.items[i].sound.audio)} /></Sequence> : null}
         </React.Fragment>
       ))}
       <Sequence from={outro} layout="none"><Audio src={staticFile("sfx/whoosh.wav")} volume={0.3} /></Sequence>

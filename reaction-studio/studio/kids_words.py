@@ -2,6 +2,8 @@
 rapidă și fără sens pentru un copil mic. Acum fiecare animal e un mic joc: se ascunde după tufiș și își face sunetul,
 Blup întreabă „Cine face așa?”, pauză (copilul ghicește), animalul iese, Blup spune cuvântul, „Spune cu mine!” /
 „Acum tu!”, pauză (copilul repetă), Blup confirmă, bravo. 4 animale, ritm calm (docs/KNOWHOW.md).
+v3: animalele sunt prietenii desenați de noi (remotion/src/kids/friends, ca în paradă), nu ilustrații gata făcute; după ce
+iese din tufiș, animalul își face sunetul încă o dată, cu gura, apoi Blup îi spune numele.
 Vocile sunt pregătite dinainte (studio/kids_words_voice.py, studio/kids_voice.py), deci randarea merge și pe GitHub Actions.
 
   python -m studio.kids_words            # EN + RO
@@ -13,10 +15,7 @@ import datetime as dt
 import json
 import random
 
-import numpy as np
-from PIL import Image
-
-from . import kids_match, kids_texts
+from . import kids_match, kids_parade, kids_texts
 from .kids_words_voice import WORDS
 
 PUB = kids_match.PUB
@@ -24,22 +23,21 @@ OUT = kids_match.OUT
 STATE = kids_match.STATE
 
 SERIES = "ascunde"  # seria „Cine se ascunde?” (numărul episodului se numără doar în seria asta)
-# animalele cu un sunet pe care îl recunoaște orice copil mic și pe care nu-l face și altul („Raaar” doar la leu)
-POOL = ["cow", "dog", "cat", "duck", "pig", "horse", "frog", "chicken", "lion", "elephant"]
+# animalele cu un sunet pe care îl recunoaște orice copil mic și pe care nu-l face și altul („Raaar” doar la leu), desenate
+# de noi (broasca nu e desenată încă; ursul și tigrul fac tot „Raaar”, ca leul)
+POOL = ["cow", "dog", "cat", "duck", "pig", "horse", "chicken", "lion", "elephant"]
+# unde e desenat fiecare (cheia din remotion/src/kids/friends: „categorie/nume”)
+VEC = {"lion": "jungla", "elephant": "jungla"}
+
+
+def vec_of(slug: str) -> str:
+    return f"{VEC.get(slug, 'ferma')}/{slug}"
 FIRST = ["cow", "dog", "cat", "duck", "pig"]  # primul animal e cârligul: sunetele cele mai cunoscute
 ROUNDS = 4
 MUSIC = "carefree.mp3"  # 96 BPM, liniștită: formatul e calm, muzica stă jos sub voce și în pauze
 TEXT = {"en": {"header": "WHO'S HIDING?", "outro": "GREAT JOB!"},
         "ro": {"header": "CINE SE ASCUNDE?", "outro": "BRAVO!"}}
 # textele postării (titlu YouTube, descrieri pe platforme, hashtag-uri): studio/kids_texts.py, „Cine se ascunde?”
-
-
-def color_of(slug: str) -> str:
-    """Culoarea dominantă a ilustrației (pentru animalele care nu sunt în bancă)."""
-    im = np.asarray(Image.open(PUB / "kids" / "obj512" / f"{slug}.png").convert("RGBA").resize((64, 64)), dtype=float)
-    a = im[:, :, 3] > 160
-    r, g, b = (im[:, :, :3][a].mean(axis=0) if a.any() else (255, 217, 59))
-    return f"#{int(r):02x}{int(g):02x}{int(b):02x}"
 
 
 # fundalurile, pe rând (fără roz: Blup e roz; fără verde: tufișul e verde); se sare peste cele apropiate de animal
@@ -85,14 +83,15 @@ def timeline(p: dict) -> dict:
         a_at = s_at + sec(it["sound"]) + 3
         susp = a_at + sec(p["lines"]["ask"])
         rv = susp + p1
-        n_at = rv + 4
+        ag = rv + 9 if it.get("vec") else -1  # animalul desenat își face sunetul din nou, la vedere
+        n_at = ag + sec(it["sound"]) + 3 if it.get("vec") else rv + 4
         c_at = n_at + sec(it["name"]) + 3
         pause = c_at + sec(p["lines"]["say"] if i == 0 else p["lines"]["turn"])
         k_at = pause + p2
         cheer = k_at + sec(it["name"]) + 1
         ex = cheer + 14
         end = ex + 12
-        rs.append({"r0": r0, "sAt": s_at, "aAt": a_at, "susp": susp, "rv": rv, "nAt": n_at, "cAt": c_at, "pause": pause,
+        rs.append({"r0": r0, "sAt": s_at, "aAt": a_at, "susp": susp, "rv": rv, "ag": ag, "nAt": n_at, "cAt": c_at, "pause": pause,
                    "kAt": k_at, "cheer": cheer, "ex": ex, "end": end})
         t = end
     return {"rounds": rs, "outro": t, "total": t + max(100, sec(p["lines"]["outro"]) + 58)}
@@ -104,13 +103,12 @@ def props(lang: str, slugs: list[str], ep: int, music: str = MUSIC) -> dict:
     tracks = json.loads((v / "tracks.json").read_text())
     extra = json.loads((v / "extra.json").read_text())
     match = json.loads((v / "match.json").read_text())
-    bank = {o["slug"]: o for o in json.loads((PUB / "kids" / "obj" / "bank.json").read_text())}
     beats = json.loads((PUB / "kids" / "music" / "beats.json").read_text())[music]
-    colors = [bank[s]["color"] if s in bank and bank[s].get("color") else color_of(s) for s in slugs]
+    colors = [kids_parade.VEC_COLOR[s] for s in slugs]
     items = []
     for s, color, bg in zip(slugs, colors, backgrounds(colors)):
         snd = tracks[f"s_{s}"]
-        items.append({"img": f"kids/obj512/{s}.png", "word": WORDS[s][0 if lang == "en" else 1].upper(), "name": words[f"w_{s}"],
+        items.append({"img": "", "vec": vec_of(s), "word": WORDS[s][0 if lang == "en" else 1].upper(), "name": words[f"w_{s}"],
                       "sound": snd, "soundText": snd["text"].upper(), "color": color, "bg": bg})
     return {"lang": lang, "items": items, "music": {"src": f"kids/music/{music}", "period": beats["period"], "offset": beats["offset"]},
             "lines": {"hook": words["w__hook"], "listen": extra["listen"], "ask": words["w__ask"], "say": words["w__say"],
