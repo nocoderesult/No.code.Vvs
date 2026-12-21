@@ -1,5 +1,5 @@
 import React from "react";
-import { cloud, oval } from "./kit";
+import { Band, SceneSvg, WIDE_CLOUDS, WIDE_SUN, WIDE_X0, cloud, oval, wideDrift } from "./kit";
 
 // Fundalul păsărilor, desenat de noi: o pajiște lângă un lac. Cer senin, soarele, doi nori, câteva păsărele departe,
 // dealuri, lacul din stânga cu papură și nuferi, un copac mare în dreapta cu o căsuță pentru păsări, flori pe lângă
@@ -84,13 +84,14 @@ const Reed: React.FC<{ x: number; y: number; h: number; f: number; ph: number }>
   );
 };
 
-export const BirdsScene: React.FC<{ f: number }> = ({ f }) => {
+export const BirdsScene: React.FC<{ f: number; wide?: boolean }> = ({ f, wide }) => {
   const drift = (sp: number, x0: number) => ((x0 + f * sp + 300) % 1680) - 300;
-  const fly = (sp: number, x0: number) => ((x0 + f * sp) % 1300) - 110;
+  // pe lat, păsările zboară peste tot ecranul lat
+  const fly = (sp: number, x0: number) => (wide ? ((x0 - WIDE_X0 + f * sp) % 2900) + WIDE_X0 - 120 : ((x0 + f * sp) % 1300) - 110);
   const pathD = `M ${edge(790, -1)} 790 L ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940 L ${edge(1940, -1)} 1940 Z`;
   const leaf = 1.4 * Math.sin(f * 0.045);
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+    <SceneSvg wide={wide}>
       <defs>
         <linearGradient id="bsSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#7FD0F2" />
@@ -148,19 +149,38 @@ export const BirdsScene: React.FC<{ f: number }> = ({ f }) => {
           <stop offset="1" stopColor="#F2808E" />
         </linearGradient>
       </defs>
-      <rect width={1080} height={1920} fill="url(#bsSky)" />
-      <circle cx={170} cy={170} r={190} fill="url(#bsGlow)" />
-      <circle cx={170} cy={170} r={78} fill="url(#bsSun)" />
-      <Cloud x={drift(0.2, 640)} y={150} s={0.85} />
-      <Cloud x={drift(0.15, 120)} y={590} s={0.7} />
+      <Band wide={wide}>
+        <rect width={1080} height={1920} fill="url(#bsSky)" />
+      </Band>
+      {wide ? (
+        <>
+          {/* soarele în stânga, ca pe verticală (în dreapta e copacul mare) */}
+          <circle cx={-300} cy={WIDE_SUN[1]} r={190} fill="url(#bsGlow)" />
+          <circle cx={-300} cy={WIDE_SUN[1]} r={78} fill="url(#bsSun)" />
+          {WIDE_CLOUDS.map(([x0, y, sc, v], i) => (
+            <Cloud key={i} x={wideDrift(f, v, x0)} y={y} s={sc} />
+          ))}
+        </>
+      ) : (
+        <>
+          <circle cx={170} cy={170} r={190} fill="url(#bsGlow)" />
+          <circle cx={170} cy={170} r={78} fill="url(#bsSun)" />
+          <Cloud x={drift(0.2, 640)} y={150} s={0.85} />
+          <Cloud x={drift(0.15, 120)} y={590} s={0.7} />
+        </>
+      )}
       {[[0.9, 300, 520, 1], [0.9, 360, 548, 0.8], [0.7, 900, 470, 0.9]].map(([sp, x0, y, s], i) => (
         <Flyer key={i} x={fly(sp, x0)} y={y + 8 * Math.sin(f * 0.05 + i)} s={s} f={f} ph={i * 1.3} />
       ))}
       {/* dealurile și copacii din depărtare */}
-      <path d="M -40 770 C 120 650 300 610 460 690 C 600 620 780 600 920 660 C 1000 640 1060 650 1120 680 L 1120 900 L -40 900 Z" fill="url(#bsHill)" />
-      <Treeline y={772} r={34} fill="#86C98A" seed={3} />
+      <Band wide={wide}>
+        <path d="M -40 770 C 120 650 300 610 460 690 C 600 620 780 600 920 660 C 1000 640 1060 650 1120 680 L 1120 900 L -40 900 Z" fill="url(#bsHill)" />
+        <Treeline y={772} r={34} fill="#86C98A" seed={3} />
+      </Band>
       {/* pământul și lacul din stânga */}
-      <path d="M -40 790 C 300 776 780 776 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#bsField)" />
+      <Band wide={wide}>
+        <path d="M -40 790 C 300 776 780 776 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#bsField)" />
+      </Band>
       <path d={oval(150, 900, 260, 74, 20)} fill="url(#bsLake)" stroke="#4FA8CE" strokeWidth={5} />
       {[0, 1, 2].map((i) => {
         const x = 70 + i * 90 + 14 * Math.sin(f * 0.04 + i);
@@ -184,8 +204,8 @@ export const BirdsScene: React.FC<{ f: number }> = ({ f }) => {
       {[[470, 1010, 0.5], [640, 1200, 0.6], [400, 1500, 0.8], [700, 1690, 0.9]].map(([x, y, s]) => (
         <ellipse key={x} cx={x} cy={y} rx={14 * s} ry={7 * s} fill="#D2AE74" opacity={0.6} />
       ))}
-      {/* copacul mare din dreapta, cu căsuța pentru păsări */}
-      <g>
+      {/* copacul mare din dreapta, cu căsuța pentru păsări (pe lat, mai la dreapta: altfel coroana ar sta sub abțibilduri) */}
+      <g transform={wide ? "translate(390 0)" : undefined}>
         <path d="M 930 1000 C 936 900 924 800 900 700 L 990 700 C 972 800 980 900 1000 1000 Z" fill="url(#bsTrunk)" stroke="#6E4A26" strokeWidth={5} strokeLinejoin="round" />
         <path d="M 912 760 C 860 720 820 690 780 680" stroke="#8A5E34" strokeWidth={18} fill="none" strokeLinecap="round" />
         <g transform={`rotate(${leaf} 950 600)`}>
@@ -221,7 +241,24 @@ export const BirdsScene: React.FC<{ f: number }> = ({ f }) => {
       <Bush x={1030} y={1970} s={1.5} flip berries="#7AA8FF" />
       <Daisy x={190} y={1700} s={1.4} />
       <Daisy x={880} y={1740} s={1.3} c="#FFE3EC" />
+      {wide ? (
+        <>
+          <Daisy x={-250} y={1040} s={0.85} />
+          <Daisy x={-480} y={1260} s={1.05} />
+          <Daisy x={1330} y={1150} s={0.9} c="#FFE3EC" />
+          <Daisy x={1580} y={1320} s={1.1} />
+          <Tulip x={-360} y={1150} s={1.05} c="#FF6F8E" line="#C93E62" />
+          <Tulip x={-150} y={1420} s={1.2} c="#B98CFF" line="#7A50C9" />
+          <Tulip x={1470} y={1200} s={1.05} c="#FFB13B" line="#C97A14" />
+          <Tulip x={1300} y={1460} s={1.2} c="#FF6F8E" line="#C93E62" />
+          {[[-560, 1100], [-300, 1560], [1640, 1120], [1420, 1580]].map(([x, y], i) => (
+            <path key={`wg${i}`} d={`M ${x - 16} ${y} Q ${x - 14} ${y - 26} ${x - 22} ${y - 40} M ${x} ${y} Q ${x} ${y - 30} ${x + 2} ${y - 48} M ${x + 16} ${y} Q ${x + 16} ${y - 24} ${x + 24} ${y - 38}`} stroke="#4E9A3E" strokeWidth={5} fill="none" strokeLinecap="round" />
+          ))}
+          <Bush x={-650} y={1660} s={1.5} />
+          <Bush x={1730} y={1670} s={1.5} flip berries="#7AA8FF" />
+        </>
+      ) : null}
       <path d={oval(540, 2100, 900, 300)} fill="#1F5E25" opacity={0.1} />
-    </svg>
+    </SceneSvg>
   );
 };

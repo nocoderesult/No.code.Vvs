@@ -1,5 +1,5 @@
 import React from "react";
-import { cloud, oval } from "./kit";
+import { Band, cloud, oval, SceneSvg, WIDE_CLOUDS, WIDE_SUN, wideDrift } from "./kit";
 
 // Fundalul legumelor, desenat de noi: grădina de legume. Cer senin, soarele în dreapta, nori, dealuri cu ogoare în
 // fâșii și o căsuță departe, un gard alb, o magazie de grădină, floarea-soarelui pe stânga, două straturi înălțate
@@ -33,7 +33,7 @@ const Sprout: React.FC<{ x: number; y: number; s: number; f: number; ph: number 
 };
 
 // stratul înălțat, în perspectivă: kIn și kOut sunt pantele marginilor (spre punctul de fugă de la orizont)
-const Bed: React.FC<{ sd: number; y0: number; y1: number; kIn: number; kOut: number; f: number }> = ({ sd, y0, y1, kIn, kOut, f }) => {
+const Bed: React.FC<{ sd: number; y0: number; y1: number; kIn: number; kOut: number; f: number; n?: number }> = ({ sd, y0, y1, kIn, kOut, f, n = 6 }) => {
   const xi = (y: number) => 540 + sd * kIn * (y - HORIZON);
   const xo = (y: number) => 540 + sd * kOut * (y - HORIZON);
   const top = `M ${xi(y0)} ${y0} L ${xo(y0)} ${y0} L ${xo(y1)} ${y1} L ${xi(y1)} ${y1} Z`;
@@ -48,7 +48,6 @@ const Bed: React.FC<{ sd: number; y0: number; y1: number; kIn: number; kOut: num
         const s = 0.45 + 0.75 * ((y - HORIZON) / (FRONT_Y - HORIZON));
         const a = xi(y);
         const b = xo(y);
-        const n = 6;
         return (
           <g key={r}>
             <path d={`M ${a} ${y + 4} L ${b} ${y + 4}`} stroke="#6A4022" strokeWidth={3 * s} opacity={0.35} />
@@ -151,11 +150,11 @@ const Picket: React.FC<{ x0: number; x1: number; y: number; h: number }> = ({ x0
   );
 };
 
-export const GardenScene: React.FC<{ f: number }> = ({ f }) => {
+export const GardenScene: React.FC<{ f: number; wide?: boolean }> = ({ f, wide }) => {
   const drift = (sp: number, x0: number) => ((x0 + f * sp + 300) % 1680) - 300;
   const pathD = `M ${edge(790, -1)} 790 L ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940 L ${edge(1940, -1)} 1940 Z`;
   return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+    <SceneSvg wide={wide}>
       <defs>
         <linearGradient id="gdSky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#7FCFF2" />
@@ -213,13 +212,29 @@ export const GardenScene: React.FC<{ f: number }> = ({ f }) => {
           <stop offset="1" stopColor="#469A3E" />
         </radialGradient>
       </defs>
-      <rect width={1080} height={1920} fill="url(#gdSky)" />
-      <circle cx={975} cy={110} r={170} fill="url(#gdGlow)" />
-      <circle cx={975} cy={110} r={66} fill="url(#gdSun)" />
-      <Cloud x={drift(0.2, 300)} y={170} s={0.85} />
-      <Cloud x={drift(0.15, 980)} y={590} s={0.7} />
+      <Band wide={wide}>
+        <rect width={1080} height={1920} fill="url(#gdSky)" />
+      </Band>
+      {wide ? (
+        <>
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={170} fill="url(#gdGlow)" />
+          <circle cx={WIDE_SUN[0]} cy={WIDE_SUN[1]} r={66} fill="url(#gdSun)" />
+          {WIDE_CLOUDS.map(([x0, y, sc, v], i) => (
+            <Cloud key={i} x={wideDrift(f, v, x0)} y={y} s={sc} />
+          ))}
+        </>
+      ) : (
+        <>
+          <circle cx={975} cy={110} r={170} fill="url(#gdGlow)" />
+          <circle cx={975} cy={110} r={66} fill="url(#gdSun)" />
+          <Cloud x={drift(0.2, 300)} y={170} s={0.85} />
+          <Cloud x={drift(0.15, 980)} y={590} s={0.7} />
+        </>
+      )}
       {/* dealurile cu ogoare în fâșii și o căsuță departe */}
-      <path d="M -40 770 C 120 650 300 616 470 690 C 610 626 790 606 930 666 C 1010 646 1070 656 1120 686 L 1120 900 L -40 900 Z" fill="url(#gdHill)" />
+      <Band wide={wide}>
+        <path d="M -40 770 C 120 650 300 616 470 690 C 610 626 790 606 930 666 C 1010 646 1070 656 1120 686 L 1120 900 L -40 900 Z" fill="url(#gdHill)" />
+      </Band>
       <path d="M 560 700 C 640 664 740 652 820 664 L 830 690 C 760 682 660 690 580 716 Z" fill="#D6E9A0" opacity={0.8} />
       <path d="M 600 726 C 680 700 780 690 860 700 L 866 722 C 790 716 700 722 626 744 Z" fill="#F2D88A" opacity={0.7} />
       <path d="M 80 712 C 160 680 260 672 340 690 L 330 712 C 260 700 170 708 100 734 Z" fill="#E8DC96" opacity={0.7} />
@@ -229,12 +244,22 @@ export const GardenScene: React.FC<{ f: number }> = ({ f }) => {
         <rect x={-14} y={-38} width={28} height={38} fill="#8ECBE8" />
       </g>
       {/* iarba, gardul alb și cărarea */}
-      <path d="M -40 790 C 300 778 780 778 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#gdGrass)" />
-      <Picket x0={-10} x1={edge(826, -1) - 20} y={826} h={52} />
-      <Picket x0={edge(826, 1) + 20} x1={1100} y={826} h={52} />
+      <Band wide={wide}>
+        <path d="M -40 790 C 300 778 780 778 1120 790 L 1120 1940 L -40 1940 Z" fill="url(#gdGrass)" />
+      </Band>
+      <Picket x0={wide ? -780 : -10} x1={edge(826, -1) - 20} y={826} h={52} />
+      <Picket x0={edge(826, 1) + 20} x1={wide ? 1860 : 1100} y={826} h={52} />
       <Shed x={900} y={846} s={0.8} />
       <Sunflower x={60} y={900} h={230} s={1} f={f} ph={0} />
       <Sunflower x={150} y={880} h={190} s={0.9} f={f} ph={1.4} />
+      {wide ? (
+        <>
+          <Sunflower x={-470} y={902} h={240} s={1} f={f} ph={0.7} />
+          <Sunflower x={-390} y={884} h={196} s={0.9} f={f} ph={2.1} />
+          <Sunflower x={1560} y={900} h={236} s={1} f={f} ph={2.8} />
+          <Sunflower x={1640} y={886} h={190} s={0.9} f={f} ph={0.4} />
+        </>
+      ) : null}
       <path d={pathD} fill="url(#gdPath)" />
       <path d={`M ${edge(790, -1)} 790 L ${edge(1940, -1)} 1940`} stroke="#CFA66A" strokeWidth={6} opacity={0.55} />
       <path d={`M ${edge(790, 1)} 790 L ${edge(1940, 1)} 1940`} stroke="#CFA66A" strokeWidth={6} opacity={0.55} />
@@ -243,17 +268,27 @@ export const GardenScene: React.FC<{ f: number }> = ({ f }) => {
         <ellipse key={x} cx={x} cy={y} rx={14 * s} ry={7 * s} fill="#D2AE74" opacity={0.6} />
       ))}
       {/* straturile înălțate, pe lângă cărare */}
-      <Bed sd={-1} y0={880} y1={1080} kIn={0.86} kOut={2.5} f={f} />
-      <Bed sd={1} y0={880} y1={1080} kIn={0.86} kOut={2.5} f={f} />
+      {/* pe lat, straturile țin până la marginile ecranului lat */}
+      <Bed sd={-1} y0={880} y1={1080} kIn={0.86} kOut={wide ? 4.1 : 2.5} f={f} n={wide ? 10 : 6} />
+      <Bed sd={1} y0={880} y1={1080} kIn={0.86} kOut={wide ? 4.1 : 2.5} f={f} n={wide ? 10 : 6} />
       <WateringCan x={850} y={1176} s={0.9} />
       <Wheelbarrow x={960} y={1300} s={0.95} />
       {[[380, 1150], [700, 1150], [140, 1420], [940, 1450]].map(([x, y], i) => (
         <path key={`g${i}`} d={`M ${x - 16} ${y} Q ${x - 14} ${y - 26} ${x - 22} ${y - 40} M ${x} ${y} Q ${x} ${y - 30} ${x + 2} ${y - 48} M ${x + 16} ${y} Q ${x + 16} ${y - 24} ${x + 24} ${y - 38}`} stroke="#4E9A3E" strokeWidth={5} fill="none" strokeLinecap="round" />
       ))}
+      {wide ? (
+        <>
+          {[[-260, 1240], [-520, 1420], [1320, 1260], [1600, 1440]].map(([x, y], i) => (
+            <path key={`wg${i}`} d={`M ${x - 16} ${y} Q ${x - 14} ${y - 26} ${x - 22} ${y - 40} M ${x} ${y} Q ${x} ${y - 30} ${x + 2} ${y - 48} M ${x + 16} ${y} Q ${x + 16} ${y - 24} ${x + 24} ${y - 38}`} stroke="#4E9A3E" strokeWidth={5} fill="none" strokeLinecap="round" />
+          ))}
+          <BigLeaves x={-650} y={1660} s={1.5} f={f} />
+          <BigLeaves x={1730} y={1670} s={1.5} flip f={f} bug />
+        </>
+      ) : null}
       {/* frunzele mari din față, în colțuri */}
       <BigLeaves x={70} y={1950} s={1.6} f={f} bug />
       <BigLeaves x={1020} y={1960} s={1.6} flip f={f} />
       <path d={oval(540, 2100, 900, 300)} fill="#1F5E25" opacity={0.1} />
-    </svg>
+    </SceneSvg>
   );
 };
