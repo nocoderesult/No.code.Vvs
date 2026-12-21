@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-21T05:16:50+00:00"
+  "thumb_try": "2026-12-21T17:36:15+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,8 +2024,8 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-21T05:16:50+00:00",
-  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you",
+  "thumb_try": "2026-12-21T17:36:15+00:00",
+  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
  {
@@ -2081,6 +2081,61 @@
    "format": "ascunde"
   },
   "id": "1977845606562280",
+  "ok": true
+ },
+ {
+  "time": "2026-12-21T17:33:51+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cuvinte-20261221-173131-ro.mp4",
+  "episode": "cuvinte-20261221-173131",
+  "objects": [
+   "pig",
+   "dog",
+   "cow",
+   "chicken"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "U2r1ZzSc88k",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-21T17:33:52+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cuvinte-20261221-173131-ro.mp4",
+  "episode": "cuvinte-20261221-173131",
+  "objects": [
+   "pig",
+   "dog",
+   "cow",
+   "chicken"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "18095019563509839",
+  "ok": true
+ },
+ {
+  "time": "2026-12-21T17:36:06+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cuvinte-20261221-173131-ro.mp4",
+  "episode": "cuvinte-20261221-173131",
+  "objects": [
+   "pig",
+   "dog",
+   "cow",
+   "chicken"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "1731457518627964",
   "ok": true
  }
 ]
