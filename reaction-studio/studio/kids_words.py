@@ -74,13 +74,13 @@ def pick(hist: dict, rng: random.Random, n: int = ROUNDS) -> list[str]:
 
 def timeline(p: dict) -> dict:
     """Momentele fiecărei runde, exact ca wordsPlan din remotion/src/kids/WordsShow.tsx (pentru verificări și cadre de test)."""
-    fps, wipe, p1, p2 = 30, 8, 26, 36
+    fps, walk, p1, p2 = 30, 20, 26, 36
     sec = lambda t: round(t["duration"] * fps)  # noqa: E731
     listen_at = 3 + sec(p["lines"]["hook"]) + 2
     t, rs = 0, []
     for i, it in enumerate(p["items"]):
         r0 = t
-        s_at = listen_at + sec(p["lines"]["listen"]) + 3 if i == 0 else r0 + wipe + 6
+        s_at = listen_at + sec(p["lines"]["listen"]) + 3 if i == 0 else r0 + walk
         a_at = s_at + sec(it["sound"]) + 3
         susp = a_at + sec(p["lines"]["ask"])
         rv = susp + p1

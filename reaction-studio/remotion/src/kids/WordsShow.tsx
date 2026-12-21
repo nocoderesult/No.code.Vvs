@@ -4,6 +4,7 @@ import { BALOO } from "../fonts";
 import { SpeechTrack } from "../character/types";
 import { Arms, Blup3D, Expr } from "./Blup3D";
 import { Pose, VecFigure, VecHead } from "./friends";
+import { World } from "./World";
 
 // „Cine se ascunde?” — Primele cuvinte cu Blup (v2). Prima versiune (un cuvânt pe secundă) era o enumerare prea
 // rapidă pentru un copil mic. Acum fiecare animal e un mic joc cu sens, după cum învață copiii de 1–3 ani
@@ -13,6 +14,9 @@ import { Pose, VecFigure, VecHead } from "./friends";
 // Ritm calm, aceeași structură la fiecare animal (previzibilă), text minim: copiii înțeleg și fără să citească.
 // v3 (vec): animalele sunt prietenii desenați de noi (friends/), nu ilustrații gata făcute; după ce iese din tufiș,
 // animalul își face sunetul încă o dată, cu gura, ca să lege copilul sunetul de animal; abia apoi Blup îi spune numele.
+// v4 (lumea): jocul nu mai e într-un studio colorat gol, ci în lumea lui Blup (World.tsx): o fermă-grădină desenată în
+// straturi, cu paralaxă și viață (nori, păsări, fluturi, moara). Între animale camera merge cu Blup pe cărare până la
+// următorul tufiș, iar după ultimul animal ajunge iar la primul tufiș: finalul se leagă de început.
 
 export type HideItem = { img: string; vec?: string; word: string; name: SpeechTrack; sound: SpeechTrack; soundText: string; color: string; bg: string };
 export type WordsLines = { hook: SpeechTrack; listen: SpeechTrack; ask: SpeechTrack; say: SpeechTrack; turn: SpeechTrack; outro: SpeechTrack };
@@ -46,8 +50,10 @@ const BS = 0.92;
 const WY = 478; // cuvântul
 const SHELF_Y = 352; // raftul cu animalele găsite
 const SLOT = 66;
-const WIPE = 8;
-const OUTRO_BG = "#B9A4F0";
+// între două animale: camera merge cu Blup pe cărare (STEP pixeli) până la tufișul următor; WALK = cadrele de la începutul
+// rundei până la sunetul din tufiș (tufișul nou se oprește în cadru și foșnește)
+const WALK = 20;
+const STEP = 1100; // destul cât tufișul de dinainte să iasă de tot din cadru
 const INK = "#241A4E";
 const LETTER = ["#FF4458", "#FF9A1F", "#FFC21A", "#2FCB6B", "#2E9BFF", "#8F5CFF", "#FF4FA3"];
 // muzica (normalizată la -20 LUFS): sub voce și în pauzele copilului stă jos, ca să se audă copilul
@@ -75,7 +81,7 @@ export const wordsPlan = (p: WordsProps) => {
   let t = 0;
   const rs: Round[] = p.items.map((it, i) => {
     const r0 = t;
-    const sAt = i === 0 ? listenAt + sec(p.lines.listen) + 3 : r0 + WIPE + 6;
+    const sAt = i === 0 ? listenAt + sec(p.lines.listen) + 3 : r0 + WALK;
     const aAt = sAt + sec(it.sound) + 3;
     const susp = aAt + sec(p.lines.ask);
     const rv = susp + P1;
@@ -114,28 +120,6 @@ const mix = (a: string, b: string, k: number) => {
   const B = hex(b);
   return `#${A.map((x, i) => Math.round(x + (B[i] - x) * k).toString(16).padStart(2, "0")).join("")}`;
 };
-const vivid = (c: string, k: number) => {
-  const [r, g, b] = hex(c).map((x) => x / 255);
-  const mx = Math.max(r, g, b);
-  const mn = Math.min(r, g, b);
-  const l = (mx + mn) / 2;
-  const d = mx - mn;
-  if (d === 0) return c;
-  const s0 = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-  let h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h /= 6;
-  const s = Math.min(1, s0 + k);
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const pp = 2 * l - q;
-  const h2 = (t: number) => {
-    const tt = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
-    if (tt < 1 / 6) return pp + (q - pp) * 6 * tt;
-    if (tt < 1 / 2) return q;
-    if (tt < 2 / 3) return pp + (q - pp) * (2 / 3 - tt) * 6;
-    return pp;
-  };
-  return `#${[h2(h + 1 / 3), h2(h), h2(h - 1 / 3)].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("")}`;
-};
 const rnd = (seed: number) => {
   let s = (seed * 9301 + 49297) % 233280;
   return () => {
@@ -144,58 +128,14 @@ const rnd = (seed: number) => {
   };
 };
 const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+const smooth = (u: number) => u * u * (3 - 2 * u);
 const sp = (f: number, fps: number, damping = 11, stiffness = 190, mass = 0.6) => (f < 0 ? 0 : spring({ frame: f, fps, config: { damping, stiffness, mass } }));
-
-// —— fundalul: studio colorat, raze care se rotesc încet, bule de lumină, podea ——
-const Stage: React.FC<{ color: string; f: number; uid: string }> = ({ color: base, f, uid }) => {
-  const color = vivid(base, 0.28);
-  const light = mix(color, "#FFFFFF", 0.62);
-  const deep = mix(color, "#2A1F5C", 0.36);
-  const R = rnd(7);
-  const bokeh = Array.from({ length: 16 }, () => ({ x: R() * 1080, y: R() * 1920, r: 12 + R() * 36, o: 0.08 + R() * 0.15, v: 0.3 + R() * 0.9 }));
-  const cy = BUSH_Y - 260;
-  return (
-    <AbsoluteFill>
-      <AbsoluteFill style={{ background: `radial-gradient(circle at ${BUSH_X}px ${cy}px, ${light} 0%, ${color} 42%, ${deep} 100%)` }} />
-      <svg viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-        <defs>
-          <radialGradient id={`wr-${uid}`} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-          <mask id={`wm-${uid}`}>
-            <circle cx={BUSH_X} cy={cy} r={980} fill={`url(#wr-${uid})`} />
-          </mask>
-          <linearGradient id={`wf-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0" />
-            <stop offset="1" stopColor={deep} stopOpacity="0.6" />
-          </linearGradient>
-        </defs>
-        <g mask={`url(#wm-${uid})`} opacity={0.17}>
-          <g transform={`translate(${BUSH_X} ${cy}) rotate(${f * 0.25})`}>
-            {Array.from({ length: 18 }).map((_, i) => {
-              const a0 = (i / 18) * Math.PI * 2;
-              const a1 = a0 + Math.PI / 18;
-              return <path key={i} d={`M 0 0 L ${Math.cos(a0) * 1500} ${Math.sin(a0) * 1500} L ${Math.cos(a1) * 1500} ${Math.sin(a1) * 1500} Z`} fill="#fff" />;
-            })}
-          </g>
-        </g>
-        {bokeh.map((b, i) => {
-          const y = ((b.y - f * b.v) % 2000 + 2000) % 2000 - 40;
-          return <circle key={i} cx={b.x + 18 * Math.sin(f * 0.02 + i)} cy={y} r={b.r} fill="#fff" opacity={b.o} />;
-        })}
-        <rect x={0} y={1250} width={1080} height={670} fill={`url(#wf-${uid})`} />
-      </svg>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 55% 45%, transparent 60%, rgba(20,12,50,0.26) 100%)" }} />
-    </AbsoluteFill>
-  );
-};
 
 // —— tufișul: ghemotoace de frunze lucioase (în același stil 3D), câteva flori; tremură când „vorbește” animalul ——
 const BACK: [number, number, number][] = [[-262, 52, 118], [-138, -48, 150], [36, -88, 166], [196, -44, 152], [300, 58, 116], [-40, 60, 172], [150, 72, 160]];
 const FRONT: [number, number, number][] = [[-290, 128, 108], [-170, 76, 140], [-14, 40, 158], [146, 46, 150], [292, 132, 108], [-70, 152, 140], [112, 160, 140]];
 const FLOWERS: [number, number, string][] = [[-196, -30, "#FF7AB6"], [70, -150, "#FFD93B"], [238, 8, "#FF7AB6"], [-40, 92, "#FFFFFF"], [196, 150, "#FFD93B"], [-262, 150, "#FFFFFF"]];
-const Bush: React.FC<{ s: number; shake: number; f: number; uid: string }> = ({ s, shake, f, uid }) => {
+const Bush: React.FC<{ x: number; s: number; shake: number; f: number; uid: string }> = ({ x: bx, s, shake, f, uid }) => {
   if (s <= 0.001) return null;
   const jig = (i: number, a: number) => (shake * a * Math.sin(f * 1.3 + i * 1.7)).toFixed(2);
   return (
@@ -212,9 +152,16 @@ const Bush: React.FC<{ s: number; shake: number; f: number; uid: string }> = ({ 
           <stop offset="1" stopColor="#23854A" />
         </radialGradient>
       </defs>
-      <g transform={`translate(${BUSH_X} ${BUSH_Y}) scale(${s.toFixed(4)})`}>
+      <g transform={`translate(${bx.toFixed(1)} ${BUSH_Y}) scale(${s.toFixed(4)})`}>
         <ellipse cx={0} cy={214} rx={350} ry={34} fill="rgba(20,12,50,0.26)" />
         <g transform={`rotate(${(shake * 1.6 * Math.sin(f * 0.9)).toFixed(2)} 0 200)`}>
+          {/* conturul închis (ca la desenele animate): tufișul se desparte clar de iarba câmpului din spate */}
+          {BACK.map(([x, y, r], i) => (
+            <circle key={`ob${i}`} cx={x} cy={y} r={r + 9} fill="#145A30" transform={`translate(${jig(i, 7)} ${jig(i + 3, 4)})`} />
+          ))}
+          {FRONT.map(([x, y, r], i) => (
+            <circle key={`of${i}`} cx={x} cy={y} r={r + 9} fill="#145A30" transform={`translate(${jig(i + 5, 9)} ${jig(i + 8, 5)})`} />
+          ))}
           {BACK.map(([x, y, r], i) => (
             <circle key={`b${i}`} cx={x} cy={y} r={r} fill={`url(#bb-${uid})`} transform={`translate(${jig(i, 7)} ${jig(i + 3, 4)})`} />
           ))}
@@ -384,16 +331,33 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
   // aterizările în tufiș, în cadrele de dinainte de început (pentru tremuratul tufișului, continuu la reluare)
   const lands = [LAND, ...Array.from({ length: n - 1 }, (_, j) => hideLand(j + 1) - total)];
 
-  // fundalul: fiecare animal are culoarea lui; noua culoare se deschide ca un cerc din tufiș
-  const segBg = (s: number) => (s < n ? p.items[s].bg : s === n ? OUTRO_BG : p.items[0].bg);
-  const seg = inOutro ? (hiding ? n + 1 : n) : ri;
-  const segStart = inOutro ? (hiding ? back : outro) : R.r0;
-  const wipeT = seg === 0 ? 1 : clamp01((f - segStart) / WIPE);
-  const wipeR = 1500 * (1 - Math.pow(1 - wipeT, 3));
-  const WC: [number, number] = inOutro && !hiding ? [540, 820] : [BUSH_X, BUSH_Y - 120];
+  // —— camera: stă pe loc cât se joacă la un tufiș; după fiecare animal merge cu Blup pe cărare până la tufișul următor
+  // (tufișul k stă la k·STEP pe cărare); după ultimul animal ajunge la tufișul n, care e chiar primul (ocolul întreg)
+  const loop = n * STEP;
+  const spots = p.items.map((_, k) => k * STEP + BUSH_X);
+  const panWin = (k: number): [number, number] => [rs[k - 1].ex, k < n ? rs[k].sAt - 2 : outro + 18];
+  const camAt = (g: number) => {
+    if (g < 0) return 0; // cadrele de dinainte de început: la primul tufiș
+    let c = 0;
+    for (let k = 1; k <= n; k++) {
+      const [a, b] = panWin(k);
+      c += STEP * smooth(clamp01((g - a) / (b - a)));
+    }
+    return c;
+  };
+  const cam = camAt(f);
+  const panU = (() => {
+    for (let k = 1; k <= n; k++) {
+      const [a, b] = panWin(k);
+      if (f >= a && f < b) return (f - a) / (b - a);
+    }
+    return -1;
+  })();
+  const home = (k: number) => k * STEP - cam; // cât e de mutat pe ecran tot ce ține de tufișul k
 
   // —— tufișul ——
-  const bushS = inOutro ? (hiding ? sp(f - back, fps, 10, 190, 0.6) : 1 - ease(clamp01((f - outro) / 10))) : ri === 0 ? 1 : sp(f - R.r0 - 2, fps, 10, 190, 0.6);
+  // tufișul n (copia primului, la capătul ocolului) crește din pământ când animalele se întorc în el
+  const bushN = hiding ? sp(f - back, fps, 10, 190, 0.6) : 0;
   let shake = 0.12;
   if (hiding) {
     shake = 0.5;
@@ -408,6 +372,8 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       shake = 0.5;
       for (const L of lands) if (f >= L) shake += 1.7 * Math.exp(-(f - L) / 7);
     }
+    // camera ajunge la tufișul nou: el deja foșnește (cineva e acolo!)
+    if (ri > 0 && f >= R.r0 && f < R.sAt) shake = Math.max(shake, 0.4 * clamp01((f - R.r0) / 6));
     const sl = f - R.sAt;
     if (sl >= 0 && sl < sec(it.sound) + 3) shake = Math.max(shake, 0.7 + 1.6 * (it.sound.amp[sl] ?? 0));
     if (f >= R.aAt && f < R.susp) shake = Math.max(shake, 0.45); // cineva se mișcă acolo
@@ -426,7 +392,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
     // tot timpul, dar fără grabă)
     const pk = f >= R.aAt + 4 && f < R.rv ? clamp01((f - (R.aAt + 4)) / 6) : 0;
     peek = Math.max(peek, pk);
-    let x = AX;
+    let x = AX + home(ri); // stă în spatele tufișului lui (care vine odată cu camera)
     const hide = it.vec ? A_HIDE_V : A_HIDE;
     const peekY = it.vec ? A_PEEK_V : A_PEEK;
     const showY = it.vec ? A_SHOW_V : A_SHOW;
@@ -488,8 +454,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       s = AS + (SLOT - AS) * u;
       rot = 0;
     }
-    const hidden = f < R.rv && peek < 0.01 && bushS < 0.97;
-    return { x, y, s, sx, sy, rot, show: f < R.end && !hidden, walk: 0, act: 0 };
+    return { x, y, s, sx, sy, rot, show: f < R.end, walk: 0, act: 0 };
   })();
 
   const aPose: Pose = { f, walk: animal?.walk ?? 0, talk: 0, act: animal?.act ?? 0, look: [0, 0.1], seed: ri + 1, id: `wa${ri}` };
@@ -566,6 +531,8 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
     if (cl >= 0 && cl < 26) hop = 46 * Math.abs(Math.sin((cl / 13) * Math.PI)) * Math.exp(-cl / 20);
     const rl = f - R.rv;
     if (rl >= 0 && rl < 10) hop = Math.max(hop, 30 * Math.sin((rl / 10) * Math.PI));
+    // merge pe cărare: țopăie ca o bulă de jeleu (patru pași cât merge camera)
+    if (panU >= 0) hop = Math.max(hop, 26 * Math.abs(Math.sin(Math.PI * 4 * panU)));
   } else if (hiding) hop = (back01 < 1 ? 60 * Math.sin(back01 * Math.PI) : 0) + (7 + 23 * (1 - back01)) * onBeat;
   else hop = (f - outro < 12 ? 80 * Math.sin(ou * Math.PI) : 0) + 30 * onBeat;
   const eye: [number, number] = [bx, by - 44 * bs];
@@ -583,6 +550,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
   else if (f >= R.aAt && f < R.rv) look = toViewer; // întreabă copilul și așteaptă răspunsul
   else if (f >= R.sAt - 10 && f < R.rv) look = lookAt(BUSH_X, BUSH_Y - 170);
   else if (f >= R.cAt && f < R.kAt) look = toViewer;
+  if (!inOutro && panU >= 0) look = [0.94, 0.16]; // se uită înainte, spre tufișul următor
   const impacts = rs.map((r) => r.rv + 2).concat(rs.map((r) => r.cheer + 2), [outro + 10]);
 
   // —— raftul de sus: câte un loc pentru fiecare animal; se umple când animalul ajunge acolo ——
@@ -617,10 +585,6 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
   const soundSize = Math.min(70, Math.floor(560 / (Math.min(soundLen, 12) * 0.62)));
   const qIn = !inOutro ? (ri === 0 && f < R.sAt ? sp(f + 20, fps, 9, 200, 0.5) * (1 - clamp01((f - (R.sAt - 6)) / 6)) : sp(f - R.aAt, fps, 9, 220, 0.5) * (1 - clamp01((f - (R.rv - 2)) / 4))) : 0;
 
-  const kickL = f - segStart;
-  const zoom = seg > 0 && kickL >= 0 && kickL < 14 ? 1 + 0.025 * Math.exp(-kickL / 4.5) : 1;
-  const zoomStyle: React.CSSProperties = { transform: `scale(${zoom.toFixed(4)})`, transformOrigin: `${WC[0]}px ${WC[1]}px` };
-
   const animalImg = (a: NonNullable<typeof animal>) =>
     it.vec ? (
       <VecFigure vec={it.vec} x={a.x} y={a.y + a.s * 0.55} h={a.s * 1.2} rot={a.rot} sx={a.sx} sy={a.sy} shadow={0} pose={aPose} />
@@ -633,19 +597,8 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
 
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
-      <AbsoluteFill style={zoomStyle}>
-        {wipeT < 1 ? (
-          <>
-            <Stage color={segBg(seg - 1)} f={f} uid="a" />
-            <AbsoluteFill style={{ clipPath: `circle(${wipeR.toFixed(1)}px at ${WC[0]}px ${WC[1]}px)` }}>
-              <Stage color={segBg(seg)} f={fv} uid="b" />
-            </AbsoluteFill>
-            <div style={{ position: "absolute", left: WC[0] - wipeR, top: WC[1] - wipeR, width: wipeR * 2, height: wipeR * 2, borderRadius: "50%", border: `${(14 * (1 - wipeT)).toFixed(1)}px solid rgba(255,255,255,${(0.85 * (1 - wipeT)).toFixed(3)})` }} />
-          </>
-        ) : (
-          <Stage color={segBg(seg)} f={fv} uid="b" />
-        )}
-      </AbsoluteFill>
+      {/* lumea lui Blup; în cadrele de dinainte de început camera e la capătul ocolului (identic cu începutul) */}
+      <World cam={F >= loopAt ? loop : cam} t={F} T={total} loop={loop} spots={spots} />
       {/* eticheta de sus: jocul + episodul */}
       <div style={{ position: "absolute", top: 246, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
         <div style={{ position: "relative", padding: "6px 30px 2px", borderRadius: 999, background: "rgba(255,255,255,0.94)", boxShadow: "0 6px 0 rgba(20,12,50,0.16), 0 14px 26px rgba(20,12,50,0.18)", fontFamily: BALOO, fontWeight: 800, fontSize: 44, lineHeight: 1.25, color: INK, letterSpacing: 1 }}>
@@ -659,7 +612,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
         </div>
       </div>
       {shelf}
-      <AbsoluteFill style={zoomStyle}>
+      <AbsoluteFill>
         {animal && animal.show && !flying ? animalImg(animal) : null}
         {/* finalul: toate animalele găsite dansează, „Bravo!”, apoi sar înapoi în tufiș (ultimul primul) */}
         {inOutro && p.items.every((x) => x.vec) ? (
@@ -675,7 +628,12 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
             })}
           </AbsoluteFill>
         ) : null}
-        {!inOutro || bushS > 0 ? <Bush s={bushS} shake={!inOutro || hiding ? shake : 0} f={fv} uid="t" /> : null}
+        {p.items.concat([p.items[0]]).map((_, k) => {
+          const x = BUSH_X + home(k);
+          if (x < -420 || x > 1500) return null;
+          const cur = inOutro ? k === n : k === ri;
+          return <Bush key={k} x={x} s={k < n ? 1 : bushN} shake={cur && (!inOutro || hiding) ? shake : 0.12} f={fv} uid={`t${k}`} />;
+        })}
         {hiding ? p.items.map((_, j) => (j > 0 ? <Sparkles key={`hl${j}`} at={hideLand(j)} x={BUSH_X} y={BUSH_Y - 200} color="#4CC46A" seed={40 + j} n={12} life={26} leaves /> : null)) : null}
         {!inOutro && ri === 0 && f < 30 ? <Sparkles at={LAND} frame={f} x={BUSH_X} y={BUSH_Y - 200} color="#4CC46A" seed={40} n={14} life={26} leaves /> : null}
         {!inOutro && f >= R.rv ? <Sparkles at={R.rv} x={BUSH_X} y={BUSH_Y - 200} color="#4CC46A" seed={ri + 21} n={18} life={30} leaves /> : null}
@@ -742,7 +700,6 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
       {rs.map((r, i) => (
         <React.Fragment key={i}>
           {i > 0 ? <Sequence from={r.r0} layout="none"><Audio src={staticFile("sfx/whoosh.wav")} volume={0.3} /></Sequence> : null}
-          {i > 0 ? <Sequence from={r.r0 + 4} layout="none"><Audio src={staticFile("kids/sfx2/plop_01.wav")} volume={0.45} /></Sequence> : null}
           <Sequence from={r.aAt} layout="none"><Audio src={staticFile("kids/sfx2/question_001.wav")} volume={0.32} /></Sequence>
           {[0, 1, 2].map((k) => (
             <Sequence key={k} from={r.susp + Math.round((P1 * k) / 3)} layout="none"><Audio src={staticFile("kids/sfx2/tick_002.wav")} volume={0.4} /></Sequence>
