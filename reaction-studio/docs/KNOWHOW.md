@@ -168,6 +168,8 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 - **„AI slop” pentru copii** (vezi jurnalul, 18 dec., „Fără AI slop”): imagini generate care par false, fiecare
   personaj în alt stil, 3D lucios „de cinema” fără autor clar, fundaluri încărcate, imagini fixe care doar alunecă.
   Personajele și fundalurile noi se desenează de noi în cod (`remotion/src/kids/friends/`), în stilul lui Blup.
+  „Încărcat” nu înseamnă „bogat”: o lume plină e bună dacă are adâncime (departe = șters, aproape = viu) și un loc
+  liniștit în spatele personajelor (vezi jurnalul, 21 dec., „Lumea lui Blup”).
 
 ## 4. Următoarele experimente
 
@@ -198,6 +200,7 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-21 | Dans pe ritmul muzicii, ca la Hey Bear Sensory ([ScreenWise](https://screenwiseapp.com/media/hey-bear-sensory-youtube), [Romper](https://www.romper.com/parenting/hey-bear-sensory-youtube-dancing-veggie-videos)) | metodă | animalul găsit dansează pe bătăi, mai tare când copilul repetă cuvântul | **adoptat** la „Cine se ascunde?” |
 | 2026-12-21 | Pauza ca la Ms Rachel: cine întreabă se uită la copil și așteaptă, cu mâna la ureche ([Mary Barbera](https://marybarbera.com/miss-rachel-songs-for-littles-speech-delay/)); un indiciu la vedere (urechile ies din tufiș cât timp Blup întreabă) | metodă | pauza în care copilul răspunde nu mai e nemișcată și e mai ușor de ghicit | **adoptat** la „Cine se ascunde?” |
 | 2026-12-21 | Foșnetul tufișului, sintetizat din cod (`kids_sfx.rustle`) | al nostru, gratuit | fiecare săritură în tufiș și fiecare ieșire are sunetul ei | **adoptat** |
+| 2026-12-21 | Lume în straturi cu paralaxă (`remotion/src/kids/World.tsx`), ca în animația clasică: prim-plan, plan mijlociu, fundal; ce e departe e mai șters și se mișcă mai încet ([Binus](https://binus.ac.id/bandung/dkv/2025/11/04/backgrounds-that-breathe-creating-depth-in-flat-worlds/), [Fiveable](https://library.fiveable.me/2d-animation/unit-22), [Godot, paralaxă](https://docs.godotengine.org/en/4.8/tutorials/2d/2d_parallax.html)) | metodă, desenată de noi în cod | fundalul nu mai e un studio colorat gol: fermă, moară, căsuța lui Blup, cărare, flori, nori, păsări, fluturi; camera merge cu Blup de la un tufiș la altul; tot ce se mișcă face un număr întreg de ture pe clip, deci bucla rămâne perfectă | **adoptat**: mișcare 92% → 97%, ultimul cadru față de primul 3,8 |
 
 ## 6. Jurnal de studiu
 
@@ -446,3 +449,29 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     în tufiș (tufișul se zgâlțâie, se aude foșnetul); urechile ies ca indiciu cât timp Blup întreabă; Blup se uită la
     copil cu mâna la ureche în pauză; animalul găsit dansează pe ritm. Rezultat: secunde moarte 11,9 s → 0 s,
     mișcare 74% → 92%, ultimul cadru față de primul 23,6 → 3,2.
+
+- **2026-12-21 (noaptea, „Lumea lui Blup”: proprietarul: „sunt prea simple, nu ai un background cum trebuie”)**:
+  - Studiate:
+    - adâncimea în desenele 2D: trei planuri (aproape, mijloc, departe), perspectiva aeriană (ce e departe are culori
+      mai șterse și contrast mai mic), paralaxa la mișcarea camerei
+      (https://binus.ac.id/bandung/dkv/2025/11/04/backgrounds-that-breathe-creating-depth-in-flat-worlds/,
+      https://library.fiveable.me/2d-animation/unit-22); straturile îndepărtate se mișcă cel mai încet
+      (https://docs.godotengine.org/en/4.8/tutorials/2d/2d_parallax.html);
+    - CoComelon: culori vii, fără colțuri ascuțite, camera la înălțimea unui copil mic
+      (https://time.com/6157797/cocomelon-success-children-entertainment); bebelușii sunt atrași de culori vii, cu
+      contrast mare (https://www.romper.com/parenting/why-do-babies-love-cocomelon-experts-explain-38055145);
+    - Pinkfong: culori foarte saturate și elemente care se mișcă în fundal
+      (https://screenwiseapp.com/guides/baby-shark-surviving-the-world-s-most-catchy-toddler-trap);
+    - atenție la prea mult: ritmul și stimulii în exces obosesc copiii
+      (https://thefinancialexpress.com.bd/lifestyle/others/do-your-children-watch-cocomelon-here-are-the-things-you-need-to-be-aware-of).
+  - Schimbat la „Cine se ascunde?”: studioul colorat a fost înlocuit cu lumea lui Blup (`World.tsx`): cer cu soare și
+    raze, nori, dealuri cu brazi și ogoare, ferma (hambar, siloz, moară, căsuța lui Blup cu fum pe horn, iaz, căpițe,
+    pomi cu fructe), gard, rânduri de flori, cărarea, frunze mari și lalele în prim-plan, păsări și fluturi. Fiecare
+    tufiș stă pe cărare; după fiecare animal camera merge cu Blup (țopăie ca o bulă de jeleu) până la tufișul următor,
+    care deja foșnește. Tufișul are contur închis, ferma e puțin încețoșată: personajele rămân în față.
+  - Ca bucla să rămână perfectă: fiecare strat se repetă exact o dată pe ocol, iar tot ce se mișcă singur (nori,
+    păsări, moara, frunzele) face un număr întreg de ture pe durata clipului.
+  - Rezultat („Distractatronul”, RO, pisică/elefant/leu/cal): mișcare 92% → 97%, prima secundă 6,2% → 7,1% din ecran
+    pe cadru, 0 s fără mișcare, ultimul cadru față de primul 3,8 (o trecere obișnuită de la un cadru la altul e ~3,6).
+    Clipul are 47,5 s (+0,6 s, mersul dintre tufișuri).
+  - Urmează: aceeași lume la „Găsește umbra” și la paradă.
