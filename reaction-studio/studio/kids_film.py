@@ -296,6 +296,50 @@ FILMS: dict[str, dict] = {
                          "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
+    "nu-vreau-la-baie": {
+        "sha256": {"ro": "", "en": ""},
+        "sondaj": {"ro": ("Să-l bag", "Să-l scot", "Amândouă"), "en": ("Getting in", "Getting out", "Both")},
+        "objects": ["baie", "spumă", "baloane de săpun", "rățușcă"],
+        "secunde": 17.0,
+        "cover_ms": 12100,  # coperta: cel mic e cât cada și strigă, Blup ține de căciula de spumă
+        "texte": {
+            "ro": dict(
+                title="Nu vreau la baie! 🛁 Îl bagi greu în cadă, îl scoți și mai greu #shorts",
+                yt=["Cel mic nu vrea la baie. Blup suflă un balon de săpun… și în câteva secunde cel mic nu mai vrea să iasă din cadă. Ba mai și crește!",
+                    "Un joc pentru diseară: ia puțină spumă în palmă, suflă baloane și lasă-l pe cel mic să le spargă. Apoi întreabă-l ce culoare "
+                    "are rățușca lui Blup.",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Nu-i spune „gata baia”. Al nostru a crescut cât cada.",
+                        rezultat="N-a vrut la baie. Acum nu mai vrea să iasă.",
+                        curiozitate="Când te lupți să-l bagi la baie, apoi te lupți să-l scoți.",
+                        intreb="La voi ce e mai greu: să-l bagi la baie sau să-l scoți? 🛁",
+                        joc="Un joc pentru diseară: suflă-i baloane de săpun din palmă și lasă-l să le spargă.",
+                        cheie="Desen animat scurt pentru ora de baie, pentru copii de 1–5 ani și părinți.",
+                        motiv="Blup face o trăsnaie nouă în fiecare zi."),
+                tags_ig=["#oradebaie", "#parinti", "#deseneanimate"],
+                tags_yt=["#oradebaie", "#deseneanimate", "#copii"],
+                yt_tags=["ora de baie", "nu vreau la baie", "desene animate baie", "baloane de săpun", "copii mici", "rățușcă de baie",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="I Don't Want a Bath! 🛁 Funny Bath Time Cartoon with Blup #shorts",
+                yt=["The little one won't get in the bath. Blup blows one soap bubble… and a few seconds later the little one won't get out. And he "
+                    "keeps growing!",
+                    "A game for tonight: put some foam in your palm, blow bubbles and let your little one pop them. Then ask what color Blup's "
+                    "rubber duck is.",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="Don't say “bath's over.” Ours grew as big as the tub.",
+                        rezultat="He didn't want a bath. Now he won't get out.",
+                        curiozitate="When they won't get in the bath, and then won't get out.",
+                        intreb="What's harder at your house: getting them in or getting them out? 🛁",
+                        joc="A game for tonight: blow soap bubbles from your palm and let your little one pop them.",
+                        cheie="A short bath time cartoon for kids ages 1 to 5 and their parents.",
+                        motiv="Blup gets into something new every day."),
+                tags_ig=["#bathtime", "#toddlerlife", "#kidsanimation"],
+                tags_yt=["#bathtime", "#kidsanimation", "#toddlers"],
+                yt_tags=["bath time cartoon", "i don't want a bath", "bath song for kids", "soap bubbles", "rubber duck", "funny cartoon for kids",
+                         "toddler cartoon", "kids animation", "Blup"]),
+        },
+    },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},

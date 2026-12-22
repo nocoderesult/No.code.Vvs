@@ -63,6 +63,10 @@ LINES = {
     "numere": ("n", {
         "en": {"1": "One!", "2": "Two!", "3": "Three!", "4": "Four!", "5": "Five!", "6": "Six!", "7": "Seven!", "8": "Eight!", "9": "Nine!", "10": "Ten!"},
         "ro": {"1": "Unu!", "2": "Doi!", "3": "Trei!", "4": "Patru!", "5": "Cinci!", "6": "Șase!", "7": "Șapte!", "8": "Opt!", "9": "Nouă!", "10": "Zece!"}}),
+    # „Nu vreau la baie!” (blender/cada.py): replicile de bază; glasul celui mic și al uriașului le face studio/kids_film_cada.py
+    "baie": ("w", {
+        "en": {"nubaie": "I don't want a bath!", "place": "I love it!", "maivreau": "I want more!", "maimai": "More! More! More!", "iesi": "Time to get out!", "nuies": "I don't want to get out!", "vii": "Are you coming in?"},
+        "ro": {"nubaie": "Nu vreau la baie!", "place": "Îmi place!", "maivreau": "Mai vreau!", "maimai": "Mai! Mai! Mai!", "iesi": "Gata! Ieși!", "nuies": "Nu vreau să ies!", "vii": "Intri și tu?"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

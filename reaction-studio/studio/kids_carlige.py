@@ -37,6 +37,7 @@ FILM = {
     "cadourile-abia-maine": {"modul": "cadou", "n": 456, "y": 540, "pana": 48, "yv": 525, "capat": 436},
     "trei-oite": {"modul": "trei", "n": 240, "y": 1395, "pana": 44, "yv": 1452, "capat": 222},
     "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 560, "capat": 364},
+    "nu-vreau-la-baie": {"modul": "cada", "n": 408, "y": 480, "pana": 44, "yv": 1410, "capat": 0},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -65,6 +66,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "numara-oile": {
         "ro": {"avertisment": ("NU ADORMI", "ÎNAINTEA LUI!"), "rezultat": ("ADORMIT ÎN", "4 OIȚE"), "curiozitate": ("CINE ADOARME", "PRIMUL?")},
         "en": {"avertisment": ("DON'T DOZE OFF", "BEFORE HIM!"), "rezultat": ("ASLEEP IN", "4 SHEEP"), "curiozitate": ("WHO FALLS", "ASLEEP FIRST?")}},
+    "nu-vreau-la-baie": {
+        "ro": {"avertisment": ("NU-I SPUNE", "„GATA BAIA”!"), "rezultat": ("A CRESCUT", "CÂT CADA!"), "curiozitate": ("CUM ÎL BAGI", "LA BAIE?")},
+        "en": {"avertisment": ("DON'T SAY", "“BATH'S OVER”!"), "rezultat": ("HE GREW AS BIG", "AS THE TUB!"), "curiozitate": ("HOW TO GET HIM", "IN THE BATH?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -117,6 +121,13 @@ VORBE: dict[str, dict[str, tuple]] = {
                (258, 277, "TOȚI DORM…", "alb"), (277, 302, "AFARĂ DE UNUL", "galben"), ("vocea", "oite", "iar", 325, "ÎNCĂ O DATĂ!", ("galben",), 1060)),
         "en": ((60, 86, "TWO…", "portocaliu"), (110, 138, "THREE…", "verde"), (158, 178, "FOUUUR…", "azur"), (182, 196, "HE FELL ASLEEP…", "alb"), (196, 214, "FIRST!", "galben"), (218, 239, "HOW MANY?", "alb"), ("vocea", "oite", "5", 241, "FIVE!", ("lila",)),
                (258, 277, "ALL ASLEEP…", "alb"), (277, 302, "EXCEPT ONE", "galben"), ("vocea", "oite", "iar", 325, "AGAIN!", ("galben",), 1060))},
+    "nu-vreau-la-baie": {
+        "ro": ((47, 66, "O IDEE!", "galben"), (96, 109, "POC!", "azur"), (120, 134, "PLEOSC!", "azur"), ("vocea", "cada", "place", 146, "ÎMI PLACE!", ("galben",)), ("vocea", "cada", "maivreau", 168, "MAI VREAU!", ("galben",)),
+               (192, 203, "MAI!", "alb", 380), (204, 215, "MAI!", "galben", 380), (216, 227, "MAI!", "portocaliu", 380), (228, 250, "MAAAI!", "verde", 380), ("vocea", "cada", "iesi", 254, "GATA!|IEȘI!", ("alb", "galben"), 380), ("vocea", "cada", "nuies", 276, "NU VREAU|SĂ IES!", ("alb", "verde"), 380),
+               (336, 350, "POC!", "azur", 380), ("vocea", "cada", "vii", 374, "INTRI|ȘI TU?", ("alb", "galben"))),
+        "en": ((47, 66, "AN IDEA!", "galben"), (96, 109, "POP!", "azur"), (120, 134, "SPLASH!", "azur"), ("vocea", "cada", "place", 146, "I LOVE IT!", ("galben",)), ("vocea", "cada", "maivreau", 168, "I WANT MORE!", ("galben",)),
+               (192, 203, "MORE!", "alb", 380), (204, 215, "MORE!", "galben", 380), (216, 227, "MORE!", "portocaliu", 380), (228, 250, "MOOORE!", "verde", 380), ("vocea", "cada", "iesi", 254, "TIME|TO GET OUT!", ("alb", "galben"), 380), ("vocea", "cada", "nuies", 276, "I DON'T WANT|TO GET OUT!", ("alb", "verde"), 380),
+               (336, 350, "POP!", "azur", 380), ("vocea", "cada", "vii", 374, "ARE YOU|COMING IN?", ("alb", "galben")))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
