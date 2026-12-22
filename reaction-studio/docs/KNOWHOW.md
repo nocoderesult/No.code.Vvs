@@ -564,7 +564,8 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - Ce NU ajută: tema de sărbători în sine. În decembrie, clipurile de Crăciun merg la fel ca restul (47 față de 165 de
     clipuri, ambele la 0,92 din mediana contului). Contează gluma, nu bradul.
   - **Aplicat**: al treilea film, „Când îl lași pe cel mic să împodobească bradul”: Blup pune toate globurile pe aceeași creangă.
-  - **Primele cifre ale primului film 3D** („Toboganul culorilor”, Instagram în engleză, la 1,3 ore de la postare): 217
-    vizualizări, 10,1 s în medie și doar **26%** trec mai departe în primele 3 secunde; la cele 14 clipuri mai vechi ale
-    noastre sunt 39–66% (mediana 56%). Începutul nou ține mai mulți oameni. E un singur clip: de verificat la următoarele.
+  - **Primele cifre ale primului film 3D** („Toboganul culorilor”, Instagram în engleză): la 2,1 ore de la postare, 301
+    vizualizări și 10,4 s în medie; clipul din mijloc dintre cele 14 mai vechi are 139 de vizualizări, adunate în zile. În primele
+    3 secunde trec mai departe **38,5%**; la cele vechi 32–66% (mediana 53%). La 1,3 ore părea 26%: cifra din prima oră vine
+    din prea puține vizualizări, deci nu trage concluzii din ea. E un singur clip: de verificat la următoarele.
   - **Clipurile de sărbători au o dată limită** (`pana` în `studio/kids_film.py`): după Crăciun nu se mai postează singure.
