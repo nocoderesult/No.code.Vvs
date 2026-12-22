@@ -124,6 +124,7 @@ class Pose:
         s.lipire = None  # cât de moale se topește brațul lung în corp, departe de umăr (None = la fel peste tot): mic = degetele se văd clar pe față
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
         s.fata = (1.0, 1.0, 1.0)  # cât se vede din față: (ochiul stâng, ochiul drept, gura). 0 = neted, ca un fruct; 1 = întreagă
+        s.spr = 1.0  # sprâncenele: 0 = ascunse (sub lână, sub căciulă)
         s.__dict__.update(k)
 
 
@@ -383,12 +384,12 @@ class Blup:
         # sprâncenele: două arcuri rotunjite, chiar pe suprafață
         V, Fc, off = [np.zeros((0, 3))], [np.zeros((0, 3), np.int32)], 0
         for sg, e in zip((-1, 1), p.fata):
-            if e < .02: continue
+            if e * p.spr < .02: continue
             nu, nv = 26, 12; ts = np.linspace(-1, 1, nu); pts = []
             for t in ts:
                 x = sg * (.335 + t * .125); z = 1.645 + p.brow * .10 + .045 * (1 - t * t) - p.tilt * .055 * t * 1.0; q, n = front(x, min(z, 1.86)); pts.append((q + n * .018, n))
             C = np.array([a for a, _ in pts]); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; NN = np.array([b for _, b in pts]); B = np.cross(T, NN)
-            rad = .036 * e * np.sqrt(np.clip(1 - np.abs(ts) ** 5, .0004, 1)); a = np.linspace(0, 2 * math.pi, nv, endpoint=False)
+            rad = .036 * e * p.spr * np.sqrt(np.clip(1 - np.abs(ts) ** 5, .0004, 1)); a = np.linspace(0, 2 * math.pi, nv, endpoint=False)
             P = C[:, None] + rad[:, None, None] * (np.cos(a)[None, :, None] * NN[:, None] * .75 + np.sin(a)[None, :, None] * B[:, None]); V.append(P.reshape(-1, 3)); Fc.append(grid_faces(nu, nv, True) + off); off += nu * nv
         UL = []
         for _, l in zip(s.base, (p.lidL, p.lidR)):
