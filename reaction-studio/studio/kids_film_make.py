@@ -130,9 +130,9 @@ def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
     for i in range(3):  # 1, 2, 3 pe tobogan, pe bătaie
         a = i * 12
         if a <= f < a + 12: im = im.convert("RGBA"); draw(im, str(i + 1), [(INK["red"], INK["yellow"], INK["blue"])[i]], 540, 1420, 330, (f - a + 1) / FPS, (a + 12 - f) / FPS)
-    for k, t in WORDS[lang].items():
+    for k, t in WORDS[lang].items():  # la 385 px cuvântul încape întreg și în coperta 3:4 din grila Instagram
         a, b = SAY[k] - 1, UNTIL[k]
-        if a <= f < b: im = im.convert("RGBA"); draw(im, t, RAIN if k == "rainbow" else [INK[k]], 540, 330, min(230, int(1420 / len(t))), (f - a + 1) / FPS, (b - f) / FPS)
+        if a <= f < b: im = im.convert("RGBA"); draw(im, t, RAIN if k == "rainbow" else [INK[k]], 540, 385, min(230, int(1420 / len(t))), (f - a + 1) / FPS, (b - f) / FPS)
     return im
 
 

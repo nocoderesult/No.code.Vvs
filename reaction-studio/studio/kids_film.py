@@ -22,10 +22,11 @@ FILES = Path(__file__).resolve().parent.parent / "filme"
 # fiecare film: fișierul pe limbă (cu amprenta lui, ca să postăm exact clipul verificat), ce se vede în el și textele
 FILMS: dict[str, dict] = {
     "toboganul-culorilor": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "ce80e35172ee9303905233d3bded318cf86a265a7a93b88ca6f5586645c90dbc",
+                   "en": "bb19e6bbfd2e3bdfb942e72b25dff89afde803aed5e96da98d06686951aa1b1f"},
         "objects": ["roșu", "galben", "albastru", "curcubeu"],
         "secunde": 19.5,
-        "cover_ms": 16500,  # coperta din grila Instagram: Blup curcubeu, cu brațele sus
+        "cover_ms": 16640,  # coperta din grila Instagram: Blup curcubeu, cu cuvântul întreg deasupra
         "texte": {
             "ro": dict(
                 title="Toboganul culorilor 🌈 Învățăm culorile cu Blup: roșu, galben, albastru #shorts",
