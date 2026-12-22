@@ -2,7 +2,7 @@
 identice, sărituri în mijlocul unui plan), legătura dintre final și început și ce se aude de fapt peste muzică. Lasă și
 foile cu cadre, de privit cu ochiul: nimic nu se postează doar pe baza cifrelor.
 
-  python -m studio.kids_film_check tobogan|amestec|brad|cadou DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
+  python -m studio.kids_film_check tobogan|amestec|brad|cadou|jucarie DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
 
 „--asculta” cere faster-whisper (large-v3-turbo) și durează ~1 minut pe limbă."""
 from __future__ import annotations
@@ -16,7 +16,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou"}
+MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
+          "jucarie": "studio.kids_film_jucarie"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 
 
@@ -82,12 +83,12 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str) -> list[str]:
     return o
 
 
-def asculta(v: Path, say: dict[str, int], fps: int, lang: str, model) -> None:
+def asculta(v: Path, say, fps: int, lang: str, model) -> None:
     """Ce înțelege un model de recunoaștere a vocii din clipul gata, cu muzica și efectele peste replici."""
     y = np.frombuffer(_ff("-v", "error", "-i", str(v), "-ac", "1", "-ar", "16000", "-f", "f32le", "-", text=False).stdout, np.float32)
     aude = lambda x: " ".join(s.text.strip() for s in model.transcribe(x, language=lang, vad_filter=False, condition_on_previous_text=False)[0])  # noqa: E731
     print("  tot clipul:", aude(y))
-    for k, f in say.items():
+    for k, f in (say.items() if isinstance(say, dict) else say):
         t = f / fps
         print(f"    {k} ({t:.2f} s):", aude(y[max(0, int((t - .25) * 16000)):int((t + 1.6) * 16000)]))
 

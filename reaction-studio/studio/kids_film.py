@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import kids_match, kids_texts
 
@@ -164,12 +165,49 @@ FILMS: dict[str, dict] = {
                          "christmas eve", "kids animation", "Blup"]),
         },
     },
+    "cea-mai-tare-jucarie": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["robot", "cutie", "brad", "confetti"],
+        "secunde": 19.0,
+        "de_la": "2026-12-25",  # abia în dimineața de Crăciun, când se deschid cadourile
+        "pana": "2026-12-28",
+        "cover_ms": 8125,  # coperta: Blup îmbrățișează cutia, robotul se uită la noi
+        "texte": {
+            "ro": dict(
+                title="Când îi iei cea mai tare jucărie 📦 Desene animate de Crăciun cu Blup #shorts",
+                yt=["Un robot care face cu mâna, are antenă și se aprinde tot! Blup spune „Uau!”… și se îndrăgostește de cutie.",
+                    "Un joc pentru dimineața de Crăciun: păstrați cutia cea mai mare și întreabă-l pe cel mic ce poate fi. O mașină? O casă? "
+                    "O barcă? Apoi faceți împreună sunetul: vrum, vrum!",
+                    kids_texts.WHY["ro"]],
+                ig=["Un robot cu luminițe și antenă. Blup a ales… cutia. 📦",
+                    "Un joc pentru dimineața de Crăciun: întreabă-l pe cel mic ce poate fi cutia cea mare. O mașină? O casă? O barcă?",
+                    "La voi ce a câștigat: jucăria sau cutia?"],
+                tags_ig=["#craciun", "#cadouri", "#deseneanimate", "#viatadeparinte", "#blup"],
+                tags_yt=["#craciun", "#deseneanimate", "#cadouri"],
+                yt_tags=["desene animate de crăciun", "desene animate de craciun", "cadouri de crăciun", "jucării de crăciun", "robot pentru copii",
+                         "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
+            "en": dict(
+                title="When You Buy Them the Coolest Toy Ever 📦 Funny Christmas Cartoon with Blup #shorts",
+                yt=["A robot that waves, lights up and even has an antenna! Blup says “Wow!”… and falls in love with the box.",
+                    "A little game for Christmas morning: keep the biggest box and ask your little one what it could be. A car? A house? "
+                    "A boat? Then make the sound together: vroom, vroom!",
+                    kids_texts.WHY["en"]],
+                ig=["A robot with lights and an antenna. Blup picked… the box. 📦",
+                    "A little game for Christmas morning: ask your little one what the biggest box could be. A car? A house? A boat?",
+                    "Which one won at your house: the toy or the box?"],
+                tags_ig=["#christmasmorning", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                tags_yt=["#christmas", "#christmasmorning", "#kidsanimation"],
+                yt_tags=["christmas cartoon for kids", "christmas presents", "funny christmas cartoon", "christmas for toddlers",
+                         "robot for kids", "kids animation", "Blup"]),
+        },
+    },
 }
 
 
 # Un film nou e în lucru: până la ora asta rulările programate nu mai scot formatele obișnuite, ca filmul să iasă primul
 # (locul zilei și pauza dintre postări rămân libere pentru el). Dacă nu e gata până atunci, totul merge ca înainte.
 ASTEAPTA_PANA = "2026-12-22T04:00:00+00:00"
+FUS = {"ro": "Europe/Bucharest", "en": "America/New_York"}
 
 
 def hold(posts: list[dict], now: dt.datetime | None = None) -> bool:
@@ -189,10 +227,12 @@ def ready(film: str, lang: str) -> bool:
     return bool(FILMS[film]["sha256"].get(lang))
 
 
-def in_season(film: str, now: dt.datetime | None = None) -> bool:
-    """Un film de sărbătoare se postează doar până la data lui („pana”, ziua inclusă); celelalte, oricând."""
+def in_season(film: str, lang: str, now: dt.datetime | None = None) -> bool:
+    """Un film de sărbătoare se postează doar din ziua lui („de_la”) și până la data lui („pana”), ambele incluse, după
+    calendarul publicului (România, respectiv New York); celelalte, oricând."""
     now = now or dt.datetime.now(dt.timezone.utc)
-    return now.date().isoformat() <= FILMS[film].get("pana", "9999-12-31")
+    zi = now.astimezone(ZoneInfo(FUS[lang])).date().isoformat()
+    return FILMS[film].get("de_la", "") <= zi <= FILMS[film].get("pana", "9999-12-31")
 
 
 def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | None = None) -> dict[str, tuple[str, list[str]]]:
@@ -202,7 +242,7 @@ def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | No
     for lang, plats in plan.items():
         for film in FILMS:
             miss = [pl for pl in plats if (lang, pl, film) not in done]
-            if ready(film, lang) and miss and in_season(film, now):
+            if ready(film, lang) and miss and in_season(film, lang, now):
                 out[lang] = (film, miss)
                 break
     return out
