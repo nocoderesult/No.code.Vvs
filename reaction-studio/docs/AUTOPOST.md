@@ -154,7 +154,8 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
    **format**: `auto` (implicit) = alege învățarea; `umbre` = „Alege umbra”; `cuvinte` = „Cine se ascunde?”;
    `parada` = „10 prieteni cu Blup”. O
    fereastră de postări în plus (`boost` în `rules/platforms.json`) poate fi legată de un format: atunci o folosesc doar
-   pornirile cu acel format.
+   pornirile cu acel format. Cu `la_rand_min` în `boost`, o singură pornire (`format = film`, `acum = 1`) face toate postările
+   cerute de pe fiecare cont, la atâtea minute una de alta, câte un film nou de fiecare dată.
 4. Repo-ul e public, deci minutele GitHub Actions sunt gratuite. Starea (`state/`) e publică: are doar ID-uri de
    postări și cifre, niciodată token-uri (mesajele de eroare trec printr-un filtru care le scoate).
 

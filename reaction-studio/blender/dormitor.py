@@ -99,14 +99,17 @@ NU, NV = 176, 156
 FATA = B.grid_faces(NU, NV)
 
 
-def pilota(ye=SUS, C=(), G=(), t=0.0, fald=0.0):
-    """Pilota ca o pânză peste pat: „ye” = marginea de sus (trasă sau strânsă la picioare), cocoașe, adâncituri, falduri."""
+def pilota(ye=SUS, C=(), G=(), t=0.0, fald=0.0, U=(), T=()):
+    """Pilota ca o pânză peste pat: „ye” = marginea de sus (trasă sau strânsă la picioare), cocoașe, adâncituri, falduri; U = valuri
+    rotunde care pleacă de unde a căzut ceva (x, y, înălțime, rază, lățime), T = locuri spre care pânza e trasă (x, y, cât, rază)."""
     s, x, dz, at = pat_grila(NU, NV, XB + .07, .52); v = np.linspace(0, 1, NV); LUNG = SUS - Y0 - .06; k = float(np.clip((ye - Y0 - .06) / LUNG, .05, 1.0)); X = np.repeat(x[:, None], NV, 1); Y = (Y0 + .06) + (ye - Y0 - .06) * np.repeat(v[None], NU, 0); S, Vv, A = np.repeat(s[:, None], NV, 1), np.repeat(v[None], NU, 0), np.repeat(at[:, None], NV, 1)
     cu, cv = S / PET, Vv * LUNG / PET; puf = .050 * (np.abs(np.sin(math.pi * cu)) * np.abs(np.sin(math.pi * cv)) + 1e-6) ** .38
     xc = np.clip(X, -XB, XB); z = ZS + TH + puf * (1 - .5 * A) + cocoase(xc, Y, C) + adancituri(xc, Y, G) * (1 - .4 * A)
+    for x_, y_, a, r0, l in U: z = z + a * np.exp(-((np.sqrt((xc - x_) ** 2 + (Y - y_) ** 2) - r0) / l) ** 2) * (1 - .6 * A) * np.clip((1 - Vv) * 9, 0, 1)
     st = 1 - k; z = z + (.10 + .62 * st) * st * (.5 - .5 * np.cos(2 * math.pi * 4.3 * Vv + .7 * np.sin(2.1 * X + 1.3) + .5)) * np.clip(Vv * 6, 0, 1) + fald * np.sin(Vv * math.pi) * (.5 + .5 * np.cos(X * .9))
     margine = np.clip((Vv - .885) / .02, 0, 1); z = z + .035 * margine * (3 - 2 * margine) * margine; e = np.clip((Vv - .975) / .025, 0, 1); z = z - (TH + .03) * (1 - np.sqrt(np.clip(1 - e * e, 0, 1)))  # întoarcerea albă de sus, cu muchia rotunjită
     e = np.clip(1 - Vv / .05, 0, 1); z = z - .30 * e * e; z = z + dz[:, None]; X = X + np.sign(X) * A * (.05 + .045 * np.sin(Vv * 21 + 1.2 * np.sign(X)))
+    for x_, y_, a, w in T: dx, dy = X - x_, Y - y_; g = a / w * np.exp(-(dx * dx + dy * dy) / (2 * w * w)) * (1 - .8 * A) * np.clip(Vv * 8, 0, 1) * np.clip((1 - Vv) * 9, 0, 1); X, Y = X - dx * g, Y - dy * g
     return np.stack([X, Y, z], -1).reshape(-1, 3), np.stack([cu, cv, Vv], -1).reshape(-1, 3)
 
 

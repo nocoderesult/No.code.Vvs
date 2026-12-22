@@ -6,6 +6,9 @@ foile cu cadre, de privit cu ochiul: nimic nu se postează doar pe baza cifrelor
 
   python -m studio.kids_film_check ploaie - ro,en --texte   # înainte de randare: textele, pe toate cadrele, peste un fundal gol
 
+  … DIR ro,en --proba PREVIZUALIZARE   # compară fiecare bucată din film cu cadrele mici randate aici (x_0000.png, ro_0000.png …): prinde un
+                                       # personaj ieșit negru sau lipsă, pe care verificarea imaginii întregi nu îl vede (docs/GRESELI.md, 3.1 și 8.5)
+
 „--asculta” cere faster-whisper (large-v3-turbo) și durează ~1 minut pe limbă."""
 from __future__ import annotations
 
@@ -72,8 +75,9 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, 
     sar = [(i + 1, round(float(d[i]), 1)) for i in range(1, len(d) - 1)
            if (i + 1) not in cuts and d[i] > 3.2 * max(1.5, np.median(d[max(0, i - 4):i + 5]))]
     same = [i + 1 for i in range(len(d)) if d[i] < .05 and i + 1 not in goale]  # goale = scena rămasă goală dinadins (GOALE din modulul filmului)
-    loop = float(np.abs(F[-1] - F[0]).mean())
-    print(f"  {len(F)} cadre, luminozitate {lum.min():.0f}–{lum.max():.0f}, mișcare medie {d.mean():.1f}, final → început {loop:.1f}")
+    loop = float(np.abs(F[-1] - F[0]).mean()); b = 12  # „vii” = câte pătrate din imagine se mișcă; la filmele bune, cea mai liniștită secundă are peste 14%
+    viu = (np.abs(np.diff(F.mean(3), axis=0)).reshape(-1, h // b, b, w // b, b).mean((2, 4)) > 1.2).mean((1, 2)); sec = np.convolve(viu, np.ones(24) / 24, "valid"); mort = np.flatnonzero(sec < .06)
+    print(f"  {len(F)} cadre, luminozitate {lum.min():.0f}–{lum.max():.0f}, mișcare medie {d.mean():.1f}, cea mai liniștită secundă {sec.min():.0%} (cadrul {int(sec.argmin())}), final → început {loop:.1f}")
     print("  tăieturi:", ", ".join(f"{c} ({d[c - 1]:.0f})" for c in cuts))
     foi.mkdir(parents=True, exist_ok=True)
     pas = max(1, round(len(F) / (30 * pe_foi)))
@@ -88,7 +92,26 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, 
         o.append(f"cadre identice cu cel dinainte: {same[:12]}")
     if sar:
         o.append(f"sărituri în mijlocul unui plan: {sar[:12]}")
+    if len(mort):
+        o.append(f"aproape nimic nu se mișcă între cadrele {mort[0]} și {mort[-1] + 24}")
     return o
+
+
+def proba(v: Path, d: Path, lang: str, dif: float = 38, cate: int = 5) -> list[str]:
+    """Filmul fără vorbe (cu sunet, înainte de `kids_carlige gata`), pe bucăți de 40×40 px, lângă previzualizarea lui. Cadrele refăcute
+    din dosarul „peste” se iau de acolo, ca la montaj."""
+    w, h, b = 216, 384, 8; mic = lambda im: np.asarray(im if im.size == (w, h) else im.resize((w, h), Image.BOX), np.float32)  # noqa: E731
+    bloc = lambda a: np.asarray(a, np.float32).reshape(h // b, b, w // b, b, 3).mean((1, 3))  # noqa: E731
+    raw = _ff("-v", "error", "-i", str(v), "-vf", f"scale={w}:{h}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-", text=False).stdout
+    F = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3); rau, vazute = [], 0
+    for f in range(len(F)):
+        p = next((q for q in (d / f"{lang}_{f:04d}.png", d / f"x_{f:04d}.png", d / f"ro_{f:04d}.png") if q.exists()), None)
+        if p is None: continue
+        q = v.parent / "peste" / f"{lang}_{f:04d}.png"; vazute += 1
+        m = np.abs(bloc(mic(Image.open(q).convert("RGB")) if q.exists() else F[f]) - bloc(mic(Image.open(p).convert("RGB")))).mean(2); k = int((m > dif).sum())
+        if k >= cate: y, x = np.unravel_index(m.argmax(), m.shape); rau.append(f"{f} ({k} bucăți, la {x * 40},{y * 40})")
+    print(f"  proba: {vazute} cadre comparate cu previzualizarea")
+    return [f"cadre altfel decât în previzualizare: {', '.join(rau[:12])}"] if rau else ([] if vazute else ["proba: niciun cadru de comparat"])
 
 
 def asculta(v: Path, say, fps: int, lang: str, model) -> None:
@@ -117,7 +140,9 @@ def texte(film: str, langs: list[str]) -> list[str]:
 
 
 def main() -> int:
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    a, mici = sys.argv[1:], None
+    if "--proba" in a: i = a.index("--proba"); mici = Path(a[i + 1]); del a[i:i + 2]
+    a = [x for x in a if not x.startswith("--")]
     film, d, langs = a[0], Path(a[1]), (a[2] if len(a) > 2 else "ro,en").split(",")
     if "--texte" in sys.argv:
         rau_ = texte(film, langs)
@@ -131,7 +156,7 @@ def main() -> int:
     for lang in langs:
         v = d / f"{M.NUME}-{lang}.mp4"
         print(v.name)
-        p = tehnic(v, M.N) + cadre(v, cuts, d / "ver", lang, getattr(M, "GOALE", ()))
+        p = tehnic(v, M.N) + cadre(v, cuts, d / "ver", lang, getattr(M, "GOALE", ())) + (proba(v, mici, lang) if mici else [])
         rau += len(p)
         for x in p:
             print("  ✗", x)

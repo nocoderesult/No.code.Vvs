@@ -27,7 +27,7 @@ FILES = Path(__file__).resolve().parent.parent / "filme"
 # engleză; celelalte două ies mai târziu, doar pe Instagram („reluări”), ca să vedem pe același film care titlu prinde.
 TIPURI = ("avertisment", "rezultat", "curiozitate")
 RELUARI_PE_ZI = 2  # cel mult atâtea reluări pe zi pe un cont: al treilea loc rămâne pentru ceva nou
-COPERTA_MS = 500  # coperta: momentul în care titlul mare e așezat
+COPERTA_MS = 500  # coperta: momentul în care titlul mare e așezat (alt moment: `coperta_ms` la film)
 
 # „sondaj” (pe limbă): răspunsurile sondajului de sub Reel, 2–4, de cel mult 25 de caractere. Pe Instagram, întrebarea e chiar
 # textul postării, deci stă în primul paragraf; e o singură întrebare în tot textul. Pe Facebook rămâne o întrebare deschisă.
@@ -254,11 +254,12 @@ FILMS: dict[str, dict] = {
         },
     },
     "numara-oile": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "6cafa60919f03bc9407283ba720d5019b27375604ce447927d96439edd0fb1d6", "en": "43423bb48dc615ccc1ff1184e69e19f5b24e879247e3fd928b914ab9d39c8a17"},
         "sondaj": {"ro": ("Cel mic", "Eu", "Amândoi odată", "Nimeni"), "en": ("The little one", "Me", "Both at once", "Nobody")},
         "objects": ["numere", "numărat", "oițe", "noapte"],
         "secunde": 16.0,
         "cover_ms": 13000,  # coperta: toți dorm, numai cel mic zâmbește la noi
+        "coperta_ms": 1000,  # la 0,5 s oița e prinsă în cădere, neclară; la o secundă stă pe pat, cu cifra 1 pe lună
         "texte": {
             "ro": dict(
                 title="Numără oițele cu Blup 🐑 Cine adoarme primul? #shorts",
@@ -755,7 +756,7 @@ def _episod(film: str, lang: str, tip: str, reluare: bool = False) -> dict:
     src, ch = fetch(film, lang), {"format": "film", "film": film, "ecran": tip, **({"reluare": True} if reluare else {})}
     try:
         kids_match.OUT.mkdir(parents=True, exist_ok=True)
-        clip, ms = kids_carlige.compune(src, film, lang, tip, kids_match.OUT / f"{film}-{lang}-{tip}.mp4"), COPERTA_MS
+        clip, ms = kids_carlige.compune(src, film, lang, tip, kids_match.OUT / f"{film}-{lang}-{tip}.mp4"), FILMS[film].get("coperta_ms", COPERTA_MS)
     except Exception as e:  # noqa: BLE001 — un titlu care nu se poate pune nu oprește postarea
         print(f"[{lang}] {film}: titlul nu s-a putut pune ({type(e).__name__}: {str(e)[:200]}); clipul iese fără el")
         clip, ms = src, FILMS[film].get("cover_ms")

@@ -137,8 +137,9 @@ def thump(dur: float = .5) -> np.ndarray:
 
 
 def swish(dur: float, lo: float, hi: float, seed: int = 1) -> np.ndarray:
-    """Aer în mișcare: zgomot filtrat care urcă și coboară."""
+    """Aer în mișcare: zgomot filtrat care urcă și coboară. Frecvențele se pot da în orice ordine."""
     from scipy.signal import butter, sosfilt
+    lo, hi = sorted((lo, hi))
     rng = np.random.default_rng(seed); m = int(SR * dur); x = sosfilt(butter(2, [lo, hi], "band", fs=SR, output="sos"), rng.standard_normal(m)); t = np.linspace(0, 1, m); return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * t) ** 1.5 * .6
 
 

@@ -280,7 +280,7 @@ class Scene:
             f0, v = sh["gura_bila"]; m = s.rot(params(min(f, f0), sh)) @ s.V((0, -1.0 * self_k(p), .80 * p.sz)); t = max(0, f - f0) / FPS; s.mb.location = m + s.V((-.55 * t * v * .3, -v * t, 3.6 * t - 8.5 * t * t))
         loc, tgt, lens = sh["cam"](f); s.L.camera(s.sc, loc, tgt, lens, sh["foc"](f), sh["fst"]); c = M @ s.V((0, -.6, 1.1)); s.L.aim(s.key, c + s.V((-1.8, -4.5, 2.2)), c); s.sc.frame_set(f)
 
-    def render(s, path): s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True)
+    def render(s, path): s.L.altfel(s.sc); s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True)
 
 
 def self_k(p): return 1 / math.sqrt(p.sz)

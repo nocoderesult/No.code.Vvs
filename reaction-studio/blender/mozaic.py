@@ -116,7 +116,7 @@ class Scene:
 
     def zona(s, x0, y0, x1, y1): r = s.sc.render; r.use_border, r.use_crop_to_border = True, False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / LAT, x1 / LAT, 1 - y1 / INALT, 1 - y0 / INALT
 
-    def render(s, path): s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True)
+    def render(s, path): import lume; lume.altfel(s.sc); s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True)
 
 
 def petic(mare: Path, p: Path):
