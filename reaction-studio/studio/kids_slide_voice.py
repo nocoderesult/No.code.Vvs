@@ -1,7 +1,7 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|baie|forme|salut]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|baie|forme|trezi|salut]"""
 from __future__ import annotations
 
 import hashlib
@@ -73,6 +73,10 @@ LINES = {
     "forme": ("z", {
         "en": {"ce": "What shape?", "patrat": "Square!", "dar": "This one?", "triunghi": "Triangle!", "si": "And this?", "inima": "Heart!", "cerc": "Circle!", "sieu": "And me?!"},
         "ro": {"ce": "Ce formă e?", "patrat": "Pătrat!", "dar": "Dar asta?", "triunghi": "Triunghi!", "si": "Și asta?", "inima": "Inimă!", "cerc": "Cerc!", "sieu": "Și eu?!"}}),
+    # „Nu-l trezi pe Blup!” (blender/trezi.py); culorile vin din „culori” și „amestec”, „Și asta?” și „Dar asta?” din „forme”
+    "trezi": ("y", {
+        "en": {"ceculoare": "What color is it?"},
+        "ro": {"ceculoare": "Ce culoare e?"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

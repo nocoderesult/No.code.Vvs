@@ -1,14 +1,14 @@
 {
-  "film": "zid",
-  "cadre": "0:384:1",
+  "film": "trezi",
+  "cadre": "0:408:1",
   "w": 360,
   "h": 640,
   "spp": 4,
   "fin": 0.04,
-  "parti": 9,
+  "parti": 12,
   "limbi": [
     "ro"
   ],
   "fps": 24,
-  "scop": "Filmul 14, previzualizare mică în română, cu toate vocile"
+  "scop": "Filmul 15, „Nu-l trezi pe Blup!”, previzualizarea mică"
 }
