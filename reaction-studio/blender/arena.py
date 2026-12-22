@@ -47,8 +47,20 @@ def carnat(l, r, m, nume="carnat", n=28):
     return L.mesh(nume, V, [(i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n) for i in range(16) for j in range(n)], m)
 
 
+def _micsorat(P, b):
+    """Conturul tras în interior cu b, colț cu colț, cum îl trage și Blender."""
+    P = np.asarray(P, float); u = np.roll(P, -1, 0) - P; u /= np.linalg.norm(u, axis=1)[:, None] + 1e-12; s = np.sign((P[:, 0] * np.roll(P[:, 1], -1) - P[:, 1] * np.roll(P[:, 0], -1)).sum()); n = s * np.stack([-u[:, 1], u[:, 0]], 1); q = np.roll(n, 1, 0); return P + b * (n + q) / np.maximum(1 + (n * q).sum(1), .2)[:, None]
+
+
+def _se_taie(P):
+    """Se încrucișează două laturi care nu sunt vecine?"""
+    a, b = P, np.roll(P, -1, 0); n = len(P); c = lambda o, p, q: (p[..., 0] - o[..., 0]) * (q[..., 1] - o[..., 1]) - (p[..., 1] - o[..., 1]) * (q[..., 0] - o[..., 0]); A, B, C, D_ = a[:, None], b[:, None], a[None], b[None]
+    x = (c(A, B, C) * c(A, B, D_) < 0) & (c(C, D_, A) * c(C, D_, B) < 0); i, j = np.nonzero(x); d = np.abs(i - j); return bool((np.minimum(d, n - d) > 1).any())
+
+
 def placa(nume, contururi, gros, m, b=.05, res=2):
     """O placă plană (x, z) cu margini rotunjite, tăiată după contururi: primul e marginea, celelalte sunt găuri."""
+    if _se_taie(_micsorat(contururi[0], b)): raise ValueError(f"placa „{nume}”: micșorat cu rotunjirea ({b}), conturul se taie singur și lasă pene negre; depărtează colțurile sau micșorează rotunjirea")
     cu = bpy.data.curves.new(nume, "CURVE"); cu.dimensions = "2D"; cu.fill_mode = "BOTH"; cu.bevel_depth = b; cu.extrude = max(.001, gros / 2 - b); cu.offset = -b; cu.bevel_resolution = res; cu.materials.append(m)
     for P in contururi:
         sp = cu.splines.new("POLY"); sp.points.add(len(P) - 1); sp.points.foreach_set("co", np.c_[np.asarray(P, float), np.zeros(len(P)), np.ones(len(P))].astype(np.float32).ravel()); sp.use_cyclic_u = True
@@ -92,12 +104,12 @@ def _inauntru(P, x, z):
 
 def covoras(m):
     """Un covoraș-puzzle: dinții de pe dreapta și de sus intră în golurile vecinului."""
-    l, d, n, g = 1.4, .085, 3, .006; t = l / n; P = []
+    l, d, n, g = 1.4, .085, 3, .006; t = l / n; P = []  # primul dinte stă la .39 din pas: mai aproape de colț, lăcașurile a două laturi vecine s-ar tăia
     def latura(p, u, v, gol):  # u = încotro mergem, v = încotro stau dinții; gol: dintele vecinului intră aici, deci lăcașul e cu un fir mai mare
         for i in range(n):
-            e = g if gol else -g; a, b = p + u * (t * (i + .33) - e), p + u * (t * (i + .67) + e); w = v * (d + (g if gol else -g)); P.extend([a, a + w - u * .02, b + w + u * .02, b])
+            e = g if gol else -g; a, b = p + u * (t * (i + .39) - e), p + u * (t * (i + .61) + e); w = v * (d + (g if gol else -g)); P.extend([a, a + w - u * .02, b + w + u * .02, b])
     X, Y = np.array([1.0, 0]), np.array([0, 1.0]); a, b = g, l - g; P.append((a, a)); latura(np.array([0, a]), X, Y, True); P.append((b, a)); latura(np.array([b, 0]), Y, X, False); P.append((b, b)); latura(np.array([l, b]), -X, Y, False); P.append((a, b)); latura(np.array([a, l]), -Y, X, True)
-    q = np.array(P); me = placa("covoras_" + m.name, [q], .14, m, .028); V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); me.vertices.foreach_set("co", np.stack([V[:, 0], V[:, 2], -V[:, 1] - .07], 1).ravel()); me.flip_normals(); me.update(); return me
+    q = np.array(P); me = placa("covoras_" + m.name, [q], .14, m, .022); V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); me.vertices.foreach_set("co", np.stack([V[:, 0], V[:, 2], -V[:, 1] - .07], 1).ravel()); me.update(); return me
 
 
 def drum(c):

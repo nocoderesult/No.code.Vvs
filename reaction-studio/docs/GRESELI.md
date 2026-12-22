@@ -115,6 +115,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.46 | Fața lipită de geam arăta un rând de dinți în trapez. | La fața turtită, gura e rotundă și un ochi stă pe jumătate închis: așa e și caraghioasă. | cu ochiul |
 | 2.47 | Covorul-puzzle avea găuri negre la îmbinări. | Sub plăci stă o podea de culoarea umbrei lor. | cu ochiul, mărit |
 | 2.48 | Cel mic intra în cadru peste Blup. | Când intră cineva, cel din cadru se dă la o parte înainte. | previzualizare |
+| 2.49 | La fiecare placă a covorului-puzzle rămânea o pană neagră în colț (doi dinți prea aproape de colț: conturul rotunjit se tăia singur). | O placă rotunjită își ține colțurile la mai mult de două rotunjiri unul de altul. | automat (`arena.placa` se oprește) |
 
 ## 3. Randarea
 

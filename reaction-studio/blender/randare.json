@@ -1,14 +1,15 @@
 {
   "film": "zid",
   "cadre": "0:384:1",
-  "w": 360,
-  "h": 640,
-  "spp": 4,
-  "fin": 0.04,
-  "parti": 9,
+  "w": 1080,
+  "h": 1920,
+  "spp": 12,
+  "fin": 0.02,
+  "parti": 18,
   "limbi": [
-    "ro"
+    "ro",
+    "en"
   ],
   "fps": 24,
-  "scop": "Filmul 14, previzualizare mică în română, cu toate vocile"
+  "scop": "Filmul 14, „Zidul cu forme”, calitatea finală, ambele limbi"
 }
