@@ -282,6 +282,12 @@ def ricoseu(t: float) -> float:
     return 0.0
 
 
+def lipeste(im: Image.Image, z: Image.Image, px: float, py: float):
+    """Pune litera cu centrul în (px, py); cât iese din ecran se taie, iar ce e cu totul afară nu se mai desenează."""
+    x, y = int(round(px - z.width / 2)), int(round(py - z.height / 2)); a, b, c, d = max(0, -x), max(0, -y), min(z.width, im.width - x), min(z.height, im.height - y)
+    if a < c and b < d: im.alpha_composite(z.crop((a, b, c, d)), (x + a, y + b))
+
+
 def cuvant(im: Image.Image, text: str, ink: tuple, cx: float, cy: float, marime: int, varsta: float, k: float = 1.0, fel: str = ""):
     """Un cuvânt care face ce spune. `varsta` = secunde de când a apărut."""
     if varsta <= 0 or k < .03: return
@@ -295,11 +301,12 @@ def cuvant(im: Image.Image, text: str, ink: tuple, cx: float, cy: float, marime:
             if fel == "urca": dy = -14 * abs(np.sin(T * 6.3 + i * .55))
             if fel == "cade": e = ricoseu(T - i * .035); dy = -520 * e; rot = (-7, 5, -4, 6, -5)[i % 5] * min(1, max(0, T - .2) / .2)
             if fel == "urlet": q = k * (1 + .38 * np.exp(-max(0, T - .02) / .055)); dx = 5 * np.sin(T * 47 + i * 2) * np.exp(-T / .18); dy = 4 * np.cos(T * 43 + i) * np.exp(-T / .18); rot = (-3, 3, 2)[i % 3]
-            z = g.resize((max(1, int(g.width * q * sx)), max(1, int(g.height * q * sy))), Image.LANCZOS).rotate(rot, Image.BICUBIC); px, py = x + w * k / 2 + dx, cy + dy; im.alpha_composite(z, (int(round(px - z.width / 2)), int(round(max(-z.height / 2 + 4, py - z.height / 2)))) if py - z.height / 2 >= 0 else (int(round(px - z.width / 2)), 0), (0, 0) if py - z.height / 2 >= 0 else (0, int(round(z.height / 2 - py))))
+            z = g.resize((max(1, int(g.width * q * sx)), max(1, int(g.height * q * sy))), Image.LANCZOS).rotate(rot, Image.BICUBIC); px, py = x + w * k / 2 + dx, cy + dy; lipeste(im, z, px, py)
             if fel == "frig" and T > .10: s_ = omat(int(w * 1.10), i + len(text)); e = min(1, (T - .10) / .25); s_ = s_.resize((max(1, int(s_.width * q)), max(1, int(s_.height * q * e)))); im.alpha_composite(s_, (int(round(px - s_.width / 2)), int(round(py - marime * .335 * q - s_.height * .62))))
         x += (w + gol) * k
 
 
+CLIPIRI = (506,)  # aici „NU!” și eticheta lui se strâng și dispar: schimbare voită, nu sare imaginea
 # perechile: (început, când se vede răspunsul, sfârșit, cernelurile, cum se poartă cuvintele)
 PER = ((0, 114, 144, "mare", "mic", "", ""), (144, 219, 264, "cald", "rece", "topit", "frig"), (264, 345, 384, "sus", "jos", "urca", "cade"), (384, 456, 456, "da", "nu", "", ""))
 

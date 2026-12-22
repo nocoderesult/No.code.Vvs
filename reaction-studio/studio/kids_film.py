@@ -287,7 +287,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "care-e-contrariul": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "f67786ea428461f58a10d155cd40f52acba73e7b7e982efbe2e7ca6eec8c4dbe", "en": "e0d26744b9611e235be15e867dc5c33491bc803ccad1da727b7603cf0c657f23"},
         "carlig": {"ro": "cand", "en": "intrebare"},
         "objects": ["mare", "mic", "cald", "rece", "sus", "jos", "da", "nu"],
         "secunde": 22.0,

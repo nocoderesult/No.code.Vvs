@@ -262,7 +262,7 @@ class Scene(R.Scene):
         # bilele și norul
         s.bm = {k: L.mat("bila_" + k, v, .16, 1.0, .20, .05) for k, v in R.CUL.items()}; d = simulate(); me = L.ball_mesh("bila", RB, None, 40); me.materials.append(s.bm["rosu"]); s.bile = []; z = d["p"][..., 2]; sub_ = (z < SUB_NOR) & (z > -30); s.iese = np.where(sub_.any(0), sub_.argmax(0), FINAL)
         for q in d["c"]: o = L.obj(c, "bila", me, (0, 0, -60)); o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = s.bm[CUL[q]]; s.bile.append(o)
-        s.nm = nor_mat(bpy, Vector); s.nor = L.obj(c, "norul", L.cloud("norul", [(x * NK, y * NK, z * NK, k * NK) for x, y, z, k in PUF], s.nm, .085), NOR); s.nor.visible_shadow = False; s.d = d
+        s.nm = nor_mat(bpy, Vector); s.nor = L.obj(c, "norul", L.cloud("norul", [(x * NK, y * NK, z * NK, k * NK) for x, y, z, k in PUF], s.nm, .085), NOR); s.nor.visible_shadow = False; s.d = d; s.talpa = min(v.co.z for v in s.nor.data.vertices) / NK; pr = s.b.mat.node_tree.nodes["Principled BSDF"]; pr.inputs["Coat Weight"].default_value, pr.inputs["Coat Roughness"].default_value = .35, .24  # colacul alb și gardul se oglindeau în obraz ca o pată
         r = np.random.default_rng(4); s.gata_ = [(L.obj(c, "bila_g", me, (0, 0, -60)), x, r.uniform(-.55, -.15), r.uniform(-.04, .05), r.uniform(0, 6)) for x in (-1.05, -.62, -.20, .24, .66, 1.08)]  # cele care se văd deja, gata să cadă
         for o, *_ in s.gata_: o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = s.bm["rosu"]
 
@@ -308,7 +308,7 @@ class Scene(R.Scene):
             o.location = x; o.scale = (.001 if f < s.iese[i] or (PLEOSC - 12 < f < PLEOSC + 20 and x[2] > SUB_NOR) or (f >= 456 and x[2] > 4.1 and abs(x[0]) < 2.7 and abs(x[1]) < 1.6) else max(.001, e),) * 3
         s.nor.animation_data_clear(); s.nor.location = (NOR[0] + n["x"], NOR[1], NOR[2] + jos + n["zz"] + .55 * (n["u"] - 1)); s.nor.scale = (n["s"] * (2 - n["u"]) / NK, n["s"] / NK, n["s"] * n["u"] / NK); s.nm.node_tree.nodes["suparat"].outputs[0].default_value = n["dark"]
         for i, (o, x, y, z, fz) in enumerate(s.gata_):  # tremură la marginea norului, apoi cad odată cu ploaia
-            o.location = (x * n["s"] + n["x"], y, NOR[2] - .10 + z + n["zz"] + jos - .02 * abs(math.sin(f * 1.9 + fz))) if f < 53 + i or f >= 456 else (0, 0, -60)
+            o.location = (x * n["s"] + n["x"], y, s.nor.location.z + s.talpa * n["s"] * n["u"] - .13 + z - .02 * abs(math.sin(f * 1.9 + fz))) if f < 53 + i or f >= 456 else (0, 0, -60)
         loc, tgt, lens = cam(f); L.camera(s.sc, loc, tgt, lens, (0, -.9, 1.3), 1.7); kk = q["k"]; ce = s.rot(q) @ s.V((0, -.6, 1.1)); L.aim(s.key, ce + s.V((-1.8, -4.5, 2.2)) * kk, ce); s.key.data.energy = 260 * kk * kk; s.key.data.size = 2.6 * kk; s.sc.frame_set(f)
 
 

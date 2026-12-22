@@ -73,7 +73,7 @@ def music(path: Path):
             for h in (0, 3, 6, 9): drum(f + h, 70, 46 if h % 6 == 0 else 32)
             for h, v in ((6, 60), (9, 44)): [add(f + h + .2 * j, GT, x, v, .25, 12) for j, x in enumerate(AC[c])]
             if tare:  # potopul: tobele se îndesesc, alămurile cad din semiton în semiton
-                drum(f + 3, 36, 70); drum(f + 9, 41, 84); [drum(f + h, 38, 40 + 3 * (f + h - 204) // 8, .1) for h in (1.5, 4.5, 6, 7.5, 9, 10.5)]
+                drum(f + 3, 36, 70); drum(f + 9, 41, 84); [drum(f + h, 38, 40 + 3 * (f + h - 204) // 8, .1) for h in (1.5, 4.5, 6, 7.5, 9, 10.5) if not 208 < f + h < 238]  # aici spune „Toate deodată!”
                 add(f, BR, AC[c][q % 3], 84, .3, -12); add(f + 6, BR, AC[c][(q + 1) % 3], 74, .25, -12); add(f, TI, b1, 82, .3)
         if tare: [add(a, ST, x, 66 + 14 * (i - 3), 3.95) for x in AC[c]]
     # clarinetul răspunde după fiecare culoare (cât vorbește Blup, tace)
@@ -118,7 +118,7 @@ def bile() -> np.ndarray:
         if len(hit) > mult: hit = hit[np.argsort(-e[hit])[:3 * mult]]; hit = rng.choice(hit, mult, replace=False) if len(hit) > mult else hit
         for i in hit:
             a = min(1.0, (e[i] - 1.2) / 9) ** 1.1 * rng.uniform(.5, 1.0); k = int((f + rng.uniform(0, 1)) / FPS * S.SR); x = S.clack(rng, a) * a; pan = float(np.clip(.5 + P[f, i, 0] / 6, .12, .88)); out[k:k + len(x), 0] += x * (1 - pan); out[k:k + len(x), 1] += x * pan
-    return out[:L] * .24
+    return out[:L] * .34
 
 
 def bip(h: float, dur=.16) -> np.ndarray:
@@ -132,7 +132,7 @@ def tunet(dur: float) -> np.ndarray:
 
 
 def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
-    L = int(S.SR * N / FPS); Mz = np.zeros((L, 2)); X = np.zeros((L, 2)); V = np.zeros(L); P = K.PUB
+    L = int(S.SR * N / FPS); Mz = np.zeros((L, 2)); X = np.zeros((L, 2)); Z = np.zeros((L, 2)); V = np.zeros(L); P = K.PUB
 
     def put(dst, x, frame, g=1.0, pan=.5):
         k = int(frame / FPS * S.SR); x = np.asarray(x) * g; m = min(len(x), L - k)
@@ -144,15 +144,15 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     # pânda: norul mârâie, bilele zornăie în el
     put(X, tunet(2.2), 0, .30); put(X, S.boing(150, .4, 1.2), 1, .16); put(X, S.swish(.2, 500, 3200, 4), 22, .16)
     for f in np.arange(2, 52, 3.1): put(X, S.clack(rng, .2), f + rng.uniform(0, 1.5), .035, rng.uniform(.3, .7))
-    for i, f in enumerate((24, 36, 48)): put(X, bip(660), f, .52)
-    put(X, bip(1320, .34), F.GO, .50); put(X, S.swish(.35, 300, 5200, 5), F.GO - 3, .34); put(X, S.thump(.35), F.GO, .55); put(X, fx["pop"], F.GO, .30)
+    for i, f in enumerate((24, 36, 48)): put(Z, bip(660), f, .30)  # numărătoarea nu se dă după voce
+    put(Z, bip(1320, .34), F.GO, .42); put(X, S.swish(.35, 300, 5200, 5), F.GO - 3, .34); put(X, S.thump(.35), F.GO, .55); put(X, fx["pop"], F.GO, .30)
     # ceasul: un tic la fiecare secundă, bipuri la ultimele trei
     for i in range(1, 10): f = F.GO + 24 * i; put(X, R.tic(1.0, i % 2 == 0), f, .30); (put(X, bip((740, 830, 930)[i - 7]), f, .40) if i >= 7 else None)
     # el: strâns de frică, apoi curaj, dans, tachinare
     put(X, S.boing(120, .35, .5), 61, .20); put(X, S.bloop(420, 1200, .12), 77, .32); put(X, S.boing(230, .32, 1.4), 78, .22)
     for f in (108, 120, 132, 144): put(X, S.boing(205 + 10 * (f % 5), .22, 1.2), f, .13)
     for f in (180, 186, 192, 198): put(X, S.bloop(700, 1050, .06), f, .16, .4 if f % 12 else .6)
-    put(X, tunet(2.6), 196, .34); put(X, S.swish(.4, 200, 2600, 6), 200, .40); put(X, S.whistle(980, 420, .30, 9, 1.2), 206, .10); put(X, S.boing(110, .4, .5), 252, .18)
+    put(X, tunet(1.0), 190, .40); put(X, tunet(2.4), 240, .30); put(X, S.swish(.4, 200, 2600, 6), 200, .40); put(X, S.whistle(980, 420, .30, 9, 1.2), 206, .10); put(X, S.boing(110, .4, .5), 252, .18)
     # gata!
     put(X, fx["tada"], F.GATA, .13); put(X, fx["sparkle"], F.GATA + 2, .30); put(X, S.bloop(300, 1200, .14), 302, .34); put(X, fx["magic"], 306, .14)
     # „ridică degetul”: trei semne în sus, apoi degetul pleacă
@@ -176,7 +176,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for k_, f in SAY.items(): x = clip(k_); x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); i = int(.005 * S.SR); x[:i] *= np.linspace(0, 1, i); x[-i:] *= np.linspace(1, 0, i); put(V, x, f, 1.12 if k_ in ("ajutor", "toate", "again") else 1.0)
     act = np.abs(V) > .15 * np.abs(V).max(); V *= 10 ** (-13.5 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
-    t = np.arange(L) / S.SR * FPS; e = e * np.where((t > 200) & (t < 300), .74, .64)[:, None]; Mz *= 1 - e; X *= 1 - e; S.save(out, limita(Mz + X + np.stack([V, V], 1))); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V}
+    t = np.arange(L) / S.SR * FPS; e = e * np.where((t > 200) & (t < 300), .84, .66)[:, None]; Mz *= 1 - e; X *= 1 - e; X += Z; S.save(out, limita(Mz + X + np.stack([V, V], 1))); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V}
 
 
 def clear(parts: dict, tracks: dict) -> dict: return B.clear(parts, tracks, SAY)
@@ -223,9 +223,12 @@ def linie(D, P, s, y0, gros, cul, pas=None, faza=0.0):
 
 
 @lru_cache(None)
-def unghie(s=2):
-    """Unghia: dreptunghi rotunjit, roz pal, cu o lucire. Întoarce (imagine la dublu, x, y)."""
-    P, r = axa(); x0, y0 = P[0]; a, b, h = x0 - r * .80, x0 + r * .28, r * .60; w_, h_ = int((b - a + 40) * s), int((2 * h + 40) * s); im = Image.new("RGBA", (w_, h_), (0, 0, 0, 0)); D = ImageDraw.Draw(im); o = 20 * s; D.rounded_rectangle((o, o, w_ - o, h_ - o), radius=int(h * .74 * s), fill=(255, 214, 222, 255), outline=(*MOV, 255), width=5 * s); D.rounded_rectangle((o + 17 * s, o + 15 * s, o + 34 * s, o + int(h * 1.1) * s), radius=8 * s, fill=(255, 255, 255, 235)); return im, a - 20, y0 - h - 20
+def unghie(plin: bool, s=2):
+    """Unghia, lungită pe deget: roz pal, cu lunula și vârful alb. Întoarce (imagine la dublu, x, y)."""
+    P, r = axa(); x0, y0 = P[0]; a, b, h = x0 - r * .88, x0 + r * .56, r * .57; o = 16; w_, h_ = int(b - a + 2 * o) * s, int(2 * h + 2 * o) * s; m = Image.new("L", (w_, h_), 0); D = ImageDraw.Draw(m); X0, Y0, X1, Y1 = o * s, o * s, w_ - o * s, h_ - o * s; ra = int(h * .98 * s)
+    D.rounded_rectangle((X0, Y0, X1, Y1), radius=int(h * .62 * s), fill=255); D.rectangle((X0, Y0, X0 + ra, Y1), fill=0); D.ellipse((X0, Y0, X0 + 2 * ra, Y1), fill=255)
+    z = Image.new("RGBA", (w_, h_), (0, 0, 0, 0)); f = Image.new("RGBA", (w_, h_), (255, 206, 216, 255)); G = ImageDraw.Draw(f); G.ellipse((X0 + int(.20 * r * s), Y0 - 30 * s, X0 + int(.20 * r * s) + 4 * ra, Y1 + 30 * s), fill=(255, 206, 216, 255)); v = Image.new("RGBA", (w_, h_), (255, 246, 248, 255)); mv = Image.new("L", (w_, h_), 255); ImageDraw.Draw(mv).ellipse((X0 + int(.17 * r * s), Y0 - int(.25 * h * s), X0 + int(.17 * r * s) + int(3.2 * h * s), Y1 + int(.25 * h * s)), fill=0); f.paste(v, (0, 0), mv); G = ImageDraw.Draw(f); G.ellipse((X1 - int(.34 * r * s), Y0 + int(.42 * h * s), X1 + int(.30 * r * s), Y1 - int(.42 * h * s)), fill=(255, 232, 238, 255)); G.rounded_rectangle((X0 + int(.36 * r * s), Y0 + int(.26 * h * s), X0 + int(.98 * r * s), Y0 + int(.26 * h * s) + 12 * s), radius=6 * s, fill=(255, 255, 255, 235))
+    z.paste(f, (0, 0), m); e = ImageChops.subtract(m, m.filter(ImageFilter.MinFilter(9))); z.paste(Image.new("RGBA", (w_, h_), (*(MOV if plin else ROSU), 255)), (0, 0), e.filter(ImageFilter.GaussianBlur(1))); return z, a - o, y0 - h - o
 
 
 def mana(im: Image.Image, plin: float, faza: float, dx=0.0, dy=0.0, alfa=1.0, text=(), pe=1.0):
@@ -237,13 +240,13 @@ def mana(im: Image.Image, plin: float, faza: float, dx=0.0, dy=0.0, alfa=1.0, te
     for lista, m, k in (((su, gr), C, .94), ((a_,), A, 1.0)):
         g = np.linspace(0, 1, A.size[1])[:, None]; j0, j1 = (np.flatnonzero(np.array(m).any(1))[[0, -1]] / A.size[1]); u = np.clip((g - j0) / (j1 - j0), 0, 1); f = np.zeros((A.size[1], A.size[0], 4), np.uint8); f[..., :3] = (np.array([255, 255, 255]) * (1 - u[..., None] ** 2.2 * .16) + np.array([176, 178, 226]) * u[..., None] ** 2.2 * .16) * k; f[..., 3] = (np.array(m).astype(float) * af / 255).astype(np.uint8); z.paste(Image.fromarray(f), (0, 0), m if plin > .5 else None) if plin > .5 else z.alpha_composite(Image.fromarray(f))
         D = ImageDraw.Draw(z); [linie(D, q_, s, y0, gros, (*cul, 255), pas, faza) for q_ in lista]
-    u, ux, uy = unghie(); z.alpha_composite(u, (int(ux * s), int((uy - y0) * s)))
+    u, ux, uy = unghie(plin > .5); z.alpha_composite(u, (int(ux * s), int((uy - y0) * s)))
     P, r = axa()
     if plin > .5 and not text:  # cutele de la încheieturi
         for sx, cate, l in ((232, 2, .36), (520, 3, .44)):
             for i in range(cate): x = P[0][0] + sx + i * 17; y = np.interp(x, P[:, 0], P[:, 1]); D.arc(((x - 15) * s, (y - r * l - y0) * s, (x + 15) * s, (y + r * l - y0) * s), 270, 90, fill=(*MOV, 215), width=5 * s)
     if text and pe > .02:
-        t = Image.new("RGBA", A.size, (0, 0, 0, 0)); T = ImageDraw.Draw(t); x1 = P[0][0] + r * .28 + 26; x2 = 1052; cx = (x1 + x2) / 2; mari = (76, 44) if len(text) > 1 else (92,); ys = (-26, 40) if len(text) > 1 else (2,)
+        t = Image.new("RGBA", A.size, (0, 0, 0, 0)); T = ImageDraw.Draw(t); x1 = P[0][0] + r * .56 + 22; x2 = 1052; cx = (x1 + x2) / 2; mari = (76, 44) if len(text) > 1 else (92,); ys = (-26, 40) if len(text) > 1 else (2,)
         for tx, m0, yy in zip(text, mari, ys):
             while sum(K.font(m0, ord(c) > 255).getlength(c) for c in tx) > x2 - x1 - 8: m0 -= 1
             la = sum(K.font(m0, ord(c) > 255).getlength(c) for c in tx); x = cx - la / 2; yb = np.interp(cx, P[:, 0], P[:, 1]) + yy - y0
@@ -298,12 +301,12 @@ def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
         im.alpha_composite(z, (0, 214))
     for i, f0 in enumerate((24, 36, 48)):
         if f0 <= f < f0 + 12: K.draw(im, str(3 - i), [ROSU], 540, 655, 235, (f - f0 + 1) / FPS, (f0 + 12 - f) / FPS)
-    if F.GO <= f < F.GATA + 6:
-        t = f - F.GO; k = K.spring((t + 1) / FPS) * (1 + .14 * math.exp(-(t % 24) / 3.0)) * min(1.0, (F.GATA + 6 - f) / 4); sec = max(0, 10 - t // 24)
+    if F.GO <= f < F.GATA + 4:
+        t = f - F.GO; k = K.spring((t + 1) / FPS) * (1 + .14 * math.exp(-(t % 24) / 3.0)) * min(1.0, (F.GATA + 4 - f) / 4); sec = max(0, 10 - t // 24)
         if k > .05: ceas(im, 1 - t / (F.GATA - F.GO), str(sec), k=k)
     for t, a, b in CUVINTE[lang]:
         if a <= f + 1 < b: K.draw(im, t, K.RAIN if t[-1] == "!" else [CUL[t]], 632, 356, min(205, int(1000 / len(t))), (f - a + 2) / FPS, (b - f - 1) / FPS)
-    if F.GATA <= f < 329: K.draw(im, BRAVO[lang], K.RAIN, 540, 372, 215, (f - F.GATA + 1) / FPS, (329 - f) / FPS)
+    if F.GATA + 3 <= f < 329: K.draw(im, BRAVO[lang], K.RAIN, 540, 372, 215, (f - F.GATA - 2) / FPS, (329 - f) / FPS)
     return im
 
 
