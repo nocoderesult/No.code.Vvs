@@ -18,7 +18,7 @@ from .kids_music import n, render
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "blender"))
 NUME, SETURI, N, FPS = "ce-culoare-iese", ("culori", "amestec"), 480, 24
-SAY = {"red": 25, "andyellow": 66, "ask": 89, "orange": 135, "yb": 170, "guess": 236, "green": 267, "purple": 363, "oops": 453}  # la fel ca în blender/amestec.py
+SAY = {"red": 25, "andyellow": 66, "ask": 89, "orange": 135, "yb": 170, "guess": 236, "green": 267, "br": 328, "purple": 363, "oops": 453}  # la fel ca în blender/amestec.py
 # rundele: (bila 1, bila 2, semnul întrebării, POC, sfârșit, culoarea 1, culoarea 2, rezultatul)
 RUNDE = [(12, 60, 84, 132, 167, "rosu", "galben", "portocaliu", "orange"), (171, 185, 228, 264, 299, "galben", "albastru", "verde", "green"), (312, 318, 326, 360, 395, "albastru", "rosu", "mov", "purple")]
 WORDS = {"ro": {"orange": "PORTOCALIU", "green": "VERDE", "purple": "MOV"}, "en": {"orange": "ORANGE", "green": "GREEN", "purple": "PURPLE"}}
@@ -151,7 +151,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for k, f in SAY.items(): put(V, fade(clip(k)), f)
     act = np.abs(V) > .02; V *= 10 ** (-15.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
-    M *= 1 - .45 * e; F *= 1 - .35 * e; X = M + F + np.stack([V, V], 1); k = int(.03 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
+    M *= 1 - .50 * e; F *= 1 - .50 * e; X = M + F + np.stack([V, V], 1); k = int(.03 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
 
 
 def clear(parts: dict, tracks: dict) -> dict:
@@ -180,13 +180,14 @@ def pune(im, g, cx, cy, k=1.0, rot=0.0):
 def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
     for a, b, q, p, e, c1, c2, c3, w in RUNDE:
         if not a <= f < e: continue
-        im = im.convert("RGBA"); t = f / FPS; out = float(np.clip((e - f) / FPS / .16, 0, 1)); sp = lambda f0: K.spring((f - f0 + 1) / FPS) if f >= f0 else 0.0; cy = 292; X = (150, 345, 540, 735, 930); D = 176; wob = lambda i: 5 * np.sin(t * 5.2 + i)
+        im = im.convert("RGBA"); t = f / FPS; out = float(np.clip((e - f) / FPS / .16, 0, 1)); sp = lambda f0: K.spring((f - f0 + 1) / FPS) if f >= f0 else 0.0; cy = 356; X = (150, 345, 540, 735, 930); D = 176;  # la 356 px totul încape și în coperta 3:4 din grila Instagram
+        wob = lambda i: 5 * np.sin(t * 5.2 + i)
         sw = 1 + (.05 * np.sin(t * 22) * np.clip((f - (p - 20)) / 18, 0, 1) if f < p else 0)
         pune(im, bomboana(c1, D), X[0], cy + wob(0), sp(a) * out); pune(im, bomboana(c2, D), X[2], cy + wob(2), sp(b) * out)
         for ch, x, f0, i in (("+", X[1], (a + b) // 2 if b - a > 20 else a + 5, 1), ("=", X[3], q, 3)): pune(im, K.letter(ch, 170, (96, 62, 168))[0], x, cy - 6 + wob(i), sp(f0) * out)
         if f < p: pune(im, K.letter("?", 215, (233, 48, 118))[0], X[4], cy - 8 + wob(4), sp(q + 5) * sw, 9 * np.sin(t * 6.5))
         else:
-            pune(im, bomboana(c3, int(D * 1.14)), X[4], cy + wob(4), sp(p) * out); tx = WORDS[lang][w]; K.draw(im, tx, [INK[c3]], 540, 512, min(215, int(1500 / len(tx))), (f - p + 1) / FPS, (e - f) / FPS)
+            pune(im, bomboana(c3, int(D * 1.14)), X[4], cy + wob(4), sp(p) * out); tx = WORDS[lang][w]; K.draw(im, tx, [INK[c3]], 540, 566, min(205, int(1500 / len(tx))), (f - p + 1) / FPS, (e - f) / FPS)
     return im
 
 

@@ -57,6 +57,40 @@ FILMS: dict[str, dict] = {
                          "toddler learning", "preschool", "Blup"]),
         },
     },
+    "ce-culoare-iese": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["roșu", "galben", "albastru", "portocaliu", "verde", "mov"],
+        "secunde": 20.0,
+        "cover_ms": 5185,  # coperta: vârtejul din burtă și „roșu + galben = ?”
+        "texte": {
+            "ro": dict(
+                title="Ce culoare iese? 🎨 Roșu + galben = ? Amestecăm culorile cu Blup #shorts",
+                yt=["Blup înghite o bilă roșie, apoi una galbenă… și culorile se învârt în burta lui ca o acadea! Ce culoare iese?",
+                    "Cum vă jucați: la semnul întrebării, întreabă-l pe cel mic ce culoare crede că iese. Roșu cu galben face portocaliu, "
+                    "galben cu albastru face verde, iar albastru cu roșu face mov. Apoi încercați și acasă, cu acuarele.",
+                    kids_texts.WHY["ro"]],
+                ig=["Roșu + galben = ? Blup le amestecă direct în burtă! 🎨",
+                    "Cum vă jucați: la semnul întrebării, cel mic spune ce culoare crede că iese. Apoi încercați și acasă, cu acuarele.",
+                    "Care amestec l-a mirat cel mai tare pe cel mic?"],
+                tags_ig=["#culori", "#invatamculorile", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#culori", "#invatamculorile", "#deseneanimate"],
+                yt_tags=["amestecul culorilor", "ce culoare iese", "învățăm culorile", "invatam culorile", "culori pentru copii",
+                         "roșu și galben", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="What Color Does It Make? 🎨 Red + Yellow = ? Mixing Colors with Blup #shorts",
+                yt=["Blup gulps down a red ball, then a yellow one… and the colors swirl around like a lollipop! What color does it make?",
+                    "How to play: when you see the question mark, ask your little one to guess. Red and yellow make orange, yellow and "
+                    "blue make green, and blue and red make purple. Then try it together at home with paint.",
+                    kids_texts.WHY["en"]],
+                ig=["Red + yellow = ? Blup mixes them right in the belly! 🎨",
+                    "How to play: at the question mark, your little one guesses the color. Then try it together at home with paint.",
+                    "Which mix surprised your little one the most?"],
+                tags_ig=["#learncolors", "#colormixing", "#toddlerlearning", "#kidslearning", "#blup"],
+                tags_yt=["#learncolors", "#colormixing", "#toddlerlearning"],
+                yt_tags=["mixing colors", "color mixing for kids", "what color does it make", "learn colors", "learn colors for toddlers",
+                         "red and yellow make orange", "toddler learning", "preschool", "Blup"]),
+        },
+    },
 }
 
 

@@ -20,7 +20,7 @@ from tobogan import BASE, FPS, D, frames, spune, tr  # noqa: E402
 
 FINAL = 480
 VOCI = ("culori", "amestec")  # seturile de replici folosite (remotion/public/kids/v/{lang}/*.json)
-SAY = {"red": 25, "andyellow": 66, "ask": 89, "orange": 135, "yb": 170, "guess": 236, "green": 267, "purple": 363, "oops": 453}
+SAY = {"red": 25, "andyellow": 66, "ask": 89, "orange": 135, "yb": 170, "guess": 236, "green": 267, "br": 328, "purple": 363, "oops": 453}
 POC = (132, 264, 360)  # cadrele în care iese culoarea nouă
 RB = .185
 MUTA = (6.0, 9.0)  # lumea se mută așa încât picnicul să fie în origine, cu parcul în spate
@@ -70,7 +70,7 @@ def shots():
         rx=tr((24, D(6)), (32, D(8)), (38, 0), (46, D(4)), (52, D(-14)), (59, D(-17)), (60, D(5)), (66, 0)), rz=tr((24, D(4)), (38, D(-6)), (45, D(9)), (52, 0)), sz=tr((24, 1.0), (30, 1.03), (36, .97), (42, 1.02), (46, .86), (49, 1.14), (58, 1.10), (60, .78), (63, 1.10), (67, .95), (71, 1.0)),
         armL=tr((24, .62), (32, .75), (40, .55), (48, .8), (60, .45), (70, .6)), armR=tr((24, .92), (34, 1.0), (41, 1.02), (46, .50), (49, 1.14), (53, .9), (60, .45), (70, .6)), fL=tr((24, .5), (34, .6), (42, 0))))))
     # 3. Vârtejul: roșu și galben se învârt în burtă. „Ce culoare iese?”
-    S.append(dict(n="vartej1", a=72, b=132, cam=lambda t: ((lin(t, 72, 132, .55, .15), lin(t, 72, 132, -5.55, -4.85), lin(t, 72, 132, 1.10, 1.02)), (0, 0, lin(t, 72, 132, 1.10, 1.02)), 38), foc=lambda t: (0, -1.05, 1.1), fst=2.0, c=("rosu", "galben", "portocaliu"), tr=dict(
+    S.append(dict(n="vartej1", lat=.20, a=72, b=132, cam=lambda t: ((lin(t, 72, 132, .55, .15), lin(t, 72, 132, -5.55, -4.85), lin(t, 72, 132, 1.10, 1.02)), (0, 0, lin(t, 72, 132, 1.10, 1.02)), 38), foc=lambda t: (0, -1.05, 1.1), fst=2.0, c=("rosu", "galben", "portocaliu"), tr=dict(
         R1=tr((72, 3.0)), OF2=tr((72, .95), (90, .10), (100, 0.0)), VART=tr((72, 2.4), (90, 6.2), (110, 10.0), (124, 14.5), (132, 19.0)), K=tr((112, 0), (131, .22)), FAZA=tr((72, .8), (132, 2.0)),
         open=tr((72, .45), (86, .30), (120, .30), (124, .12)), lz=tr((72, -.5), (82, -.6), (88, .0), (118, .02), (124, -.35)), lx=tr((72, -.2), (78, .25), (84, -.1), (88, 0)), lid=tr((72, 0), (85, 0), (87, 1), (89, 0), (113, 0), (115, 1), (117, 0)), brow=tr((72, .8), (90, .95), (118, .7), (128, 1.0)), tilt=tr((72, 0), (90, .3), (118, .3), (128, -.5)),
         rz=tr((72, D(-5)), (84, D(6)), (96, D(-6)), (108, D(6)), (120, 0)), bx=trem(108, 130, .05), rx=tr((72, D(5)), (86, 0), (132, D(-2))), sz=lambda t, u=pocneste(132)["sz"]: float(u(t)) * (1 + .018 * math.sin(t / 6 * math.pi)), k=pocneste(132)["k"], cheek=tr((112, 0), (126, .85), (131, 1.0)), pupil=tr((112, 1.0), (128, .82)),
@@ -86,7 +86,7 @@ def shots():
         open=tr((168, .5), (200, .5), (209, 1.35), (215, 1.5), (217, 1.2), (221, 1.5), (222, .10)), width=tr((200, 1.0), (214, 1.2), (222, .85)), cheek=tr((215, 0), (217, .45), (220, .5), (222, 1.0), (226, .8)), happy=tr((220, 0), (222, 1), (228, 1)),
         rx=tr((168, 0), (200, D(4)), (208, D(-15)), (221, D(-17)), (222, D(5)), (228, D(2))), sz=tr((168, .92), (172, 1.05), (177, .98), (186, 1.04), (191, .98), (201, .84), (206, 1.12), (216, .98), (220, 1.08), (222, .78), (225, 1.10), (228, .98))))))
     # 6. Vârtejul doi, de jos, mai aproape
-    S.append(dict(n="vartej2", a=228, b=264, cam=lambda t: ((lin(t, 228, 264, -.75, -.35), lin(t, 228, 264, -5.0, -4.6), .82), (0, 0, 1.06), 36), foc=lambda t: (0, -1.05, 1.0), fst=2.0, c=("galben", "albastru", "verde"), tr=dict(
+    S.append(dict(n="vartej2", lat=.20, a=228, b=264, cam=lambda t: ((lin(t, 228, 264, -.75, -.35), lin(t, 228, 264, -5.0, -4.6), .82), (0, 0, 1.06), 36), foc=lambda t: (0, -1.05, 1.0), fst=2.0, c=("galben", "albastru", "verde"), tr=dict(
         R1=tr((228, 1.7), (233, 3.0)), OF2=tr((228, 1.5), (240, .10), (246, 0)), VART=tr((228, 1.2), (240, 5.4), (252, 9.4), (264, 17.0)), K=tr((250, 0), (263, .22)), FAZA=tr((228, 3.5), (264, 4.4)),
         happy=tr((228, 1), (231, 0)), open=tr((228, .12), (234, .35), (252, .30), (256, .12)), lz=tr((230, -.45), (234, 0), (254, -.3)), brow=tr((228, .3), (234, .95), (250, .9), (262, 1.0)), tilt=tr((250, .2), (260, -.5)), rz=tr((228, D(6)), (240, D(-7)), (252, D(5)), (258, 0)), bx=trem(246, 263, .05),
         sz=lambda t, u=pocneste(264)["sz"]: float(u(t)) * (1 + .018 * math.sin(t / 6 * math.pi)), k=pocneste(264)["k"], cheek=tr((228, .8), (233, 0), (248, 0), (258, .9), (263, 1.0)), pupil=tr((250, 1.0), (262, .82)), lid=tr((228, 0), (244, 0), (246, 1), (248, 0)),
@@ -101,7 +101,7 @@ def shots():
         brow=tr((300, 1.0), (316, 1.0), (318, .1)), pupil=tr((300, .85), (308, 1.15), (318, 1.0)), rx=tr((300, D(-4)), (310, D(-13)), (317, D(-15)), (318, D(6)), (324, D(2))), rz=tr((300, D(-12)), (308, D(-8)), (313, D(9)), (318, 0)), sz=tr((300, 1.10), (304, .92), (309, 1.12), (312, .92), (316, 1.10), (318, .78), (321, 1.10), (324, .98)),
         armL=tr((300, 1.0), (306, .8), (311, 1.05), (318, .45), (324, .55)), armR=tr((300, 1.0), (306, .9), (311, 1.0), (318, .45), (324, .55))))))
     # 9. Vârtejul trei
-    S.append(dict(n="vartej3", a=324, b=360, cam=lambda t: ((lin(t, 324, 360, .85, .40), lin(t, 324, 360, -5.1, -4.6), 1.05), (0, 0, 1.05), 36), foc=lambda t: (0, -1.05, 1.0), fst=2.0, c=("albastru", "rosu", "mov"), tr=dict(
+    S.append(dict(n="vartej3", lat=.20, a=324, b=360, cam=lambda t: ((lin(t, 324, 360, .85, .40), lin(t, 324, 360, -5.1, -4.6), 1.05), (0, 0, 1.05), 36), foc=lambda t: (0, -1.05, 1.0), fst=2.0, c=("albastru", "rosu", "mov"), tr=dict(
         R1=tr((324, 1.8), (328, 3.0)), OF2=tr((324, 1.4), (335, .10), (340, 0)), VART=tr((324, 1.4), (336, 5.8), (348, 10.0), (360, 18.0)), K=tr((346, 0), (359, .22)), FAZA=tr((324, 5.4), (360, 6.4)),
         happy=tr((324, 1), (328, 0)), open=tr((324, .12), (330, .16), (356, .10)), round=tr((324, 0), (331, .5), (356, .5)), lz=tr((326, -.5), (334, -.5), (337, .02), (350, -.2)), lx=tr((326, .3), (331, -.3), (337, 0)), brow=tr((324, .3), (330, .9), (356, 1.0)), tilt=tr((340, .2), (356, -.5)), rz=tr((324, D(-6)), (336, D(7)), (348, D(-5)), (354, 0)), bx=trem(340, 359, .055),
         sz=lambda t, u=pocneste(360)["sz"]: float(u(t)) * (1 + .018 * math.sin(t / 6 * math.pi)), k=pocneste(360)["k"], cheek=tr((324, .85), (332, .5), (344, .5), (354, .95), (359, 1.05)), pupil=tr((344, 1.0), (358, .82)), lid=tr((324, 0), (341, 0), (343, 1), (345, 0)),
@@ -245,16 +245,16 @@ class Scene:
         for o in c.objects:
             if o.parent is None and o.type != "LIGHT": o.location.x += MUTA[0]; o.location.y += MUTA[1]
         s.b = B.Blup(c); cerneala(s.b.mat); L.setup(sc, w, h, spp, look); s.key = L.key(sc, c, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .18
-        patura(c, L); cer = L.mat("ceramica", (.95, .93, .88), .22, .9); s.bm = {k: L.mat("bila_" + k, v, .16, 1.0, .20, .05) for k, v in CUL.items()}; me = L.ball_mesh("bomboana", 1, None, 48); me.materials.append(s.bm["rosu"]); s.boluri = []
+        patura(c, L); cer = L.mat("ceramica", (.95, .93, .88), .22, .9); s.bm = {k: L.mat("bila_" + k, v, .16, 1.0, .20, .05) for k, v in CUL.items()}; me = L.ball_mesh("bomboana", 1, None, 48); me.materials.append(s.bm["rosu"]); s.boluri, s.asez = [], []
         for i, x in enumerate((-.86, .86)):
-            bol(c, L, x, -1.95, cer); G = []
+            vas = bol(c, L, x, -1.95, cer); G = []
             for p in gramada(3 + i): o = L.obj(c, "bomboana", me, (x + p[0], -1.95 + p[1], .035 + p[2]), sc=.145); o.material_slots[0].link = "OBJECT"; G.append(o)
-            s.boluri.append(G)
+            s.boluri.append(G); s.asez.append([(o, o.location.x) for o in (vas, *G)])
         s.zb = []
         for _ in range(2): o = L.obj(c, "zbor", me, (0, 0, -9)); o.material_slots[0].link = "OBJECT"; s.zb.append(o)
         rng = np.random.default_rng(11); s.pic = []  # stropii de la POC
-        for i in range(34):
-            o = L.obj(c, "strop", me, (0, 0, -9)); o.material_slots[0].link = "OBJECT"; a = rng.uniform(0, 2 * math.pi); s.pic.append((o, a, rng.uniform(-1.1, .15), rng.uniform(3.6, 7.2), rng.uniform(.035, .10), rng.uniform(12, 19)))
+        for i in range(44):
+            o = L.obj(c, "strop", me, (0, 0, -9)); o.material_slots[0].link = "OBJECT"; a = 2 * math.pi * (i * .618034 % 1) + rng.uniform(-.12, .12); s.pic.append((o, a, rng.uniform(-.9, .15), rng.uniform(3.4, 7.6), rng.uniform(.045, .125), rng.uniform(13, 20)))
         from mathutils import Matrix, Vector
         s.M, s.V = Matrix, Vector
 
@@ -273,7 +273,7 @@ class Scene:
     def mana(s, f, sh, side, r):
         q = params(f, sh); _, h = s.B.arm_pts(side, q["armL"] if side < 0 else q["armR"], q["fL"] if side < 0 else q["fR"]); a = math.radians(-62 + 128 * (q["armL"] if side < 0 else q["armR"])); return s.punct(f, sh, h + np.array([side * math.cos(a) * r * .55, -.05, .10 + r * .92]))[0]
 
-    def gura(s, f, sh): return s.punct(f, sh, (0, -.86, .74))[0]
+    def gura(s, f, sh): return s.punct(f, sh, (0, -.84, .69))[0]
 
     def bila(s, d, f, sh):
         """Poziția unei bile la cadrul f: în mână, în zbor (parabolă până în gură) sau nicăieri."""
@@ -284,7 +284,7 @@ class Scene:
         if not a <= f < b: return None
         if "spre" in d: p0, p1 = s.gura(a, sh), s.V(d["spre"]) + s.V((0, 0, 1.0))
         else: p0 = s.V(d["de"]) if "de" in d else s.mana(a, sh, d["mana"], r); p1 = s.gura(b - 1, sh) if b <= sh["b"] else s.gura(sh["b"] - 1, sh)
-        k = (f - a) / (b - a); return p0.lerp(p1, k) + s.V((0, 0, 4 * d["h"] * k * (1 - k)))
+        k = (f - a) / (b - a) if "spre" in d else min(1.0, (f - a) / (b - 1 - a)); return p0.lerp(p1, k) + s.V((0, 0, 4 * d["h"] * k * (1 - k)))
 
     def frame(s, f, balls=None, say=None, h=.02):
         sh = shot_at(f); q = params(f, sh); n = sh["n"]; N = s.b.mat.node_tree.nodes
@@ -318,6 +318,8 @@ class Scene:
             if s.blur: [r.keyframe_insert(x, frame=f + d) for x in ("location", "rotation_euler", "scale")]
         for G, c in zip(s.boluri, sh.get("boluri", (c1, c2) if not sh.get("sughit") else ("rosu", "galben"))):
             for o in G: o.material_slots[0].material = s.bm[c]
+        for sg, B_ in zip((-1, 1), s.asez):
+            for o, x0 in B_: o.location.x = x0 + sg * sh.get("lat", 0)
         # stropii: sar în toate părțile și cad
         f0 = sh.get("poc")
         for o, a, dy, v, rr, life in s.pic:
