@@ -2,7 +2,7 @@
 identice, sărituri în mijlocul unui plan), legătura dintre final și început și ce se aude de fapt peste muzică. Lasă și
 foile cu cadre, de privit cu ochiul: nimic nu se postează doar pe baza cifrelor.
 
-  python -m studio.kids_film_check tobogan|amestec|brad|cadou|jucarie DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
+  python -m studio.kids_film_check tobogan|amestec|brad|cadou|jucarie|revelion DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
 
 „--asculta” cere faster-whisper (large-v3-turbo) și durează ~1 minut pe limbă."""
 from __future__ import annotations
@@ -17,7 +17,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
-          "jucarie": "studio.kids_film_jucarie"}
+          "jucarie": "studio.kids_film_jucarie", "revelion": "studio.kids_film_revelion"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 
 
@@ -54,7 +54,7 @@ def tehnic(v: Path, n: int) -> list[str]:
     return o
 
 
-def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str) -> list[str]:
+def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, ...] = ()) -> list[str]:
     """Cadru cu cadru, la rezoluție mică: negru, gol, repetat, sărituri în afara tăieturilor, final → început."""
     w, h = 108, 192
     raw = _ff("-v", "error", "-i", str(v), "-vf", f"scale={w}:{h}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-", text=False).stdout
@@ -63,7 +63,7 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str) -> list[str]:
     lum, std = F.mean((1, 2, 3)), F.std((1, 2, 3))
     sar = [(i + 1, round(float(d[i]), 1)) for i in range(1, len(d) - 1)
            if (i + 1) not in cuts and d[i] > 3.2 * max(1.5, np.median(d[max(0, i - 4):i + 5]))]
-    same = [i + 1 for i in range(len(d)) if d[i] < .05]
+    same = [i + 1 for i in range(len(d)) if d[i] < .05 and i + 1 not in goale]  # goale = scena rămasă goală dinadins (GOALE din modulul filmului)
     loop = float(np.abs(F[-1] - F[0]).mean())
     print(f"  {len(F)} cadre, luminozitate {lum.min():.0f}–{lum.max():.0f}, mișcare medie {d.mean():.1f}, final → început {loop:.1f}")
     print("  tăieturi:", ", ".join(f"{c} ({d[c - 1]:.0f})" for c in cuts))
@@ -104,7 +104,7 @@ def main() -> int:
     for lang in langs:
         v = d / f"{M.NUME}-{lang}.mp4"
         print(v.name)
-        p = tehnic(v, M.N) + cadre(v, cuts, d / "ver", lang)
+        p = tehnic(v, M.N) + cadre(v, cuts, d / "ver", lang, getattr(M, "GOALE", ()))
         rau += len(p)
         for x in p:
             print("  ✗", x)

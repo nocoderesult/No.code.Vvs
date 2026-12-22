@@ -22,6 +22,7 @@ from .kids_music import n, render
 NUME, SETURI, N, FPS = "cea-mai-tare-jucarie", ("culori", "jucarie"), 456, 24
 SAY = (("wow", 87), ("cutie", 158), ("vrum", 206), ("vrum", 402))  # la fel ca în blender/jucarie.py
 BUM, UAU, MANA, IMB, START, GO, ROB, DING, SAR, AMAN = 12, 84, 108, 156, 204, 228, 300, 360, 384, 396
+GOALE = (395,)  # robotul a sărit afară din cadru: două cadre cu scena goală, apoi aterizează în cutie
 SCRIS = {"ro": ("Când îi iei", "cea mai tare jucărie"), "en": ("When you buy them", "the coolest toy ever")}
 TR, BR, HO, BC, PZ, VI, GL, FL, TI, TU, BP = 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11  # canalele
 PROG = {TR: 56, BR: 61, HO: 60, BC: 70, PZ: 45, VI: 48, GL: 9, FL: 72, TI: 47, TU: 58, BP: 80}
