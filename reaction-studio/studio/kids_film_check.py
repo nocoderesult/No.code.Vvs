@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec"}
+MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 
 

@@ -103,6 +103,7 @@ class Pose:
         s.armL = .25; s.armR = .25; s.armF = (0.0, 0.0)  # 0 = jos pe lângă corp, 1 = sus; armF = spre față
         s.sz = 1.0; s.bend = (0.0, 0.0); s.wob = 0.0; s.wph = 0.0; s.bulge = 0.0; s.air = 0.0  # air: în aer, baza se rotunjește ca o picătură
         s.cheek = 0.0; s.lump = None  # obrajii umflați (gura plină); înghițitura care coboară: (înălțime, rază)
+        s.gat = 0.0  # se lungește ca un gât: burta devine coloană, capul rămâne întreg
         s.__dict__.update(k)
 
 
@@ -135,7 +136,7 @@ def polygonise(d, org, h, it=3):
 
 
 def build_body(p: Pose, h=.02):
-    ax = [np.arange(a, b, h, dtype=F) for a, b in ((-1.62, 1.62), (-1.35, 1.12), (-.08, 2.16))]
+    ax = [np.arange(a, b, h, dtype=F) for a, b in ((-1.76, 1.76), (-1.35, 1.12), (-.08, 2.16))]  # până la 1,76: brațul întins drept în lateral nu se mai taie
     X, Y, Z = np.meshgrid(*ax, indexing="ij", sparse=False)
     d = sd_body(X, Y, Z)
     # obrajii: două umflături moi, mai mari când zâmbește
@@ -182,6 +183,8 @@ def deform(v, p: Pose):
     if p.air:
         q0 = np.clip(1 - z / .42, 0, 1) ** 2; rr = (v[:, 0] ** 2 + v[:, 1] ** 2) / 1.1; k = k * (1 - .20 * p.air * q0); v[:, 2] -= p.air * .26 * q0 * np.clip(1 - rr, 0, 1)
     x = v[:, 0] * k; y = v[:, 1] * k; zz = v[:, 2] * p.sz; q = np.clip(z, 0, 1.3) ** 1.6
+    if p.gat:
+        u = np.clip((v[:, 2] - .05) / .38, 0, 1); u = u * u * (3 - 2 * u); b = np.clip(np.minimum(u, 1 - u) / .30, 0, 1); w = 1 - .32 * min(1.0, p.gat / .9) * b * b * (3 - 2 * b); x = x * w; y = y * w; zz = zz + p.gat * u
     x = x + p.bend[0] * q + p.wob * np.sin(p.wph + z * 5.0) * np.clip(z, 0, 1); y = y + p.bend[1] * q
     return np.stack([x, y, zz], 1)
 
