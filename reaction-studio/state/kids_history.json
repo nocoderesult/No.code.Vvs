@@ -621,6 +621,7 @@
    "series": "film",
    "film": "ce-culoare-iese",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -636,6 +637,26 @@
     "film": "ce-culoare-iese"
    },
    "time": "2026-12-22T05:02:52+00:00"
+  },
+  {
+   "id": "film-impodobim-bradul",
+   "format": "film",
+   "series": "film",
+   "film": "impodobim-bradul",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "brad",
+    "globuri",
+    "stea",
+    "beculețe"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "impodobim-bradul"
+   },
+   "time": "2026-12-22T07:37:14+00:00"
   }
  ]
 }
