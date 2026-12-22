@@ -130,7 +130,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "cadourile-abia-maine": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "99260e810d257f842b202601a329967db7a4c4b80f6291bab51adecc8d8d9733", "en": "fd99746dd2317620cf0777cda060f70068d4edb8c16b36c8fd83ef187c3ddfe7"},
         "objects": ["cadou", "brad", "fundă", "confetti"],
         "secunde": 19.0,
         "pana": "2026-12-25",
