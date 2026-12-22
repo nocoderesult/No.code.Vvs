@@ -231,6 +231,14 @@ def check_words():
     root = (ROOT / "remotion" / "src" / "Root.tsx").read_text()
     if 'id="WordsShow"' not in root:
         bad("cuvinte: compoziția WordsShow nu e înregistrată în Root.tsx")
+    if f'id="{kids_words.COMP}"' not in root:
+        bad(f"cuvinte: compoziția {kids_words.COMP} nu e înregistrată în Root.tsx")
+    if kids_words.COMP.endswith("3D"):  # fiecare animal din joc trebuie să aibă figurina 3D (Animals3D.tsx)
+        a3 = (ROOT / "remotion" / "src" / "kids" / "three" / "Animals3D.tsx").read_text()
+        table = a3[a3.find("ANIMALS_3D"):]
+        miss = [s for s in kids_words.POOL if f"{s}:" not in table]
+        if miss:
+            bad(f"cuvinte 3D: lipsesc figurinele pentru {miss} în Animals3D.tsx (ANIMALS_3D)")
     from . import kids_parade
     for s in kids_words.POOL:  # animalele sunt prietenii desenați de noi (aceiași ca în paradă), nu ilustrații
         cat, _, name = kids_words.vec_of(s).partition("/")

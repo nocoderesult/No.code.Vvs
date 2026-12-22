@@ -28,7 +28,17 @@ const rnd = (seed: number) => {
 };
 
 // un strat care se repetă la fiecare `period` pixeli și se mișcă cu `k` din viteza camerei
-const Layer: React.FC<{ cam: number; k: number; period: number; children: React.ReactNode }> = ({ cam, k, period, children }) => {
+// adâncimea de câmp (ca la un obiectiv adevărat): planurile din spate și cel din față se estompează, iar planul lui
+// Blup rămâne clar; filtrele wB1..wB6 sunt în <defs>, de la ușor la puternic
+const BLURS = [0, 0.8, 1.6, 2.6, 3.6, 4.8, 7];
+const blurId = (b: number) => {
+  if (b <= 0.3) return undefined;
+  let k = 1;
+  for (let i = 1; i < BLURS.length; i++) if (Math.abs(BLURS[i] - b) < Math.abs(BLURS[k] - b)) k = i;
+  return `url(#wB${k})`;
+};
+
+const Layer: React.FC<{ cam: number; k: number; period: number; blur?: number; children: React.ReactNode }> = ({ cam, k, period, blur = 0, children }) => {
   const off = mod(cam * k, period);
   const out: number[] = [];
   for (let c = -2; c <= Math.ceil(1500 / period) + 1; c++) {
@@ -36,13 +46,13 @@ const Layer: React.FC<{ cam: number; k: number; period: number; children: React.
     if (dx < 1500 && dx + period > -500) out.push(dx);
   }
   return (
-    <>
+    <g filter={blurId(blur)}>
       {out.map((dx, i) => (
         <g key={i} transform={`translate(${f1(dx)} 0)`}>
           {children}
         </g>
       ))}
-    </>
+    </g>
   );
 };
 
@@ -259,12 +269,13 @@ const Cloud: React.FC<{ x: number; y: number; s: number }> = ({ x, y, s }) => (
 // —— straturile ——
 // Pentru un ocol `loop`, stratul cu viteza k are perioada loop·k: la cam = loop toate sunt exact ca la cam = 0.
 // t = cadrul (0..T-1), T = durata clipului în cadre
-type WorldProps = { cam: number; t: number; T: number; loop: number; spots: number[] };
+// dof: 0 = totul clar (ca până acum), 1 = adâncime de câmp de film (fundalul și prim-planul estompate)
+type WorldProps = { cam: number; t: number; T: number; loop: number; spots: number[]; dof?: number };
 
 const FAR: [number, number, number][] = [[46, 1, 0.4], [20, 2, 1.9]];
 const MID: [number, number, number][] = [[34, 1, 2.2], [14, 3, 0.6]];
 
-export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
+export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots, dof = 0 }) => {
   // o mișcare „cam cu viteza rate (radiani pe cadru)”, rotunjită la un număr întreg de ture pe tot clipul
   const A = (rate: number, ph = 0) => (t * 2 * Math.PI * Math.max(1, Math.round((rate * T) / (2 * Math.PI)))) / T + ph;
   const cyc = (period: number) => (t * Math.max(1, Math.round(T / period))) / T; // ture întregi, ca fracție (0..)
@@ -380,6 +391,11 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
           <stop offset="0.62" stopColor="#1E2A50" stopOpacity="0" />
           <stop offset="1" stopColor="#1E2A50" stopOpacity="0.24" />
         </radialGradient>
+        {BLURS.slice(1).map((b, i) => (
+          <filter key={i} id={`wB${i + 1}`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur stdDeviation={b} />
+          </filter>
+        ))}
       </defs>
 
       {/* cerul și soarele (stau pe loc: sunt foarte departe) */}
@@ -401,7 +417,9 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
         [0.06, 980, 700, 0.8, 2000],
         [0.035, 320, 760, 0.5, 1600],
       ].map(([k, x0, y, s, wrap], i) => (
-        <Cloud key={i} x={mod(x0 + (k * loop * t) / T - k * cam + 300, wrap) - 300} y={y} s={s} />
+        <g key={i} filter={blurId(3.6 * dof)}>
+          <Cloud x={mod(x0 + (k * loop * t) / T - k * cam + 300, wrap) - 300} y={y} s={s} />
+        </g>
       ))}
       {/* păsările trec din când în când */}
       {[0, 1].map((i) => {
@@ -412,7 +430,7 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
       })}
 
       {/* dealurile îndepărtate, șterse de aer (perspectiva atmosferică) */}
-      <Layer cam={cam} k={0.18} period={P1}>
+      <Layer cam={cam} k={0.18} period={P1} blur={4.8 * dof}>
         <path d={hill(P1, HORIZON - 64, FAR)} fill="url(#wFar)" />
         {Array.from({ length: 6 }).map((_, i) => {
           const x = (i + 0.3) * (P1 / 6);
@@ -420,7 +438,7 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
         })}
       </Layer>
       {/* dealurile cu ogoare */}
-      <Layer cam={cam} k={0.3} period={P2}>
+      <Layer cam={cam} k={0.3} period={P2} blur={3.6 * dof}>
         <path d={hill(P2, HORIZON - 22, MID)} fill="url(#wMid)" />
         {Array.from({ length: 5 }).map((_, i) => {
           const x = (i + 0.5) * (P2 / 5);
@@ -437,7 +455,7 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
       {/* câmpul */}
       <rect x={0} y={HORIZON - 4} width={1080} height={1920 - HORIZON + 4} fill="url(#wField)" />
       {/* ferma: hambarul cu siloz, moara, căsuța lui Blup, copaci, căpițe, iazul */}
-      <Layer cam={cam} k={0.5} period={P3}>
+      <Layer cam={cam} k={0.5} period={P3} blur={2.6 * dof}>
         <Tree x={P3 * 0.02} y={HORIZON + 10} s={0.66} a={aSway} />
         <Silo x={P3 * 0.1} y={HORIZON + 16} s={0.62} />
         <Barn x={P3 * 0.17} y={HORIZON + 22} s={0.78} />
@@ -457,7 +475,7 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
       {/* aerul dintre noi și fermă: ce e departe e mai șters, deci personajele din față ies în evidență */}
       <rect x={0} y={HORIZON - 420} width={1080} height={560} fill="url(#wHaze)" />
       {/* gardul, cu goluri */}
-      <Layer cam={cam} k={0.62} period={P4}>
+      <Layer cam={cam} k={0.62} period={P4} blur={1.6 * dof}>
         <Fence x0={P4 * 0.04} x1={P4 * 0.3} y={HORIZON + 96} h={58} />
         <Fence x0={P4 * 0.42} x1={P4 * 0.62} y={HORIZON + 96} h={58} />
         <Fence x0={P4 * 0.74} x1={P4 * 0.96} y={HORIZON + 96} h={58} />
@@ -467,7 +485,7 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
         const P = loop * r.k;
         const R = rnd(r.seed);
         return (
-          <Layer key={ri} cam={cam} k={r.k} period={P}>
+          <Layer key={ri} cam={cam} k={r.k} period={P} blur={(1.6 - 1.6 * r.k) * 2.2 * dof}>
             {Array.from({ length: r.n }).map((_, i) => {
               const x = ((i + 0.2 + 0.6 * R()) * P) / r.n;
               const y = r.y + (R() - 0.5) * 30;
@@ -498,7 +516,7 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
         })}
       </Layer>
       {/* iarba de sub cărare, mai aproape */}
-      <Layer cam={cam} k={near.k} period={loop * near.k}>
+      <Layer cam={cam} k={near.k} period={loop * near.k} blur={1.6 * dof}>
         {(() => {
           const P = loop * near.k;
           const R = rnd(near.seed);
@@ -511,7 +529,7 @@ export const World: React.FC<WorldProps> = ({ cam, t, T, loop, spots }) => {
         })()}
       </Layer>
       {/* prim-planul: frunze mari și lalele la marginea de jos */}
-      <Layer cam={cam} k={fg.k} period={loop * fg.k}>
+      <Layer cam={cam} k={fg.k} period={loop * fg.k} blur={7 * dof}>
         {(() => {
           const P = loop * fg.k;
           const R = rnd(fg.seed);

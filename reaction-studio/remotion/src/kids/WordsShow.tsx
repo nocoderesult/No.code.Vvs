@@ -5,6 +5,7 @@ import { SpeechTrack } from "../character/types";
 import { Arms, Blup3D, Expr } from "./Blup3D";
 import { Pose, VecFigure, VecHead } from "./friends";
 import { World } from "./World";
+import { CINEMA_FILTER, CinemaGrade } from "./CinemaGrade";
 
 // „Cine se ascunde?” — Primele cuvinte cu Blup (v2). Prima versiune (un cuvânt pe secundă) era o enumerare prea
 // rapidă pentru un copil mic. Acum fiecare animal e un mic joc cu sens, după cum învață copiii de 1–3 ani
@@ -26,6 +27,8 @@ export type WordsProps = {
   music: { src: string; period: number; offset: number };
   lines: WordsLines;
   text: { header: string; outro: string; badge?: string };
+  // „cinema” = look-ul de film (culori calde și calme, adâncime de câmp, vignetă, grăunte); lipsă = ca până acum
+  look?: "cinema";
 };
 
 const FPS = 30;
@@ -206,10 +209,10 @@ const Bubble: React.FC<{ ch: string; size: number; color: string }> = ({ ch, siz
   );
 };
 
-const wordSize = (w: string, max = 140) => Math.min(max, Math.floor(860 / (Array.from(w).length * 0.7)));
+export const wordSize = (w: string, max = 140) => Math.min(max, Math.floor(860 / (Array.from(w).length * 0.7)));
 
 // cuvântul: literele sar pe rând; „bate” când îl spune Blup; în pauza copilului literele se aprind una câte una
-const BigWord: React.FC<{ text: string; at: number; out: number; pulses: number[]; y: number; size: number; shift: number; hiFrom?: number; hiTo?: number }> = ({ text, at, out, pulses, y, size, shift, hiFrom = -1, hiTo = -1 }) => {
+export const BigWord: React.FC<{ text: string; at: number; out: number; pulses: number[]; y: number; size: number; shift: number; hiFrom?: number; hiTo?: number }> = ({ text, at, out, pulses, y, size, shift, hiFrom = -1, hiTo = -1 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (f < at || f >= out) return null;
@@ -238,7 +241,7 @@ const BigWord: React.FC<{ text: string; at: number; out: number; pulses: number[
   );
 };
 
-const Sparkles: React.FC<{ at: number; x: number; y: number; color: string; seed: number; n?: number; life?: number; leaves?: boolean; frame?: number }> = ({ at, x, y, color, seed, n = 30, life = 36, leaves, frame }) => {
+export const Sparkles: React.FC<{ at: number; x: number; y: number; color: string; seed: number; n?: number; life?: number; leaves?: boolean; frame?: number }> = ({ at, x, y, color, seed, n = 30, life = 36, leaves, frame }) => {
   const cf = useCurrentFrame();
   const f = frame ?? cf;
   const l = f - at;
@@ -264,7 +267,7 @@ const Sparkles: React.FC<{ at: number; x: number; y: number; color: string; seed
   );
 };
 
-const Confetti: React.FC<{ at: number; seed: number; until?: number }> = ({ at, seed, until }) => {
+export const Confetti: React.FC<{ at: number; seed: number; until?: number }> = ({ at, seed, until }) => {
   const f = useCurrentFrame();
   const l = f - at;
   const fade = until === undefined ? 1 : 1 - clamp01((f - (until - 12)) / 12);
@@ -594,11 +597,14 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
     </div>
   );
   const flying = animal && f >= R.ex;
+  const cinema = p.look === "cinema";
 
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       {/* lumea lui Blup; în cadrele de dinainte de început camera e la capătul ocolului (identic cu începutul) */}
-      <World cam={F >= loopAt ? loop : cam} t={F} T={total} loop={loop} spots={spots} />
+      <AbsoluteFill style={cinema ? { filter: CINEMA_FILTER } : undefined}>
+        <World cam={F >= loopAt ? loop : cam} t={F} T={total} loop={loop} spots={spots} dof={cinema ? 1.7 : 0} />
+      </AbsoluteFill>
       {/* eticheta de sus: jocul + episodul */}
       <div style={{ position: "absolute", top: 246, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
         <div style={{ position: "relative", padding: "6px 30px 2px", borderRadius: 999, background: "rgba(255,255,255,0.94)", boxShadow: "0 6px 0 rgba(20,12,50,0.16), 0 14px 26px rgba(20,12,50,0.18)", fontFamily: BALOO, fontWeight: 800, fontSize: 44, lineHeight: 1.25, color: INK, letterSpacing: 1 }}>
@@ -695,6 +701,7 @@ export const WordsShow: React.FC<WordsProps> = (p) => {
         </React.Fragment>
       ))}
       <Confetti at={outro + 3} seed={13} until={back + 12} />
+      {cinema ? <CinemaGrade t={f} /> : null}
       {/* sunetul */}
       <Audio src={staticFile(p.music.src)} volume={duck} />
       {rs.map((r, i) => (

@@ -265,6 +265,11 @@ def _videos(items: list[dict]) -> list[dict]:
     return [m for m in items if m.get("media_type") == "VIDEO" and m.get("media_url")]
 
 
+def _measured(prof: dict) -> int:
+    """Câte clipuri ale contului au fost chiar măsurate (fără cele cu eroare)."""
+    return sum(1 for v in prof.get("analysed", {}).values() if "error" not in v)
+
+
 def _likes(m: dict) -> int:
     try:
         return int(m.get("like_count") or 0)
@@ -273,22 +278,36 @@ def _likes(m: dict) -> int:
 
 
 _FF: dict = {}
+_FF_LOCK = threading.Lock()
 
 
 def ffmpeg() -> str | None:
-    """ffmpeg din sistem sau, dacă lipsește din runner, binarul static din pachetul imageio-ffmpeg."""
-    if "exe" not in _FF:
-        exe = shutil.which("ffmpeg")
-        if not exe:
-            try:
-                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "imageio-ffmpeg"], check=True,
-                               capture_output=True, timeout=600)
-                import imageio_ffmpeg  # noqa: PLC0415
-                exe = imageio_ffmpeg.get_ffmpeg_exe()
-            except (subprocess.SubprocessError, ImportError, OSError, RuntimeError):
-                exe = None
-        _FF["exe"] = exe
-    return _FF["exe"]
+    """ffmpeg din sistem sau, dacă lipsește din runner, binarul static din pachetul imageio-ffmpeg. Se caută o
+    singură dată, sub lacăt (firele de lucru îl cer deodată)."""
+    with _FF_LOCK:
+        if "exe" not in _FF:
+            _FF["exe"] = shutil.which("ffmpeg") or _static_ffmpeg()
+        return _FF["exe"]
+
+
+def _static_ffmpeg() -> str | None:
+    """Trei încercări, cu proba binarului; motivul eșecului ajunge în jurnal (un lot întreg s-a pierdut fără el)."""
+    why = "?"
+    for attempt in range(3):
+        try:
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", "imageio-ffmpeg"],
+                           check=True, capture_output=True, text=True, timeout=300)
+            # într-un proces nou: cel curent poate ține minte dosarul de pachete dinainte de instalare
+            exe = subprocess.run([sys.executable, "-c", "import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())"],
+                                 check=True, capture_output=True, text=True, timeout=60).stdout.strip()
+            if subprocess.run([exe, "-version"], capture_output=True, timeout=30).returncode == 0:
+                return exe
+            why = "binarul nu pornește"
+        except (subprocess.SubprocessError, OSError) as e:
+            why = ((getattr(e, "stderr", None) or str(e)).strip().splitlines() or ["?"])[-1][:200]
+        time.sleep(4 * (attempt + 1))
+    print(f"ffmpeg lipsește: {why}", flush=True)
+    return None
 
 
 def _probe(ff: str, f: Path) -> dict:
@@ -530,6 +549,11 @@ def run() -> int:
     _STATE["deadline"] = deadline
     if bulk:
         _STATE["cap"] = 65
+        if not ffmpeg():  # primul lucru, în firul principal: fără el clipurile nu se măsoară, deci nu consum din limită
+            (OUT / "rezumat.json").write_text(json.dumps({"conturi": len(ig), "gasite": 0, "eroare": "fără ffmpeg"},
+                                                         ensure_ascii=False))
+            print("studiul se oprește înainte de orice cerere: fără ffmpeg nu pot măsura clipurile")
+            return 0
     if tags:  # întâi hashtagurile: câte ~3 cereri aduc zeci de clipuri de top de la conturi diferite
         res = ig_hashtags(tags)
         res["_analysed"] = tag_videos(res, 20 if bulk else n_vid, deadline)
@@ -559,14 +583,15 @@ def run() -> int:
             if "error" in prof:
                 print(f"instagram #{i + 1}: {'neprocesat' if prof['error'] == 'neprocesat' else 'eroare'}")
             else:
-                print(f"instagram #{i + 1}: {len(prof.get('media', []))} postări, {len(prof.get('analysed', {}))} "
-                      f"clipuri analizate, {len(prof.get('covers', []))} coperți, grilă {prof.get('grid', 0)}")
+                print(f"instagram #{i + 1}: {len(prof.get('media', []))} postări, {_measured(prof)} "
+                      f"clipuri măsurate, {len(prof.get('covers', []))} coperți, grilă {prof.get('grid', 0)}")
     if ig:
         ok = [p for p in done.values() if "error" not in p]
         summary = {"conturi": len(ig), "gasite": len(ok),
                    "erori": sum(1 for p in done.values() if p.get("error") not in (None, "neprocesat")),
                    "neprocesate": sum(1 for p in done.values() if p.get("error") == "neprocesat"),
-                   "clipuri_analizate": sum(len(p.get("analysed", {})) for p in ok),
+                   "conturi_cu_clipuri": sum(1 for p in ok if _measured(p)),
+                   "clipuri_masurate": sum(_measured(p) for p in ok),
                    "coperti": sum(len(p.get("covers", [])) for p in ok),
                    "apeluri": _STATE["calls"], "limitari": _STATE["throttled"], "consum_max_pct": _STATE["usage_max"],
                    "oprit_la_prag": _STATE["capped"], "minute": round((time.time() - t0) / 60, 1)}

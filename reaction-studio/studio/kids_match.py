@@ -318,7 +318,9 @@ def render(p: dict, out: Path, job: Path, comp: str = "MatchShow"):
     pf = job / f"props-{p['lang']}.json"
     pf.write_text(json.dumps(p, ensure_ascii=False))
     raw = job / f"raw-{p['lang']}.mp4"
-    r = subprocess.run(["npx", "remotion", "render", "src/index.ts", comp, str(raw), f"--props={pf}", "--log=error", "--crf=16"],
+    # compozițiile 3D (three.js) se randează cu WebGL pe procesor (SwiftShader): pe GitHub Actions nu e placă video
+    gl = ["--gl=swangle"] if comp.endswith("3D") else []
+    r = subprocess.run(["npx", "remotion", "render", "src/index.ts", comp, str(raw), f"--props={pf}", "--log=error", "--crf=16", *gl],
                        cwd=REMOTION, capture_output=True, text=True, timeout=3600)
     if r.returncode != 0:
         raise RuntimeError(r.stderr[-1500:] or r.stdout[-1500:])
