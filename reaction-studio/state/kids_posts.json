@@ -2549,5 +2549,394 @@
   },
   "id": "1489054566024486",
   "ok": true
+ },
+ {
+  "time": "2026-12-22T16:18:00+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "craciunul-lui-blup-en.mp4",
+  "episode": "tv-craciunul-lui-blup",
+  "objects": [
+   "craciun",
+   "brad",
+   "cadouri",
+   "revelion"
+  ],
+  "choices": {
+   "format": "tv",
+   "clip": "craciunul-lui-blup"
+  },
+  "id": "c1oKloD-n0E",
+  "privacy": "public",
+  "thumb_try": "2026-12-22T16:18:03+00:00",
+  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:18:03+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "craciunul-lui-blup-ro.mp4",
+  "episode": "tv-craciunul-lui-blup",
+  "objects": [
+   "craciun",
+   "brad",
+   "cadouri",
+   "revelion"
+  ],
+  "choices": {
+   "format": "tv",
+   "clip": "craciunul-lui-blup"
+  },
+  "id": "kYUow1rte18",
+  "privacy": "public",
+  "thumb_try": "2026-12-22T16:18:06+00:00",
+  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:18:06+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "impodobim-bradul-en-rezultat.mp4",
+  "episode": "film-impodobim-bradul",
+  "objects": [
+   "brad",
+   "globuri",
+   "stea",
+   "beculețe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "impodobim-bradul",
+   "ecran": "rezultat"
+  },
+  "id": "17975451647962662",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:19:37+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "impodobim-bradul-en-rezultat.mp4",
+  "episode": "film-impodobim-bradul",
+  "objects": [
+   "brad",
+   "globuri",
+   "stea",
+   "beculețe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "impodobim-bradul",
+   "ecran": "rezultat"
+  },
+  "id": "1121821287575495",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:19:47+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cadourile-abia-maine-ro-avertisment.mp4",
+  "episode": "film-cadourile-abia-maine",
+  "objects": [
+   "cadou",
+   "brad",
+   "fundă",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cadourile-abia-maine",
+   "ecran": "avertisment"
+  },
+  "id": "18102062834443406",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:20:53+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cadourile-abia-maine-ro-avertisment.mp4",
+  "episode": "film-cadourile-abia-maine",
+  "objects": [
+   "cadou",
+   "brad",
+   "fundă",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cadourile-abia-maine",
+   "ecran": "avertisment"
+  },
+  "id": "1176827108324511",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:23:00+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cadourile-abia-maine-en-curiozitate.mp4",
+  "episode": "film-cadourile-abia-maine",
+  "objects": [
+   "cadou",
+   "brad",
+   "fundă",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cadourile-abia-maine",
+   "ecran": "curiozitate"
+  },
+  "id": "_fWKyG6jCb8",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:23:03+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "trei-oite-ro-rezultat.mp4",
+  "episode": "film-trei-oite",
+  "objects": [
+   "numere",
+   "culori",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "trei-oite",
+   "ecran": "rezultat"
+  },
+  "id": "4W6Du4id9vg",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:23:06+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cadourile-abia-maine-en-curiozitate.mp4",
+  "episode": "film-cadourile-abia-maine",
+  "objects": [
+   "cadou",
+   "brad",
+   "fundă",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cadourile-abia-maine",
+   "ecran": "curiozitate"
+  },
+  "id": "18501156061128367",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:24:37+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cadourile-abia-maine-en-curiozitate.mp4",
+  "episode": "film-cadourile-abia-maine",
+  "objects": [
+   "cadou",
+   "brad",
+   "fundă",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cadourile-abia-maine",
+   "ecran": "curiozitate"
+  },
+  "id": "4686820778218028",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:24:47+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "trei-oite-ro-rezultat.mp4",
+  "episode": "film-trei-oite",
+  "objects": [
+   "numere",
+   "culori",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "trei-oite",
+   "ecran": "rezultat"
+  },
+  "id": "18104047706689242",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:26:05+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "trei-oite-ro-rezultat.mp4",
+  "episode": "film-trei-oite",
+  "objects": [
+   "numere",
+   "culori",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "trei-oite",
+   "ecran": "rezultat"
+  },
+  "id": "1166426006100386",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:28:00+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "trei-oite-en-avertisment.mp4",
+  "episode": "film-trei-oite",
+  "objects": [
+   "numere",
+   "culori",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "trei-oite",
+   "ecran": "avertisment"
+  },
+  "id": "0q96hgg7xpM",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:28:03+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "si-a-pierdut-culoarea-ro-curiozitate.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "curiozitate"
+  },
+  "id": "r64SHLv4q4s",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:28:06+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "trei-oite-en-avertisment.mp4",
+  "episode": "film-trei-oite",
+  "objects": [
+   "numere",
+   "culori",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "trei-oite",
+   "ecran": "avertisment"
+  },
+  "id": "18493886641115217",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:29:37+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "trei-oite-en-avertisment.mp4",
+  "episode": "film-trei-oite",
+  "objects": [
+   "numere",
+   "culori",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "trei-oite",
+   "ecran": "avertisment"
+  },
+  "id": "2085064452157789",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:29:47+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "si-a-pierdut-culoarea-ro-curiozitate.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "curiozitate"
+  },
+  "id": "18092535224305722",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T16:31:05+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "si-a-pierdut-culoarea-ro-curiozitate.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "curiozitate"
+  },
+  "id": "1701950798309149",
+  "ok": true
  }
 ]
