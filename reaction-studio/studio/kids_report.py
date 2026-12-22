@@ -1,6 +1,7 @@
 """Bilanțul canalelor Blup, în Markdown: strategul îl pune în raportul zilnic, iar oricine îl poate rula.
 
 - urmăritorii fiecărui cont și cu câți au crescut (ținta noastră);
+- filmele: vizualizări, aprecieri și distribuiri la mia de vizualizări, câți trec mai departe, pe felul primului rând din text;
 - starea fiecărui canal: postări în 24 h și 7 zile, erori, postări private, pauze (și de ce);
 - pe fiecare canal, cele mai bune și cele mai slabe postări măsurate la 48 h, cu alegerile și obiectele lor
   (de aici pornesc ipotezele „de ce a mers / de ce nu a mers”);
@@ -69,6 +70,36 @@ def followers(now: dt.datetime) -> list[str]:
     return [*out, f"| **total** | **{tot[0]}** | **{tot[1]:+d}** | **{tot[2]:+d}** |"]
 
 
+def films() -> list[str]:
+    """Filmele, ultima măsurătoare a fiecărei postări: ce aduce aprecieri și distribuiri la mia de vizualizări, și cu ce fel de prim rând."""
+    from . import kids_film
+    rows = []
+    for r in _load("kids_metrics.json", {}).values():
+        film = str(r.get("episode", "")).removeprefix("film-")
+        if not str(r.get("episode", "")).startswith("film-") or film not in kids_film.FILMS or not r.get("snaps") or r.get("private"):
+            continue
+        m = r["snaps"][-1]
+        if m.get("views", 0) >= 20:
+            mie = lambda *k, m=m: 1000 * sum(m.get(x) or 0 for x in k) / m["views"]  # noqa: E731
+            rows.append({"film": film, "cont": f"{r['platform']} {r['lang'].upper()}", "carlig": (kids_film.FILMS[film].get("carlig") or {}).get(r["lang"], "?"), "ore": m["age_h"],
+                         "viz": m["views"], "apr": mie("likes"), "duse": mie("shares", "reposts", "saves"), "skip": m.get("skip_rate"),
+                         "s": (m.get("avg_watch_ms") or 0) / 1000})
+    if not rows:
+        return ["(niciun film cu minim 20 de vizualizări încă)"]
+    out = ["| Film | Cont | Primul rând | Ore | Vizualizări | Aprecieri la mie | Distribuiri + salvări la mie | Trec în 3 s | Privit în medie |", "|---|---|---|---|---|---|---|---|---|"]
+    for r in sorted(rows, key=lambda r: -r["viz"]):
+        skip = "–" if r["skip"] is None else f"{r['skip']:.0f}%"
+        out.append(f"| {r['film']} | {r['cont']} | {r['carlig']} | {r['ore']:.0f} | {r['viz']} | {r['apr']:.1f} | {r['duse']:.1f} | {skip} | {r['s']:.1f} s |")
+    ig = [r for r in rows if r["cont"].startswith("instagram") and r["viz"] >= 100]
+    for c in kids_film.CARLIGE:
+        g = [r for r in ig if r["carlig"] == c]
+        if g:
+            v = sum(r["viz"] for r in g)
+            out.append(f"- primul rând „{c}” (Instagram, {len(g)} postări, {v} vizualizări): {sum(r['apr'] * r['viz'] for r in g) / v:.1f} aprecieri și "
+                       f"{sum(r['duse'] * r['viz'] for r in g) / v:.1f} distribuiri + salvări la mie")
+    return out
+
+
 def best_worst(n: int = 2) -> list[str]:
     metrics = _load("kids_metrics.json", {})
     hist = {e["id"]: e for e in _load("kids_history.json", {"episodes": []}).get("episodes", [])}
@@ -93,7 +124,7 @@ def best_worst(n: int = 2) -> list[str]:
 
 def main() -> str:
     now = dt.datetime.now(dt.timezone.utc)
-    parts = [f"## Bilanț {now:%Y-%m-%d %H:%M} UTC", "", "### Urmăritorii", *followers(now), "", "### Canalele", *channels(now), "", "### Ce a mers și ce nu (la 48 h)",
+    parts = [f"## Bilanț {now:%Y-%m-%d %H:%M} UTC", "", "### Urmăritorii", *followers(now), "", "### Canalele", *channels(now), "", "### Filmele", *films(), "", "### Ce a mers și ce nu (la 48 h)",
              *best_worst(), "", "### Învățarea (scor față de postările vecine ale aceluiași canal)", "```", kids_learn.report(), "```"]
     return "\n".join(parts)
 

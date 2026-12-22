@@ -77,6 +77,9 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
 
 - Începe cu **urmăritorii** (primul tabel din `python -m studio.kids_report`): ținta e numărul lor, nu vizualizările.
   Uită-te ce s-a postat în zilele în care au crescut și ce în zilele în care au stat pe loc.
+- Apoi **filmele** (tabelul „Filmele” din același raport): aprecieri și distribuiri la mia de vizualizări, câți trec mai
+  departe în primele 3 secunde și felul primului rând din text (`carlig` în `studio/kids_film.py`). Compară clipurile la
+  aceeași vârstă: cifra din prima oră vine din prea puțini oameni.
 - `python -m studio.kids_report`: cele mai bune și cele mai slabe postări la 48 h, cu alegerile și obiectele lor,
   plus scorul fiecărei variante din învățare.
 - Compară cele mai bune cu cele mai slabe postări de pe fiecare canal:
@@ -136,6 +139,26 @@ Gata când:
   toate conturile, apoi detaliat primele 40 după cât de bine merg față de mărimea lor. Concluziile intră în
   `docs/KNOWHOW.md` cu cifre (câte conturi, câte clipuri, ce diferență).
 
+- **Cei mai buni 50 de creatori de animație de pe Instagram (în fiecare zi).** Cerută de proprietar pe 22 dec.: „să studiem asta
+  constant și să o aplicăm mereu”. Doar creatori de animație și personaje, nu oameni în fața camerei. Lista lor e în mesajul
+  rutinei; repo-ul e public, deci numele nu intră în el.
+  1. Pornești `Blup studiu` cu lista (`instagram`), `clipuri` = 4 și cheia ta publică (`python -m studio.kids_study cheie DIR`).
+     O pornire duce cam 60–70 de conturi, apoi API-ul cere o oră de pauză.
+  2. Descarci artefactul `studiu`, îl deschizi (`python -m studio.kids_study deschide …`), apoi rulezi
+     `python -m studio.kids_creators DIR --scrie`. Îl compară cu citirea de ieri: cine crește, câți urmăritori vin la mia de
+     aprecieri pe fel de clip și ce clipuri noi au sărit de cel puțin 3 ori peste mediana contului lor. Rămân doar coduri și cifre
+     (`state/kids_creators.json`).
+  3. Te uiți la primul cadru, la foaia cu 8 cadre și la textul primelor 5 clipuri care au sărit. Scrii în o propoziție **de ce** a
+     sărit fiecare: ce promite primul cadru, ce se întâmplă la final, ce simte omul care îl trimite mai departe.
+  4. **Aplici azi un singur lucru** la filmul în lucru sau la textele nepostate: primul cadru, coperta, primul rând sau ideea. Iei
+     mecanica, niciodată personajul.
+- **Știrile despre Instagram (în fiecare zi).** Ce a spus Adam Mosseri în ultimele zile, creators.instagram.com, Social Media Today,
+  Buffer, Later, Metricool și creatorii care vorbesc despre creștere (WebSearch, apoi pagina citită cu agentul `web-fetch`).
+  Intră în strategie doar ce vine de la Instagram sau are date în spate (câte conturi, câte postări). Restul se notează „nedovedit”
+  și se încearcă pe un clip, nu pe toate.
+- **Ce alegem să facem:** lecțiile cu umor aduc urmăritori, glumele aduc aprecieri (cifrele: `docs/KNOWHOW.md`, jurnalul din
+  22 dec.). Din trei filme noi, cel puțin două îl învață pe copil ceva: culori, fructe, animale, numere, forme, contrarii.
+
 - **Unelte și metode noi (în fiecare zi).** Cauți ce a apărut nou și gratuit pentru animație 2D, sunet, voce, muzică
   și montaj, și cum lucrează studiourile de desene pentru copii. Unde cauți:
   - versiunile noi Remotion (https://github.com/remotion-dev/remotion/releases) și pachetele lui (`@remotion/*`);
@@ -152,6 +175,9 @@ Gata când:
 
 Gata când:
 - raportul are 3 idei cu exemple, iar cel puțin una devine azi o variantă nouă (pasul 5);
+- `state/kids_creators.json` are citirea de azi, iar raportul spune cine a crescut cel mai repede, cu ce fel de clip și ce ai
+  aplicat din asta;
+- știrile de azi despre Instagram sunt notate cu linkul lor (sau „nimic nou”);
 - jurnalul de studiu din `docs/KNOWHOW.md` are intrarea de azi;
 - jurnalul de unelte și metode are cel puțin o intrare nouă de azi.
 
@@ -389,7 +415,8 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    `studio/kids_film_amestec.py`; ce e scris sus stă între 285 și 1635 px, altfel îl taie grila 3:4 de pe Instagram.
 6. **Verificarea**: `python -m studio.kids_film_check tobogan|amestec OUT ro,en --asculta` (date tehnice, sărituri, cadre
    stricate, tăria −14 LUFS, ce aude Whisper peste muzică), apoi te uiți la foile din `OUT/ver`, toate patru, pe fiecare limbă.
-7. **Postarea**: fișierele intră în `filme/`, iar titlul, textele, coperta (`cover_ms`) și amprenta lor în `studio/kids_film.py`.
+7. **Postarea**: fișierele intră în `filme/`, iar titlul, textele, coperta (`cover_ms`) și amprenta lor în `studio/kids_film.py`. Alegi
+   și felul primului rând (`carlig`), altul în română decât în engleză, ca tabelul „Filmele” să le poată compara.
    `python -m studio.kids_film verifica`, `python -m studio.kids_check`, apoi pe `main`. Filmul iese primul, la următoarea oră
    bună. Cât timp îl randezi, `ASTEAPTA_PANA` ține formatele obișnuite pe loc, până la ora pe care o scrii acolo.
 

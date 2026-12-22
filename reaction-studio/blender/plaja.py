@@ -165,11 +165,11 @@ def galetusa(coll, x, y, rz=.4):
 
 
 def scoica(coll, x, y, s=.13, rz=0.0, cul=(1.0, .62, .50)):
-    """O scoică în evantai, cu nervuri."""
+    """O scoică în evantai, cu nervuri, așezată cu burta în sus."""
     n, k = 46, 14; V = []
     for i in range(n):
         a = -1.05 + 2.1 * i / (n - 1); rr = 1 + .035 * math.cos(a * 22)
-        for j in range(k): t = j / (k - 1); V.append((math.sin(a) * t * rr, math.cos(a) * t * rr - .12, .34 * math.sin(t * math.pi * .55 + .2) * (1 - .35 * abs(a)) + .035 * math.cos(a * 22) * t))
+        for j in range(k): t = j / (k - 1); V.append((math.sin(a) * t * rr, math.cos(a) * t * rr - .12, .36 * math.sin(math.pi * (.10 + .90 * t)) * max(0.0, math.cos(a * 1.45)) ** .45 + .030 * math.cos(a * 22) * math.sin(math.pi * t) - .03))  # marginea intră în nisip
     Fc = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(n - 1) for j in range(k - 1)]; me = L.mesh("scoica", V, Fc, L.mat("scoica_%d" % int(cul[1] * 100), cul, .35, .5, .2, .03)); return L.obj(coll, "scoica", me, (x, y, float(nisip_z(x, y)) + .004), (.10, 0, rz), s)
 
 
