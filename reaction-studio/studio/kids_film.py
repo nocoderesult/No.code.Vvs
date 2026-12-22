@@ -94,7 +94,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "impodobim-bradul": {
-        "sha256": {"ro": "68ca7f313a4ede5dc2453abaaed275194893d4e1c2857f54db2bf11fc5ce3705", "en": "4dd729f974f175c3c4316979f99893904a1efe0eaa2107e7fc0a112d8703132a"},
+        "sha256": {"ro": "d241893ca5abaf33c49037a8b4171ffce42fe62065bb4cddc60f7772adccb7aa", "en": "86c1837a7f948d1bddd06d2fb3f737e705a71cd3743b8978157032e7f709237c"},
         "objects": ["brad", "globuri", "stea", "beculețe"],
         "secunde": 18.5,
         "pana": "2026-12-25",  # după Crăciun nu se mai postează
