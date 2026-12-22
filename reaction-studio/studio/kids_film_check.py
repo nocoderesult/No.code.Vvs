@@ -42,7 +42,7 @@ def _ff(*a: str, text: bool = True):
     return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *a], capture_output=True, text=text)
 
 
-def tehnic(v: Path, n: int) -> list[str]:
+def tehnic(v: Path, n: int, dim: str = "1080,1920") -> list[str]:
     """Rezoluția, cadrele pe secundă, numărul de cadre, mărimea, tăria. Întoarce problemele găsite."""
     p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_frames,pix_fmt",
                         "-of", "csv=p=0", str(v)], capture_output=True, text=True, check=True).stdout.strip()
@@ -51,7 +51,7 @@ def tehnic(v: Path, n: int) -> list[str]:
     lufs, peak = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", e)[-1]), float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", e)[-1])
     print(f"  {p} | {mb:.1f} MB | {lufs} LUFS, vârf {peak} dBFS")
     o = []
-    if p != f"h264,1080,1920,yuv420p,24/1,{n}":
+    if p != f"h264,{dim},yuv420p,24/1,{n}":
         o.append(f"date tehnice neașteptate: {p}")
     if not -15.5 <= lufs <= -12.5 or peak > -0.8:
         o.append(f"tăria sunetului: {lufs} LUFS, vârf {peak} dBFS")
@@ -60,9 +60,10 @@ def tehnic(v: Path, n: int) -> list[str]:
     return o
 
 
-def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, ...] = ()) -> list[str]:
+def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, ...] = (), dim: tuple[int, int] = (108, 192),
+          foaie: str = "scale=190:-1,tile=10x3", pe_foi: int = 4) -> list[str]:
     """Cadru cu cadru, la rezoluție mică: negru, gol, repetat, sărituri în afara tăieturilor, final → început."""
-    w, h = 108, 192
+    w, h = dim
     raw = _ff("-v", "error", "-i", str(v), "-vf", f"scale={w}:{h}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-", text=False).stdout
     F = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3).astype(np.float32)
     d = np.abs(np.diff(F, axis=0)).mean((1, 2, 3))
@@ -74,10 +75,10 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, 
     print(f"  {len(F)} cadre, luminozitate {lum.min():.0f}–{lum.max():.0f}, mișcare medie {d.mean():.1f}, final → început {loop:.1f}")
     print("  tăieturi:", ", ".join(f"{c} ({d[c - 1]:.0f})" for c in cuts))
     foi.mkdir(parents=True, exist_ok=True)
-    pas = max(1, round(len(F) / 120))
-    for k in range(4):
-        a, b = len(F) * k // 4, len(F) * (k + 1) // 4
-        _ff("-v", "error", "-y", "-i", str(v), "-vf", f"select='between(n,{a},{b - 1})*not(mod(n-{a},{pas}))',scale=190:-1,tile=10x3",
+    pas = max(1, round(len(F) / (30 * pe_foi)))
+    for k in range(pe_foi):
+        a, b = len(F) * k // pe_foi, len(F) * (k + 1) // pe_foi
+        _ff("-v", "error", "-y", "-i", str(v), "-vf", f"select='between(n,{a},{b - 1})*not(mod(n-{a},{pas}))',{foaie}",
             "-frames:v", "1", str(foi / f"{eticheta}_{k}.jpg"))
     o = []
     if lum.min() < 40 or std.min() < 12:

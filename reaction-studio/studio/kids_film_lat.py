@@ -165,6 +165,27 @@ def make(d: Path, out: Path, lang: str) -> Path:
     enc.stdin.close(); enc.wait(); print(lang, g, "cadre →", dst); return dst
 
 
+def coperta(d: Path, out: Path, lang: str) -> Path:
+    """Coperta pentru YouTube, 1280×720: fața lui Blup, mare, și trei cuvinte pe care le citește oricine, și pe telefon."""
+    im = Image.open(d / "salut" / "x_0200.png").convert("RGBA").resize((W, H), Image.LANCZOS)
+    for x, y, c in ((330, 235, CERNEALA[0]), (470, 560, CERNEALA[1]), (330, 870, CERNEALA[2])): K.draw(im, "HO!", [c], x, y, 330, 9.0, 9.0, 0, W)
+    p = out / f"{NUME}-{lang}.jpg"; im.convert("RGB").resize((1280, 720), Image.LANCZOS).save(p, quality=92, subsampling=0, optimize=True); print(p, p.stat().st_size // 1024, "KB"); return p
+
+
+def verifica(out: Path, langs: list[str]) -> int:
+    """Datele tehnice, tăria, cadre negre, repetate sau sărituri (în afara trecerilor) și foile de privit cu ochiul."""
+    from . import kids_film_check as C
+    voie, rau = set(range(60, SALUT + DESCHIDE + 9)), 0
+    for film, t0 in inceputuri().items(): m = M(film); voie |= {t0 + c for c in C.taieturi(film)} | {t0 + c for q in ("CLIPIRI", "GOALE") for c in getattr(m, q, ())} | set(range(t0 - ACOPERA, t0 + DESCHIDE + 9))
+    voie |= set(range(total() - ROZ - INCHIDE, total() + 1))
+    for lg in langs:
+        v = out / f"{NUME}-{lg}.mp4"; print(v.name); p = C.tehnic(v, total(), f"{W},{H}") + C.cadre(v, sorted(voie), out / "ver", lg, tuple(voie), (192, 108), "scale=320:-1,tile=8x4", 5); rau += len(p)
+        for x in p: print("  ✗", x)
+    print(f"{rau} PROBLEME" if rau else "FĂRĂ PROBLEME: mai rămân de privit foile din", out / "ver"); return 1 if rau else 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    for lg in (a[2] if len(a) > 2 else "ro,en").split(","): make(Path(a[0]), Path(a[1]), lg)
+    if a[0] == "verifica": sys.exit(verifica(Path(a[1]), (a[2] if len(a) > 2 else "ro,en").split(",")))
+    f_, a = (coperta, a[1:]) if a[0] == "coperta" else (make, a)
+    for lg in (a[2] if len(a) > 2 else "ro,en").split(","): f_(Path(a[0]), Path(a[1]), lg)
