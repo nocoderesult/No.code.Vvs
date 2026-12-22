@@ -614,6 +614,28 @@
     "film": "toboganul-culorilor"
    },
    "time": "2026-12-22T02:19:28+00:00"
+  },
+  {
+   "id": "film-ce-culoare-iese",
+   "format": "film",
+   "series": "film",
+   "film": "ce-culoare-iese",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "roșu",
+    "galben",
+    "albastru",
+    "portocaliu",
+    "verde",
+    "mov"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "ce-culoare-iese"
+   },
+   "time": "2026-12-22T05:02:52+00:00"
   }
  ]
 }
