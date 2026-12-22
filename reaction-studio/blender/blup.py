@@ -102,6 +102,7 @@ class Pose:
         s.brow = 0.0; s.tilt = 0.0; s.blush = 1.0
         s.armL = .25; s.armR = .25; s.armF = (0.0, 0.0)  # 0 = jos pe lângă corp, 1 = sus; armF = spre față
         s.sz = 1.0; s.bend = (0.0, 0.0); s.wob = 0.0; s.wph = 0.0; s.bulge = 0.0; s.air = 0.0  # air: în aer, baza se rotunjește ca o picătură
+        s.cheek = 0.0; s.lump = None  # obrajii umflați (gura plină); înghițitura care coboară: (înălțime, rază)
         s.__dict__.update(k)
 
 
@@ -139,7 +140,8 @@ def build_body(p: Pose, h=.02):
     d = sd_body(X, Y, Z)
     # obrajii: două umflături moi, mai mari când zâmbește
     for s in (-1, 1):
-        d = smin(d, sd_ell(X - s * .50, Y + .70, Z - .93, (.24, .22, .17 + .02 * p.smile)), .16)
+        c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70, Z - (.93 - .10 * c), (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c)), .16)
+    if p.lump: d = smin(d, sd_ell(X, Y + .84, Z - p.lump[0], (p.lump[1] * 1.15, p.lump[1] * .95, p.lump[1])), .22)
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
         a, b = arm_pts(s, l, ff); d = smin(d, sd_caps(X, Y, Z, a, b, .125, .175), .13)
     for s in (-1, 1):  # orbitele, ca ochii să stea în jeleu
@@ -191,7 +193,8 @@ def set_mesh(me, v, f, attrs=None, normals=None):
     me.polygons.add(m); me.polygons.foreach_set("loop_start", np.arange(0, m * 3, 3, dtype=np.int32)); me.update(calc_edges=True)
     me.shade_smooth()
     for k, a in (attrs or {}).items():
-        at = me.attributes.new(k, "FLOAT", "POINT"); at.data.foreach_set("value", a)
+        if np.ndim(a) == 2: at = me.attributes.new(k, "FLOAT_VECTOR", "POINT"); at.data.foreach_set("vector", np.asarray(a, F).ravel())
+        else: at = me.attributes.new(k, "FLOAT", "POINT"); at.data.foreach_set("value", a)
 
 
 def nodes(mat): mat.use_nodes = True; return mat.node_tree.nodes, mat.node_tree.links
@@ -316,7 +319,7 @@ class Blup:
         N = s.mat.node_tree.nodes; N["CUL"].outputs[0].default_value = (*(PAL[c] if isinstance(c, str) else c), 1); N["CURC"].outputs[0].default_value = rainbow
 
     def pose(s, p: Pose, h=.02):
-        v, f, mm, bl, _ = build_body(p, h); set_mesh(s.parts["corp"].data, deform(v, p), f, {"gura": mm, "obraz": bl, "rz": np.clip(v[:, 2] / H, 0, 1).astype(F)})
+        v, f, mm, bl, _ = build_body(p, h); set_mesh(s.parts["corp"].data, deform(v, p), f, {"gura": mm, "obraz": bl, "rz": np.clip(v[:, 2] / H, 0, 1).astype(F), "rp": v})
         for k, (tv, tf) in build_teeth(p).items(): set_mesh(s.parts[k].data, deform(tv, p) if len(tv) else tv, tf)
         # sprâncenele: două arcuri rotunjite, chiar pe suprafață
         V, Fc, off = [], [], 0
@@ -343,6 +346,6 @@ class Blup:
             s.eyes[i].matrix_local = A @ M
             for (P, f2) in (lid_patch(up, 125), lid_patch(lo, -125, False)):
                 Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W)
-        W = np.vstack(V); set_mesh(s.parts["ple"].data, deform(W, p), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F)})
+        W = np.vstack(V); set_mesh(s.parts["ple"].data, deform(W, p), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
         N = s.eye.node_tree.nodes; N["PRIV"].inputs[0].default_value = p.look[0]; N["PRIV"].inputs[2].default_value = p.look[1]
         N["PUP"].inputs["From Min"].default_value = .47 * p.pupil + .035; N["PUP"].inputs["From Max"].default_value = .47 * p.pupil - .035

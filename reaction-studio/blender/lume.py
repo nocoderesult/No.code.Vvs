@@ -196,7 +196,7 @@ def trees(coll, rng):
     for x, y, s in ((-3.9, 4.2, 1.1), (4.1, 4.4, 1.2), (-6.4, 3.4, 1.3), (6.8, 3.6, 1.25), (-5.0, 1.3, .8), (5.3, 1.0, .85), (-9, 6, 1.6), (9.4, 6.4, 1.6), (2.9, 7.6, 1.3), (-2.9, 7.7, 1.3)): obj(coll, "tufis", bush, (x, y, 0), (0, 0, rng.uniform(0, 6.28)), s)
 
 
-def grass(coll, rng, dens=1.0):
+def grass(coll, rng, dens=1.0, zone=((-7.5, 7.5, -8.5, 6.5, .40), (-16, 16, 6.5, 13, .75)), liber=None):
     m = mat("iarba", (.17, .50, .03), .5, .1, vary=.45); kinds = []
     for q in range(3):
         V, Fc, A = [], [], []
@@ -205,16 +205,16 @@ def grass(coll, rng, dens=1.0):
             V += [(x - dx, y - dy, -.01), (x + dx, y + dy, -.01), (x + dx * .8 + lx * .3, y + dy * .8 + ly * .3, h * .55), (x - dx * .8 + lx * .3, y - dy * .8 + ly * .3, h * .55), (x + lx, y + ly, h)]; Fc += [(k, k + 1, k + 2, k + 3), (k + 3, k + 2, k + 4)]; v = rng.uniform(0, .55); A += [v * .4, v * .4, v, v, min(1, v + .35)]
         kinds.append(mesh(f"smoc{q}", V, Fc, m, A))
     n = 0
-    for x0, x1, y0, y1, st in ((-7.5, 7.5, -8.5, 6.5, .40), (-16, 16, 6.5, 13, .75)):
+    for x0, x1, y0, y1, st in zone:
         for x in np.arange(x0, x1, st / math.sqrt(dens)):
             for y in np.arange(y0, y1, st / math.sqrt(dens)):
                 px, py = x + rng.uniform(-.2, .2), y + rng.uniform(-.2, .2)
-                if (px - PIT[0]) ** 2 + (py - PIT[1]) ** 2 < (PR + .52) ** 2: continue
+                if (px - PIT[0]) ** 2 + (py - PIT[1]) ** 2 < (PR + .52) ** 2 or (liber and liber(px, py)): continue
                 obj(coll, "g", kinds[n % 3], (px, py, 0), (0, 0, rng.uniform(0, 6.28)), rng.uniform(.8, 1.35) * (1.6 if y0 > 6 else 1)); n += 1
     return n
 
 
-def flowers(coll, rng):
+def flowers(coll, rng, zona=(-7, 7, -7, 6.5), n=130, liber=None):
     st = mat("tulpina", (.12, .42, .04), .5, .1); mid = mat("miez", (1.0, .55, .02), .5, .2); r = 0
     pal = [mat("petala_" + k, C[k], .5, .2, .3, .03) for k in ("alb", "roz", "galben", "mov")]; heads = []
     for m in pal:
@@ -226,9 +226,9 @@ def flowers(coll, rng):
                 x, y, z = v.co.x * .048, v.co.y * .030, v.co.z * .012; v.co = Vector((M[0] + x * math.cos(a) - y * math.sin(a), M[1] + x * math.sin(a) + y * math.cos(a), z))
         me = bpy.data.meshes.new("floare"); bm.to_mesh(me); bm.free(); me.shade_smooth(); me.materials.append(m); heads.append(me)
     stem = tube([(0, 0, 0), (.01, 0, .14), (0, 0, .27)], .008, st, "tulpina", 6); core = ball_mesh("miez", .03, mid, 12)
-    for i in range(130):
-        x, y = rng.uniform(-7, 7), rng.uniform(-7, 6.5)
-        if (x - PIT[0]) ** 2 + (y - PIT[1]) ** 2 < (PR + .6) ** 2 or (abs(x) < 1.9 and y > -1): continue
+    for i in range(n):
+        x, y = rng.uniform(*zona[:2]), rng.uniform(*zona[2:])
+        if (x - PIT[0]) ** 2 + (y - PIT[1]) ** 2 < (PR + .6) ** 2 or (abs(x) < 1.9 and y > -1) or (liber and liber(x, y)): continue
         s = rng.uniform(.9, 1.5); t = (rng.uniform(-.35, .1), rng.uniform(-.25, .25), rng.uniform(0, 6)); obj(coll, "tulpina", stem, (x, y, 0), (0, 0, 0), s); obj(coll, "floare", heads[int(rng.integers(4))], (x, y, .275 * s), t, s); obj(coll, "miez", core, (x, y, .285 * s), (0, 0, 0), s)
 
 
