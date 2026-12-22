@@ -6,7 +6,8 @@ se poate pune în variabila EXPECT_NAME). Dacă un canal nu trece verificarea, n
 oprit, fără pauză, până când autorizarea e refăcută cu contul corect.
 
   python -m studio.kids_accounts    # tabelul cu conturile (cod 1 dacă vreunul e greșit sau nu răspunde)
-                                    # + câți urmăritori au + starea de acum a postărilor din ultimele 48 h
+                                    # + câți urmăritori au + de unde vin vizualizările pe YouTube
+                                    # + starea de acum a postărilor din ultimele 48 h
 
 Se afișează doar numele conturilor Blup (titlul canalului, @handle, numele Paginii). Token-urile nu apar niciodată,
 iar numele unui cont greșit (poate fi unul personal) nu e scris nici el, pentru că jurnalele repo-ului sunt publice.
@@ -292,6 +293,44 @@ def bucati_puse(lang: str) -> int:
     return kids_mozaic.puse(json.loads(f.read_text()), lang) if f.exists() else 0
 
 
+def _raport(h: dict, start: str, **q) -> list[dict]:
+    """Un raport YouTube Analytics ca listă de rânduri {coloană: valoare}; gol când YouTube n-are încă date (întârzie 1–2 zile)."""
+    import datetime as dt
+    j = _get("https://youtubeanalytics.googleapis.com/v2/reports", headers=h,
+             params={"ids": "channel==MINE", "startDate": start, "endDate": dt.date.today().isoformat(), **q})
+    cols = [c["name"] for c in j.get("columnHeaders", [])]
+    return [dict(zip(cols, r)) for r in j.get("rows") or []]
+
+
+def youtube_surse(L: str, zile: int = 14) -> list[str]:
+    """De unde vin vizualizările canalului: starea lui (verificat prin telefon? pentru copii?), apoi clipuri lungi și Shorts separat,
+    sursa vizualizărilor (căutare, clipuri recomandate, Shorts…) și clipurile privite. Doar numere și ID-uri: jurnalul e public."""
+    import datetime as dt
+    h = {"Authorization": f"Bearer {youtube._token(f'YT_{L}')}"}
+    start = (dt.date.today() - dt.timedelta(days=zile)).isoformat()
+    out = []
+    st = ((_get("https://www.googleapis.com/youtube/v3/channels", params={"part": "status", "mine": "true"}, headers=h).get("items") or [{}])[0]).get("status", {})
+    lung = {"allowed": "da", "eligible": "nu (se poate verifica)", "disallowed": "nu"}.get(st.get("longUploadsStatus"), "?")
+    out.append(f"canal {st.get('privacyStatus', '?')} · verificat prin telefon: {lung} · pentru copii: {st.get('madeForKids', '?')}")
+    for nume, q in (("fel", {"dimensions": "creatorContentType", "metrics": "views"}),
+                    ("sursa", {"dimensions": "insightTrafficSourceType", "metrics": "views,estimatedMinutesWatched", "sort": "-views"}),
+                    ("clip", {"dimensions": "video", "metrics": "views,averageViewDuration,averageViewPercentage", "sort": "-views", "maxResults": 6})):
+        try:
+            r = _raport(h, start, **q)
+        except RuntimeError as e:
+            out.append(f"{nume}: {str(e)[:140]}")
+            continue
+        out.append(f"{nume}: " + (" | ".join(" ".join(f"{v:g}" if isinstance(v, float) else str(v) for v in x.values()) for x in r) or "încă fără date"))
+        if nume == "clip":
+            for x in r[:3]:
+                try:
+                    s = _raport(h, start, dimensions="insightTrafficSourceType", metrics="views", filters=f"video=={x['video']}", sort="-views")
+                    out.append(f"  {x['video']}: " + (" | ".join(f"{y['insightTrafficSourceType']} {y['views']}" for y in s) or "—"))
+                except RuntimeError as e:
+                    out.append(f"  {x['video']}: {str(e)[:120]}")
+    return out
+
+
 def main() -> int:
     tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in LANGS}
     rows: list[tuple[str, str, str, str]] = []
@@ -356,6 +395,12 @@ def main() -> int:
         if summary:
             with open(summary, "a", encoding="utf-8") as f:
                 f.write(f"\n### Urmăritori\n\n{txt} · în total {sum(fol.values())}\n")
+    for L in LANGS:
+        if youtube.configured(f"YT_{L}"):
+            try:
+                print(f"\nYouTube {L}, de unde vin vizualizările:\n  " + "\n  ".join(youtube_surse(L)))
+            except Exception as e:  # noqa: BLE001 — raportul lipsă nu oprește verificarea conturilor
+                print(f"\nYouTube {L}: fără raport ({str(e)[:120] if isinstance(e, RuntimeError) else type(e).__name__})")
     posts = recent_posts()
     if posts:
         print("\nPostările din ultimele 48 h, starea de acum:")
