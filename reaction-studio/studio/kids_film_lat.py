@@ -30,6 +30,7 @@ URARE = {"ro": "CRĂCIUN FERICIT!", "en": "MERRY CHRISTMAS!"}
 CERNEALA = [(214, 22, 34), (16, 132, 66), (240, 150, 0)]
 CENTRU = {"brad": (1365, 450), "cadou": (1305, 225), "jucarie": (1278, 294), "revelion": (1452, 306)}  # steaua se deschide din steaua din vârful bradului, nu de pe fața lui Blup (o stea roz cu față e a altcuiva)
 VORBE_Y = 962  # vorbele stau jos, pe podea, sub Blup
+SUS = {"brad": (104, 147, 258)}  # aici Blup stă jos în cadru, cu steaua sus: scrisul merge pe perete, nu peste fața lui
 PANA = {"brad": 112, "cadou": 112, "jucarie": 112, "revelion": 68}  # până când stă titlul filmului
 
 
@@ -74,14 +75,14 @@ def sunet(lang: str, out: Path) -> Path:
     def citeste(p, af=""): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), *(["-af", af] if af else []), "-ar", str(S.SR), "-ac", "2", "-f", "f32le", "-"], check=True, capture_output=True).stdout, np.float32).reshape(-1, 2).astype(float)
     fx = {k: S.load(K.PUB / p) for k, p in {"pop": "sfx/pop.wav", "sparkle": "sfx/sparkle.wav", "tada": "kids/tada.wav"}.items()}
     # deschiderea: colindul, căderea, săriturile, urarea
-    mu = out / "colind.wav"; colind(mu); D = np.zeros((int(S.SR * SALUT / FPS), 2)); c = citeste(mu)[:len(D)]; D[:len(c)] += c; D *= 10 ** (-19.0 / 20) / (np.sqrt((D ** 2).mean()) + 1e-9)
+    mu = out / f"colind_{lang}.wav"; colind(mu); D = np.zeros((int(S.SR * SALUT / FPS), 2)); c = citeste(mu)[:len(D)]; D[:len(c)] += c; D *= 10 ** (-19.0 / 20) / (np.sqrt((D ** 2).mean()) + 1e-9)
     put(D, S.whistle(1500, 520, .2, 8, 1.2), 0, .16); put(D, S.thump(), 5, .8); put(D, S.boing(200, .4, .9), 5, .32); put(D, S.boing(260, .34, 1.0), 15, .26); put(D, S.boing(280, .36, 1.1), 45, .28); put(D, S.boing(150, .3, .5), 57, .3); put(D, S.whistle(480, 1500, .34, 9, .8), 60, .18); put(D, S.swish(.42, 260, 3400, 3), 60, .5)
     for i in (5, 25, 35, 55): put(D, B.zurgalai(i), i, .30)
     t = json.loads((K.PUB / "kids" / "v" / lang / "salut.json").read_text())["craciun"]; v = S.load(K.PUB / "kids" / "v" / lang / "k_craciun.mp3"); act = np.abs(v) > .02; v = v * 10 ** (-14.0 / 20) / (np.sqrt((v[act] ** 2).mean()) + 1e-9); a = int(13 / FPS * S.SR); D[a:a + int(t["duration"] * S.SR)] *= .55; put(D, v, 13)
     k = int(.04 * S.SR); D[-k:] *= np.linspace(1, 0, k)[:, None]; S.save(out / f"salut_{lang}.wav", np.tanh(D * 1.05) / 1.05); put(X, citeste(out / f"salut_{lang}.wav", K.egal(out / f"salut_{lang}.wav")), 0)
     # filmele
     for film, t0 in inceputuri().items():
-        m = M(film); tr = {k: v for q in m.SETURI for k, v in json.loads((K.PUB / "kids" / "v" / lang / f"{q}.json").read_text()).items()}; mu = out / f"muzica_{film}.wav"
+        m = M(film); tr = {k: v for q in m.SETURI for k, v in json.loads((K.PUB / "kids" / "v" / lang / f"{q}.json").read_text()).items()}; mu = out / f"muzica_{film}_{lang}.wav"
         if not mu.exists(): m.music(mu)
         w = out / f"mix_{film}_{lang}.wav"; m.mix(tr, lang, Path("-"), mu, w); x = citeste(w, K.egal(w))[:int(S.SR * m.N / FPS)]; k = int(.35 * S.SR)
         if film != FILME[-1]: x[-k:] *= np.linspace(1, .25, k)[:, None]  # muzica se dă la o parte când apare Blup
@@ -134,7 +135,7 @@ def titlu(im: Image.Image, film: str, f: int, lang: str):
 def vorbele(film: str, lang: str) -> tuple:
     """Aceleași vorbe ca în filmul pe înalt (kids_carlige.py), dar jos, ca o subtitrare; niciuna peste trecerea dintre filme."""
     k = next(q for q, x in C.FILM.items() if x["modul"] == film); N = M(film).N - (ACOPERA if film != FILME[-1] else INCHIDE)
-    return tuple((a, min(b, N), t, fel) for a, b, t, fel, *_ in C.vorbe(k, lang) if a < N - 6)
+    return tuple((a, min(b, N), t, fel, *((SUS[film][2],) if film in SUS and SUS[film][0] <= a < SUS[film][1] else ())) for a, b, t, fel, *_ in C.vorbe(k, lang) if a < N - 6)
 
 
 def cadru(g: int, film: str, f: int, im: Image.Image, lang: str, trec: list, roz: Image.Image) -> Image.Image:

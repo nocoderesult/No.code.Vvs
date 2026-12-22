@@ -343,8 +343,8 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001 — proba nu oprește verificarea conturilor
                 print(f"\nSondajul de sub Reel, {L}: proba n-a mers ({type(e).__name__})")
     from . import kids_mozaic
-    for L in LANGS:  # până la prima bucată din Blup cel mare: primește API-ul coperta noastră și cererea „doar în Reels”?
-        if meta.configured_ig(f"IG_{L}") and not bucati_puse(L.lower()):
+    for L in LANGS:  # când bucățile le pune postarea automată, până la prima: primește API-ul coperta noastră și cererea „doar în Reels”?
+        if meta.configured_ig(f"IG_{L}") and not kids_mozaic.DE_MANA and not bucati_puse(L.lower()):
             try:
                 print(f"\nCoperta și grila, {L}: {meta.proba_loc(f'IG_{L}', kids_mozaic.coperta(1))}")
             except Exception as e:  # noqa: BLE001 — proba nu oprește verificarea conturilor
