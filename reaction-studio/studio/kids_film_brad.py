@@ -22,6 +22,7 @@ NUME, SETURI, N, FPS = "impodobim-bradul", ("brad",), 444, 24
 SAY = {"gata": 175, "opa": 234, "tada": 409}  # la fel ca în blender/brad.py
 AGAT, STEA, ZBANG, GHIR, STEA2, LUM = (12, 24, 36, 60, 72, 84), 156, 253, 360, 372, 408
 PLOP = (312, 318, 324, 330, 336, 342, 348, 354)
+CLIPIRI = (414, 418)  # luminițele pâlpâie o dată când se aprind
 SCRIS = {"ro": ("Când îl lași pe cel mic", "să împodobească bradul"), "en": ("When you let the little one", "decorate the tree")}
 
 
@@ -153,19 +154,19 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     M *= 1 - e; F *= 1 - e; X = M + F + np.stack([V, V], 1); k = int(.03 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
 
 
-def clear(parts: dict, tracks: dict) -> dict:
+def clear(parts: dict, tracks: dict, say: dict = SAY) -> dict:
     """Cu câți dB stă vocea peste muzică + efecte, în banda vorbirii (300–4000 Hz), la fiecare replică."""
     from scipy.signal import butter, sosfiltfilt
     b = butter(4, [300, 4000], "band", fs=S.SR, output="sos"); v = sosfiltfilt(b, parts["voce"]); r = sosfiltfilt(b, parts["muzica"] + parts["efecte"]); o = {}
-    for k, f in SAY.items(): a = int(f / FPS * S.SR); q = slice(a, a + int(tracks[k]["duration"] * S.SR)); m = np.abs(v[q]) > .15 * np.abs(v[q]).max(); o[k] = round(float(10 * np.log10((v[q][m] ** 2).mean() / ((r[q][m] ** 2).mean() + 1e-12))), 1)
+    for k, f in say.items(): a = int(f / FPS * S.SR); q = slice(a, a + int(tracks[k]["duration"] * S.SR)); m = np.abs(v[q]) > .15 * np.abs(v[q]).max(); o[k] = round(float(10 * np.log10((v[q][m] ** 2).mean() / ((r[q][m] ** 2).mean() + 1e-12))), 1)
     return o
 
 
 # ---------------------------------------------------------------- replica scrisă
 @lru_cache(None)
-def eticheta(lang: str) -> Image.Image:
+def eticheta(L: tuple) -> Image.Image:
     """Două rânduri pe o etichetă albă, cu colțuri rotunde, ca scrisul pe care îl pun oamenii pe Instagram."""
-    s = 2; L = SCRIS[lang]; mare = 82
+    s = 2; mare = 82
 
     def lat(x, z): return sum(K.font(z, ord(c) > 255).getlength(c) for c in x)
     while max(lat(x, mare) for x in L) > 850: mare -= 1
@@ -179,7 +180,7 @@ def eticheta(lang: str) -> Image.Image:
 
 
 def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
-    im = im.convert("RGBA"); im.alpha_composite(eticheta(lang), (0, 262)); return im
+    im = im.convert("RGBA"); im.alpha_composite(eticheta(SCRIS[lang]), (0, 262)); return im
 
 
 if __name__ == "__main__":

@@ -255,8 +255,8 @@ def _bila(r, n=20):
 
 
 # ---------------------------------------------------------------- mâna care se strecoară
-MANA = [(57, (-.12, -1.10, 1.05)), (60, (-.08, -1.18, 1.34)), (63, (-.08, -1.2, 1.30)), (66, (-.06, -1.22, 1.46)), (72, (.02, -1.26, 1.86)), (78, (.05, -1.26, 1.80)), (84, (.20, -1.28, 1.98)), (90, (-.02, -1.28, 1.92)), (96, (.28, -1.30, 1.90)), (102, (.22, -1.30, 1.84)), (108, (.06, -1.30, 1.78)), (114, (.16, -1.30, 1.98)),
-        (120, (.20, -1.32, 1.535)), (123, (.25, -1.32, 1.76)), (126, (.31, -1.32, 1.535)), (129, (.36, -1.32, 1.76)), (132, (.42, -1.32, 1.535)), (135, (.30, -1.45, 1.80)), (139, (.02, -1.72, 1.62)), (143, (-.06, -1.86, 1.24))]
+MANA = [(57, (-.12, -1.10, 1.05)), (60, (-.02, -1.20, 1.52)), (63, (.02, -1.24, 1.60)), (66, (.10, -1.26, 1.98)), (72, (.34, -1.30, 2.36)), (78, (.62, -1.34, 2.30)), (84, (.98, -1.38, 2.42)), (87, (1.10, -1.40, 2.30)), (90, (1.12, -1.40, 2.14)), (96, (1.02, -1.42, 2.34)), (102, (.74, -1.42, 2.22)), (108, (.60, -1.42, 2.40)), (114, (.34, -1.42, 2.02)),
+        (120, (.10, -1.50, 1.535)), (123, (.24, -1.50, 1.82)), (126, (.40, -1.50, 1.535)), (129, (.54, -1.50, 1.82)), (132, (.70, -1.50, 1.535)), (135, (.46, -1.62, 1.86)), (139, (.08, -1.80, 1.62)), (143, (-.06, -1.86, 1.24))]
 _mx, _my, _mz = (tr(*[(a, p[i]) for a, p in MANA]) for i in range(3))
 
 
@@ -277,7 +277,9 @@ class Scene(R.Scene):
             if "_int" in o.name: fc.objects.link(o); fc.collection_objects[-1].light_linking.link_state = "EXCLUDE"
         s.aur = L.light(sc, c, "AREA", 0, (*CU, .55), (*CU, 3), 1.1, (1, .66, .24)); s.fata = L.light(sc, c, "AREA", 0, (CU[0] - .25, CU[1] - .35, 1.75), (BLUP0[0] + .3, BLUP0[1] - .6, 1.25), .8, (1, .64, .22)); s.fata.visible_glossy = False
         cul = [(1.0, .50, .05), (1.0, .16, .36), (.010, .42, .47), (.95, .93, .88), (.34, .05, .62), (1.0, .20, .012)]; rng = np.random.default_rng(3); s.conf = []
-        for i in range(64): q = cul[i % 6]; o = L.obj(c, "confetti", bpy.data.meshes.get(f"conf{i % 6}") or L.rbox(.10, .010, .055, L.mat(f"conf{i % 6}", q, .35, .4), .004, f"conf{i % 6}", 1), (0, 0, -30)); a = rng.uniform(0, 2 * math.pi); s.conf.append((o, a, rng.uniform(.4, 2.6), rng.uniform(5.0, 11.5), rng.uniform(.55, 1.0), rng.uniform(0, 6.28), rng.uniform(4, 11), rng.uniform(-1.2, 1.2)))
+        for i in range(150): q = cul[i % 6]; o = L.obj(c, "confetti", bpy.data.meshes.get(f"conf{i % 6}") or L.rbox(.135, .010, .075, L.mat(f"conf{i % 6}", q, .35, .4), .004, f"conf{i % 6}", 1), (0, 0, -30)); a = rng.uniform(0, 2 * math.pi); s.conf.append((o, a, rng.uniform(.5, 4.2), rng.uniform(4.0, 10.5), rng.uniform(.75, 1.35), rng.uniform(0, 6.28), rng.uniform(4, 11), rng.uniform(-1.2, 1.2)))
+        m = L.mat("scanteie", (1.0, .62, .10), .4, 0); b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (1.0, .60, .12, 1); b.inputs["Emission Strength"].default_value = 7; m.cycles.emission_sampling = "NONE"; me = bpy.data.meshes.new("scanteie"); V, F = _bila(1.0, 8); B.set_mesh(me, V, F, None); me.materials.append(m)
+        rng = np.random.default_rng(12); s.scant = [(L.obj(c, "scanteie", me, (0, 0, -30)), rng.uniform(-.60, .60), rng.uniform(-.60, .30), rng.uniform(150, 236), rng.uniform(26, 44), rng.uniform(.9, 1.7), rng.uniform(.020, .038), rng.uniform(0, 6.28)) for _ in range(30)]
         s.stl = 0.0; s.vizibile = s.becuri; s.halo = (0, 0)
 
     # ---- corpul strâns: în cutie sau lipit de ea
@@ -313,7 +315,7 @@ class Scene(R.Scene):
         if not 57 <= f <= 172: return None
         if f < 143: w = np.array([_mx(f), _my(f), _mz(f)])
         else: P, A = s.cut.capac(min(f, 161), cutia(f)); w = P + A @ np.array([-SCAP - .04, -SCAP + .12, .10])
-        h = s.pe_dos(w, s.rot(q), p)[0]; k = float(net((f - 57) / 3) * net((172 - f) / 10)); h = h0 + (h - h0) * k; L_ = float(np.linalg.norm(h - a)); d0 = (h0 - a) / np.linalg.norm(h0 - a); jos = 116 < f < 136; t1 = np.array([.50, -.1, -.45]) if jos else np.array([.55, -.15, .10]); t1 = t1 / np.linalg.norm(t1); t1 = d0 + (t1 - d0) * k; P = hermite(a, d0 * L_ * 1.5, h, t1 * L_ * .9, 16); u = np.linspace(0, 1, 16); return 1, P, .125 + .05 * net((u - .70) / .22)
+        h = s.pe_dos(w, s.rot(q), p)[0]; k = float(net((f - 57) / 3) * net((172 - f) / 10)); h = h0 + (h - h0) * k; L_ = float(np.linalg.norm(h - a)); d0 = (h0 - a) / np.linalg.norm(h0 - a); jos = float(net((f - 110) / 8) * net((140 - f) / 5)); t1 = np.array([.60, -.15, .05]) * (1 - jos) + np.array([.42, -.05, -.62]) * jos; t1 = t1 / np.linalg.norm(t1); t1 = d0 + (t1 - d0) * k; P = hermite(a, d0 * L_ * 1.5, h, t1 * L_ * .9, 16); u = np.linspace(0, 1, 16); return 1, P, .125 + .05 * net((u - .70) / .22)
 
     def corp(s, f, sh): q = R.params(f, sh); return s.rot(q), s.poza(f, sh, q), q
 
@@ -352,8 +354,10 @@ class Scene(R.Scene):
             def zb(t, a=a, vr=vr, vz=vz, vt=vt, ph=ph, w=w, la=la):
                 t = (t - POP - 1.5) / FPS
                 if t < 0: return None
-                e = (1 - math.exp(-2.4 * t)) / 2.4; return np.array([CU[0] + math.cos(a) * vr * e + .10 * la * math.sin(3 * t + ph), CU[1] + math.sin(a) * vr * e * .7 - .1, max(.02, 1.5 + vz * e - vt * 1.25 * t)]), (w * t + ph, .8 * math.sin(2.5 * t + ph), 1.7 * w * t)
+                e = (1 - math.exp(-2.4 * t)) / 2.4; return np.array([CU[0] + math.cos(a) * vr * e + .10 * la * math.sin(3 * t + ph), CU[1] + math.sin(a) * vr * e * (1.25 if math.sin(a) < 0 else .5) - .1, max(.02, 1.5 + vz * e - vt * 1.25 * t)]), (w * t + ph, .8 * math.sin(2.5 * t + ph), 1.7 * w * t)
             s.pune(o, f, sh, zb)
+        for o, x, y, t0, dur, h, rz, ph in s.scant:
+            u = (f - t0) / dur; viu = 0 < u < 1 and not (f > 229 and u < (231 - t0) / dur + .02 and f - t0 < 4); k = rz * math.sin(math.pi * min(1, max(0, u))) ** .6 * (.75 + .25 * math.sin(.9 * f + ph)); o.location = (CU[0] + x + .10 * math.sin(.16 * f + ph), CU[1] + y, HC - .15 + h * u ** .8) if viu else (0, 0, -30); o.scale = (max(k, .001),) * 3
         # luminile: seara doar bradul și luna; la „clic” se aprinde lampa
         noapte = f < LUMINA; dim = .30 if noapte else (.80 if n == "surpriza" else .95); w = 1.0 if (f // 12) % 2 == 0 else .55; s.halo = (2.6 * w, 2.6 * (1.55 - w)); s.stl = .8 if noapte else .4
         for m, v in zip(s.bec, s.halo): m.node_tree.nodes["EM"].inputs[1].default_value = v

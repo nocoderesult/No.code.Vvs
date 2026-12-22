@@ -2,7 +2,7 @@
 identice, sărituri în mijlocul unui plan), legătura dintre final și început și ce se aude de fapt peste muzică. Lasă și
 foile cu cadre, de privit cu ochiul: nimic nu se postează doar pe baza cifrelor.
 
-  python -m studio.kids_film_check tobogan|amestec DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
+  python -m studio.kids_film_check tobogan|amestec|brad|cadou DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
 
 „--asculta” cere faster-whisper (large-v3-turbo) și durează ~1 minut pe limbă."""
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad"}
+MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 
 
@@ -95,7 +95,8 @@ def asculta(v: Path, say: dict[str, int], fps: int, lang: str, model) -> None:
 def main() -> int:
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     film, d, langs = a[0], Path(a[1]), (a[2] if len(a) > 2 else "ro,en").split(",")
-    M, cuts, rau, model = montaj(film), taieturi(film), 0, None
+    M, rau, model = montaj(film), 0, None
+    cuts = sorted({*taieturi(film), *getattr(M, "CLIPIRI", ())})  # și cadrele în care lumina pâlpâie sau se aprinde voit
     if "--asculta" in sys.argv:
         from faster_whisper import WhisperModel
         model = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=4)
@@ -108,7 +109,7 @@ def main() -> int:
             print("  ✗", x)
         if model:
             asculta(v, M.SAY, M.FPS, lang, model)
-    print("\nFĂRĂ PROBLEME: mai rămân foile din", d / "ver" if not rau else f"{rau} PROBLEME; foile sunt în {d / 'ver'}")
+    print(f"\n{f'{rau} PROBLEME; foile sunt în' if rau else 'FĂRĂ PROBLEME: mai rămân de privit foile din'} {d / 'ver'}")
     return 1 if rau else 0
 
 

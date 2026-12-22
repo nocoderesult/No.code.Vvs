@@ -138,7 +138,9 @@ def polygonise(d, org, h, it=3):
 
 
 def build_body(p: Pose, h=.02):
-    ax = [np.arange(a, b, h, dtype=F) for a, b in ((-1.76, 1.76), (-1.35, 1.12), (-.08, 2.16))]  # până la 1,76: brațul întins drept în lateral nu se mai taie
+    lim = [(-1.76, 1.76), (-1.35, 1.12), (-.08, 2.16)]  # până la 1,76: brațul întins drept în lateral nu se mai taie
+    if p.brat: q = np.asarray(p.brat[1], F); lim = [(min(a, float(q[:, k].min()) - .3), max(b, float(q[:, k].max()) + .3)) for k, (a, b) in enumerate(lim)]  # loc și pentru brațul lung
+    ax = [np.arange(a, b, h, dtype=F) for a, b in lim]
     X, Y, Z = np.meshgrid(*ax, indexing="ij", sparse=False)
     d = sd_body(X, Y, Z)
     # obrajii: două umflături moi, mai mari când zâmbește
