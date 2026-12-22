@@ -363,21 +363,37 @@ def check_parade():
             bad("parada: fără istoric, toate categoriile desenate ar trebui să fie noi")
 
 
+CULORI_SCRISE = {"ROȘU": "rosu", "RED": "rosu", "GALBEN": "galben", "YELLOW": "galben", "ALBASTRU": "albastru", "BLUE": "albastru",
+                 "PORTOCALIU": "portocaliu", "ORANGE": "portocaliu", "VERDE": "verde", "GREEN": "verde", "MOV": "mov", "PURPLE": "mov", "ROZ": "roz", "PINK": "roz"}
+
+
 def check_film():
     """Clipurile din Blender (studio/kids_film.py): textele, amprenta fișierelor, fiecare film o singură dată pe cont."""
-    from . import kids_film
+    from . import kids_carlige, kids_film
 
+    if kids_carlige.TIPURI != kids_film.TIPURI or set(kids_carlige.FILM) != set(kids_film.FILMS):
+        bad("film: titlurile mari (kids_carlige) nu se potrivesc cu filmele (kids_film)")
     for film, x in kids_film.FILMS.items():
         for lang in ("ro", "en"):
-            t = kids_film.texts(film, lang)
-            check_post(f"film {film} {lang}", t, own_music=True)
-            if not t["title"].endswith("#shorts"):
-                bad(f"film {film} {lang}: titlul nu se termină cu #shorts")
-            if x.get("carlig", {}).get(lang) not in kids_film.CARLIGE:
-                bad(f"film {film} {lang}: „carlig” lipsește sau nu e unul dintre {kids_film.CARLIGE}")
-            prim = t["body"].split("\n")[0]
-            if len(prim) > 90:
-                bad(f"film {film} {lang}: primul rând din Instagram are {len(prim)} de caractere (maximum 90, ca să se vadă fără „mai mult”)")
+            for tip in kids_film.TIPURI:
+                t = kids_film.texts(film, lang, tip)
+                check_post(f"film {film} {lang} {tip}", t, own_music=True)
+                if not t["title"].endswith("#shorts"):
+                    bad(f"film {film} {lang}: titlul nu se termină cu #shorts")
+                prim = t["body"].split("\n")[0]
+                if len(prim) > 90 or len(prim.split()) > 13 or kids_texts.emoji_count(prim) or "?" in prim:
+                    bad(f"film {film} {lang} {tip}: primul rând are {len(prim)} de caractere și {len(prim.split())} cuvinte (cel mult 90 și 13, fără emoji și fără întrebare)")
+                if t["body"].split("\n\n")[0].count("?") != 1 or t["body"].count("?") != 1:
+                    bad(f"film {film} {lang} {tip}: textul are nevoie de o singură întrebare, în primul paragraf")
+                sus, jos = kids_carlige.ECRAN[film][lang][tip][:2]
+                if (sus + jos).upper() != sus + jos or not all(2 <= len(z) <= 16 for z in (sus, jos)) or guard.lint(f"{sus} {jos}"):
+                    bad(f"film {film} {lang} {tip}: titlul mare e scris greșit („{sus} / {jos}”)")
+            for scris, fel in [(v[2], v[3]) for v in kids_carlige.vorbe(film, lang)] + [(kids_carlige.ECRAN[film][lang][tip][1], kids_carlige.culoare(film, lang, tip)) for tip in kids_film.TIPURI]:
+                gresit = {CULORI_SCRISE[w] for w in re.findall(r"\w+", scris) if w in CULORI_SCRISE} - {fel}
+                if gresit:  # la o lecție de culori, „GALBEN” scris cu portocaliu e o greșeală
+                    bad(f"film {film} {lang}: „{scris}” e scris cu {fel}, nu cu {', '.join(sorted(gresit))}")
+            if len({kids_film.texts(film, lang, tip)["body"] for tip in kids_film.TIPURI}) != 3:
+                bad(f"film {film} {lang}: cele trei texte nu sunt diferite")
             if x["sha256"].get(lang) and not re.fullmatch(r"[0-9a-f]{64}", x["sha256"][lang]):
                 bad(f"film {film} {lang}: amprenta fișierului e greșită")
             elif x["sha256"].get(lang):
@@ -386,11 +402,11 @@ def check_film():
                 except (OSError, RuntimeError) as e:
                     bad(f"film {film} {lang}: fișierul de postat lipsește sau e altul ({e})")
             s = x.get("sondaj", {}).get(lang)
-            if s is not None:  # sondajul de sub Reel: întrebarea lui e textul postării, deci stă în primul paragraf, singură
+            if s is None:  # sondajul de sub Reel: întrebarea lui e textul postării, deci stă în primul paragraf, singură (mai sus)
+                bad(f"film {film} {lang}: lipsește sondajul de sub Reel")
+            else:
                 if not 2 <= len(s) <= 4 or len(set(s)) != len(s) or not all(1 <= len(o) <= kids_film.SONDAJ_MAX for o in s):
                     bad(f"film {film} {lang}: sondajul vrea 2–4 răspunsuri diferite, de cel mult {kids_film.SONDAJ_MAX} de caractere ({s})")
-                if t["body"].split("\n\n")[0].count("?") != 1 or t["body"].count("?") != 1:
-                    bad(f"film {film} {lang}: sondajul are nevoie de o singură întrebare în text, în primul paragraf")
                 for w in guard.lint(" ".join(s)):
                     bad(f"film {film} {lang}: cuvânt de evitat în sondaj „{w}”")
         for k in ("de_la", "pana"):
@@ -792,20 +808,28 @@ def check_films_report():
                         "snaps": snap(views=1000, likes=5, shares=1, reposts=1, saves=2, skip_rate=19.4, avg_watch_ms=13700, votes=12, poll={"Da": 25, "Nu": 75})},
         "instagram:2": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=500, likes=10, shares=0)},
         "youtube:3": {"platform": "youtube", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=3, likes=0)},
-        "instagram:4": {"platform": "instagram", "lang": "ro", "episode": "umbre-7", "snaps": snap(views=900, likes=9)}}))
+        "instagram:4": {"platform": "instagram", "lang": "ro", "episode": "umbre-7", "snaps": snap(views=900, likes=9)},
+        "instagram:5": {"platform": "instagram", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=400, likes=4), "at6": {"views": 300}},
+        "instagram:6": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=30, likes=0), "at6": {"views": 100}}}))
+    (tmp / "kids_posts.json").write_text(json.dumps([
+        {"platform": "instagram", "id": "1", "choices": {"film": f1, "ecran": "rezultat"}, "grila": True},
+        {"platform": "instagram", "id": "5", "choices": {"film": f1, "ecran": "curiozitate", "reluare": True}, "grila": False}]))
     try:
         rep.STATE = tmp
         t = rep.films()
     finally:
         rep.STATE = old
-    c1, c2 = (kids_film.FILMS[f]["carlig"]["ro"] for f in (f1, f2))
-    want = [f"| {f1} | instagram RO | {c1} | 24 | 1000 | 5.0 | 4.0 | 19% | 13.7 s |", f"| {f2} | instagram RO | {c2} | 24 | 500 | 20.0 | 0.0 | – | 0.0 s |"]
-    if t[2:4] != want or any("youtube" in x or "umbre" in x for x in t):
+    want = [f"| {f1} | instagram RO | rezultat | 24 | 1000 | 5.0 | 4.0 | 19% | 13.7 s |", f"| {f2} | instagram RO | fără titlu | 24 | 500 | 20.0 | 0.0 | – | 0.0 s |",
+            f"| {f1} | instagram RO | curiozitate, reluare, doar în Reels | 24 | 400 | 10.0 | 0.0 | – | 0.0 s |"]
+    if t[2:5] != want or any("youtube" in x or "umbre" in x for x in t):
         bad(f"bilanț: tabelul filmelor e greșit ({t[2:]})")
     if f"- sondajul „{f1}” (instagram RO): 12 voturi, 12.0 la mia de vizualizări (Nu 75%, Da 25%)" not in t or sum("sondajul" in x for x in t) != 1:
         bad(f"bilanț: voturile de la sondaj sunt greșite ({t[4:]})")
-    if c1 != c2 and not any(f"„{c1}”" in x and "5.0 aprecieri" in x for x in t):
-        bad(f"bilanț: aprecierile pe felul primului rând sunt greșite ({t[4:]})")
+    if not any("titlul „rezultat”" in x and "5.0 aprecieri" in x and "19% trec" in x for x in t):
+        bad(f"bilanț: aprecierile pe felul titlului sunt greșite ({t[4:]})")
+    for nume in ("doar în fila Reels", "reluările"):
+        if f"- {nume}: 300 vizualizări la 6 ore (mediana a 1 postări), față de 100 la celelalte 1" not in t:
+            bad(f"bilanț: comparația „{nume}” e greșită ({t[4:]})")
 
 
 def check_poll():
@@ -824,6 +848,7 @@ def check_poll():
                 raise RuntimeError(self.text)
 
     cereri: list[tuple[str, dict]] = []
+    refuza_coperta = False
     refuza, publicat, citit = False, {"id": "9"}, R(200, {"option_a": "Da", "option_b": "Nu", "option_a_votes_percentage": 0.25, "option_b_votes_percentage": 0.75, "total_votes": 8})
 
     def post(url, data=None, **_):
@@ -831,11 +856,13 @@ def check_poll():
         if url.endswith("/media_publish"):
             return R(200, publicat)
         if url.endswith("/media"):
+            if refuza_coperta and "cover_url" in data:
+                return R(400, {"error": {"code": 100, "error_subcode": 2207052}})
             return R(400, {"error": {"code": 100, "error_subcode": 2207103}}) if refuza and "poll_attachment" in data else R(200, {"id": "7", "uri": "https://rupload/x"})
         return R(200, {})
 
     def get(url, **_):
-        return citit if url.endswith("/poll_attachment") else R(200, {"status_code": "FINISHED"})
+        return citit if url.endswith("/poll_attachment") else R(200, {"status_code": "FINISHED", "is_shared_to_feed": True})
 
     v = Path(tempfile.mkdtemp()) / "x.mp4"
     v.write_bytes(b"0")
@@ -845,17 +872,17 @@ def check_poll():
     try:
         a = m.instagram_reel("IG_T", v, "Da sau nu?", ("Da", "Nu, „mai”"))
         c = next(d for u, d in cereri if u.endswith("/media"))
-        if a != {"id": "9", "sondaj": "da"} or json.loads(c.get("poll_attachment", "{}")) != {"option_a": "Da", "option_b": "Nu, „mai”"} or c.get("upload_type") != "resumable":
+        if a != {"id": "9", "sondaj": "da", "coperta": False, "grila": True} or json.loads(c.get("poll_attachment", "{}")) != {"option_a": "Da", "option_b": "Nu, „mai”"} or c.get("upload_type") != "resumable":
             bad(f"sondaj: cererea către Instagram e greșită ({a}, {c})")
         cereri.clear()
         refuza = True
         b = m.instagram_reel("IG_T", v, "Da sau nu?", ("Da", "Nu"))
         c = [d for u, d in cereri if u.endswith("/media")]
-        if b != {"id": "9", "sondaj": "refuzat"} or len(c) != 2 or "poll_attachment" in c[1] or "is_poll_duration_extended" in c[1]:
+        if b != {"id": "9", "sondaj": "refuzat", "coperta": False, "grila": True} or len(c) != 2 or "poll_attachment" in c[1] or "is_poll_duration_extended" in c[1]:
             bad(f"sondaj: la refuz, clipul nu se mai postează simplu, o singură dată ({b}, {len(c)} containere)")
         cereri.clear()
         refuza = False
-        if m.instagram_reel("IG_T", v, "x") != {"id": "9", "sondaj": None} or any("poll_attachment" in d for _, d in cereri):
+        if m.instagram_reel("IG_T", v, "x") != {"id": "9", "sondaj": None, "coperta": False, "grila": True} or any({"poll_attachment", "cover_url", "share_to_feed"} & set(d) for _, d in cereri):
             bad("sondaj: o postare fără sondaj îl cere totuși")
         publicat = {"id": "9", "caption_add_on_attachment_status": "POLL_CREATION_FAILURE"}
         if m.instagram_reel("IG_T", v, "?", ("Da", "Nu"))["sondaj"] != "refuzat":
@@ -863,14 +890,88 @@ def check_poll():
         if m.voturi("9", "t") != {"total": 8, "parti": {"Da": 25, "Nu": 75}}:
             bad(f"sondaj: voturile sunt citite greșit ({m.voturi('9', 't')})")
         publicat, citit = {"id": "9"}, R(500, {})
-        if m.instagram_reel("IG_T", v, "?", ("Da", "Nu")) != {"id": "9", "sondaj": "neverificat"}:
+        if m.instagram_reel("IG_T", v, "?", ("Da", "Nu"))["sondaj"] != "neverificat":
             bad("sondaj: o citire eșuată strică o postare deja publicată")
+        # coperta noastră și locul (Blup mare din șase coperte): cererea exactă, iar o copertă refuzată nu oprește postarea
+        cereri.clear()
+        x = m.instagram_reel("IG_T", v, "x", coperta="https://x/1.jpg", in_grila=True)
+        c = [d for u, d in cereri if u.endswith("/media")]
+        if not x["coperta"] or len(c) != 1 or c[0].get("cover_url") != "https://x/1.jpg" or "share_to_feed" in c[0]:
+            bad(f"copertă: cererea pentru o bucată e greșită ({x}, {c})")
+        cereri.clear()
+        m.instagram_reel("IG_T", v, "x", in_grila=False)
+        c = [d for u, d in cereri if u.endswith("/media")]
+        if len(c) != 1 or c[0].get("share_to_feed") != "false" or "cover_url" in c[0]:
+            bad(f"grilă: cererea „doar în Reels” e greșită ({c})")
+        cereri.clear()
+        refuza_coperta = True
+        x = m.instagram_reel("IG_T", v, "x", coperta="https://x/1.jpg", in_grila=True)
+        c, pub = [d for u, d in cereri if u.endswith("/media")], [u for u, _ in cereri if u.endswith("/media_publish")]
+        if x["coperta"] or len(pub) != 1 or "cover_url" in c[-1] or c[-1].get("share_to_feed") != "false":
+            bad(f"copertă: la refuz, clipul nu iese o singură dată, fără ea și doar în Reels ({x}, {c}, {len(pub)} publicări)")
     finally:
         m.requests.post, m.requests.get, m.ig_ready = keep
         for k, val in env.items():
             os.environ.pop(k, None)
             if val is not None:
                 os.environ[k] = val
+
+
+def check_mozaic():
+    """Blup mare din șase coperte și reluările: locul fiecărei postări, titlul ales și ce film revine."""
+    from . import kids_film as F
+    from . import kids_mozaic as M
+
+    ig = lambda film, lang="ro", ore=30, id_="x", **ch: {"ok": True, "lang": lang, "platform": "instagram", "id": id_, "time": (t0 - dt.timedelta(hours=ore)).isoformat(), "choices": {"format": "film", "film": film, **ch}}  # noqa: E731
+    t0 = dt.datetime(2026, 12, 26, 15, 0, tzinfo=dt.timezone.utc)
+    if M.loc([], "ro", "x", False) != (None, True) or M.loc([], "ro", "x", True) != (1, True) or M.loc([], "en", "cadourile-abia-maine", False) != (None, False):
+        bad("mozaic: înainte de prima bucată, postările trebuie să iasă ca de obicei (în afară de postarea de probă)")
+    posts = [ig("a", bucata=1), ig("b", bucata=2), {**ig("c", bucata=3), "ok": False}, ig("d", "en", bucata=1)]
+    if M.loc(posts, "ro", "x", True) != (3, True) or M.loc(posts, "ro", "x", False) != (None, False) or M.loc(posts, "en", "x", True) != (2, True):
+        bad("mozaic: bucata următoare sau postările dintre bucăți sunt greșite")
+    if M.loc([ig(str(i), bucata=i) for i in range(1, 7)], "ro", "x", True) != (None, False):
+        bad("mozaic: după a șasea bucată, nimic nu mai are voie în grila profilului")
+    for n in range(1, M.BUCATI + 1):
+        f = ROOT / "brand" / "mozaic" / f"{n}.jpg"
+        if not f.exists() or f.stat().st_size > 8_000_000 or __import__("PIL.Image", fromlist=["Image"]).open(f).size != (1080, 1920):
+            bad(f"mozaic: coperta {n} lipsește, e prea mare sau nu e 1080×1920")
+        if not M.coperta(n).endswith(f"/brand/mozaic/{n}.jpg"):
+            bad(f"mozaic: adresa copertei {n} e greșită")
+
+    # titlul primei postări: pe rând, altul în română decât în engleză, același pe toate platformele aceluiași film
+    f1, f2, f3, f4 = list(F.FILMS)[6:10]
+    if F.alege_tip(f1, "ro", []) != "avertisment" or F.alege_tip(f1, "en", []) != "rezultat":
+        bad("titluri: prima alegere nu e alta în română decât în engleză")
+    p = [ig(f1, ecran="avertisment"), {**ig(f1, ecran="avertisment"), "platform": "facebook"}, ig(f2, ecran="rezultat")]
+    if F.alege_tip(f3, "ro", p) != "curiozitate" or F.alege_tip(f2, "ro", p) != "rezultat" or F.alege_tip(f1, "en", p) != "rezultat" or F.alege_tip(f4, "en", [], alt="rezultat") != "curiozitate":
+        bad("titluri: nu vin pe rând sau se schimbă între platforme")
+    multe = [ig(f"{t}{i}", id_=f"{t}{i}", ecran=t) for t in F.TIPURI for i in range(4)] + [ig("altul", id_="z", ecran="rezultat")]
+    masuri = {f"instagram:{x['id']}": {"at6": {"views": 900 if x["choices"]["ecran"] == "curiozitate" else 100}} for x in multe}
+    if F.alege_tip(f3, "ro", multe, masuri) != "curiozitate":
+        bad("titluri: după destule măsurători, nu câștigă titlul cu cele mai multe vizualizări")
+
+    # reluările: doar când nu mai e niciun film nou, cu alt titlu, la 24 de ore, cel mult două pe zi, cu oprire la rezultate slabe
+    full, plan = dict(F.FILMS), {"ro": ["youtube", "instagram", "facebook"]}
+    try:
+        F.FILMS.clear()
+        F.FILMS.update({k: {**full[k], "sha256": {"ro": "0" * 64, "en": ""}} for k in (f1, f2)})
+        amandoua = [ig(f1, id_="1", ecran="avertisment"), ig(f2, id_="2", ecran="rezultat", ore=40)]
+        mas = {"instagram:1": {"at6": {"views": 100}}, "instagram:2": {"at6": {"views": 700}}}
+        if F.reluari(plan, amandoua[:1], mas, t0) or F.reluari({"ro": ["facebook"]}, amandoua, mas, t0):
+            bad("reluări: un film revine cât mai e unul nou de postat sau pe altă platformă")
+        if F.reluari(plan, amandoua, mas, t0) != {"ro": (f2, "avertisment")} and F.reluari(plan, amandoua, mas, t0) != {"ro": (f2, "curiozitate")}:
+            bad(f"reluări: nu revine filmul cel mai văzut, cu alt titlu ({F.reluari(plan, amandoua, mas, t0)})")
+        if F.reluari(plan, [ig(f1, id_="1", ecran="avertisment", ore=5), ig(f2, id_="2", ecran="rezultat", ore=20)], mas, t0):
+            bad("reluări: un film revine mai repede de 24 de ore")
+        rel = [ig(f1, id_=f"r{i}", ecran=t, ore=i + 1, reluare=True) for i, t in enumerate(("rezultat", "curiozitate"))]
+        if F.reluari(plan, amandoua + rel, mas, t0):
+            bad("reluări: mai mult de două pe zi")
+        slabe = [ig("altul", id_=f"s{i}", ecran="rezultat", ore=50 + i, reluare=True) for i in range(4)]
+        if F.reluari(plan, amandoua + slabe, {**mas, **{f"instagram:s{i}": {"at6": {"views": 20}} for i in range(4)}}, t0):
+            bad("reluări: nu se opresc când aduc prea puține vizualizări")
+    finally:
+        F.FILMS.clear()
+        F.FILMS.update(full)
 
 
 def check_safety():
@@ -930,7 +1031,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

@@ -1,0 +1,223 @@
+"""Ce scrie pe ecran în fiecare film: titlul mare, vorbele care vin după el și ultima vorbă, neterminată, care se leagă de titlu.
+
+Același clip poate ieși cu trei titluri, iar rezultatele aleg:
+- „avertisment”: ce nu trebuie să faci sau ce pierzi („NU APRINDE LUMINA!”);
+- „rezultat”: ce primești, cu cifra adevărată din clip („3 CULORI ÎN 15 SECUNDE”);
+- „curiozitate”: întrebarea la care răspunde clipul („CÂȚI ÎNCAP ÎN PAT?”).
+Titlul are cel mult cinci-șase cuvinte, e pe ecran din primul cadru și nu acoperă fața lui Blup. Tot ce promite se întâmplă în clip.
+
+Filmul gata (filme/*.mp4) are vorbele, dar nu are titlul: el se pune la postare, după felul ales (compune), așa că un titlu nou
+nu cere altă randare. Cum arată literele: kids_scris.py.
+
+  python -m studio.kids_carlige gata SURSE.json OUT [film…]              # filmele gata, din randările curate, cu sunetul pe care îl au
+  python -m studio.kids_carlige foaie OUT.jpg FILM.mp4 film ro|en [tip]  # 24 de cadre din filmul compus, pe o foaie
+  python -m studio.kids_carlige compune FILM.mp4 film ro|en tip OUT.mp4"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+from . import kids_scris as T
+
+ROOT = Path(__file__).resolve().parent.parent
+TIPURI = ("avertisment", "rezultat", "curiozitate")
+W, H, FPS = T.W, T.H, T.FPS
+
+# y = mijlocul titlului (sub fața lui Blup sau deasupra ei); pana = cadrul în care pleacă; yv = mijlocul vorbelor;
+# capat = cadrul din care apare ultima vorbă (0: filmul are deja una, rostită); n = câte cadre are filmul
+FILM = {
+    "toboganul-culorilor": {"modul": "make", "n": 468, "y": 1440, "pana": 43, "yv": 385, "capat": 0},
+    "ce-culoare-iese": {"modul": "amestec", "n": 480, "y": 400, "pana": 48, "yv": 566, "capat": 0},
+    "impodobim-bradul": {"modul": "brad", "n": 444, "y": 560, "pana": 48, "yv": 545, "capat": 428},
+    "cadourile-abia-maine": {"modul": "cadou", "n": 456, "y": 540, "pana": 48, "yv": 525, "capat": 436},
+    "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
+    "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
+    "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
+    "care-e-contrariul": {"modul": "contrarii", "n": 528, "y": 1390, "pana": 40, "yv": 566, "capat": 510},
+    "apara-l-10-secunde": {"modul": "ploaie", "n": 480, "y": 400, "pana": 56, "yv": 400, "capat": 0},
+    "il-gasesti-pe-blup": {"modul": "ascuns", "n": 432, "y": 1290, "pana": 40, "yv": 452, "capat": 414, "cul": "galben"},
+    "cati-sunt-in-pat": {"modul": "pat", "n": 384, "y": 1330, "pana": 44, "yv": 552, "capat": 364},
+}
+
+ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
+    "toboganul-culorilor": {
+        "ro": {"avertisment": ("NU CLIPI!", "SE SCHIMBĂ!"), "rezultat": ("3 CULORI ÎN", "15 SECUNDE"), "curiozitate": ("CE CULOARE", "IESE ACUM?")},
+        "en": {"avertisment": ("DON'T BLINK!", "HE CHANGES!"), "rezultat": ("3 COLORS IN", "15 SECONDS"), "curiozitate": ("WHAT COLOR", "COMES OUT?")}},
+    "ce-culoare-iese": {
+        "ro": {"avertisment": ("NU AMESTECA", "ÎN BURTĂ!"), "rezultat": ("2 CULORI FAC", "UNA NOUĂ"), "curiozitate": ("ROȘU + GALBEN", "= CE IESE?")},
+        "en": {"avertisment": ("DON'T MIX", "IN YOUR BELLY!"), "rezultat": ("2 COLORS MAKE", "A NEW ONE"), "curiozitate": ("RED + YELLOW", "= WHAT?")}},
+    "impodobim-bradul": {
+        "ro": {"avertisment": ("NU-L LĂSA", "LA BRAD!"), "rezultat": ("BRAD GATA ÎN", "18 SECUNDE"), "curiozitate": ("CINE AJUNGE", "ÎN VÂRF?")},
+        "en": {"avertisment": ("KEEP HIM OFF", "THE TREE!"), "rezultat": ("TREE DONE IN", "18 SECONDS"), "curiozitate": ("WHO ENDS UP", "ON TOP?")}},
+    "cadourile-abia-maine": {
+        "ro": {"avertisment": ("NU-L LĂSA", "CU CADOUL!"), "rezultat": ("A REZISTAT", "3 SECUNDE"), "curiozitate": ("CE E ÎN", "CUTIE?")},
+        "en": {"avertisment": ("HIDE THE", "PRESENTS!"), "rezultat": ("HE LASTED", "3 SECONDS"), "curiozitate": ("WHAT'S IN", "THE BOX?")}},
+    "cea-mai-tare-jucarie": {
+        "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
+        "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
+    "treaz-pana-la-miezul-noptii": {
+        "ro": {"avertisment": ("NU-L LĂSA", "PÂNĂ LA 12!"), "rezultat": ("A REZISTAT.", "APROAPE."), "curiozitate": ("REZISTĂ", "PÂNĂ LA 12?")},
+        "en": {"avertisment": ("DON'T PROMISE", "MIDNIGHT!"), "rezultat": ("HE MADE IT.", "ALMOST."), "curiozitate": ("WILL HE MAKE", "IT TO 12?")}},
+    "si-a-pierdut-culoarea": {
+        "ro": {"avertisment": ("NU MIROSI", "FLOAREA!"), "rezultat": ("DIN ALB,", "DIN NOU ROZ"), "curiozitate": ("UNDE A FUGIT", "CULOAREA?")},
+        "en": {"avertisment": ("DON'T SMELL", "THAT FLOWER!"), "rezultat": ("FROM WHITE", "BACK TO PINK"), "curiozitate": ("WHERE DID HIS", "COLOR GO?")}},
+    "care-e-contrariul": {
+        "ro": {"avertisment": ("NU-I SPUNE", "DA!"), "rezultat": ("ÎNVAȚĂ", "4 CONTRARII"), "curiozitate": ("GHICEȘTI", "ULTIMUL?")},
+        "en": {"avertisment": ("NEVER TELL HIM", "YES!"), "rezultat": ("LEARN 4", "OPPOSITES"), "curiozitate": ("CAN YOU GUESS", "THE LAST ONE?")}},
+    "apara-l-10-secunde": {
+        "ro": {"avertisment": ("NU RIDICA", "DEGETUL!"), "rezultat": ("DEGETUL TĂU:", "UMBRELA LUI"), "curiozitate": ("REZIȘTI", "10 SECUNDE?")},
+        "en": {"avertisment": ("DON'T LIFT", "YOUR FINGER!"), "rezultat": ("YOUR FINGER:", "HIS UMBRELLA"), "curiozitate": ("CAN YOU HOLD", "10 SECONDS?")}},
+    "il-gasesti-pe-blup": {
+        "ro": {"avertisment": ("NU CLIPI,", "ÎL PIERZI!"), "rezultat": ("GĂSEȘTE-L", "DE 4 ORI"), "curiozitate": ("UNDE S-A", "ASCUNS?")},
+        "en": {"avertisment": ("DON'T BLINK,", "YOU'LL LOSE HIM!"), "rezultat": ("FIND HIM", "4 TIMES"), "curiozitate": ("WHERE DID", "HE HIDE?")}},
+    "cati-sunt-in-pat": {
+        "ro": {"avertisment": ("NU APRINDE", "LUMINA!"), "rezultat": ("NUMĂRĂ", "PÂNĂ LA 10"), "curiozitate": ("CÂȚI ÎNCAP", "ÎN PAT?")},
+        "en": {"avertisment": ("DON'T TURN ON", "THE LIGHT!"), "rezultat": ("COUNT TO 10", "IN BED"), "curiozitate": ("HOW MANY FIT", "IN ONE BED?")}},
+}
+
+# Vorbele de după titlu: (de la cadrul, până la cadrul, text, fel[, y]) sau, pentru ce spune Blup, („vocea”, setul, replica, cadrul,
+# "bucăți|despărțite", (felul fiecăreia)[, y]): timpii lor se iau din voce. Albul duce fraza, culoarea e cuvântul care contează.
+VORBE: dict[str, dict[str, tuple]] = {
+    "toboganul-culorilor": {
+        "ro": ((44, 60, "IUHUU!", "galben", 1440), ("vocea", "culori", "wow", 331, "UAU!", ("albastru",)), (446, 468, "ÎNCĂ O DATĂ!", "galben")),
+        "en": ((44, 60, "WHEEE!", "galben", 1440), ("vocea", "culori", "wow", 331, "WOW!", ("albastru",)), (446, 468, "AGAIN!", "galben"))},
+    "ce-culoare-iese": {
+        "ro": (("vocea", "amestec", "andyellow", 66, "ȘI GALBEN!", ("galben",)), ("vocea", "amestec", "ask", 89, "CE CULOARE|IESE?", ("alb", "rosu")), ("vocea", "amestec", "yb", 170, "GALBEN|ȘI ALBASTRU!", ("galben", "albastru")),
+               ("vocea", "amestec", "guess", 236, "GHICEȘTI?", ("rosu",)), ("vocea", "amestec", "br", 328, "ALBASTRU|ȘI ROȘU!", ("albastru", "rosu")), (453, 480, "HOPA!", "galben", 400)),
+        "en": (("vocea", "amestec", "andyellow", 66, "AND YELLOW!", ("galben",)), ("vocea", "amestec", "ask", 89, "WHAT COLOR|DOES IT MAKE?", ("alb", "rosu")), ("vocea", "amestec", "yb", 170, "YELLOW|AND BLUE!", ("galben", "albastru")),
+               ("vocea", "amestec", "guess", 236, "CAN YOU|GUESS?", ("alb", "rosu")), ("vocea", "amestec", "br", 328, "BLUE|AND RED!", ("albastru", "rosu")), (453, 480, "OOPS!", "galben", 400))},
+    "impodobim-bradul": {
+        "ro": ((49, 58, "TOATE", "alb"), (58, 69, "PE ACEEAȘI", "alb"), (69, 101, "CREANGĂ", "galben"), (104, 117, "ȘI ACUM", "alb"), (117, 147, "STEAUA", "galben"), ("vocea", "brad", "gata", 175, "GATA!", ("verde",)), (206, 217, "CEVA", "alb"), (217, 233, "SCÂRȚÂIE…", "alb"),
+               ("vocea", "brad", "opa", 234, "OPA!", ("galben",)), (253, 274, "ZBANG!", "galben"), (314, 331, "TOATE", "alb"), (331, 358, "PE EL", "galben"), (376, 387, "ACUM", "alb"), (387, 397, "EL E", "alb"), (397, 409, "BRADUL", "verde"), (409, 428, "TA-DAA!", "galben")),
+        "en": ((49, 58, "ALL OF THEM", "alb"), (58, 69, "ON ONE", "alb"), (69, 101, "BRANCH", "galben"), (104, 117, "AND NOW", "alb"), (117, 147, "THE STAR", "galben"), ("vocea", "brad", "gata", 175, "ALL DONE!", ("verde",)), (206, 217, "SOMETHING", "alb"), (217, 233, "CREAKS…", "alb"),
+               ("vocea", "brad", "opa", 234, "OH NO!", ("galben",)), (253, 274, "BOING!", "galben"), (314, 331, "ALL OF THEM", "alb"), (331, 358, "ON HIM", "galben"), (376, 387, "NOW", "alb"), (387, 397, "HE'S THE", "alb"), (397, 409, "TREE", "verde"), (409, 428, "TA-DA!", "galben"))},
+    "cadourile-abia-maine": {
+        "ro": ((49, 59, "I-AM ZIS", "alb"), (59, 80, "MÂINE", "galben"), (84, 96, "DAR MÂNA", "alb"), (96, 119, "N-A AUZIT", "galben"), (144, 157, "DOAR", "alb"), (157, 188, "SE UITĂ…", "alb"), (192, 213, "E CINEVA?", "alb"), (292, 304, "CE E", "alb"), (304, 323, "ÎN CUTIE?", "galben"),
+               (326, 357, "ȘȘȘ…", "alb"), ("vocea", "cadou", "surpriza", 398, "SURPRIZĂ!", ("galben",))),
+        "en": ((49, 59, "I SAID", "alb"), (59, 80, "TOMORROW", "galben"), (84, 96, "BUT HIS HAND", "alb"), (96, 119, "DIDN'T HEAR", "galben"), (144, 157, "JUST", "alb"), (157, 188, "LOOKING…", "alb"), (192, 213, "ANYONE THERE?", "alb"), (292, 304, "WHAT'S IN", "alb"), (304, 323, "THE BOX?", "galben"),
+               (326, 357, "SHHH…", "alb"), ("vocea", "cadou", "surpriza", 398, "SURPRISE!", ("galben",)))},
+    "cea-mai-tare-jucarie": {
+        "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
+               (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
+        "en": ((49, 60, "A ROBOT", "alb"), (60, 72, "WITH LIGHTS", "alb"), (72, 86, "AND AN ANTENNA", "galben"), ("vocea", "culori", "wow", 87, "WOW!", ("galben",)), (104, 130, "WAIT…", "alb"), ("vocea", "jucarie", "cutie", 158, "A BOX!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VROOM, VROOM!", ("galben",)),
+               (250, 262, "THE BOX", "alb"), (262, 274, "COSTS", "alb"), (274, 299, "$0", "verde"), (314, 340, "AND THE ROBOT?", "alb"), (362, 384, "AN IDEA!", "galben"), ("vocea", "jucarie", "vrum", 402, "VROOM, VROOM!", ("galben",)))},
+    "treaz-pana-la-miezul-noptii": {
+        "ro": ((40, 64, "NU MI-E SOMN!", "galben"), (74, 98, "DUPĂ 2 ORE…", "alb"), (104, 116, "NU E", "alb"), (116, 136, "OBOSIT", "galben"), (154, 168, "TRUCUL", "alb"), (168, 190, "CU DEGETELE", "galben"), ("vocea", "revelion", "trei", 217, "TREI!", ("galben",)), ("vocea", "revelion", "doi", 241, "DOI…", ("alb",)),
+               (292, 312, "ARTIFICII!", "galben"), (312, 326, "EL", "alb"), (326, 352, "DOARME", "galben"), ("vocea", "revelion", "ani", 379, "LA MULȚI ANI!", ("galben",))),
+        "en": ((40, 64, "I'M NOT SLEEPY!", "galben"), (74, 98, "2 HOURS LATER…", "alb"), (104, 116, "NOT TIRED", "alb"), (116, 136, "AT ALL", "galben"), (154, 168, "THE FINGER", "alb"), (168, 190, "TRICK", "galben"), ("vocea", "revelion", "trei", 217, "THREE!", ("galben",)), ("vocea", "revelion", "doi", 241, "TWO…", ("alb",)),
+               (292, 312, "FIREWORKS!", "galben"), (312, 326, "HE'S", "alb"), (326, 352, "ASLEEP", "galben"), ("vocea", "revelion", "ani", 379, "HAPPY NEW YEAR!", ("galben",)))},
+    "si-a-pierdut-culoarea": {
+        "ro": (("vocea", "stranut", "unde", 38, "UNDE-I|CULOAREA MEA?", ("alb", "roz")), ("vocea", "stranut", "albastru", 73, "ALBASTRU?", ("albastru",)), ("vocea", "stranut", "galben", 170, "GALBEN?", ("galben",)), ("vocea", "stranut", "rosu", 274, "ROȘU?", ("rosu",)), (450, 480, "HAP…", "alb", 1400)),
+        "en": (("vocea", "stranut", "unde", 38, "WHERE'S|MY PINK?", ("alb", "roz")), ("vocea", "stranut", "albastru", 73, "BLUE?", ("albastru",)), ("vocea", "stranut", "galben", 170, "YELLOW?", ("galben",)), ("vocea", "stranut", "rosu", 274, "RED?", ("rosu",)), (450, 480, "AH… AH…", "alb", 1400))},
+    "care-e-contrariul": {"ro": (), "en": ()},
+    "apara-l-10-secunde": {
+        "ro": (("vocea", "ploaie", "ridica", 331, "ACUM|RIDICĂ DEGETUL!", ("alb", "rosu")), (446, 480, "ÎNCĂ O DATĂ!", "galben")),
+        "en": (("vocea", "ploaie", "ridica", 331, "NOW|LIFT YOUR FINGER!", ("alb", "rosu")), (446, 480, "AGAIN!", "galben"))},
+    "il-gasesti-pe-blup": {"ro": (), "en": ()},
+    "cati-sunt-in-pat": {"ro": ((290, 314, "ȘȘȘ…", "alb"),), "en": ((290, 314, "SHHH…", "alb"),)},
+}
+# Ultima vorbă, neterminată: titlul de la început o continuă („De asta…” → „NU APRINDE LUMINA!”)
+LEGA = {"ro": {"avertisment": "DE ASTA…", "rezultat": "ȘI UITE-AȘA…", "curiozitate": "DECI…"}, "en": {"avertisment": "WHICH IS WHY…", "rezultat": "AND JUST LIKE THAT…", "curiozitate": "SO…"}}
+
+
+# ---------------------------------------------------------------- vorbele
+@lru_cache(None)
+def vorbe(film: str, lang: str) -> tuple:
+    """Vorbele filmului ca (de la, până la, text, fel, y), cu timpii luați din voce unde vorbește Blup."""
+    yv = FILM[film]["yv"]; o = []
+    for v in VORBE[film][lang]:
+        if v[0] != "vocea": o.append((*v[:4], v[4] if len(v) > 4 else yv)); continue
+        _, set_, cheie, f0, bucati, fel, *alt = v; q = json.loads((ROOT / "remotion" / "public" / "kids" / "v" / lang / f"{set_}.json").read_text())[cheie]; w = q["words"]; B = bucati.split("|"); i = 0; st = []
+        for b in B: st.append(f0 + round(w[min(i, len(w) - 1)]["start"] * FPS)); i += len(b.split())
+        assert i == len(w) or len(B) == 1, (film, lang, cheie, bucati, [x["text"] for x in w])
+        sf = max(st[-1] + 12, f0 + round(w[-1]["end"] * FPS) + 7)
+        for j, b in enumerate(B): o.append((st[j], st[j + 1] if j + 1 < len(B) else sf, b, fel[j], alt[0] if alt else yv))
+    o.sort(); return tuple((a, min(b, o[i + 1][0]) if i + 1 < len(o) else b, *r) for i, (a, b, *r) in enumerate(o))
+
+
+def scris(film: str, lang: str, f: int, im: Image.Image) -> Image.Image:
+    """Tot ce e scris în filmul gata la cadrul f, fără titlul mare și fără ultima vorbă (ele se pun la postare)."""
+    import importlib
+
+    from . import kids_film_brad as B
+    p = FILM[film]; M = importlib.import_module(f"studio.kids_film_{p['modul']}"); im = im.convert("RGBA"); sub = f < p["pana"] or f >= (p["capat"] or p["n"] - 30)
+    if p["modul"] not in ("brad", "cadou", "jucarie", "revelion") and not (p["modul"] == "make" and f < 40) and not (p["modul"] == "amestec" and f < p["pana"]):  # poveștile de Crăciun au doar vorbe
+        vechi = B.eticheta
+        if sub: B.eticheta = lambda *a, **k: Image.new("RGBA", (k.get("W_", W), 200), (0, 0, 0, 0))  # cât stă titlul, întrebarea mică așteaptă
+        try: im = M.overlay(im, f, lang).convert("RGBA")
+        finally: B.eticheta = vechi
+    T.pune_vorba(im, vorbe(film, lang), f, p["yv"]); return im
+
+
+# ---------------------------------------------------------------- titlul, la postare
+def culoare(film: str, lang: str, tip: str) -> str:
+    """Roșul titlurilor sau, dacă rândul aprins numește rozul, chiar roz: numele unei culori se scrie cu ea."""
+    return "roz" if {"ROZ", "PINK"} & set(ECRAN[film][lang][tip][1].split()) else FILM[film].get("cul", "rosu")
+
+
+def titlu(film: str, lang: str, tip: str) -> Image.Image:
+    return T.titlu(*ECRAN[film][lang][tip], cul=culoare(film, lang, tip), umbra=.80 if FILM[film]["modul"] in ("brad", "cadou", "jucarie", "revelion") else .64)
+
+
+def deasupra(film: str, lang: str, tip: str, f: int, im: Image.Image) -> Image.Image:
+    """Titlul mare și ultima vorbă, peste filmul gata."""
+    p = FILM[film]
+    if f < p["pana"]: im = im.convert("RGBA"); T.pune_titlu(im, titlu(film, lang, tip), f, p["y"], p["pana"])
+    elif p["capat"] and f >= p["capat"]: im = im.convert("RGBA"); T.pune_vorba(im, [(p["capat"], p["n"], LEGA[lang][tip], "alb")], f, p["y"])
+    return im
+
+
+def _cit(src: Path, extra: str = ""):
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"{extra}scale={W}:{H}:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
+
+
+def _scrie(dst: Path, sunet: Path, crf: int, preset: str):
+    return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(sunet), "-map", "0:v", "-map", "1:a", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-maxrate", "12M", "-bufsize", "18M",
+                             "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "copy", "-movflags", "+faststart", str(dst)], stdin=subprocess.PIPE)
+
+
+def _treci(src: Path, sunet: Path, dst: Path, n: int, peste, crf: int, preset: str) -> Path:
+    """Citește filmul cadru cu cadru, îl trece prin „peste(f, imagine)” și îl scrie la loc, cu sunetul neatins."""
+    dec, enc = _cit(src), _scrie(dst, sunet, crf, preset); f = 0
+    while len(b := dec.stdout.read(W * H * 3)) == W * H * 3:
+        im = Image.frombytes("RGB", (W, H), b); o = peste(f, im); enc.stdin.write(b if o is im else o.convert("RGB").tobytes()); f += 1
+    enc.stdin.close(); a, b = dec.wait(), enc.wait()
+    if a or b or f != n: raise RuntimeError(f"{dst.name}: {f} cadre din {n}, ffmpeg {a}/{b}")
+    return dst
+
+
+def compune(film_mp4: Path, film: str, lang: str, tip: str, dst: Path) -> Path:
+    """Filmul gata + titlul ales = clipul de postat."""
+    return _treci(film_mp4, film_mp4, dst, FILM[film]["n"], lambda f, im: deasupra(film, lang, tip, f, im), 17, "medium")
+
+
+def gata(film: str, lang: str, curat: Path, sunet: Path, out: Path) -> Path:
+    """Filmul gata, din randarea curată + vorbele; sunetul se ia neschimbat din filmul de până acum."""
+    peste = Path(curat).parent / "peste"  # un cadru refăcut separat (altă replică) îl înlocuiește pe cel din film
+
+    def pune(f, im):
+        q = peste / f"{lang}_{f:04d}.png"; return scris(film, lang, f, Image.open(q).convert("RGB") if q.exists() else im)
+    d = _treci(curat, sunet, out / f"{film}-{lang}.mp4", FILM[film]["n"], pune, 20, "slow"); print(f"{d.name}: {d.stat().st_size / 1e6:.1f} MB", flush=True); return d
+
+
+def foaie(out: Path, film_mp4: Path, film: str, lang: str, tip: str = "", cate: int = 24, col: int = 12, lat: int = 170):
+    """Cadre din tot filmul (compus, dacă se dă tipul), pe o foaie."""
+    n = FILM[film]["n"]; K = sorted({0, 4, *range(12, FILM[film]["pana"], 14), n - 8, *(int(n * i / cate) for i in range(cate))})[:cate + 6]; dec = _cit(film_mp4); L = []; f = 0; h = round(lat * H / W)
+    while len(b := dec.stdout.read(W * H * 3)) == W * H * 3:
+        if f in K: im = Image.frombytes("RGB", (W, H), b); L.append((deasupra(film, lang, tip, f, im) if tip else im).convert("RGB").resize((lat, h), Image.LANCZOS))
+        f += 1
+    o = Image.new("RGB", (col * (lat + 3), -(-len(L) // col) * (h + 3)), "white"); [o.paste(q, ((i % col) * (lat + 3), (i // col) * (h + 3))) for i, q in enumerate(L)]; o.save(out, quality=90); print(o.size, f)
+
+
+if __name__ == "__main__":
+    c = sys.argv[1]
+    if c == "gata":
+        src = json.loads(Path(sys.argv[2]).read_text()); out_ = Path(sys.argv[3]); out_.mkdir(parents=True, exist_ok=True)
+        for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), ROOT / "filme" / f"{k_}-{q}.mp4", out_) for q in ([l_] if l_ else ("ro", "en"))]
+    elif c == "foaie": foaie(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:7])
+    elif c == "compune": print(compune(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], Path(sys.argv[6])))

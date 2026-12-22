@@ -1,7 +1,8 @@
 # Kitul conturilor Blup
 
-Aceeași identitate pe toate cele 8 conturi, în stilul episoadelor (scena turcoaz cu raze, Blup roz, cartonașe cu umbre).
-Imaginile se refac din `remotion/src/kids/BrandKit.tsx`:
+Aceeași identitate pe toate cele 8 conturi: Blup 3D, din filme. Poza de profil se randează în Blender
+(`cd blender; python avatar.py ../brand/blup-avatar-3d.png --fond galben`); coperta de Facebook și bannerul de YouTube se refac
+din `remotion/src/kids/BrandKit.tsx`:
 
 ```bash
 cd reaction-studio/remotion
@@ -14,7 +15,9 @@ npx remotion still src/index.ts BrandYt yt.png --props='{"lang":"ro","kind":"yt"
 
 | Fișier | Unde | Note |
 |---|---|---|
-| `blup-avatar.png` (1080×1080) | poza de profil pe toate conturile, EN și RO | fața e în centru, se citește și la 44 px în cerc |
+| `blup-avatar-3d.png` (1080×1080) | poza de profil pe toate conturile, EN și RO (din 22 decembrie 2026) | Blup din filme, cu fața mare și zâmbet, pe galben: se citește și la 32 px în cerc |
+| `blup-avatar.png` (1080×1080) | poza de profil de la început (Blup desenat plat) | rămâne doar ca arhivă |
+| `mozaic/1.jpg` … `6.jpg` (1080×1920) | coperțile a șase postări de Instagram care fac împreună un Blup mare | le pune postarea automată (`studio/kids_mozaic.py`); se refac cu `blender/mozaic.py` |
 | `fb-cover-en.png`, `fb-cover-ro.png` (1640×624) | coperta Paginii de Facebook | tot ce contează e în mijloc (x 280–1360), cât arată telefonul |
 | `yt-banner-en.jpg`, `yt-banner-ro.jpg` (2560×1440) | bannerul canalului YouTube | conținutul e în zona văzută peste tot, 1546×423 din mijloc |
 
@@ -25,38 +28,43 @@ Pe Instagram și Facebook, dacă sunt luate: `meet.blup` și `salut.blup`.
 
 ### EN
 
-- **Nume** (peste tot): `Blup - Find the Shadow`
+- **Nume** (peste tot): `Blup | Kids learning cartoons` (29 de caractere; cuvintele pe care le caută părinții sunt în nume, că după ele găsește Instagram contul)
 - **Username**: `meetblup`
 - **Pagina de Facebook**, categoria Video Creator. Bio:
-  `Find the right shadow with Blup! A new shadow game for little ones every day.`
+  `Colors, counting and opposites in 15 seconds. A new cartoon game for ages 2–6 every day.`
 - **Instagram**: Professional, Creator, categoria Video Creator, legat de Pagina EN. Bio:
   ```
-  Find the right shadow with Blup! 👀
-  A new shadow game for little ones every day 🧩
-  Ages 3–6 💖
+  Colors, counting & opposites in 15 seconds 💖
+  A new cartoon every day, ages 2–6
+  Your little one guesses, Blup answers
+  👇 All the cartoons
   ```
+  Un singur link: `https://www.youtube.com/@meetblup`
 - **TikTok** bio: `Find the right shadow with Blup! 👀 A new game every day 🧩`
 - **YouTube** descriere:
-  `Hi, I'm Blup! 💖 Every day I bring a new Find the Shadow game: look at the shadows, guess which one matches, and play along with me. Short, colorful games for little ones (ages 3–6) that train attention, shapes and new words. A new game every day!`
+  `Hi, I'm Blup! 💖 I'm a pink jelly and I learn by getting into things: I mix colors in my belly, count my friends in bed and hide between strawberries. Short cartoons with a little game in each one, for ages 2–6: colors, counting, opposites, shapes. Your little one guesses, I answer. A new cartoon every day!`
 
 ### RO
 
-- **Nume** (peste tot): `Blup - Găsește umbra`
+- **Nume** (peste tot): `Blup | Desene și jocuri copii` (29 de caractere)
 - **Username**: `salutblup` (pe Instagram: `salut.blup`)
 - **Pagina de Facebook**, categoria Video Creator. Bio:
-  `Găsește umbra potrivită cu Blup! Un joc nou cu umbre pentru cei mici, în fiecare zi.`
+  `Culori, numere și contrarii, în 15 secunde. Un desen nou în fiecare zi, pentru copii de 2–6 ani.`
 - **Instagram**: Professional, Creator, categoria Video Creator, legat de Pagina RO. Bio:
   ```
-  Găsește umbra potrivită cu Blup! 👀
-  Un joc nou cu umbre pentru cei mici, în fiecare zi 🧩
-  Pentru copii de 3–6 ani 💖
+  Culori, numere și contrarii, în 15 secunde 💖
+  Un desen nou în fiecare zi, pentru 2–6 ani
+  Cel mic ghicește, Blup îi răspunde
+  👇 Toate desenele
   ```
+  Un singur link: `https://www.youtube.com/@salutblup`
 - **TikTok** bio: `Găsește umbra potrivită cu Blup! 👀 Un joc nou în fiecare zi 🧩`
 - **YouTube** descriere:
-  `Salut, eu sunt Blup! 💖 În fiecare zi vin cu un joc nou „Găsește umbra”: te uiți la umbre, ghicești care se potrivește și te joci cu mine. Jocuri scurte și colorate pentru cei mici (3–6 ani), care antrenează atenția, formele și cuvintele noi. Un joc nou în fiecare zi!`
+  `Salut, eu sunt Blup! 💖 Sunt un jeleu roz și învăț din trăsnăi: amestec culori în burtă, îmi număr prietenii din pat și mă ascund printre căpșuni. Desene scurte, cu câte un joc în fiecare, pentru 2–6 ani: culori, numere, contrarii, forme. Cel mic ghicește, eu îi răspund. Un desen nou în fiecare zi!`
 
 ## Reguli
 
+- Pe Instagram nu fixa postări cât se așază Blup cel mare din șase coperți: o postare fixată mută toată grila cu un loc.
 - YouTube: în Studio → Settings → Channel → Advanced settings → Audience alegi „Yes, set this channel as made for kids”.
   Clipurile se urcă oricum cu `selfDeclaredMadeForKids: true`.
 - Fără „follow”, „subscribe”, „link in bio” sau „giveaway” în descrieri: aceleași cuvinte interzise ca la postări.

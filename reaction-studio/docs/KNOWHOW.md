@@ -190,7 +190,12 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Creditul spune adevărul: „personaje originale, făcute de echipa Blup” doar la cele desenate de noi | transparență | `kids_parade.ART_CREDIT`, `kids_match.ART_CREDIT` |
 
 | Lecții cu umor: din trei filme noi, cel puțin două îl învață pe copil ceva | studiul creatorilor, 22 dec.: lecțiile aduc urmăritori, glumele aduc aprecieri | `docs/STRATEG.md`, pasul 4 |
-| Primul rând din textul de Instagram: scurt (cel mult 90 de caractere) și de unul din trei feluri: moment cunoscut, continuarea glumei, întrebare cu răspuns în clip | aceleași date, 128 de conturi | `kids_film.FILMS[…]["carlig"]`, `kids_report.films` |
+| Titlul mare din primele două secunde: două rânduri late, unul alb și unul colorat, apoi 1–3 vorbe odată, în același loc | un educator de Instagram cu 488 de mii de urmăritori, 150 de postări, jurnalul din 22 dec. (seara) | `kids_scris.py`, `kids_carlige.py` |
+| Trei titluri pentru fiecare film (avertisment, rezultat, curiozitate); primul rând din text e de același fel, cel mult 90 de caractere, fără emoji și fără întrebare | același studiu + studiul creatorilor (rândul „Când îi spui…”: 2,30×) | `kids_film.TIPURI`, `kids_film.texts`, `kids_report.films` |
+| Ultimele vorbe din clip nu termină propoziția („DE ASTA…”): titlul de la început o termină, deci clipul se reia firesc | același studiu | `kids_carlige.LEGA` |
+| Același film revine pe Instagram cu alt titlu, la cel puțin 24 de ore, doar când nu mai e niciun film nou; se oprește singur dacă aduce sub 40% din vizualizări | același studiu: 33 de clipuri diferite în 150 de postări | `kids_film.reluari`, `reluarile_merg` |
+| 3 hashtag-uri peste tot | același studiu: 135 din 150 de postări; în nișa noastră datele se bat cap în cap (1,25× și −0,31) | `kids_film.FILMS[…]["texte"]` |
+| Profilul de Instagram: șase coperte la rând fac un Blup mare; după prima bucată, restul postărilor apar doar în fila Reels | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
 | Promisiunea din primul cadru se ține în clip: întrebarea primește răspuns, „fii atent la creangă” chiar se întâmplă | momeala cinstită ține omul până la capăt; cea falsă îl pierde | `studio/kids_film.py` |
 
 ## 3. Ce evităm
@@ -692,3 +697,27 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     personajul care stă. O poveste cu un pui mic și un prieten uriaș intră în lista de idei.
   - **Aplicat tot azi**: sondaj sub fiecare film nepostat, cu răspunsuri care te fac să ghicești finalul („Ce se întâmplă când ridici
     degetul?” Nimic / Fuge norul / Cad toate bilele). Instagram l-a primit la probă pe ambele conturi.
+- **2026-12-22 (seara): cum scrie pe ecran și cum testează un educator de Instagram.** Proprietarul: „exact ce zice și ce face el, să
+  reproducem noi”, „aș vrea și scrisul pe ecran ca la el și hookul și tot”. Citit prin API-ul oficial: 488 de mii de urmăritori, 150 de
+  postări din 8 august până pe 19 decembrie; 51 de clipuri transcrise. Numele rămâne în afara repo-ului.
+  - **Scrisul**: litere foarte late și groase, toate mari. Titlul are două rânduri pe 93% din lățime, la mijlocul cadrului, 2–3 secunde
+    din primul cadru: unul alb, unul roșu cu strălucire. Intră puțin mai mare și se așază în 0,4 secunde, apoi dispare dintr-odată. După
+    el, 1–3 vorbe odată, în același loc; vorba importantă e mai mare și galbenă.
+  - **Testele**: 33 de clipuri diferite în 150 de postări. Același clip revine de 4–17 ori, cu alt titlu sau alt fundal. Diferența dintre
+    versiuni ajunge la 180×: același clip a avut 161, 182, 443 și 29.387 de aprecieri. Un titlu nu se judecă după o singură postare.
+  - **Regulile pe care le spune**: trei titluri pe clip (avertisment, rezultat, curiozitate); ultima propoziție rămâne neterminată și curge
+    în prima; „al tău”, nu „un”; cel mult 6 elemente pe ecran; cele mai bune 5 clipuri de la 5 conturi, desfăcute în subiect și format,
+    apoi amestecate.
+  - **Ce nu copiem**: „comentează cuvântul X” (Meta scade postările care cer comentarii), înjurăturile și clipurile în sine.
+  - **Aplicat**: scrisul refăcut la toate cele 11 filme, câte trei titluri pe limbă, puse la postare; primul rând din text de același
+    fel; 3 hashtag-uri; reluările; tabelul „Filmele” arată felul titlului.
+- **2026-12-22 (seara): un Blup mare din șase coperte.** Ideea proprietarului: „să iasă un Blup mare din 6 postări, dar mereu să se
+  mențină”. `blender/mozaic.py` face o singură imagine de 3240×3360, tăiată în șase coperte; fiecare are cel puțin o față, ca să arate bine și
+  singură. Fiecare postare nouă împinge grila cu un loc, iar Instagram lasă cel mult 3 postări fixate, deci după prima bucată restul
+  postărilor cer `share_to_feed=false`: apar doar în fila Reels
+  ([IG User Media](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media/)).
+  - **Nu știm încă**: dacă asta scade vizualizările. N-am găsit nicio măsurătoare publică. `kids_report` compară la 6 ore postările „doar în
+    Reels” cu celelalte. Dacă pierd mult după opt postări, îi spunem proprietarului și îi dăm de ales.
+  - **Pentru încărcarea directă, `share_to_feed` nu e printre parametrii documentați**
+    ([Resumable uploads](https://developers.facebook.com/docs/instagram-platform/content-publishing/resumable-uploads/)): înainte de prima
+    bucată, o postare de probă o cere, iar câmpul `is_shared_to_feed` spune dacă a fost respectată.

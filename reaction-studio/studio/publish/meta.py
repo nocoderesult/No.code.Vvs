@@ -56,6 +56,12 @@ def _sondaj(raspunsuri) -> dict:
     return {"poll_attachment": json.dumps(a, ensure_ascii=False, separators=(",", ":")), "is_poll_duration_extended": "true"}
 
 
+def _loc(coperta: str | None, in_grila: bool) -> dict:
+    """Coperta (o imagine JPEG de la o adresă publică; are întâietate față de momentul din clip) și locul: cu share_to_feed=false,
+    clipul apare doar în fila Reels, nu și în grila profilului."""
+    return {**({"cover_url": coperta} if coperta else {}), **({} if in_grila else {"share_to_feed": "false"})}
+
+
 def _ig_container(uid: str, tok: str, caption: str, sondaj=None, **extra) -> dict:
     """Containerul clipului. Dacă Instagram nu primește sondajul, clipul merge mai departe fără el („sondaj”: „refuzat”)."""
     d = {"media_type": "REELS", "caption": caption[:2200], "thumb_offset": os.environ.get("COVER_MS", "1000"), "access_token": tok, **extra}
@@ -102,6 +108,16 @@ def proba_sondaj(prefix: str) -> str:
     return f"nesigur: cel bun → {bun.status_code}, cod {_subcod(bun)}; cel greșit → {rau.status_code}, cod {_subcod(rau)}"
 
 
+def proba_loc(prefix: str, coperta: str) -> str:
+    """Primește încărcarea directă o copertă a noastră și cererea „doar în Reels”? Containere goale, care nu se publică."""
+    uid, tok = os.environ[f"{prefix}_USER_ID"], os.environ[f"{prefix}_TOKEN"]
+    out = []
+    for nume, x in (("copertă", _loc(coperta, True)), ("doar în Reels", _loc(None, False)), ("copertă greșită", _loc("https://example.com/nu-exista.jpg", True))):
+        r = requests.post(f"{G}/{uid}/media", timeout=60, data={"media_type": "REELS", "upload_type": "resumable", "caption": "?", "access_token": tok, **x})
+        out.append(f"{nume}: " + ("primit" if r.ok else f"refuzat ({r.status_code}, cod {_subcod(r)})"))
+    return "; ".join(out) + " (containerele de probă nu se publică)"
+
+
 def _ig_wait(cid: str, tok: str):
     """Așteaptă până Instagram termină de procesat containerul (FINISHED); ERROR/EXPIRED → excepție cu motivul."""
     for _ in range(90):
@@ -114,9 +130,10 @@ def _ig_wait(cid: str, tok: str):
     raise RuntimeError("Instagram: procesarea clipului durează de peste 15 minute")
 
 
-def _ig_resumable(uid: str, tok: str, video: Path, caption: str, sondaj=None) -> dict:
-    """Încărcarea directă (resumable). Doar parametrii documentați pentru ea (share_to_feed nu e printre ei)."""
-    c = _ig_container(uid, tok, caption, sondaj, upload_type="resumable")
+def _ig_resumable(uid: str, tok: str, video: Path, caption: str, sondaj=None, **loc) -> dict:
+    """Încărcarea directă (resumable). `cover_url` e documentat pentru ea; `share_to_feed` nu, de aceea după publicare citim dacă a
+    fost respectat (câmpul is_shared_to_feed)."""
+    c = _ig_container(uid, tok, caption, sondaj, upload_type="resumable", **loc)
     cid, size = c["id"], video.stat().st_size
     with open(video, "rb") as f:
         up = requests.post(c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{V}/{cid}",
@@ -156,24 +173,34 @@ def _public_copy(video: Path):
     return loc or asset["browser_download_url"], cleanup
 
 
-def instagram_reel(prefix: str, video: Path, caption: str, sondaj=None) -> dict:
+def instagram_reel(prefix: str, video: Path, caption: str, sondaj=None, coperta: str | None = None, in_grila: bool = True) -> dict:
     """Întâi încărcarea directă; dacă serverul de încărcare Instagram o refuză, clipul e luat de Instagram de la o
     adresă publică temporară (video_url), metoda clasică a API-ului. `sondaj` = răspunsurile sondajului de sub clip.
-    Întoarce {"id", "sondaj"}: „da” (se vede sub clip), „refuzat” sau None (n-am cerut)."""
+    `coperta` = adresa imaginii de copertă; `in_grila` = apare și în grila profilului, nu doar în fila Reels.
+    Întoarce {"id", "sondaj", "coperta", "grila"}: sondajul „da” (se vede sub clip), „refuzat” sau None (n-am cerut); coperta True
+    dacă a fost primită; grila: ce spune Instagram despre postare (None dacă nu se poate citi)."""
     uid, tok = os.environ[f"{prefix}_USER_ID"], os.environ[f"{prefix}_TOKEN"]
-    video = ig_ready(video)
-    try:
-        c = _ig_resumable(uid, tok, video, caption, sondaj)
-    except Exception as e:  # noqa: BLE001
-        if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
-            raise
-        print(f"Instagram: încărcarea directă n-a mers ({str(e)[:160]}); încerc prin video_url")
-        url, cleanup = _public_copy(video)
+    video, c = ig_ready(video), None
+    if coperta:  # o copertă pe care Instagram n-o ia nu are voie să oprească postarea: clipul iese fără ea, doar în Reels
         try:
-            c = _ig_container(uid, tok, caption, sondaj, video_url=url)
-            _ig_wait(c["id"], tok)
-        finally:
-            cleanup()
+            c = {**_ig_resumable(uid, tok, video, caption, sondaj, **_loc(coperta, in_grila)), "coperta": True}
+        except Exception as e:  # noqa: BLE001
+            print(f"Instagram: coperta n-a fost primită ({str(e)[:160]}); clipul iese fără ea, doar în Reels")
+            in_grila = False
+    if c is None:
+        loc = _loc(None, in_grila)
+        try:
+            c = _ig_resumable(uid, tok, video, caption, sondaj, **loc)
+        except Exception as e:  # noqa: BLE001
+            if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
+                raise
+            print(f"Instagram: încărcarea directă n-a mers ({str(e)[:160]}); încerc prin video_url")
+            url, cleanup = _public_copy(video)
+            try:
+                c = _ig_container(uid, tok, caption, sondaj, video_url=url, **loc)
+                _ig_wait(c["id"], tok)
+            finally:
+                cleanup()
     stare = c.get("sondaj")
     pub = requests.post(f"{G_SONDAJ if stare == 'da' else G}/{uid}/media_publish", data={"creation_id": c["id"], "access_token": tok}, timeout=60)
     pub.raise_for_status()
@@ -183,7 +210,11 @@ def instagram_reel(prefix: str, video: Path, caption: str, sondaj=None) -> dict:
             stare = "refuzat" if "FAILURE" in str(pub.json().get("caption_add_on_attachment_status")) or not voturi(mid, tok) else "da"
         except Exception:  # noqa: BLE001
             stare = "neverificat"
-    return {"id": mid, "sondaj": stare}
+    try:  # la fel: doar citim unde a apărut
+        grila = requests.get(f"{G}/{mid}", params={"fields": "is_shared_to_feed", "access_token": tok}, timeout=60).json().get("is_shared_to_feed")
+    except Exception:  # noqa: BLE001
+        grila = None
+    return {"id": mid, "sondaj": stare, "coperta": bool(c.get("coperta")), "grila": grila}
 
 
 def facebook_reel(prefix: str, video: Path, description: str) -> str:

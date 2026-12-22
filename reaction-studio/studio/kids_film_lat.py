@@ -17,9 +17,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from . import kids_carlige as C
 from . import kids_film_brad as B
 from . import kids_film_make as K
 from . import kids_film_sound as S
+from . import kids_scris as T
 from .kids_music import n, render
 
 NUME, FILME, FPS, W, H = "craciunul-lui-blup", ("brad", "cadou", "jucarie", "revelion"), 24, 1920, 1080
@@ -27,6 +29,7 @@ SALUT, TREC, ACOPERA, DESCHIDE, INCHIDE, ROZ = 72, 100, 12, 9, 16, 4  # deschide
 URARE = {"ro": "CRĂCIUN FERICIT!", "en": "MERRY CHRISTMAS!"}
 CERNEALA = [(214, 22, 34), (16, 132, 66), (240, 150, 0)]
 CENTRU = {"brad": (1365, 450), "cadou": (1305, 225), "jucarie": (1278, 294), "revelion": (1452, 306)}  # steaua se deschide din steaua din vârful bradului, nu de pe fața lui Blup (o stea roz cu față e a altcuiva)
+VORBE_Y = 962  # vorbele stau jos, pe podea, sub Blup
 PANA = {"brad": 112, "cadou": 112, "jucarie": 112, "revelion": 68}  # până când stă titlul filmului
 
 
@@ -127,13 +130,20 @@ def titlu(im: Image.Image, film: str, f: int, lang: str):
     z = B.eticheta((" ".join(M(film).SCRIS[lang]),), "", (233, 48, 118), W, 1480); im.alpha_composite(z.crop((0, max(0, -int(y)), W, z.height)), (0, max(0, int(y)))) if y > -z.height else None
 
 
+@lru_cache(None)
+def vorbele(film: str, lang: str) -> tuple:
+    """Aceleași vorbe ca în filmul pe înalt (kids_carlige.py), dar jos, ca o subtitrare; niciuna peste trecerea dintre filme."""
+    k = next(q for q, x in C.FILM.items() if x["modul"] == film); N = M(film).N - (ACOPERA if film != FILME[-1] else INCHIDE)
+    return tuple((a, min(b, N), t, fel) for a, b, t, fel, *_ in C.vorbe(k, lang) if a < N - 6)
+
+
 def cadru(g: int, film: str, f: int, im: Image.Image, lang: str, trec: list, roz: Image.Image) -> Image.Image:
     """Cadrul g din clip: imaginea filmului + titlul + trecerile."""
     im = im.convert("RGBA")
     if film == "salut":
         if 6 <= g < 64: K.draw(im, URARE[lang], CERNEALA, W / 2, 142, 168, (g - 5) / FPS, (64 - g) / FPS, .03, W)
         return im
-    N = M(film).N; ultim = film == FILME[-1]; titlu(im, film, f, lang)
+    N = M(film).N; ultim = film == FILME[-1]; titlu(im, film, f, lang); T.pune_vorba(im, vorbele(film, lang), f, VORBE_Y, W / 2)
     if f < DESCHIDE: im.alpha_composite(roz_cu_stea(roz, 190 + 2750 * ((f + 1) / DESCHIDE) ** 1.9, *CENTRU[film], -.45 + .07 * f))
     if f < 18: scantei(im, f, *CENTRU[film])
     if not ultim and f >= N - ACOPERA: im.alpha_composite(trec[f - N + ACOPERA])

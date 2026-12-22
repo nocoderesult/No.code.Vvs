@@ -21,13 +21,14 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_film, kids_learn, kids_match, kids_metrics, kids_parade, kids_tv, kids_words
+from . import kids_film, kids_learn, kids_match, kids_metrics, kids_mozaic, kids_parade, kids_tv, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "state" / "kids_posts.json"
 TAGS = {"en": ["find the shadow", "shadow game", "kids games", "learning for kids", "toddler learning", "preschool", "Blup"],
         "ro": ["alege umbra", "umbre", "copii", "desene pentru copii", "jocuri pentru copii", "învățăm", "Blup"]}
+FORMATE = ("umbre", "cuvinte", "parada", "tv", "film")  # formatele cerute pe nume; altfel rularea alege singură
 TAGS_WORDS = {"en": ["animal sounds", "who's hiding", "first words", "toddler learning", "animals for kids", "learn to talk", "Blup"],
               "ro": ["sunetele animalelor", "cine se ascunde", "primele cuvinte", "animale pentru copii", "învățăm să vorbim", "Blup"]}
 
@@ -132,7 +133,7 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
         return {p.get("lang") for p in posts if p.get("ok") and p.get("episode") in ids}
 
     # un film nou făcut în Blender, încă nepostat pe unul dintre conturile care au voie acum, iese primul
-    if kids_film.pending(plan, posts):
+    if kids_film.pending(plan, posts, now):
         return "film"
     # clipul lung pentru televizor (doar YouTube), o dată pe săptămână, după ce primul a fost postat la cerere
     if kids_tv.auto_ready(plan, posts, now):
@@ -194,9 +195,18 @@ def _run(dry: bool) -> int:
         print("clip lung din Blender, doar pe YouTube:", json.dumps(lungi, ensure_ascii=False))
         plan = {lang: [x for x in plats if x != "youtube" or lang not in lungi] for lang, plats in plan.items()}
         plan = {} if fmt == "tv" else {lang: plats for lang, plats in plan.items() if plats}
-    if plan and fmt not in ("umbre", "cuvinte", "parada", "tv", "film"):
+    # pe Instagram, când nu mai e niciun film nou, un film deja ieșit revine cu alt titlu (studio/kids_film.py, „reluări”), doar în
+    # rulările programate; celelalte platforme primesc formatul obișnuit
+    masuri = json.loads(kids_metrics.METRICS.read_text()) if kids_metrics.METRICS.exists() else {}
+    relu = kids_film.reluari(plan, posts, masuri, start) if fmt not in FORMATE else {}
+    eps_relu = kids_film.make_reluari(relu)
+    if relu:
+        print("reluare, doar pe Instagram:", json.dumps(relu, ensure_ascii=False))
+        plan = {lang: [x for x in plats if x != "instagram" or lang not in relu] for lang, plats in plan.items()}
+        plan = {lang: plats for lang, plats in plan.items() if plats}
+    if plan and fmt not in FORMATE:
         fmt = pick_format(plan, posts, start)
-    if not plan:  # doar clipul lung
+    if not plan:  # doar clipul lung sau reluarea
         eps, choices = [], {"format": "tv"}
     elif fmt == "tv":  # „Marea paradă a lui Blup”: clipul lung pe lat, doar pe YouTube (Instagram/Facebook rămân pentru rularea următoare)
         langs = kids_tv.langs_for(plan, start, manual=os.environ.get("FORMAT") == "tv")
@@ -209,14 +219,14 @@ def _run(dry: bool) -> int:
         print("format: Marea paradă a lui Blup (clipul lung, pe lat, doar YouTube):", ", ".join(langs))
         eps = kids_tv.make(langs)
     elif fmt == "film":  # clip făcut în Blender, deja randat și verificat (studio/kids_film.py): o dată pe fiecare cont
-        todo = kids_film.pending(plan, posts)
+        todo = kids_film.pending(plan, posts, start)
         plan = {lang: plats for lang, (_, plats) in todo.items()}
-        if not plan and not eps_lungi:
+        if not plan and not eps_lungi + eps_relu:
             print("format: film, dar nu e niciunul nepostat pe conturile care au voie acum")
             _save_tokens(tt_before)
             return 1 if wrong else 0
         print("format: film din Blender:", json.dumps(todo, ensure_ascii=False))
-        eps = kids_film.make(todo)
+        eps = kids_film.make(todo, posts, masuri)
         choices = {"format": "film"}
     elif fmt == "parada":  # „10 prieteni cu Blup” — parada de personaje 3D
         choices = {"format": "parada"}
@@ -234,14 +244,13 @@ def _run(dry: bool) -> int:
 
     # 4) postarea, cu textul potrivit fiecărei platforme
     ok_n = fail = 0
-    for m in eps_lungi + eps:
+    for m in eps_lungi + eps_relu + eps:
         lang, video = m["lang"], Path(m["file"])
         L = lang.upper()
-        if m.get("cover_ms"):  # momentul din clip care devine copertă pe Instagram (altfel secunda 1)
-            os.environ["COVER_MS"] = str(m["cover_ms"])
+        os.environ["COVER_MS"] = str(m.get("cover_ms") or 1000)  # momentul din clip care devine copertă pe Instagram
         for plat in m.get("platforms") or plan[lang]:
             rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
-                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": m["choices"] if fmt == "film" or m in eps_lungi else choices}
+                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": dict(m["choices"]) if fmt == "film" or m in eps_lungi + eps_relu else choices}
             try:
                 if dry:
                     rec["id"] = "dry-run"
@@ -259,8 +268,15 @@ def _run(dry: bool) -> int:
                             rec["thumb"] = guard.redact(f"{type(e).__name__}: {str(e)[:200]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip())
                             print(f"[{lang}] youtube: coperta nu a fost primită ({rec['thumb']})")
                 elif plat == "instagram":
-                    r = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m), m.get("sondaj"))
-                    rec["id"] = r["id"]
+                    # Blup mare din șase coperte (studio/kids_mozaic.py): bucata asta sau, după ce a început, doar în fila Reels
+                    bucata, in_grila = kids_mozaic.loc(posts, lang, rec["choices"].get("film"), bool(m.get("vesnic")))
+                    r = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m), m.get("sondaj"),
+                                            coperta=kids_mozaic.coperta(bucata) if bucata else None, in_grila=in_grila)
+                    rec.update(id=r["id"], grila=r["grila"])
+                    if r["coperta"]:
+                        rec["choices"] = {**rec["choices"], "bucata": bucata}
+                        print(f"[{lang}] instagram: bucata {bucata} din {kids_mozaic.BUCATI} a lui Blup cel mare")
+                    print(f"[{lang}] instagram: în grila profilului → {r['grila']} (cerut: {in_grila and (not bucata or r['coperta'])})")
                     if r["sondaj"]:
                         rec["sondaj"] = r["sondaj"]
                         print(f"[{lang}] instagram: sondajul de sub clip → {r['sondaj']}")
