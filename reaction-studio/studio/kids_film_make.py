@@ -13,9 +13,10 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image
 
 from . import kids_film_sound as S
+from . import kids_scris as T
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "remotion" / "public"
@@ -92,23 +93,24 @@ def clear(parts: dict, tracks: dict) -> dict:
 
 
 # ---------------------------------------------------------------- literele
-@lru_cache(None)
-def font(size: int, ext: bool):
-    from io import BytesIO
+def font(size: int, ext: bool = False):
+    """Fontul scrisului de pe ecran (kids_scris.py), adus la lățimea la care au fost așezate etichetele filmelor."""
+    return T.font(int(size * .80))
 
-    from fontTools.ttLib import TTFont
-    f = TTFont(PUB / "fonts" / f"baloo2-800-latin{'-ext' if ext else ''}.woff2"); f.flavor = None; b = BytesIO(); f.save(b); b.seek(0); return ImageFont.truetype(b, size)
+
+def fel(ink: tuple) -> str:
+    """Culoarea luminoasă cea mai apropiată de cerneala cerută de film."""
+    import colorsys
+    h, s, _ = colorsys.rgb_to_hsv(*(c / 255 for c in ink))
+    if s < .25: return "alb"
+    if .095 < h < .18: return "galben"  # galbenul din filme e mai închis, dar cuvântul „galben” nu poate fi scris cu portocaliu
+    return min((k for k in T.FEL if k != "alb"), key=lambda k: min(abs(h - q), 1 - abs(h - q)) if (q := colorsys.rgb_to_hsv(*(c / 255 for c in T.FEL[k][1]))[0]) is not None else 1)
 
 
 @lru_cache(None)
 def letter(ch: str, size: int, ink: tuple):
-    """O literă albă, groasă, cu margine colorată și grosime în jos, ca de plastic. Întoarce (imagine, lățimea de rând)."""
-    f = font(size, ord(ch) > 255); pad = size // 2; w = int(f.getlength(ch)); im = Image.new("L", (w + 2 * pad, int(size * 1.7) + 2 * pad), 0); ImageDraw.Draw(im).text((pad, pad), ch, font=f, fill=255); s = max(3, int(size * .085))
-    fat = im.filter(ImageFilter.GaussianBlur(s * .62)).point(lambda v: min(255, int(max(0, v - 14) * 9))); dark = tuple(int(c * .62) for c in ink); out = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    sh = Image.new("RGBA", im.size, (18, 26, 60, 0)); sh.putalpha(fat.filter(ImageFilter.GaussianBlur(size * .07)).point(lambda v: int(v * .42))); out.alpha_composite(sh, (0, int(size * .10)))
-    for i in range(int(size * .085), 0, -1): q = Image.new("RGBA", im.size, (*dark, 0)); q.putalpha(fat); t = Image.new("RGBA", im.size, (0, 0, 0, 0)); t.paste(q, (0, i)); out.alpha_composite(t)
-    q = Image.new("RGBA", im.size, (*ink, 0)); q.putalpha(fat); out.alpha_composite(q)
-    g = np.linspace(0, 1, im.size[1])[:, None]; face = np.zeros((im.size[1], im.size[0], 4), np.uint8); face[..., :3] = (np.array([255, 255, 255]) * (1 - g[..., None] * .10) + np.array(ink) * g[..., None] * .10).astype(np.uint8); face[..., 3] = np.array(im); out.alpha_composite(Image.fromarray(face)); return out, w
+    """O literă luminoasă, cu mijlocul în mijlocul imaginii. Întoarce (imagine, lățimea de rând)."""
+    m = int(size * .84); return T.linie(ch, m, fel(ink)), int(T.lat(ch, m))
 
 
 def spring(t: float) -> float:
@@ -117,13 +119,15 @@ def spring(t: float) -> float:
 
 
 def draw(im: Image.Image, text: str, inks: list, cx: float, cy: float, size: int, age: float, left: float, hop=.055, lat=W):
-    """Cuvântul, literă cu literă; „age” = secunde de la început, „left” = secunde până dispare."""
-    L = [letter(c, size, inks[i % len(inks)]) for i, c in enumerate(text)]; gap = size * .045; tot = sum(w for _, w in L) + gap * (len(L) - 1); x = cx - tot / 2; out = float(np.clip(left / .16, 0, 1))
-    for i, (g, w) in enumerate(L):
-        k = float(spring(age - i * hop)) * out
-        if k > .03:
-            sw = 1 + .0 * i; a = 5.5 * np.sin(age * 5.2 + i * .9) * min(1, age); q = g.resize((max(1, int(g.width * k * sw)), max(1, int(g.height * k))), Image.LANCZOS).rotate(a, Image.BICUBIC, expand=False); y = cy - 6 * np.sin(age * 5.2 + i * .7); im.alpha_composite(q, (int(round(x + w / 2 - q.width / 2)), int(round(y - q.height / 2)))) if -q.width < x < lat else None
-        x += w + gap
+    """Cuvântul mare al filmului: apare dintr-odată, cu o săritură scurtă; „age” = secunde de la început, „left” = secunde până dispare."""
+    if age <= 0 or left <= 0: return
+    m = T.incape(text, min(lat * .84, 2 * (min(cx, lat - cx) - 24)), int(size * .84)); z = cuvant_mare(text, m, "curcubeu" if len(inks) > 3 else fel(inks[0])); f = round(age * FPS); k = {1: 1.16, 2: 1.07, 3: 1.02}.get(f, 1 + .018 * float(np.exp(-((f - 4) % 12) / 2.6)))
+    T.lipeste(im, z if abs(k - 1) < .002 else z.resize((round(z.width * k), round(z.height * k)), Image.LANCZOS), cx, cy)
+
+
+@lru_cache(None)
+def cuvant_mare(text: str, m: int, cul: str) -> Image.Image:
+    z = T.linie(text, m, cul); o = Image.new("RGBA", (z.width + 60, z.height + 60), (0, 0, 0, 0)); T.lipeste(o, T.ceata(int(T.lat(text, m)) + 20, int(m * T.CAP) + 40, .44), o.width / 2, o.height / 2); T.lipeste(o, z, o.width / 2, o.height / 2); return o
 
 
 def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:

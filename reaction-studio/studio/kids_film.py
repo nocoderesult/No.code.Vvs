@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from statistics import median
 from zoneinfo import ZoneInfo
 
 from . import kids_match, kids_texts
@@ -20,11 +21,13 @@ STATE = kids_match.STATE
 SERIES = "film"
 FILES = Path(__file__).resolve().parent.parent / "filme"
 
-# Felul primului rând din textul de Instagram și Facebook („carlig”), pe limbă; bilanțul arată care aduce mai multe aprecieri:
-# - „cand”: un moment pe care părintele îl știe de acasă („Când îi spui…”);
-# - „continuare”: duce gluma mai departe într-o propoziție scurtă („A rezistat până la «doi»”);
-# - „intrebare”: o întrebare la care răspunde clipul. Rezultatele studiului: docs/KNOWHOW.md, jurnalul din 22 dec.
-CARLIGE = ("cand", "continuare", "intrebare")
+# Fiecare film are trei titluri mari pentru primele două secunde (studio/kids_carlige.py), iar primul rând din text e de același
+# fel cu titlul: un avertisment, un rezultat sau o curiozitate (titlul întreabă, iar rândul începe cu un moment pe care părintele îl
+# știe de acasă, „Când îi spui…”: la noi în nișă, de 2,3 ori mai multe aprecieri; docs/KNOWHOW.md, 22 dec.). La prima postare titlurile vin pe rând, altul în română decât în
+# engleză; celelalte două ies mai târziu, doar pe Instagram („reluări”), ca să vedem pe același film care titlu prinde.
+TIPURI = ("avertisment", "rezultat", "curiozitate")
+RELUARI_PE_ZI = 2  # cel mult atâtea reluări pe zi pe un cont: al treilea loc rămâne pentru ceva nou
+COPERTA_MS = 500  # coperta: momentul în care titlul mare e așezat
 
 # „sondaj” (pe limbă): răspunsurile sondajului de sub Reel, 2–4, de cel mult 25 de caractere. Pe Instagram, întrebarea e chiar
 # textul postării, deci stă în primul paragraf; e o singură întrebare în tot textul. Pe Facebook rămâne o întrebare deschisă.
@@ -33,9 +36,9 @@ SONDAJ_MAX = 25
 # fiecare film: fișierul pe limbă (cu amprenta lui, ca să postăm exact clipul verificat), ce se vede în el și textele
 FILMS: dict[str, dict] = {
     "toboganul-culorilor": {
-        "sha256": {"ro": "ce80e35172ee9303905233d3bded318cf86a265a7a93b88ca6f5586645c90dbc",
-                   "en": "bb19e6bbfd2e3bdfb942e72b25dff89afde803aed5e96da98d06686951aa1b1f"},
-        "carlig": {"ro": "continuare", "en": "continuare"},
+        "sha256": {"ro": "6012f33c2fb8e958b154e45d9db9e0dbb4e3770841da39d1f5d7c9bf0a6942bb",
+                   "en": "b1fdaa637b7b53cf273032652a4f48d1c75083b74d6926ba270d2f57a428a995"},
+        "sondaj": {"ro": ("Roșu", "Galben", "Albastru", "Curcubeu"), "en": ("Red", "Yellow", "Blue", "Rainbow")},
         "objects": ["roșu", "galben", "albastru", "curcubeu"],
         "secunde": 19.5,
         "cover_ms": 16640,  # coperta din grila Instagram: Blup curcubeu, cu cuvântul întreg deasupra
@@ -46,10 +49,14 @@ FILMS: dict[str, dict] = {
                     "Cum vă jucați: numărați împreună cu Blup, iar cât stă ascuns în bile, întreabă-l pe cel mic ce culoare crede "
                     "că urmează. Apoi spuneți-o tare: roșu, galben, albastru. La final vine curcubeul, cu toate culorile.",
                     kids_texts.WHY["ro"]],
-                ig=["Un, doi, trei… și Blup iese din bile în altă culoare! 🌈",
-                    "Cum vă jucați: cât stă ascuns, cel mic ghicește culoarea, apoi o spuneți tare împreună: roșu, galben, albastru.",
-                    "Care e culoarea preferată a celui mic acum?"],
-                tags_ig=["#culori", "#invatamculorile", "#deseneanimate", "#gradinita", "#blup"],
+                ig=dict(avertisment="Dacă clipești, îl pierzi: Blup iese mereu în altă culoare.",
+                        rezultat="Trei culori în cincisprezece secunde, cu un tobogan și o piscină cu bile.",
+                        curiozitate="Când intri roz în bile și ieși în altă culoare.",
+                        intreb="Care e culoarea preferată a celui mic acum? 🌈",
+                        joc="Cum vă jucați: cât stă ascuns, cel mic ghicește culoarea, apoi o spuneți tare împreună: roșu, galben, albastru.",
+                        cheie="Desen animat scurt pentru copii de 2–5 ani care învață culorile.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#culori", "#invatamculorile", "#deseneanimate"],
                 tags_yt=["#culori", "#invatamculorile", "#deseneanimate"],
                 yt_tags=["învățăm culorile", "invatam culorile", "culori pentru copii", "culorile pentru copii", "desene animate pentru copii",
                          "tobogan", "piscina cu bile", "învățăm să numărăm", "Blup"]),
@@ -59,20 +66,23 @@ FILMS: dict[str, dict] = {
                     "How to play: count along with Blup. While Blup is hiding in the balls, ask your little one which color is coming "
                     "next, then say it out loud: red, yellow, blue. At the end there's a rainbow with all the colors.",
                     kids_texts.WHY["en"]],
-                ig=["One, two, three… and Blup pops out in a new color! 🌈",
-                    "How to play: while Blup is hiding, your little one guesses the color, then you say it out loud together: red, "
-                    "yellow, blue.",
-                    "What's your little one's favorite color right now?"],
-                tags_ig=["#learncolors", "#colorsforkids", "#toddlerlearning", "#kidslearning", "#blup"],
+                ig=dict(avertisment="Blink and you'll miss it: Blup pops out in a new color.",
+                        rezultat="Three colors in fifteen seconds, one slide and a ball pit.",
+                        curiozitate="When you jump in pink and pop out in a new color.",
+                        intreb="What's your little one's favorite color right now? 🌈",
+                        joc="How to play: while Blup is hiding, your little one guesses the color, then you say it out loud together: red, yellow, blue.",
+                        cheie="A short cartoon for kids ages 2 to 5 who are learning colors.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#learncolors", "#colorsforkids", "#toddlerlearning"],
                 tags_yt=["#learncolors", "#colorsforkids", "#toddlerlearning"],
                 yt_tags=["learn colors", "colors for kids", "learn colors for toddlers", "color slide", "ball pit", "learn to count",
                          "toddler learning", "preschool", "Blup"]),
         },
     },
     "ce-culoare-iese": {
-        "sha256": {"ro": "8fa01b780b190d68221ce9f7d8d0e1029fa97f95ba1642404bd7d76ad73a3a50",
-                   "en": "4cbc2932097f65a833d7fa4f515ac71264629b38d2df5161b229075af15f6405"},
-        "carlig": {"ro": "intrebare", "en": "intrebare"},
+        "sha256": {"ro": "09b09456ed06b11decaba81209d968610e135189a36311df0e51709a1887dd9d",
+                   "en": "d684a7962ea30f43bca623c1b32ad9c1631a911a43a93b1a294267a143904adc"},
+        "sondaj": {"ro": ("Portocaliu", "Verde", "Mov"), "en": ("Orange", "Green", "Purple")},
         "objects": ["roșu", "galben", "albastru", "portocaliu", "verde", "mov"],
         "secunde": 20.0,
         "cover_ms": 5185,  # coperta: vârtejul din burtă și „roșu + galben = ?”
@@ -83,10 +93,14 @@ FILMS: dict[str, dict] = {
                     "Cum vă jucați: la semnul întrebării, întreabă-l pe cel mic ce culoare crede că iese. Roșu cu galben face portocaliu, "
                     "galben cu albastru face verde, iar albastru cu roșu face mov. Apoi încercați și acasă, cu acuarele.",
                     kids_texts.WHY["ro"]],
-                ig=["Roșu + galben = ? Blup le amestecă direct în burtă! 🎨",
-                    "Cum vă jucați: la semnul întrebării, cel mic spune ce culoare crede că iese. Apoi încercați și acasă, cu acuarele.",
-                    "Care amestec l-a mirat cel mai tare pe cel mic?"],
-                tags_ig=["#culori", "#invatamculorile", "#deseneanimate", "#gradinita", "#blup"],
+                ig=dict(avertisment="Nu amesteca în burtă. Blup poate, noi folosim acuarele.",
+                        rezultat="Din trei culori, Blup face alte trei.",
+                        curiozitate="Când mănânci roșu cu galben și burta face restul.",
+                        intreb="Care amestec l-a mirat cel mai tare pe cel mic? 🎨",
+                        joc="Cum vă jucați: la semnul întrebării, cel mic spune ce culoare crede că iese. Apoi încercați și acasă, cu acuarele.",
+                        cheie="Desen animat scurt pentru copii de 3–6 ani care învață să amestece culorile.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#culori", "#invatamculorile", "#deseneanimate"],
                 tags_yt=["#culori", "#invatamculorile", "#deseneanimate"],
                 yt_tags=["amestecul culorilor", "ce culoare iese", "învățăm culorile", "invatam culorile", "culori pentru copii",
                          "roșu și galben", "desene animate pentru copii", "Blup"]),
@@ -96,19 +110,22 @@ FILMS: dict[str, dict] = {
                     "How to play: when you see the question mark, ask your little one to guess. Red and yellow make orange, yellow and "
                     "blue make green, and blue and red make purple. Then try it together at home with paint.",
                     kids_texts.WHY["en"]],
-                ig=["Red + yellow = ? Blup mixes them right in the belly! 🎨",
-                    "How to play: at the question mark, your little one guesses the color. Then try it together at home with paint.",
-                    "Which mix surprised your little one the most?"],
-                tags_ig=["#learncolors", "#colormixing", "#toddlerlearning", "#kidslearning", "#blup"],
+                ig=dict(avertisment="Don't mix colors in your belly. Blup can. We use paint.",
+                        rezultat="Three colors in, three brand new ones out.",
+                        curiozitate="When you eat red and yellow and your belly does the rest.",
+                        intreb="Which mix surprised your little one the most? 🎨",
+                        joc="How to play: at the question mark, your little one guesses the color. Then try it together at home with paint.",
+                        cheie="A short cartoon for kids ages 3 to 6 about mixing colors.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#learncolors", "#colormixing", "#toddlerlearning"],
                 tags_yt=["#learncolors", "#colormixing", "#toddlerlearning"],
                 yt_tags=["mixing colors", "color mixing for kids", "what color does it make", "learn colors", "learn colors for toddlers",
                          "red and yellow make orange", "toddler learning", "preschool", "Blup"]),
         },
     },
     "impodobim-bradul": {
-        "sha256": {"ro": "d241893ca5abaf33c49037a8b4171ffce42fe62065bb4cddc60f7772adccb7aa", "en": "86c1837a7f948d1bddd06d2fb3f737e705a71cd3743b8978157032e7f709237c"},
-        "carlig": {"ro": "continuare", "en": "cand"},
-        "sondaj": {"en": ("The little one", "Mom", "Dad", "Nobody can reach it")},
+        "sha256": {"ro": "58dc2503e178df3df3a68a4cd5b238a5027feca7ab07af5798c88ebca87f86dc", "en": "e0fa29a13d742d1615df072b0261a3ff86d217556311f20d7d67f6ab20d4ac33"},
+        "sondaj": {"ro": ("Cel mic", "Mama", "Tata", "Nu ajunge nimeni"), "en": ("The little one", "Mom", "Dad", "Nobody can reach it")},
         "objects": ["brad", "globuri", "stea", "beculețe"],
         "secunde": 18.5,
         "pana": "2026-12-25",  # după Crăciun nu se mai postează
@@ -120,10 +137,14 @@ FILMS: dict[str, dict] = {
                     "Un joc pentru când împodobiți: cel mic alege globul, îi spune culoarea și îi caută o creangă liberă. "
                     "La sfârșit le numărați împreună.",
                     kids_texts.WHY["ro"]],
-                ig=["Toate globurile pe aceeași creangă. Ce poate merge prost? 🎄",
-                    "Un joc pentru când împodobiți: cel mic alege globul, îi spune culoarea și îi caută o creangă liberă.",
-                    "La voi în casă cine pune steaua în vârf?"],
-                tags_ig=["#craciun", "#braduldecraciun", "#deseneanimate", "#viatadeparinte", "#blup"],
+                ig=dict(avertisment="Nu-l lăsa singur lângă brad nici măcar o secundă.",
+                        rezultat="Bradul e gata în optsprezece secunde. Fii atent la creangă.",
+                        curiozitate="Când îl lași pe cel mic să împodobească singur bradul.",
+                        intreb="La voi în casă cine pune steaua în vârf? 🎄",
+                        joc="Un joc pentru când împodobiți: cel mic alege globul, îi spune culoarea și îi caută o creangă liberă.",
+                        cheie="Desen animat scurt de Crăciun, pentru copii și părinți.",
+                        motiv="Blup face o trăsnaie nouă în fiecare zi."),
+                tags_ig=["#craciun", "#braduldecraciun", "#deseneanimate"],
                 tags_yt=["#craciun", "#deseneanimate", "#bradul"],
                 yt_tags=["desene animate de crăciun", "desene animate de craciun", "împodobim bradul", "impodobim bradul", "bradul de crăciun",
                          "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
@@ -134,18 +155,21 @@ FILMS: dict[str, dict] = {
                     "A little game for tree time: your little one picks an ornament, names its color and finds it an empty branch. "
                     "When you're finished, count them together.",
                     kids_texts.WHY["en"]],
-                ig=["When your little one says “All done!” 🎄\nWho puts the star on top at your house?",
-                    "Every ornament on one branch: keep an eye on that branch.",
-                    "A little game for tree time: they pick an ornament, name its color and find it an empty branch."],
-                tags_ig=["#christmastree", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                ig=dict(avertisment="Never leave a toddler alone with the Christmas tree.",
+                        rezultat="Tree done in eighteen seconds. Keep an eye on that branch.",
+                        curiozitate="When your little one decorates the tree and says “All done!”",
+                        intreb="Who puts the star on top at your house? 🎄",
+                        joc="A little game for tree time: they pick an ornament, name its color and find it an empty branch.",
+                        cheie="A short Christmas cartoon for kids and parents.",
+                        motiv="Blup gets into something new every day."),
+                tags_ig=["#christmastree", "#christmaswithkids", "#toddlerlife"],
                 tags_yt=["#christmas", "#christmastree", "#kidsanimation"],
                 yt_tags=["christmas cartoon for kids", "decorating the christmas tree", "funny christmas cartoon", "christmas for toddlers",
                          "christmas tree", "kids animation", "Blup"]),
         },
     },
     "cadourile-abia-maine": {
-        "sha256": {"ro": "99260e810d257f842b202601a329967db7a4c4b80f6291bab51adecc8d8d9733", "en": "fd99746dd2317620cf0777cda060f70068d4edb8c16b36c8fd83ef187c3ddfe7"},
-        "carlig": {"ro": "cand", "en": "continuare"},
+        "sha256": {"ro": "8e0eb344e168328469729fb948d15b8409afe412629728933084c428adf829b7", "en": "e4094e481b516b279c2168fc1e7babd42da394ec835508af605fb4d8df40971c"},
         "sondaj": {"ro": ("În Ajun, seara", "Dimineața, pe 25", "Le-am deschis deja"), "en": ("Christmas Eve", "Christmas morning", "We already did")},
         "objects": ["cadou", "brad", "fundă", "confetti"],
         "secunde": 19.0,
@@ -158,10 +182,14 @@ FILMS: dict[str, dict] = {
                     "Un joc pentru seara de Ajun: alegeți un cadou și ghiciți împreună ce e înăuntru. E mare sau mic? Ușor sau greu? "
                     "Face zgomot când îl miști? Răspunsul îl aflați mâine.",
                     kids_texts.WHY["ro"]],
-                ig=["Când îi spui „cadourile se deschid abia mâine”. 🎁\nLa voi când se deschid cadourile?",
-                    "Blup are răbdare. Mâna lui, nu.",
-                    "Un joc pentru seara de Ajun: ghiciți împreună ce e înăuntru, după cât e de greu și ce zgomot face când îl miști."],
-                tags_ig=["#craciun", "#cadouri", "#deseneanimate", "#viatadeparinte", "#blup"],
+                ig=dict(avertisment="Nu-l lăsa singur cu cadoul. Are răbdare, dar mâna lui n-are.",
+                        rezultat="A promis că așteaptă până mâine. A rezistat trei secunde.",
+                        curiozitate="Când îi spui „cadourile se deschid abia mâine”.",
+                        intreb="La voi când se deschid cadourile? 🎁",
+                        joc="Un joc pentru seara de Ajun: ghiciți împreună ce e înăuntru, după cât e de greu și ce zgomot face când îl miști.",
+                        cheie="Desen animat scurt de Crăciun, pentru copii și părinți.",
+                        motiv="Blup face o trăsnaie nouă în fiecare zi."),
+                tags_ig=["#craciun", "#cadouri", "#deseneanimate"],
                 tags_yt=["#craciun", "#deseneanimate", "#cadouri"],
                 yt_tags=["desene animate de crăciun", "desene animate de craciun", "cadouri de crăciun", "cadouri de craciun", "seara de ajun",
                          "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
@@ -171,17 +199,21 @@ FILMS: dict[str, dict] = {
                     "A little game for Christmas Eve: pick a present and guess together what's inside. Is it big or small? Light or heavy? "
                     "Does it make a sound when you move it? You'll find out in the morning.",
                     kids_texts.WHY["en"]],
-                ig=["Blup can wait until morning. That hand can't. 🎁\nWhen do you open presents at your house?",
-                    "A little game for Christmas Eve: guess together what's inside, by how heavy it is and the sound it makes when you move it."],
-                tags_ig=["#christmaseve", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                ig=dict(avertisment="Hide the presents well. Blup can wait, but that hand can't.",
+                        rezultat="He promised to wait until morning. He lasted three seconds.",
+                        curiozitate="When you tell them presents have to wait until morning.",
+                        intreb="When do you open presents at your house? 🎁",
+                        joc="A little game for Christmas Eve: guess together what's inside, by how heavy it is and the sound it makes when you move it.",
+                        cheie="A short Christmas cartoon for kids and parents.",
+                        motiv="Blup gets into something new every day."),
+                tags_ig=["#christmaseve", "#christmaswithkids", "#toddlerlife"],
                 tags_yt=["#christmas", "#christmaseve", "#kidsanimation"],
                 yt_tags=["christmas cartoon for kids", "christmas presents", "funny christmas cartoon", "christmas for toddlers",
                          "christmas eve", "kids animation", "Blup"]),
         },
     },
     "cea-mai-tare-jucarie": {
-        "sha256": {"ro": "0ccbcaef6de5f93a3d0a01ef343643d7b715b9e795121455258b0ce3f707591c", "en": "0f5dac3248a656819410700372138d81ce7b32c6118a279e5412d94066410ef6"},
-        "carlig": {"ro": "continuare", "en": "cand"},
+        "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},
         "objects": ["robot", "cutie", "brad", "confetti"],
         "secunde": 19.0,
@@ -195,9 +227,14 @@ FILMS: dict[str, dict] = {
                     "Un joc pentru dimineața de Crăciun: păstrează cutia cea mai mare și întreabă-l pe cel mic ce poate fi. O mașină? O casă? "
                     "O barcă? Apoi faceți împreună sunetul: vrum, vrum!",
                     kids_texts.WHY["ro"]],
-                ig=["Un robot cu luminițe și antenă. 🎁\nCu ce crezi că s-a jucat Blup toată dimineața?",
-                    "Un joc pentru azi: întreabă-l pe cel mic ce poate fi cutia cea mare, o mașină, o casă sau o barcă."],
-                tags_ig=["#craciun", "#cadouri", "#deseneanimate", "#viatadeparinte", "#blup"],
+                ig=dict(avertisment="Ai căutat jucăria perfectă o lună. El o vrea pe alta.",
+                        rezultat="Cea mai bună jucărie din casă costă zero lei.",
+                        curiozitate="Când îi iei cea mai tare jucărie și el vede cutia.",
+                        intreb="Cu ce crezi că s-a jucat Blup toată dimineața? 🎁",
+                        joc="Un joc pentru azi: întreabă-l pe cel mic ce poate fi cutia cea mare, o mașină, o casă sau o barcă.",
+                        cheie="Desen animat scurt de Crăciun, pentru copii și părinți.",
+                        motiv="Blup face o trăsnaie nouă în fiecare zi."),
+                tags_ig=["#craciun", "#cadouri", "#deseneanimate"],
                 tags_yt=["#craciun", "#deseneanimate", "#cadouri"],
                 yt_tags=["desene animate de crăciun", "desene animate de craciun", "cadouri de crăciun", "jucării de crăciun", "robot pentru copii",
                          "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
@@ -207,17 +244,21 @@ FILMS: dict[str, dict] = {
                     "A little game for Christmas morning: keep the biggest box and ask your little one what it could be. A car? A house? "
                     "A boat? Then make the sound together: vroom, vroom!",
                     kids_texts.WHY["en"]],
-                ig=["When you spend weeks finding the perfect toy. 🎁\nWhat do you think Blup played with all morning?",
-                    "A little game for today: ask your little one what the biggest box could be, a car, a house or a boat."],
-                tags_ig=["#christmasmorning", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                ig=dict(avertisment="You spent a month finding the perfect toy. He picked another one.",
+                        rezultat="The best toy in the house costs zero dollars.",
+                        curiozitate="When you buy the coolest toy ever and they see the box.",
+                        intreb="What do you think Blup played with all morning? 🎁",
+                        joc="A little game for today: ask your little one what the biggest box could be, a car, a house or a boat.",
+                        cheie="A short Christmas cartoon for kids and parents.",
+                        motiv="Blup gets into something new every day."),
+                tags_ig=["#christmasmorning", "#christmaswithkids", "#toddlerlife"],
                 tags_yt=["#christmas", "#christmasmorning", "#kidsanimation"],
                 yt_tags=["christmas cartoon for kids", "christmas presents", "funny christmas cartoon", "christmas for toddlers",
                          "robot for kids", "kids animation", "Blup"]),
         },
     },
     "treaz-pana-la-miezul-noptii": {
-        "sha256": {"ro": "75afae5121b1eeb45ce908d377f4dab6b826cf7facbe9112114f215e6ba8b2b7", "en": "91d6d6a95f4710a04f04630bd738db3c22737312da7d38c1a82a9afe6f966e00"},
-        "carlig": {"ro": "cand", "en": "continuare"},
+        "sha256": {"ro": "2f30803be151486b2b8b4fdb2564f62d1ea1ea5c93a8f93f2d117be099c38446", "en": "586bbfdb998105ada7bfa2c4784d9a6aece8436e48c1ef8e980376ec09d89705"},
         "sondaj": {"ro": ("Cel mic", "Mama", "Tata", "Toți, la zece"), "en": ("The little one", "Mom", "Dad", "Everyone, by ten")},
         "objects": ["ceas", "coif", "suflătoare", "artificii", "baloane"],
         "secunde": 19.0,
@@ -231,10 +272,14 @@ FILMS: dict[str, dict] = {
                     "Un truc pentru seara de Revelion: faceți numărătoarea inversă la ora opt. Numărați împreună de la zece la zero și "
                     "faceți zgomot cât încape, apoi toată lumea ajunge la timp în pat.",
                     kids_texts.WHY["ro"]],
-                ig=["Când zice „nu mi-e somn!” la ora nouă. 🎆\nCine adoarme primul la voi de Revelion?",
-                    "La miezul nopții, Blup a numărat: „Trei! Doi…”",
-                    "Un truc pentru seara de Revelion: faceți numărătoarea inversă la ora opt. Cel mic are petrecerea lui, iar voi, un miez de noapte liniștit."],
-                tags_ig=["#revelion", "#anulnou", "#deseneanimate", "#viatadeparinte", "#blup"],
+                ig=dict(avertisment="Dacă îl lași până la 12, doarme exact la artificii.",
+                        rezultat="Blup a rezistat până la miezul nopții. Aproape.",
+                        curiozitate="Când zice „nu mi-e somn!” la ora nouă.",
+                        intreb="Cine adoarme primul la voi de Revelion? 🎆",
+                        joc="Un truc pentru seara de Revelion: faceți numărătoarea inversă la ora opt. Cel mic are petrecerea lui, iar voi, un miez de noapte liniștit.",
+                        cheie="Desen animat scurt de Revelion, pentru copii și părinți.",
+                        motiv="Blup face o trăsnaie nouă în fiecare zi."),
+                tags_ig=["#revelion", "#anulnou", "#deseneanimate"],
                 tags_yt=["#revelion", "#deseneanimate", "#anulnou"],
                 yt_tags=["desene animate de revelion", "revelion cu copii", "anul nou pentru copii", "numărătoarea inversă", "la mulți ani 2027",
                          "artificii pentru copii", "desene animate pentru copii", "Blup"]),
@@ -244,18 +289,22 @@ FILMS: dict[str, dict] = {
                     "A little trick for New Year's Eve: do the countdown at eight. Count down from ten together, make all the noise you want, "
                     "and everyone still gets to bed on time.",
                     kids_texts.WHY["en"]],
-                ig=["“I'm not sleepy!” Blup made it all the way to “two”. 🎆\nWho falls asleep first at your house on New Year's Eve?",
-                    "A little trick for New Year's Eve: do the countdown at eight. Your little one gets the party, and you get a quiet midnight."],
-                tags_ig=["#newyearseve", "#newyearwithkids", "#toddlerlife", "#animation", "#blup"],
+                ig=dict(avertisment="Let them stay up and they'll sleep right through the fireworks.",
+                        rezultat="Blup made it to midnight. Almost.",
+                        curiozitate="When they say “I'm not sleepy!” at nine o'clock.",
+                        intreb="Who falls asleep first at your house on New Year's Eve? 🎆",
+                        joc="A little trick for New Year's Eve: do the countdown at eight. Your little one gets the party, and you get a quiet midnight.",
+                        cheie="A short New Year's cartoon for kids and parents.",
+                        motiv="Blup gets into something new every day."),
+                tags_ig=["#newyearseve", "#newyearwithkids", "#toddlerlife"],
                 tags_yt=["#newyear", "#newyearseve", "#kidsanimation"],
                 yt_tags=["new year cartoon for kids", "new years eve for kids", "countdown for kids", "funny new year cartoon", "new year 2027",
                          "fireworks for kids", "kids animation", "Blup"]),
         },
     },
     "si-a-pierdut-culoarea": {
-        "sha256": {"ro": "b7b1bf00fa486899ea006dd93d08e906f9175804c2c8488c3bf273b3e3931b1d",
-                   "en": "8cc11d202df6eec26de36591f87c292636d8adc778a5c1a231a4bf77250ecb1c"},
-        "carlig": {"ro": "intrebare", "en": "cand"},
+        "sha256": {"ro": "ff39bc8b768c42c0f9f57b7c79b399c4d1ca207aadec1d9c0b8335a949469ee1",
+                   "en": "de44498d57dee262376a8d6fdbeb86568975a905a757f205b74279f7289bd12b"},
         "sondaj": {"ro": ("Albastru", "Galben", "Roșu"), "en": ("Blue", "Yellow", "Red")},
         "objects": ["alb", "albastru", "galben", "roșu", "roz", "margaretă", "curcubeu"],
         "secunde": 20.0,
@@ -268,9 +317,14 @@ FILMS: dict[str, dict] = {
                     "Cum vă jucați: la semnul întrebării, întreabă-l pe cel mic ce culoare crede că iese. Apoi faceți roz și acasă: iaurt alb "
                     "și câteva fructe de zmeură strivite.",
                     kids_texts.WHY["ro"]],
-                ig=["Ce culoare îl face pe Blup din nou roz? 🌼\nA strănutat așa de tare, că i-a zburat culoarea!",
-                    "Cum vă jucați: la semnul întrebării, cel mic ghicește culoarea. Apoi faceți roz și acasă, din iaurt alb și câteva fructe de zmeură strivite."],
-                tags_ig=["#culori", "#invatamculorile", "#deseneanimate", "#gradinita", "#blup"],
+                ig=dict(avertisment="Nu mirosi floarea asta. Lui Blup i-a zburat culoarea.",
+                        rezultat="Alb ca laptele la început, roz la loc în cincisprezece secunde.",
+                        curiozitate="Când strănuți atât de tare, că îți zboară culoarea.",
+                        intreb="Ce culoare îl face pe Blup din nou roz? 🌼",
+                        joc="Cum vă jucați: la semnul întrebării, cel mic ghicește culoarea. Apoi faceți roz și acasă, din iaurt alb și câteva fructe de zmeură strivite.",
+                        cheie="Desen animat scurt pentru copii de 3–6 ani care învață culorile.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#culori", "#invatamculorile", "#deseneanimate"],
                 tags_yt=["#culori", "#invatamculorile", "#deseneanimate"],
                 yt_tags=["ce culoare iese", "alb și roșu fac roz", "amestecul culorilor", "învățăm culorile", "invatam culorile",
                          "culori pentru copii", "desene animate pentru copii", "Blup"]),
@@ -281,17 +335,21 @@ FILMS: dict[str, dict] = {
                     "How to play: when you see the question mark, ask your little one to guess the color. Then make pink at home: plain "
                     "yogurt and a few mashed raspberries.",
                     kids_texts.WHY["en"]],
-                ig=["When you sneeze so hard that your color flies away. 🌼\nWhich color turns Blup pink again?",
-                    "How to play: at the question mark, your little one guesses the color. Then make pink at home with plain yogurt and a few mashed raspberries."],
-                tags_ig=["#learncolors", "#colormixing", "#toddlerlearning", "#kidsanimation", "#blup"],
+                ig=dict(avertisment="Don't smell this flower. Blup did, and lost his color.",
+                        rezultat="White as milk at first, pink again in fifteen seconds.",
+                        curiozitate="When you sneeze so hard that your color flies away.",
+                        intreb="Which color turns Blup pink again? 🌼",
+                        joc="How to play: at the question mark, your little one guesses the color. Then make pink at home with plain yogurt and a few mashed raspberries.",
+                        cheie="A short cartoon for kids ages 3 to 6 who are learning colors.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#learncolors", "#colormixing", "#toddlerlearning"],
                 tags_yt=["#learncolors", "#colormixing", "#toddlerlearning"],
                 yt_tags=["white and red make pink", "what color makes pink", "mixing colors", "color mixing for kids", "learn colors",
                          "learn colors for toddlers", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
     "care-e-contrariul": {
-        "sha256": {"ro": "f67786ea428461f58a10d155cd40f52acba73e7b7e982efbe2e7ca6eec8c4dbe", "en": "e0d26744b9611e235be15e867dc5c33491bc803ccad1da727b7603cf0c657f23"},
-        "carlig": {"ro": "cand", "en": "intrebare"},
+        "sha256": {"ro": "3cdcfae854db876fc556980d343fae70917515017b93f711c5092d069513e53b", "en": "03feb4a7c7f26513e1f237ec7e7dd3e2caa33a7076001ab40d0e75934a008997"},
         "sondaj": {"ro": ("NU!", "MAI!", "AL MEU!", "DE CE?"), "en": ("NO!", "MORE!", "MINE!", "WHY?")},
         "objects": ["mare", "mic", "cald", "rece", "sus", "jos", "da", "nu"],
         "secunde": 22.0,
@@ -304,9 +362,14 @@ FILMS: dict[str, dict] = {
                     "Cum vă jucați: la semnul întrebării, cel mic spune contrariul înaintea lui Blup. Apoi jucați-le și voi, cu tot corpul: "
                     "tu te faci mare, el se face mic; tu te ridici pe vârfuri, el se lasă pe vine.",
                     kids_texts.WHY["ro"]],
-                ig=["Când îl întrebi care e contrariul lui „da”. 🎈\nCare e cuvântul preferat al celui mic?",
-                    "Cum vă jucați: la semnul întrebării, cel mic spune contrariul înaintea lui Blup. Apoi jucați-le și voi, cu tot corpul: tu te faci mare, el se face mic."],
-                tags_ig=["#contrarii", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                ig=dict(avertisment="Nu-i spune „da”. Contrariul e cuvântul lui preferat.",
+                        rezultat="Patru contrarii în douăzeci de secunde, jucate cu tot corpul.",
+                        curiozitate="Când îl întrebi care e contrariul lui „da”.",
+                        intreb="Care e cuvântul preferat al celui mic? 🎈",
+                        joc="Cum vă jucați: la semnul întrebării, cel mic spune contrariul înaintea lui Blup. Apoi jucați-le și voi, cu tot corpul: tu te faci mare, el se face mic.",
+                        cheie="Desen animat scurt pentru copii de 3–6 ani care învață contrariile.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#contrarii", "#jocuripentrucopii", "#deseneanimate"],
                 tags_yt=["#contrarii", "#jocuripentrucopii", "#deseneanimate"],
                 yt_tags=["contrarii pentru copii", "care e contrariul", "învățăm contrariile", "cuvinte cu sens opus", "mare și mic",
                          "cald și rece", "sus și jos", "desene animate pentru copii", "Blup"]),
@@ -317,17 +380,21 @@ FILMS: dict[str, dict] = {
                     "How to play: at the question mark, your little one says the opposite before Blup does. Then act them out with your "
                     "whole body: you get big, they get small; you go up on your toes, they crouch down low.",
                     kids_texts.WHY["en"]],
-                ig=["What's your little one's favorite word these days? 🎈\nBlup saves his for the very end.",
-                    "How to play: at the question mark, your little one says the opposite before Blup does. Then act them out with your whole body: you get big, they get small."],
-                tags_ig=["#opposites", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                ig=dict(avertisment="Never tell him yes. You know what the opposite is.",
+                        rezultat="Four opposites in twenty seconds, acted out with the whole body.",
+                        curiozitate="When you ask a toddler what the opposite of yes is.",
+                        intreb="What's your little one's favorite word these days? 🎈",
+                        joc="How to play: at the question mark, your little one says the opposite before Blup does. Then act them out with your whole body: you get big, they get small.",
+                        cheie="A short cartoon for kids ages 3 to 6 who are learning opposites.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#opposites", "#toddlerlearning", "#toddlerlife"],
                 tags_yt=["#opposites", "#toddlerlearning", "#kidsanimation"],
                 yt_tags=["opposites for kids", "what's the opposite", "learn opposites", "big and small", "hot and cold", "up and down",
                          "opposites for toddlers", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
     "apara-l-10-secunde": {
-        "sha256": {"ro": "892069a2e3e02fd063d51b105906f9606640946be9a9d4c544b5b39fea35cdc3", "en": "c3b757894f038950cb71049976b2faa1b500f67872a76a50deef5b436199784a"},
-        "carlig": {"ro": "intrebare", "en": "cand"},
+        "sha256": {"ro": "15fabe68dfcb53157b9e31008154d76a1d0bff809a6ab190b3100630006f1f1b", "en": "3407b1028e3230919922c870e81227beff063dbc924855ab3bc4a544509b56fa"},
         "sondaj": {"ro": ("Nimic", "Fuge norul", "Cad toate bilele"), "en": ("Nothing", "The cloud floats away", "All the balls fall")},
         "objects": ["roșu", "galben", "albastru", "nor", "bile", "numere"],
         "secunde": 20.0,
@@ -340,9 +407,14 @@ FILMS: dict[str, dict] = {
                     "Cum vă jucați: cel mic ține degetul deasupra ecranului, fără să-l atingă, și spune culoarea înaintea lui Blup. "
                     "Apoi numărați împreună, de la 10 la 1.",
                     kids_texts.WHY["ro"]],
-                ig=["Ce se întâmplă când ridici degetul? ☔\nȚine-l până la zero și vezi.",
-                    "Cum vă jucați: cel mic ține degetul deasupra ecranului, fără să-l atingă, și spune culoarea înaintea lui Blup. Apoi numărați împreună, de la 10 la 1."],
-                tags_ig=["#culori", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                ig=dict(avertisment="Nu ridica degetul până la zero. Norul abia așteaptă.",
+                        rezultat="Degetul tău e umbrela lui Blup timp de zece secunde.",
+                        curiozitate="Când degetul tău e singura lui umbrelă.",
+                        intreb="Ce se întâmplă când ridici degetul? ☔",
+                        joc="Cum vă jucați: cel mic ține degetul deasupra ecranului, fără să-l atingă, și spune culoarea înaintea lui Blup. Apoi numărați împreună, de la 10 la 1.",
+                        cheie="Joc animat scurt pentru copii de 3–6 ani care învață culorile și numerele.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#culori", "#jocuripentrucopii", "#deseneanimate"],
                 tags_yt=["#culori", "#jocuripentrucopii", "#deseneanimate"],
                 yt_tags=["joc cu degetul pe ecran", "apără-l pe Blup", "culorile pentru copii", "învățăm culorile", "numărăm de la 10 la 1",
                          "ploaie cu bile colorate", "jocuri pentru copii", "desene animate pentru copii", "Blup"]),
@@ -353,18 +425,22 @@ FILMS: dict[str, dict] = {
                     "How to play: your little one holds a finger above the screen, without touching it, and says the color before Blup "
                     "does. Then count down together from 10 to 1.",
                     kids_texts.WHY["en"]],
-                ig=["When your finger is the only umbrella he's got. ☔\nWhat happens when you lift it?",
-                    "How to play: your little one holds a finger above the screen, without touching it, and says the color before Blup does. Then count down together from 10 to 1."],
-                tags_ig=["#colors", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                ig=dict(avertisment="Don't lift your finger before zero. The cloud is waiting.",
+                        rezultat="Your finger is Blup's umbrella for ten seconds.",
+                        curiozitate="When your finger is the only umbrella he's got.",
+                        intreb="What happens when you lift your finger? ☔",
+                        joc="How to play: your little one holds a finger above the screen, without touching it, and says the color before Blup does. Then count down together from 10 to 1.",
+                        cheie="A short finger game for kids ages 3 to 6 who are learning colors and numbers.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#colors", "#toddlerlearning", "#toddlerlife"],
                 tags_yt=["#colors", "#toddlerlearning", "#kidsanimation"],
                 yt_tags=["put your finger here", "protect him for 10 seconds", "learn colors", "colors for toddlers", "count down from 10",
                          "raining balls", "interactive game for kids", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
     "il-gasesti-pe-blup": {
-        "sha256": {"ro": "a6f3f47f02f2f6a1ff524b4ba0133e2916dba9afbe62b321bee0e21c6c792cf9",
-                   "en": "9b68af9f60f632141cf6a8f667a9f51d95e3c24ba008202bf20edf8326fb8f80"},
-        "carlig": {"ro": "cand", "en": "intrebare"},
+        "sha256": {"ro": "1decb6288ded56b8f15582973f9530eaa77ebec57ee0f73521e67a7f59a25ac1",
+                   "en": "70acc5d0bc77586c00cce49b3a84cc76a99084802067042673ac765ee2b31fd0"},
         "sondaj": {"ro": ("La căpșuni", "La portocale", "La pepeni", "La ultima"), "en": ("Strawberries", "Oranges", "Watermelons", "The last one")},
         "objects": ["căpșună", "portocală", "pepene", "bol", "fructe"],
         "secunde": 18.0,
@@ -377,9 +453,14 @@ FILMS: dict[str, dict] = {
                     "Cum vă jucați: puneți pauză după ce se ascunde. Cel mic îl arată cu degetul și spune fructul: căpșună, portocală, "
                     "pepene. Apoi dați mai departe și vedeți dacă a ghicit.",
                     kids_texts.WHY["ro"]],
-                ig=["Când se joacă de-a v-ați ascunselea, dar nu se poate abține din chicotit. 🍓\nUnde l-ai găsit cel mai greu?",
-                    "Cum vă jucați: puneți pauză după ce se ascunde. Cel mic îl arată cu degetul și spune fructul: căpșună, portocală, pepene. Apoi vedeți dacă a ghicit."],
-                tags_ig=["#fructe", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                ig=dict(avertisment="Dacă clipești, îl pierzi. Blup se ascunde printre fructe.",
+                        rezultat="Patru ascunzători, trei fructe și un Blup care chicotește.",
+                        curiozitate="Când se joacă de-a v-ați ascunselea, dar nu se poate abține din chicotit.",
+                        intreb="Unde l-ai găsit cel mai greu? 🍓",
+                        joc="Cum vă jucați: puneți pauză după ce se ascunde. Cel mic îl arată cu degetul și spune fructul: căpșună, portocală, pepene. Apoi vedeți dacă a ghicit.",
+                        cheie="Joc animat scurt de atenție pentru copii de 2–5 ani, cu fructe.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#fructe", "#jocuripentrucopii", "#deseneanimate"],
                 tags_yt=["#fructe", "#jocuripentrucopii", "#deseneanimate"],
                 yt_tags=["de-a v-ați ascunselea", "găsește-l pe Blup", "fructe pentru copii", "învățăm fructele", "joc de atenție pentru copii",
                          "jocuri pentru copii", "desene animate pentru copii", "Blup"]),
@@ -390,17 +471,21 @@ FILMS: dict[str, dict] = {
                     "How to play: pause right after he hides. Your little one points at him and names the fruit: strawberry, orange, "
                     "watermelon. Then press play and see if the guess was right.",
                     kids_texts.WHY["en"]],
-                ig=["Which hiding spot fooled you the longest? 🍓\nHe giggles in every single one.",
-                    "How to play: pause right after he hides. Your little one points at him and names the fruit: strawberry, orange, watermelon. Then press play and see if the guess was right."],
-                tags_ig=["#hideandseek", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                ig=dict(avertisment="Blink and you'll lose him. Blup is hiding in the fruit.",
+                        rezultat="Four hiding spots, three fruits and one giggle that gives him away.",
+                        curiozitate="When you play hide-and-seek but can't stop giggling.",
+                        intreb="Which hiding spot fooled you the longest? 🍓",
+                        joc="How to play: pause right after he hides. Your little one points at him and names the fruit: strawberry, orange, watermelon. Then press play and see if the guess was right.",
+                        cheie="A short hide-and-seek game for kids ages 2 to 5, with fruit.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#hideandseek", "#toddlerlearning", "#toddlerlife"],
                 tags_yt=["#hideandseek", "#toddlerlearning", "#kidsanimation"],
                 yt_tags=["hide and seek", "can you find him", "find the hidden character", "fruits for toddlers", "learn fruits",
                          "hidden object game for kids", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
     "cati-sunt-in-pat": {
-        "sha256": {"ro": "6f55459bfabcbebed12f073ad5590e2de5b7dd3596fee32bb852bf17d02d1cc1", "en": "cb6f621f0de21e3cf5bd33f5e145e14a79769bd2f08818476708eb33d89d1b93"},
-        "carlig": {"ro": "cand", "en": "intrebare"},
+        "sha256": {"ro": "a96772cdacfdfd30177d29b3d84aab4beb3a094dd0e1f093adfeab1ddcc28c4d", "en": "97058061ea2e8417e816f123b6cb7949649be8e6c051f65bd363cb350922cee9"},
         "sondaj": {"ro": ("10", "11", "Am pierdut șirul"), "en": ("10", "11", "I lost count")},
         "objects": ["numere", "numărat", "pat", "noapte"],
         "secunde": 16.0,
@@ -413,9 +498,14 @@ FILMS: dict[str, dict] = {
                     "Cum vă jucați: numărați împreună, cu voce tare, la fiecare săritură. Apoi căutați-l pe al unsprezecelea: el chiar "
                     "doarme, dar nu în pat.",
                     kids_texts.WHY["ro"]],
-                ig=["Când îi spui „noapte bună” și închizi ușa. 🌙\nCâți ai numărat?",
-                    "Cum vă jucați: numărați împreună, cu voce tare, la fiecare săritură. Apoi căutați-l pe al unsprezecelea: el chiar doarme, dar nu în pat."],
-                tags_ig=["#numere", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                ig=dict(avertisment="Nu aprinde lumina. În pat ar trebui să fie doar unul.",
+                        rezultat="De la unu la zece în zece secunde, sărind în pat.",
+                        curiozitate="Când îi spui „noapte bună” și închizi ușa.",
+                        intreb="Câți ai numărat? 🌙",
+                        joc="Cum vă jucați: numărați împreună, cu voce tare, la fiecare săritură. Apoi căutați-l pe al unsprezecelea: el chiar doarme, dar nu în pat.",
+                        cheie="Desen animat scurt pentru copii de 2–5 ani care învață să numere până la 10.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#numere", "#jocuripentrucopii", "#deseneanimate"],
                 tags_yt=["#numere", "#jocuripentrucopii", "#deseneanimate"],
                 yt_tags=["numărăm până la 10", "numerele pentru copii", "învățăm numerele", "ora de culcare", "noapte bună",
                          "jocuri pentru copii", "desene animate pentru copii", "Blup"]),
@@ -425,9 +515,14 @@ FILMS: dict[str, dict] = {
                     "1 to 10… until the door opens.",
                     "How to play: count out loud together on every bounce. Then look for number eleven: really asleep, just not in the bed.",
                     kids_texts.WHY["en"]],
-                ig=["How many did you count? 🌙\nNumber eleven is really asleep. Just not in the bed.",
-                    "How to play: count out loud together on every bounce, all the way to 10. Then look for the one who is really sleeping."],
-                tags_ig=["#counting", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                ig=dict(avertisment="Don't turn on the light. There should be one in that bed.",
+                        rezultat="One to ten in ten seconds, jumping on the bed.",
+                        curiozitate="When you say good night and close the door.",
+                        intreb="How many did you count? 🌙",
+                        joc="How to play: count out loud together on every bounce, all the way to 10. Then look for the one who is really sleeping, just not in the bed.",
+                        cheie="A short cartoon for kids ages 2 to 5 who are learning to count to 10.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#counting", "#toddlerlearning", "#toddlerlife"],
                 tags_yt=["#counting", "#toddlerlearning", "#kidsanimation"],
                 yt_tags=["count to 10", "counting for toddlers", "learn numbers", "numbers for kids", "bedtime cartoon",
                          "ten in the bed", "funny cartoon for kids", "preschool", "Blup"]),
@@ -450,9 +545,13 @@ def hold(posts: list[dict], now: dt.datetime | None = None) -> bool:
     return not any(ready(f, lg) for f in FILMS for lg in ("ro", "en"))
 
 
-def texts(film: str, lang: str) -> dict:
-    """Titlul și descrierile. Muzica e a noastră (studio/kids_film_sound.py), deci fără rând de credit."""
-    return kids_texts.pack(**FILMS[film]["texte"][lang], credit="")
+def texts(film: str, lang: str, tip: str = TIPURI[0]) -> dict:
+    """Titlul și descrierile. Textul de Instagram și Facebook: primul rând de felul titlului de pe ecran, întrebarea (pe Instagram e
+    și întrebarea sondajului), cum se joacă, apoi ce fel de clip e, cu cuvintele după care caută un părinte, și ce mai urmează.
+    Muzica e a noastră (studio/kids_film_sound.py), deci fără rând de credit."""
+    x = dict(FILMS[film]["texte"][lang])
+    r = x.pop("ig")
+    return kids_texts.pack(**x, ig=[f"{r[tip]}\n{r['intreb']}", r["joc"], f"{r['cheie']} {r['motiv']}"], credit="")
 
 
 def ready(film: str, lang: str) -> bool:
@@ -481,6 +580,82 @@ def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | No
     return out
 
 
+def _postate(posts: list[dict], lang: str | None = None, film: str | None = None, plat: str | None = None) -> list[dict]:
+    """Postările reușite ale filmelor, după limbă, film și platformă."""
+    return [p for p in posts if p.get("ok") and p.get("id") != "dry-run" and (p.get("choices") or {}).get("film")
+            and (lang is None or p.get("lang") == lang) and (film is None or p["choices"]["film"] == film) and (plat is None or p.get("platform") == plat)]
+
+
+def vizualizari(p: dict, masuri: dict, varsta: str = "at6") -> int | None:
+    """Vizualizările unei postări la 6 ore (sau la 48, `at48`), dacă a fost măsurată atunci."""
+    return ((masuri.get(f"{p['platform']}:{p.get('id')}") or {}).get(varsta) or {}).get("views")
+
+
+def scor_tipuri(posts: list[dict], masuri: dict) -> dict[str, tuple[int, float]]:
+    """Fiecare fel de titlu: la câte postări de Instagram e măsurat și de câte ori peste mijlocul filmelor din aceeași limbă ajung
+    vizualizările lui la 6 ore (mediana)."""
+    out: dict[str, list[float]] = {}
+    for lang in ("ro", "en"):
+        rows = [(p["choices"].get("ecran"), v) for p in _postate(posts, lang, plat="instagram") if (v := vizualizari(p, masuri))]
+        if len(rows) >= 3:
+            mij = median(v for _, v in rows)
+            for t, v in rows:
+                if t in TIPURI:
+                    out.setdefault(t, []).append(v / mij)
+    return {t: (len(x), median(x)) for t, x in out.items()}
+
+
+def alege_tip(film: str, lang: str, posts: list[dict], masuri: dict | None = None, alt: str | None = None) -> str:
+    """Titlul primei postări. Dacă filmul a ieșit deja pe o platformă, rămâne titlul de acolo. Altfel, felul folosit cel mai rar în
+    limba asta (la egalitate, altul decât în cealaltă limbă: `alt`, dacă iese în aceeași rulare). După ce fiecare fel are cel puțin
+    patru postări măsurate, două din trei filme noi primesc felul care aduce cele mai multe vizualizări."""
+    prime = [p for p in _postate(posts, lang) if p["choices"].get("ecran") in TIPURI and not p["choices"].get("reluare")]
+    if (deja := [p["choices"]["ecran"] for p in prime if p["choices"]["film"] == film]):
+        return deja[-1]
+    folosite = [t for _, t in {(p["choices"]["film"], p["choices"]["ecran"]) for p in prime}]
+    scor = scor_tipuri(posts, masuri or {})
+    if len(folosite) % 3 and all(scor.get(t, (0, 0))[0] >= 4 for t in TIPURI):
+        return max(TIPURI, key=lambda t: scor[t][1])
+    celalalt = {alt} | {p["choices"].get("ecran") for p in _postate(posts, "en" if lang == "ro" else "ro", film)}
+    ordine = TIPURI if lang == "ro" else TIPURI[1:] + TIPURI[:1]
+    return min(ordine, key=lambda t: (folosite.count(t), t in celalalt, ordine.index(t)))
+
+
+def reluarile_merg(posts: list[dict], masuri: dict, lang: str) -> bool:
+    """Reluările se opresc singure dacă, după patru măsurate, au sub 40% din vizualizările primelor postări la aceeași vârstă."""
+    ig = [(bool(p["choices"].get("reluare")), v) for p in _postate(posts, lang, plat="instagram") if (v := vizualizari(p, masuri)) is not None]
+    a, b = [v for r, v in ig if not r], [v for r, v in ig if r]
+    return len(b) < 4 or not a or median(b) >= .4 * median(a)
+
+
+def reluari(plan: dict[str, list[str]], posts: list[dict], masuri: dict, now: dt.datetime | None = None) -> dict[str, tuple[str, str]]:
+    """Același film cu alt titlu, doar pe Instagram, când nu mai e niciun film nou de pus acolo: întâi filmul care a adus cele mai
+    multe vizualizări, cu un titlu pe care nu l-a avut, la cel puțin 24 de ore de la ultima lui postare. {limba: (film, titlul)}."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    out: dict[str, tuple[str, str]] = {}
+    for lang, plats in plan.items():
+        if "instagram" not in plats or pending({lang: ["instagram"]}, posts, now) or not reluarile_merg(posts, masuri, lang):
+            continue
+        zi = lambda t, lang=lang: t.astimezone(ZoneInfo(FUS[lang])).date()  # noqa: E731
+        azi = [p for p in _postate(posts, lang, plat="instagram") if p["choices"].get("reluare") and zi(dt.datetime.fromisoformat(p["time"])) == zi(now)]
+        if len(azi) >= RELUARI_PE_ZI:
+            continue
+        alese = []
+        for film in FILMS:
+            ale_lui = _postate(posts, lang, film, "instagram")
+            ramase = [t for t in TIPURI if t not in {p["choices"].get("ecran") for p in ale_lui}]
+            if not (ale_lui and ramase and ready(film, lang) and in_season(film, lang, now)):
+                continue
+            if now - max(dt.datetime.fromisoformat(p["time"]) for p in ale_lui) < dt.timedelta(hours=24):
+                continue
+            alese.append((max([vizualizari(p, masuri) or 0 for p in ale_lui]), film, ramase))
+        if alese:
+            _, film, ramase = max(alese, key=lambda x: x[0])
+            rar = [p["choices"].get("ecran") for p in _postate(posts, lang, plat="instagram")]
+            out[lang] = (film, min(ramase, key=rar.count))
+    return out
+
+
 def fetch(film: str, lang: str) -> Path:
     """Fișierul filmului, cu amprenta verificată: se postează doar clipul verificat cadru cu cadru."""
     p = FILES / f"{film}-{lang}.mp4"
@@ -490,24 +665,45 @@ def fetch(film: str, lang: str) -> Path:
     return p
 
 
-def make(todo: dict[str, tuple[str, list[str]]]) -> list[dict]:
+def _episod(film: str, lang: str, tip: str, reluare: bool = False) -> dict:
+    """Un clip de postat: filmul verificat, cu titlul mare pus peste primele două secunde. Dacă titlul nu se poate pune, filmul iese
+    fără el (primul rând din text rămâne)."""
+    from . import kids_carlige
+    src, ch = fetch(film, lang), {"format": "film", "film": film, "ecran": tip, **({"reluare": True} if reluare else {})}
+    try:
+        kids_match.OUT.mkdir(parents=True, exist_ok=True)
+        clip, ms = kids_carlige.compune(src, film, lang, tip, kids_match.OUT / f"{film}-{lang}-{tip}.mp4"), COPERTA_MS
+    except Exception as e:  # noqa: BLE001 — un titlu care nu se poate pune nu oprește postarea
+        print(f"[{lang}] {film}: titlul nu s-a putut pune ({type(e).__name__}: {str(e)[:200]}); clipul iese fără el")
+        clip, ms = src, FILMS[film].get("cover_ms")
+        ch["ecran"] = "fara"
+    return {"file": str(clip), "lang": lang, "episode": f"film-{film}", **texts(film, lang, tip), "objects": FILMS[film]["objects"], "music": "proprie", "cover_ms": ms,
+            "sondaj": FILMS[film].get("sondaj", {}).get(lang), "choices": ch, "vesnic": not FILMS[film].get("pana"),
+            **({"platforms": ["instagram"]} if reluare else {"number": kids_match.episode_number(lang, "film", SERIES)})}
+
+
+def make(todo: dict[str, tuple[str, list[str]]], posts: list[dict] = (), masuri: dict | None = None) -> list[dict]:
     """Episoadele de postat (aceeași formă ca la celelalte formate), trecute și în istoric."""
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}
-    res = []
+    res: list[dict] = []
     for lang, (film, _) in todo.items():
-        num = kids_match.episode_number(lang, "film", SERIES)
-        ep = f"film-{film}"
-        res.append({"file": str(fetch(film, lang)), "lang": lang, "episode": ep, **texts(film, lang), "objects": FILMS[film]["objects"],
-                    "music": "proprie", "cover_ms": FILMS[film].get("cover_ms"), "sondaj": FILMS[film].get("sondaj", {}).get(lang), "choices": {"format": "film", "film": film}, "number": num})
-        old = next((e for e in hist["episodes"] if e["id"] == ep), None)
+        alt = next((m["choices"]["ecran"] for m in res if m["choices"]["film"] == film), None)
+        m = _episod(film, lang, alege_tip(film, lang, list(posts), masuri, alt))
+        res.append(m)
+        old = next((e for e in hist["episodes"] if e["id"] == m["episode"]), None)
         if old:
             old["langs"] = sorted({*old.get("langs", []), lang})
         else:
-            hist["episodes"].append({"id": ep, "format": "film", "series": SERIES, "film": film, "langs": [lang], "objects": FILMS[film]["objects"],
+            hist["episodes"].append({"id": m["episode"], "format": "film", "series": SERIES, "film": film, "langs": [lang], "objects": FILMS[film]["objects"],
                                      "choices": {"format": "film", "film": film}, "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
     return res
+
+
+def make_reluari(alese: dict[str, tuple[str, str]]) -> list[dict]:
+    """Reluările alese de `reluari`: filmul e deja în istoric, deci nu-l mai trecem o dată."""
+    return [_episod(film, lang, tip, reluare=True) for lang, (film, tip) in alese.items()]
 
 
 if __name__ == "__main__":

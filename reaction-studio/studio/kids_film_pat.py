@@ -169,7 +169,7 @@ def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
     if x <= f < y: e = K.spring((f - x + 1) / FPS); eticheta(im, MAI[lang], 262, float(np.clip((y - f) / 4, 0, 1)), "unul" if lang == "ro" else "one more", k=max(.05, e) * (1 + .025 * math.sin(f / 12 * 2 * math.pi)))
     for i, q in enumerate(F.LA):
         b = F.LA[i + 1] if i < 9 else F.LUM
-        if q <= f < b: K.draw(im, str(i + 1), ZECE if i == 9 else [CUL[i]], 540, 552, 232, (f - q + .6) / FPS, (b - f) / FPS)
+        if q <= f < b: K.draw(im, str(i + 1), ZECE if i == 9 else [CUL[i]], 540, 472, 232, (f - q + .6) / FPS, (b - f) / FPS)
     return im
 
 

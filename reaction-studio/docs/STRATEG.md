@@ -78,9 +78,14 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
 - Începe cu **urmăritorii** (primul tabel din `python -m studio.kids_report`): ținta e numărul lor, nu vizualizările.
   Uită-te ce s-a postat în zilele în care au crescut și ce în zilele în care au stat pe loc.
 - Apoi **filmele** (tabelul „Filmele” din același raport): aprecieri și distribuiri la mia de vizualizări, câți trec mai
-  departe în primele 3 secunde și felul primului rând din text (`carlig` în `studio/kids_film.py`). Compară clipurile la
+  departe în primele 3 secunde și felul titlului mare (avertisment, rezultat, curiozitate; `studio/kids_carlige.py`). Compară clipurile la
   aceeași vârstă: cifra din prima oră vine din prea puțini oameni. Sub tabel sunt voturile de la sondajele de pe Instagram: câte vin
   la mia de vizualizări și ce răspuns câștigă; de acolo afli ce cred oamenii și ce întrebare îi face să apese.
+- Tot acolo, ultimele două rânduri compară la 6 ore **postările „doar în Reels”** și **reluările** cu celelalte. Reluările se opresc
+  singure la rezultate slabe. „Doar în Reels” ține întreg Blup-ul mare din șase coperte: dacă după opt postări pierde peste jumătate din
+  vizualizări, îi spui proprietarului cifrele și îi dai de ales, nu schimbi singur.
+- Verifică **grila**: în `blup-conturi`, postările de Instagram au „în grilă” sau „doar în Reels”. După prima bucată, orice postare
+  „în grilă” care nu e bucată strică imaginea: scrii în raport, la „Ce trebuie să faci tu”, s-o scoată din grilă din telefon.
 - `python -m studio.kids_report`: cele mai bune și cele mai slabe postări la 48 h, cu alegerile și obiectele lor,
   plus scorul fiecărei variante din învățare.
 - Compară cele mai bune cu cele mai slabe postări de pe fiecare canal:
@@ -284,7 +289,7 @@ din `docs/KNOWHOW.md`, „Descrierile”:
   liste de emoji (`kids_check` verifică);
 - fiecare descriere spune exact ce face copilul în clip, fără promisiuni educative mai mari (YouTube: „deceptively
   educational”);
-- hashtag-urile: 5 pe Instagram/Facebook, primele 3 pe YouTube; le alegi din cele folosite de canalele mari pentru
+- hashtag-urile: 5 pe Instagram/Facebook (3 la filme), primele 3 pe YouTube; le alegi din cele folosite de canalele mari pentru
   copii din limba respectivă (lista din jurnal), nu după volumul global;
 - fără rând despre desene („Ilustrații…”, cerut pe 18 dec.); doar creditul muzicii, pe care îl cere licența CC BY 4.0;
 - în română numele apar cu articol („vaca”, „purcelușul”): un personaj nou are nevoie de forma lui în
@@ -416,9 +421,12 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    `studio/kids_film_amestec.py`; ce e scris sus stă între 285 și 1635 px, altfel îl taie grila 3:4 de pe Instagram.
 6. **Verificarea**: `python -m studio.kids_film_check tobogan|amestec OUT ro,en --asculta` (date tehnice, sărituri, cadre
    stricate, tăria −14 LUFS, ce aude Whisper peste muzică), apoi te uiți la foile din `OUT/ver`, toate patru, pe fiecare limbă.
-7. **Postarea**: fișierele intră în `filme/`, iar titlul, textele, coperta (`cover_ms`) și amprenta lor în `studio/kids_film.py`. Alegi
-   și felul primului rând (`carlig`), altul în română decât în engleză, ca tabelul „Filmele” să le poată compara, și răspunsurile
-   sondajului de sub Reel (`sondaj`): textul are o singură întrebare, în primul paragraf, iar răspunsurile te fac să ghicești finalul.
+7. **Scrisul de pe ecran** (`studio/kids_carlige.py`): vorbele, pe cadre, în `VORBE`, și trei titluri mari pe limbă în `ECRAN` (avertisment,
+   rezultat, curiozitate), fiecare adevărat în clip. În `filme/` stă filmul cu vorbe și sunet, fără titlu; titlul se pune la postare.
+   `python -m studio.kids_carlige foaie OUT.jpg FILM.mp4 film ro avertisment` arată clipul cu un titlu: nimic nu trece peste fața lui Blup.
+8. **Postarea**: fișierele intră în `filme/`, iar titlul, textele și amprenta lor în `studio/kids_film.py`: trei prime rânduri, de același fel
+   cu titlurile, și răspunsurile sondajului de sub Reel (`sondaj`). Textul are o singură întrebare, în primul paragraf, iar răspunsurile te
+   fac să ghicești finalul. Felul titlului se alege singur la postare (`kids_film.alege_tip`), altul în română decât în engleză.
    `python -m studio.kids_film verifica`, `python -m studio.kids_check`, apoi pe `main`. Filmul iese primul, la următoarea oră
    bună. Cât timp îl randezi, `ASTEAPTA_PANA` ține formatele obișnuite pe loc, până la ora pe care o scrii acolo.
 
@@ -432,6 +440,9 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 | Învățarea (variante, scoruri, retrageri) | `studio/kids_learn.py` |
 | Paza anti-ban, pauzele după erori | `studio/kids_guard.py` → `state/kids_guard.json` |
 | Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |
+| Filmele: textele, ce film și ce titlu iese, reluările | `studio/kids_film.py` |
+| Scrisul de pe ecran la filme (litere, titluri, vorbe) | `studio/kids_scris.py`, `studio/kids_carlige.py` |
+| Blup mare din șase coperte de Instagram | `blender/mozaic.py`, `brand/mozaic/`, `studio/kids_mozaic.py` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul „Cine se ascunde?” (primele cuvinte), în 3D | `studio/kids_words.py`, `remotion/src/kids/three/` |
 | Filmele făcute în Blender (film, montaj, verificare, postare) | `blender/`, `.github/workflows/blup-film.yml`, `studio/kids_film_make.py`, `studio/kids_film_check.py`, `studio/kids_film.py`, `filme/` |

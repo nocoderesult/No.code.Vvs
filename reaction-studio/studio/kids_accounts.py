@@ -174,8 +174,9 @@ def post_status(rec: dict) -> str:
         phases = " ".join(f"{k.split('_')[0]}={v.get('status')}" for k, v in st.items() if isinstance(v, dict) and v.get("status"))
         return f"{st.get('video_status')} · publicat={j.get('published')} · {phases}".strip()
     if plat == "instagram":
-        j = _get(f"{meta.G}/{pid}", params={"fields": "permalink,media_type", "access_token": os.environ[f"IG_{L}_TOKEN"]})
-        return f"ok · {j.get('permalink', '')}"
+        j = _get(f"{meta.G}/{pid}", params={"fields": "permalink,media_type,is_shared_to_feed", "access_token": os.environ[f"IG_{L}_TOKEN"]})
+        g = j.get("is_shared_to_feed")  # în grila profilului sau doar în fila Reels
+        return f"ok · {j.get('permalink', '')}" + ("" if g is None else " · în grilă" if g else " · doar în Reels")
     return "—"
 
 
@@ -281,6 +282,16 @@ def poll_seen(lang: str) -> bool:
     return f.exists() and any(p.get("sondaj") == "da" and p.get("lang") == lang for p in json.loads(f.read_text()))
 
 
+def bucati_puse(lang: str) -> int:
+    """Câte bucăți din Blup cel mare (șase coperte) sunt deja pe profilul de Instagram al limbii."""
+    import json
+    from pathlib import Path
+
+    from . import kids_mozaic
+    f = Path(__file__).resolve().parent.parent / "state" / "kids_posts.json"
+    return kids_mozaic.puse(json.loads(f.read_text()), lang) if f.exists() else 0
+
+
 def main() -> int:
     tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in LANGS}
     rows: list[tuple[str, str, str, str]] = []
@@ -331,6 +342,13 @@ def main() -> int:
                 print(f"\nSondajul de sub Reel, {L}: {meta.proba_sondaj(f'IG_{L}')}")
             except Exception as e:  # noqa: BLE001 — proba nu oprește verificarea conturilor
                 print(f"\nSondajul de sub Reel, {L}: proba n-a mers ({type(e).__name__})")
+    from . import kids_mozaic
+    for L in LANGS:  # până la prima bucată din Blup cel mare: primește API-ul coperta noastră și cererea „doar în Reels”?
+        if meta.configured_ig(f"IG_{L}") and not bucati_puse(L.lower()):
+            try:
+                print(f"\nCoperta și grila, {L}: {meta.proba_loc(f'IG_{L}', kids_mozaic.coperta(1))}")
+            except Exception as e:  # noqa: BLE001 — proba nu oprește verificarea conturilor
+                print(f"\nCoperta și grila, {L}: proba n-a mers ({type(e).__name__})")
     fol = all_followers()
     if fol:
         txt = " · ".join(f"{k.replace(':', ' ')}: {n}" for k, n in fol.items())

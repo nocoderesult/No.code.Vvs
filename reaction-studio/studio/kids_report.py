@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 from pathlib import Path
+from statistics import median
 
 from . import kids_learn
 
@@ -71,36 +72,46 @@ def followers(now: dt.datetime) -> list[str]:
 
 
 def films() -> list[str]:
-    """Filmele, ultima măsurătoare a fiecărei postări: ce aduce aprecieri și distribuiri la mia de vizualizări, și cu ce fel de prim rând."""
+    """Filmele, ultima măsurătoare a fiecărei postări: ce aduce aprecieri și distribuiri la mia de vizualizări, cu ce fel de titlu
+    (și prim rând), dacă e o reluare și dacă a apărut în grila profilului sau doar în fila Reels."""
     from . import kids_film
+    posts = {f"{p.get('platform')}:{p.get('video_id') or p.get('id')}": p for p in _load("kids_posts.json", [])}
     rows = []
-    for r in _load("kids_metrics.json", {}).values():
+    for k, r in _load("kids_metrics.json", {}).items():
         film = str(r.get("episode", "")).removeprefix("film-")
         if not str(r.get("episode", "")).startswith("film-") or film not in kids_film.FILMS or not r.get("snaps") or r.get("private"):
             continue
-        m = r["snaps"][-1]
+        m, p = r["snaps"][-1], posts.get(k, {})
+        ch = p.get("choices") or {}
         if m.get("views", 0) >= 20:
             mie = lambda *k, m=m: 1000 * sum(m.get(x) or 0 for x in k) / m["views"]  # noqa: E731
-            rows.append({"film": film, "cont": f"{r['platform']} {r['lang'].upper()}", "carlig": (kids_film.FILMS[film].get("carlig") or {}).get(r["lang"], "?"), "ore": m["age_h"],
-                         "viz": m["views"], "apr": mie("likes"), "duse": mie("shares", "reposts", "saves"), "skip": m.get("skip_rate"),
+            rows.append({"film": film, "cont": f"{r['platform']} {r['lang'].upper()}", "titlu": ch.get("ecran") if ch.get("ecran") in kids_film.TIPURI else "fără titlu",
+                         "reluare": bool(ch.get("reluare")), "reels": p.get("grila") is False, "ore": m["age_h"], "viz": m["views"], "la6": (r.get("at6") or {}).get("views"),
+                         "apr": mie("likes"), "duse": mie("shares", "reposts", "saves"), "skip": m.get("skip_rate"),
                          "s": (m.get("avg_watch_ms") or 0) / 1000, "votes": m.get("votes"), "poll": m.get("poll") or {}})
     if not rows:
         return ["(niciun film cu minim 20 de vizualizări încă)"]
-    out = ["| Film | Cont | Primul rând | Ore | Vizualizări | Aprecieri la mie | Distribuiri + salvări la mie | Trec în 3 s | Privit în medie |", "|---|---|---|---|---|---|---|---|---|"]
+    out = ["| Film | Cont | Titlul | Ore | Vizualizări | Aprecieri la mie | Distribuiri + salvări la mie | Trec în 3 s | Privit în medie |", "|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: -r["viz"]):
         skip = "–" if r["skip"] is None else f"{r['skip']:.0f}%"
-        out.append(f"| {r['film']} | {r['cont']} | {r['carlig']} | {r['ore']:.0f} | {r['viz']} | {r['apr']:.1f} | {r['duse']:.1f} | {skip} | {r['s']:.1f} s |")
+        nota = r["titlu"] + (", reluare" if r["reluare"] else "") + (", doar în Reels" if r["reels"] else "")
+        out.append(f"| {r['film']} | {r['cont']} | {nota} | {r['ore']:.0f} | {r['viz']} | {r['apr']:.1f} | {r['duse']:.1f} | {skip} | {r['s']:.1f} s |")
     for r in rows:  # sondajele de sub clip: câți au votat și ce cred oamenii
         if r["votes"]:
             cum = ", ".join(f"{k} {v}%" for k, v in sorted(r["poll"].items(), key=lambda x: -x[1]))
             out.append(f"- sondajul „{r['film']}” ({r['cont']}): {r['votes']} voturi, {1000 * r['votes'] / r['viz']:.1f} la mia de vizualizări ({cum})")
-    ig = [r for r in rows if r["cont"].startswith("instagram") and r["viz"] >= 100]
-    for c in kids_film.CARLIGE:
-        g = [r for r in ig if r["carlig"] == c]
+    ig = [r for r in rows if r["cont"].startswith("instagram")]
+    for t in (*kids_film.TIPURI, "fără titlu"):
+        g = [r for r in ig if r["titlu"] == t]
         if g:
-            v = sum(r["viz"] for r in g)
-            out.append(f"- primul rând „{c}” (Instagram, {len(g)} postări, {v} vizualizări): {sum(r['apr'] * r['viz'] for r in g) / v:.1f} aprecieri și "
-                       f"{sum(r['duse'] * r['viz'] for r in g) / v:.1f} distribuiri + salvări la mie")
+            v, sk = sum(r["viz"] for r in g), [r["skip"] for r in g if r["skip"] is not None]
+            out.append(f"- titlul „{t}” (Instagram, {len(g)} postări, {v} vizualizări): {sum(r['apr'] * r['viz'] for r in g) / v:.1f} aprecieri și "
+                       f"{sum(r['duse'] * r['viz'] for r in g) / v:.1f} distribuiri + salvări la mie" + (f", {median(sk):.0f}% trec în 3 s (mediana)" if sk else ""))
+    # cele două schimbări care ar putea costa vizualizări: postările care nu apar în grila profilului și reluările, la aceeași vârstă
+    for nume, camp in (("doar în fila Reels", "reels"), ("reluările", "reluare")):
+        da, nu = [r["la6"] for r in ig if r[camp] and r["la6"] is not None], [r["la6"] for r in ig if not r[camp] and r["la6"] is not None]
+        if da and nu:
+            out.append(f"- {nume}: {median(da):.0f} vizualizări la 6 ore (mediana a {len(da)} postări), față de {median(nu):.0f} la celelalte {len(nu)}")
     return out
 
 
