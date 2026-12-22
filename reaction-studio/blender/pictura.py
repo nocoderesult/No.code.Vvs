@@ -130,3 +130,47 @@ def pensula(L, B, coll, culoare, lung=1.45, nume="pensula"):
 def nas(L, coll, r=.135):
     """Nasul roșu de clovn: o bilă lucioasă."""
     return L.obj(coll, "nas_rosu", L.ball_mesh("nas_rosu", r, L.mat("nas_rosu", ROSU, .16, 1.0, .25, .05), 48))
+
+
+class OchiPictati:
+    """Ochi deschiși, pictați pe pleoapele închise: Blup doarme, dar pare că se uită țintă. Desenul e făcut din unghiurile ochiului
+    („pl” din blup.py: unde stă fiecare punct al pleoapei când ochiul e închis), așa că urcă odată cu pleoapa. Cere `lidjos = 1`, ca
+    pleoapa închisă să acopere tot ochiul. Vopseaua e mată, cu marginea puțin tremurată și cu urme de pensulă."""
+
+    def __init__(s, b):
+        m = b.mat.copy(); m.name = b.mat.name + "_pleoape"; b.parts["ple"].data.materials[0] = m; N, L = m.node_tree.nodes, m.node_tree.links; bs = N["Principled BSDF"]
+
+        def M(op, *a):
+            q = N.new("ShaderNodeMath"); q.operation = op
+            for i, x in enumerate(a):
+                if hasattr(x, "node"): L.new(x, q.inputs[i])
+                else: q.inputs[i].default_value = x
+            return q.outputs[0]
+
+        def pas(x, a, e): q = N.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; q.inputs["From Min"].default_value = a; q.inputs["From Max"].default_value = e; L.new(x, q.inputs["Value"]); return q.outputs[0]
+
+        def amestec(f, a, c):
+            q = N.new("ShaderNodeMix"); q.data_type = "RGBA"; L.new(f, q.inputs[0])
+            for x, i in ((a, 6), (c, 7)):
+                if hasattr(x, "node"): L.new(x, q.inputs[i])
+                else: q.inputs[i].default_value = (*x, 1)
+            return q.outputs[2]
+
+        def zgomot(sc, mp=None, det=1):
+            q = N.new("ShaderNodeTexNoise"); q.inputs["Scale"].default_value = sc; q.inputs["Detail"].default_value = det
+            if mp: w = N.new("ShaderNodeMapping"); w.inputs["Scale"].default_value = mp; L.new(nz.outputs[0], w.inputs["Vector"]); L.new(w.outputs[0], q.inputs["Vector"])
+            else: L.new(nz.outputs[0], q.inputs["Vector"])
+            return q.outputs["Fac"]
+        at = N.new("ShaderNodeAttribute"); at.attribute_name = "pl"; nz = N.new("ShaderNodeVectorMath"); nz.operation = "NORMALIZE"; L.new(at.outputs["Vector"], nz.inputs[0]); sp = N.new("ShaderNodeSeparateXYZ"); L.new(nz.outputs[0], sp.inputs[0])
+
+        def unghi(d):
+            q = N.new("ShaderNodeVectorMath"); q.operation = "DOT_PRODUCT"; L.new(nz.outputs[0], q.inputs[0]); d = np.array(d, float); q.inputs[1].default_value = tuple(d / np.linalg.norm(d)); return M("ARCCOSINE", q.outputs["Value"])
+        tr = M("MULTIPLY", M("SUBTRACT", zgomot(1.7, None, 0), .5), .15); a = M("ADD", unghi((0, -1, 0)), tr)
+        ov = M("ADD", M("SQRT", M("ADD", M("POWER", M("DIVIDE", sp.outputs[0], .945), 2.0), M("POWER", M("DIVIDE", M("SUBTRACT", sp.outputs[2], .005), .925), 2.0))), M("MULTIPLY", tr, .9)); fata = pas(sp.outputs[1], .10, -.06)
+        dungi = zgomot(5.0, (1.0, 1.0, 5.5), 2); raze_ = zgomot(2.2, (1.0, 1.0, 4.0), 0)
+        alb = amestec(pas(dungi, .40, .66), (.86, .88, .93), (.97, .97, .99)); iris = amestec(pas(sp.outputs[2], .45, -.62), (.075, .010, .036), (.86, .17, .235)); iris = amestec(M("MULTIPLY", pas(raze_, .46, .66), .26), iris, (.95, .27, .29))
+        c = amestec(pas(a, .805, .770), alb, amestec(pas(a, .715, .650), (.028, .004, .016), iris)); c = amestec(pas(a, .485, .445), c, (.007, .002, .006))
+        lum = M("MAXIMUM", pas(M("ADD", unghi((-.40, -1, .50)), M("MULTIPLY", tr, .7)), .262, .228), pas(M("ADD", unghi((.36, -1, -.36)), M("MULTIPLY", tr, .5)), .126, .098)); c = amestec(lum, c, (1.0, 1.0, 1.0)); contur = M("MULTIPLY", pas(ov, .950, .972), pas(ov, 1.030, 1.005)); c = amestec(contur, c, (.115, .008, .034))
+        mk = M("MULTIPLY", pas(ov, 1.030, 1.000), fata); mg = bs.inputs["Base Color"].links[0].from_node; piele = mg.inputs[6].links[0].from_socket; q = amestec(mk, piele, c); L.new(q, mg.inputs[6])
+        ss = bs.inputs["Subsurface Weight"].links[0].from_socket; L.new(M("MULTIPLY", ss, M("SUBTRACT", 1.0, M("MULTIPLY", mk, .9))), bs.inputs["Subsurface Weight"]); L.new(M("ADD", .28, M("MULTIPLY", mk, .30)), bs.inputs["Roughness"]); L.new(M("MULTIPLY", .75, M("SUBTRACT", 1.0, M("MULTIPLY", mk, .85))), bs.inputs["Coat Weight"]); L.new(M("ADD", .17, M("MULTIPLY", mk, .12)), bs.inputs["Emission Strength"])
+        bu = N.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = .45; bu.inputs["Distance"].default_value = .016; L.new(M("MULTIPLY", mk, M("ADD", .75, M("MULTIPLY", dungi, .35))), bu.inputs["Height"]); L.new(bu.outputs[0], bs.inputs["Normal"]); L.new(bu.outputs[0], bs.inputs["Coat Normal"])
