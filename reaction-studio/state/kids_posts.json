@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-21T17:36:15+00:00"
+  "thumb_try": "2026-12-22T07:40:24+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-21T17:36:15+00:00",
+  "thumb_try": "2026-12-22T07:40:24+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2426,6 +2426,128 @@
    "film": "ce-culoare-iese"
   },
   "id": "1710882480736637",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T07:37:14+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "ce-culoare-iese-en.mp4",
+  "episode": "film-ce-culoare-iese",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "portocaliu",
+   "verde",
+   "mov"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "ce-culoare-iese"
+  },
+  "id": "rIsfKifoXPw",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T07:37:17+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "ce-culoare-iese-en.mp4",
+  "episode": "film-ce-culoare-iese",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "portocaliu",
+   "verde",
+   "mov"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "ce-culoare-iese"
+  },
+  "id": "18588408979072970",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T07:38:38+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "ce-culoare-iese-en.mp4",
+  "episode": "film-ce-culoare-iese",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "portocaliu",
+   "verde",
+   "mov"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "ce-culoare-iese"
+  },
+  "id": "1885145502683878",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T07:38:53+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "impodobim-bradul-ro.mp4",
+  "episode": "film-impodobim-bradul",
+  "objects": [
+   "brad",
+   "globuri",
+   "stea",
+   "beculețe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "impodobim-bradul"
+  },
+  "id": "Q3uNyZ6mgqc",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T07:38:55+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "impodobim-bradul-ro.mp4",
+  "episode": "film-impodobim-bradul",
+  "objects": [
+   "brad",
+   "globuri",
+   "stea",
+   "beculețe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "impodobim-bradul"
+  },
+  "id": "18125857895067776",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T07:40:10+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "impodobim-bradul-ro.mp4",
+  "episode": "film-impodobim-bradul",
+  "objects": [
+   "brad",
+   "globuri",
+   "stea",
+   "beculețe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "impodobim-bradul"
+  },
+  "id": "1489054566024486",
   "ok": true
  }
 ]
