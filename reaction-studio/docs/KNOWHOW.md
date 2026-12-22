@@ -545,6 +545,22 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **Cel mai bun clip al nostru de până acum**: parada cu animale marine, în engleză: 229 de vizualizări și 21,2 s în medie,
     de două ori mai mult decât celelalte. Un singur clip, deci un indiciu, nu o regulă.
   - **YouTube**: din 33 de clipuri, singurul cu mai mult de o vizionare e clipul lung pe lat (20 în 21 de ore, în engleză);
-    Shorts-urile stau la 0–1. Filmele merită deci și într-un clip lung pentru televizor, după ce avem câteva.
+    Shorts-urile stau la 0–1. Filmele merită deci și într-un clip lung pentru televizor, după ce avem câteva. Încercat pe
+    câteva cadre: `amestec.py … --w 1920 --h 1080` merge aproape neschimbat (camera ține încadrarea pe verticală, decorul se
+    vede mai larg); în stânga mai trebuie câțiva copaci, acolo iarba se termină drept.
   - **Idee pentru al treilea film**, tot din top: contrariile (301 de milioane, 17 s; „cald sau rece” 223 de milioane, 60 s).
     Blup e din jeleu, deci el însuși se umflă MARE și se face mic, se lungește și se turtește, se topește și îngheață.
+
+- **2026-12-22 (dimineața): ce prinde pe Reels la animațiile pentru copii** (50 de conturi de Instagram găsite prin API-ul
+  oficial, doar mărci de animație; ultimele 50 de postări ale fiecăruia; clipurile de top, privite cadru cu cadru).
+  - Împărțite de mine după ce fac: **cântece și lecții** (21 de conturi, 746 de Reels) și **personaje și glume** (18 conturi,
+    582 de Reels). Peste 10.000 de aprecieri: 1% dintre Reels la primele, 23% la celelalte. La mia de urmăritori: 1,2 față de
+    3,4 aprecieri pe clipul din mijloc. O parte din diferență vine din notorietatea mărcilor cu personaje.
+  - De ce: pe Instagram se uită **părinții** (contul cere 13 ani), nu copilul de 2 ani. Clipurile care explodează vorbesc cu ei:
+    „când toată familia e răcită și tu tot ții casa în picioare”, „când ai fost cuminte toată ziua”, „cum a început / cum merge”,
+    poza de Crăciun la care nu stă nimeni cuminte.
+  - Rețeta lor: **o singură replică scrisă sus, de la primul la ultimul cadru**, un cadru aproape fix, iar gluma o joacă
+    personajul, fără cuvinte (o înțelege și copilul). Zeci de mii de aprecieri și la clipuri de 8, 12, 14, 17, 25 s.
+  - Ce NU ajută: tema de sărbători în sine. În decembrie, clipurile de Crăciun merg la fel ca restul (47 față de 165 de
+    clipuri, ambele la 0,92 din mediana contului). Contează gluma, nu bradul.
+  - **Aplicat**: al treilea film, „Când îl lași pe cel mic să împodobească bradul”: Blup pune toate globurile pe aceeași creangă.
