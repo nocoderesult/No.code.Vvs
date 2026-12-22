@@ -644,6 +644,7 @@
    "series": "film",
    "film": "impodobim-bradul",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -657,6 +658,91 @@
     "film": "impodobim-bradul"
    },
    "time": "2026-12-22T07:37:14+00:00"
+  },
+  {
+   "id": "tv-craciunul-lui-blup",
+   "format": "tv",
+   "series": "tv",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "craciun",
+    "brad",
+    "cadouri",
+    "revelion"
+   ],
+   "choices": {
+    "format": "tv",
+    "clip": "craciunul-lui-blup"
+   },
+   "time": "2026-12-22T16:16:11+00:00"
+  },
+  {
+   "id": "film-cadourile-abia-maine",
+   "format": "film",
+   "series": "film",
+   "film": "cadourile-abia-maine",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "cadou",
+    "brad",
+    "fundă",
+    "confetti"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "cadourile-abia-maine"
+   },
+   "time": "2026-12-22T16:16:56+00:00"
+  },
+  {
+   "id": "film-trei-oite",
+   "format": "film",
+   "series": "film",
+   "film": "trei-oite",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "numere",
+    "culori",
+    "oițe",
+    "noapte"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "trei-oite"
+   },
+   "time": "2026-12-22T16:17:25+00:00"
+  },
+  {
+   "id": "film-si-a-pierdut-culoarea",
+   "format": "film",
+   "series": "film",
+   "film": "si-a-pierdut-culoarea",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "alb",
+    "albastru",
+    "galben",
+    "roșu",
+    "roz",
+    "margaretă",
+    "curcubeu"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "si-a-pierdut-culoarea"
+   },
+   "time": "2026-12-22T16:18:00+00:00"
   }
  ]
 }

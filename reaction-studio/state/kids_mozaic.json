@@ -1,19 +1,19 @@
 {
  "ro": {
-  "at": "2026-12-22T14:51:27+00:00",
+  "at": "2026-12-22T16:15:29+00:00",
   "locuri": [
-   null,
-   null,
-   null,
-   null,
-   null,
-   null
+   6,
+   5,
+   4,
+   3,
+   2,
+   1
   ],
-  "intreg": false,
-  "a_fost": false
+  "intreg": true,
+  "a_fost": true
  },
  "en": {
-  "at": "2026-12-22T14:51:30+00:00",
+  "at": "2026-12-22T16:15:31+00:00",
   "locuri": [
    null,
    null,
