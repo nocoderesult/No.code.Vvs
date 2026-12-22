@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
           "jucarie": "studio.kids_film_jucarie", "revelion": "studio.kids_film_revelion", "stranut": "studio.kids_film_stranut",
           "contrarii": "studio.kids_film_contrarii", "ploaie": "studio.kids_film_ploaie",
-          "ascuns": "studio.kids_film_ascuns", "pat": "studio.kids_film_pat", "oite": "studio.kids_film_oite", "trei": "studio.kids_film_trei"}
+          "ascuns": "studio.kids_film_ascuns", "pat": "studio.kids_film_pat", "oite": "studio.kids_film_oite", "trei": "studio.kids_film_trei", "cada": "studio.kids_film_cada", "zid": "studio.kids_film_zid"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 
 
@@ -64,6 +64,13 @@ def tehnic(v: Path, n: int, dim: str = "1080,1920") -> list[str]:
     return o
 
 
+def inceput(v: Path) -> list[str]:
+    """Prima jumătate de secundă hotărăște dacă omul rămâne: trebuie să se audă aproape la fel de tare ca restul filmului."""
+    y = np.frombuffer(_ff("-v", "error", "-i", str(v), "-ac", "1", "-ar", "24000", "-f", "f32le", "-", text=False).stdout, np.float32); h = 12000
+    r = 20 * np.log10(np.sqrt((y[:len(y) // h * h].reshape(-1, h) ** 2).mean(1)) + 1e-5); d = float(r[0] - np.median(r)); print(f"  prima jumătate de secundă: {d:+.1f} dB față de restul")
+    return [f"filmul începe aproape mut: {d:+.1f} dB față de restul (GRESELI 5.11)"] if d < -9 else []
+
+
 def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, ...] = (), dim: tuple[int, int] = (108, 192),
           foaie: str = "scale=190:-1,tile=10x3", pe_foi: int = 4) -> list[str]:
     """Cadru cu cadru, la rezoluție mică: negru, gol, repetat, sărituri în afara tăieturilor, final → început."""
@@ -77,6 +84,7 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, 
     same = [i + 1 for i in range(len(d)) if d[i] < .05 and i + 1 not in goale]  # goale = scena rămasă goală dinadins (GOALE din modulul filmului)
     loop = float(np.abs(F[-1] - F[0]).mean()); b = 12  # „vii” = câte pătrate din imagine se mișcă; la filmele bune, cea mai liniștită secundă are peste 14%
     viu = (np.abs(np.diff(F.mean(3), axis=0)).reshape(-1, h // b, b, w // b, b).mean((2, 4)) > 1.2).mean((1, 2)); sec = np.convolve(viu, np.ones(24) / 24, "valid"); mort = np.flatnonzero(sec < .06)
+    neg = (F.max(3) < 14).mean((1, 2)); vec = np.array([np.median(np.r_[neg[max(0, i - 4):i], neg[i + 1:i + 5]]) for i in range(len(neg))]); pete = [i for i in range(len(neg)) if neg[i] > vec[i] + .005 and neg[i] > 3 * vec[i]]  # un obiect randat negru
     print(f"  {len(F)} cadre, luminozitate {lum.min():.0f}–{lum.max():.0f}, mișcare medie {d.mean():.1f}, cea mai liniștită secundă {sec.min():.0%} (cadrul {int(sec.argmin())}), final → început {loop:.1f}")
     print("  tăieturi:", ", ".join(f"{c} ({d[c - 1]:.0f})" for c in cuts))
     foi.mkdir(parents=True, exist_ok=True)
@@ -88,6 +96,8 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, 
     o = []
     if lum.min() < 40 or std.min() < 12:
         o.append(f"cadru negru sau gol: {int(lum.argmin())} / {int(std.argmin())}")
+    if pete:
+        o.append(f"o bucată de negru pur, pe care cadrele vecine nu o au (GRESELI 3.14): {pete[:12]}")
     if same:
         o.append(f"cadre identice cu cel dinainte: {same[:12]}")
     if sar:
@@ -99,7 +109,7 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, 
 
 def proba(v: Path, d: Path, lang: str, dif: float = 38, cate: int = 5) -> list[str]:
     """Filmul fără vorbe (cu sunet, înainte de `kids_carlige gata`), pe bucăți de 40×40 px, lângă previzualizarea lui. Cadrele refăcute
-    din dosarul „peste” se iau de acolo, ca la montaj."""
+    din dosarul „peste” se iau de acolo, ca la montaj. Față de o previzualizare în cealaltă limbă, gurile au voie să difere."""
     w, h, b = 216, 384, 8; mic = lambda im: np.asarray(im if im.size == (w, h) else im.resize((w, h), Image.BOX), np.float32)  # noqa: E731
     bloc = lambda a: np.asarray(a, np.float32).reshape(h // b, b, w // b, b, 3).mean((1, 3))  # noqa: E731
     raw = _ff("-v", "error", "-i", str(v), "-vf", f"scale={w}:{h}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-", text=False).stdout
@@ -109,7 +119,7 @@ def proba(v: Path, d: Path, lang: str, dif: float = 38, cate: int = 5) -> list[s
         if p is None: continue
         q = v.parent / "peste" / f"{lang}_{f:04d}.png"; vazute += 1
         m = np.abs(bloc(mic(Image.open(q).convert("RGB")) if q.exists() else F[f]) - bloc(mic(Image.open(p).convert("RGB")))).mean(2); k = int((m > dif).sum())
-        if k >= cate: y, x = np.unravel_index(m.argmax(), m.shape); rau.append(f"{f} ({k} bucăți, la {x * 40},{y * 40})")
+        if k >= (cate if p.name[:2] in ("x_", lang) else 16): y, x = np.unravel_index(m.argmax(), m.shape); rau.append(f"{f} ({k} bucăți, la {x * 40},{y * 40})")
     print(f"  proba: {vazute} cadre comparate cu previzualizarea")
     return [f"cadre altfel decât în previzualizare: {', '.join(rau[:12])}"] if rau else ([] if vazute else ["proba: niciun cadru de comparat"])
 
@@ -156,7 +166,7 @@ def main() -> int:
     for lang in langs:
         v = d / f"{M.NUME}-{lang}.mp4"
         print(v.name)
-        p = tehnic(v, M.N) + cadre(v, cuts, d / "ver", lang, getattr(M, "GOALE", ())) + (proba(v, mici, lang) if mici else [])
+        p = tehnic(v, M.N) + inceput(v) + cadre(v, cuts, d / "ver", lang, getattr(M, "GOALE", ())) + (proba(v, mici, lang) if mici else [])
         rau += len(p)
         for x in p:
             print("  ✗", x)

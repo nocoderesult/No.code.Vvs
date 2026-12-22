@@ -44,6 +44,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.11 | Titlul promitea ceva ce nu era în clip („ATENȚIE LA ULTIMA”). | Fiecare titlu e adevărat în clip. | cu ochiul, la scrierea titlurilor |
 | 1.12 | La „Îl găsești pe Blup?” timpul de căutat era prea scurt pentru un copil mic. | Căutarea ține cel puțin două secunde, cu același ritm la fiecare rundă. | cu ochiul, la viteză normală |
 | 1.13 | Mereu același prieten primul (girafa), aceleași categorii la rând. | Alegerea la întâmplare ține cont de ce s-a postat și se probează pe 200 de semințe când se schimbă regula. | automat: fără prieten repetat în episod (`kids_check`); proba, cu mâna |
+| 1.14 | Întrebarea ținea 1,27 secunde, iar răspunsul venea imediat: copilul nu avea când să ghicească. | Întrebarea ține cel mult o secundă, apoi rămâne cel puțin o jumătate de secundă până la răspuns. Cât se gândește copilul, întrebarea stă scrisă. | înainte de randare, pe lungimile vocii din ambele limbi |
 
 ## 2. Scena în Blender
 
@@ -55,7 +56,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.2 | Bolul făcut prin turtirea corpului arăta ca un disc cu urechi. | O formă nouă are silueta ei (`blup.silueta`), nu o deformare extremă. | cu ochiul |
 | 2.3 | Brațul lung era tăiat de marginea volumului de calcul. | Volumul crește odată cu brațul. | cu ochiul, la brațul întins |
 | 2.4 | Îmbrățișarea unei cutii întindea și brațele pe ea. | Se turtește numai trunchiul. | cu ochiul |
-| 2.5 | La turtire, ochii ieșeau prin pleoape. | `lidL` și `lidR` se dau la orice turtire tare, ca pleoapa să meargă după ochi. | cadru cu cadru |
+| 2.5 | La turtire sau la aplecare, ochii ieșeau prin pleoape: un punct negru sau alb pe ochiul închis. A venit înapoi la opt filme, pentru că se repara în fiecare scenă. | Pleoapa merge mereu exact după ochi, direct în `blup.pose`; în scenă nu se mai pune nimic. | în cod, la toate personajele |
 | 2.6 | Ochii se umflau uriaș când Blup era strâns în cutie. | Deformarea ochiului are limite (`post`). | cu ochiul |
 | 2.7 | Vârfurile sprâncenelor ieșeau prin lâna oițelor. | La un personaj cu blană, `Pose.spr` = 0. | cu ochiul, mărit |
 | 2.8 | Pupile invizibile sau ochi care se uită în părți diferite. | Pupila stă pe suprafața ochiului, îndreptată spre cameră. | cu ochiul |
@@ -93,6 +94,27 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.30 | Lucrurile cădeau ca niște baloane. | O cădere grea are contact, turtire, val în ce e dedesubt și părți care întârzie (urechi, moț). | cadru cu cadru |
 | 2.31 | Bilele ieșeau din cadru, avalanșa împroșca în lateral. | Viteza are limită, marginile au pereți nevăzuți. | previzualizare |
 | 2.32 | Personaj privit prea departe sau acoperit de obiecte la aterizare. | Fața lui Blup e liberă și mare în fiecare plan. | cu ochiul |
+| 2.33 | Fețe tăiate de marginea ecranului în patru locuri la „Nu vreau la baie!” (a doua oară, după 2.27). | O față mare încape întreagă în cadru sau trece prin margine cel mult 6 cadre. | automat: `kids_check`, din lista fețelor |
+| 2.34 | Marginea căzii acoperea gura celui mic tocmai când vorbea. | La fiecare replică, gura e liberă. | cu ochiul, cadrele cu voce |
+| 2.35 | Palma cu spumă a lui Blup era ascunsă după cel mic și spuma părea pusă pe capul lui. | Gestul care duce povestea se face în față, cu brațul lung și degetele răsfirate. | previzualizare |
+| 2.36 | Blup trecea prin uriaș când sărea din cadă, iar rățușca prin sticlele de pe raft. | Drumul ocolește: întâi spre cameră, apoi pe deasupra. | cu ochiul, fiecare cadru al săriturii |
+| 2.37 | O dâră la aterizare: după tumbă, unghiul trecea de la −360° la 0 în timpul expunerii. | După o rotire completă, unghiul rămâne la −360°. | cadru cu cadru |
+| 2.38 | Ochii rămâneau pe jumătate închiși două cadre, între clipit și râs, și privirea părea rea. | Râsul începe cât ochii sunt încă închiși. | cadru cu cadru |
+
+### Apă, spumă și baloane
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 2.39 | Cada albă ascundea apa, deci nu se vedea că cel mic o bea pe toată. | Lucrul de care depinde povestea se vede: cada e de sticlă, cu apă albastră. Ce fusese ascuns după peretele vechi se face din nou vizibil. | previzualizare |
+| 2.40 | Stropii arătau ca niște cioburi, iar coroana de apă ieșea prin peretele căzii. | Stropii sunt rotunzi, apa se oprește la perete și nu zboară peste fețe. | cu ochiul |
+| 2.41 | Balonul se spărgea fără să se vadă, apoi părea o ploaie de mărgele pe față. | Balonul spart = dungi scurte în jurul locului, cinci cadre. | cadru cu cadru |
+| 2.42 | Valul care schimbă scena semăna cu o pânză, cu o creastă de hârtie ruptă, gri. | Ondulații lungi, spumă care luminează puțin, bule care urcă, un obiect care plutește pe val. | cu ochiul |
+| 2.43 | Inima lui Blup avea vârful rupt și o crestătură urâtă sus. | Formele cu colțuri pornesc dintr-un miez ascuțit, pe care se lățește jeleul. Gaura din zid folosește același contur (`B.contur`), ca Blup să încapă exact. | previzualizare |
+| 2.44 | Mirarea arăta a supărare. | `tilt` pozitiv ridică sprâncenele a mirare sau îngrijorare, negativ le coboară a supărare. | cu ochiul |
+| 2.45 | Când Blup întorcea capul mult, ochiul din spate ieșea din conturul lui. | Capul se întoarce cel mult .70 radiani; restul îl face privirea. | previzualizare |
+| 2.46 | Fața lipită de geam arăta un rând de dinți în trapez. | La fața turtită, gura e rotundă și un ochi stă pe jumătate închis: așa e și caraghioasă. | cu ochiul |
+| 2.47 | Covorul-puzzle avea găuri negre la îmbinări. | Sub plăci stă o podea de culoarea umbrei lor. | cu ochiul, mărit |
+| 2.48 | Cel mic intra în cadru peste Blup. | Când intră cineva, cel din cadru se dă la o parte înainte. | previzualizare |
 
 ## 3. Randarea
 
@@ -111,6 +133,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.11 | Disc plin: 57 de pachete temporare Remotion, fiecare de 627 MB. | Fiecare script își șterge pachetul temporar. | la „no space left” |
 | 3.12 | Cadre vechi amestecate cu cele noi în același dosar: randarea sare peste ce există. | Dosar nou la fiecare probă. | — |
 | 3.13 | „Surface level must be within volume data range”: la o plasă prea rară (`fin` .2), un braț subțire nu mai încape între puncte. | `fin` cel mult .12, chiar și la probe. | se oprește singur |
+| 3.14 | La „Nu vreau la baie!”, marginea căzii era neagră în 11 cadre, toate de pe aceeași mașină, de la un moment dat până la capăt. Blender păstra date între cadre și le încurca. | Datele nu se mai păstrează între cadre (`use_persistent_data` oprit în `lume.setup`): cel mult o secundă în plus pe cadru. Cadrele stricate se refac separat, în `peste/`. | automat: `kids_film_check` caută bucăți de negru pur pe care cadrele vecine nu le au |
+| 3.15 | Blender nu găsea dosarul în care să scrie cadrul. | Calea dosarului se dă întreagă, de la rădăcină. | se oprește singur |
 
 ## 4. Vocea
 
@@ -131,6 +155,12 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.13 | Gura stătea prea mult pe consoane și părea moartă. | Vocalele primesc mai mult timp. | cu ochiul |
 | 4.14 | Oprirea unui proces îl lăsa pe copilul lui să lucreze în paralel. | Se opresc și procesele pornite de el. | `ps` |
 | 4.15 | Strigătul „Yaaay!” și „Uh-oh!” se auzeau rău în engleză. | Se alege altă expresie („Hooray!”, „Oh no!”), nu se repetă la nesfârșit. | automat: `--asculta` |
+| 4.16 | „More! More! More!” tăiat după timpii cuvintelor auzite dădea o bucată de 0,04 secunde. | Strigătele repetate se taie la cele mai liniștite clipe dintre ele. | automat: `voci` ascultă fiecare bucată |
+| 4.17 | Sfârșitul lui „Ieși!” dispărea când se tăia liniștea de la capete. | Pragul de tăiere e cel mult .008 la cuvintele care se sting încet. | automat: `voci` ascultă fiecare replică |
+| 4.18 | „Vii și tu?” se auzea ca altceva. | O întrebare scurtă începe cu un verb clar („Intri și tu?”). | automat: `--asculta` |
+| 4.19 | Ultima replică se suprapunea peste lovitura de la final, întâi în engleză, apoi și în română. | Replica se termină înaintea poantei. Filmul spune în `PANA` până la ce cadru are voie să țină fiecare replică de dinaintea unei poante. | automat: `kids_check`, pe lungimile vocii din ambele limbi |
+| 4.20 | „Și… eu?!” avea o pauză de jumătate de secundă în mijloc, iar „Inimă!” începea cu un oftat. Între variantele auzite la fel de bine, programul o lua pe ultima, oricum era spusă. | La scor egal câștigă varianta spusă dintr-o bucată: fără oftat la început, fără pauză în mijloc. | automat: `kids_slide_voice` alege, `kids_check` verifică |
+| 4.21 | „Cerc!” se auzea „cer”: ultima consoană era mult mai slabă decât vocala, iar glasul subțire al celui mic o acoperea. | La cuvântul pe care îl învață copilul, consoana de la sfârșit se ridică (`consoana`, în `kids_film_zid.py`). | Whisper, pe mixul întreg și pe fiecare răspuns în parte |
 
 ## 5. Sunetul și muzica
 
@@ -146,6 +176,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 5.8 | Bipurile numărătorii, împinse în jos de voce. | Sunetele care fac parte din joc au canalul lor. | ascultat |
 | 5.9 | Un sunet prea scurt lăsa o gaură de liniște. | Efectul ține cât mișcarea. | ascultat |
 | 5.10 | Muzica prea încet între replici. | Baza la .55, coborâtă la .16 sub voce. | automat: tăria |
+| 5.11 | Primele 14 cadre erau aproape mute, tocmai când omul hotărăște dacă rămâne. | Muzica, un râs sau un efect pornesc din primul cadru, aproape la fel de tare ca restul. | automat: `kids_film_check` compară prima jumătate de secundă cu restul filmului |
 
 ## 6. Scrisul de pe ecran
 
@@ -168,7 +199,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 
 | Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
 |---|---|---|---|
-| 7.1 | Personaj cu ochii închiși pe copertă. | Coperta se ia la 0,5 s: ochi deschiși, față mare, titlul întreg. | cu ochiul, coperta fiecărei limbi |
+| 7.1 | Personaj cu ochii închiși pe copertă. | Coperta se ia la 0,5 s; dacă acolo Blup clipește, se mută cu câteva cadre (`coperta_ms`): ochi deschiși, față mare, titlul întreg. | cu ochiul, coperta fiecărei limbi |
 | 7.2 | Copertă aglomerată: zece personaje în zigzag. | Un singur subiect mare. | cu ochiul, la 150 px |
 | 7.3 | YouTube refuză coperta (403) până la verificarea canalului prin telefon. | Clipul iese oricum, iar coperta se încearcă din nou singură. | automat |
 | 7.4 | Coperta și locul în grilă nu se mai pot schimba prin API după publicare. | Se trimit bine de la încărcare. | automat: `is_shared_to_feed` |

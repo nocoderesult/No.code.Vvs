@@ -1,15 +1,17 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|salut]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|baie|forme|salut]"""
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import wave
 
 from . import kids_voice, voice
 from .kids_voice import OUT, ROOT
@@ -63,6 +65,14 @@ LINES = {
     "numere": ("n", {
         "en": {"1": "One!", "2": "Two!", "3": "Three!", "4": "Four!", "5": "Five!", "6": "Six!", "7": "Seven!", "8": "Eight!", "9": "Nine!", "10": "Ten!"},
         "ro": {"1": "Unu!", "2": "Doi!", "3": "Trei!", "4": "Patru!", "5": "Cinci!", "6": "Șase!", "7": "Șapte!", "8": "Opt!", "9": "Nouă!", "10": "Zece!"}}),
+    # „Nu vreau la baie!” (blender/cada.py): replicile de bază; glasul celui mic și al uriașului le face studio/kids_film_cada.py
+    "baie": ("w", {
+        "en": {"nubaie": "I don't want a bath!", "place": "I love it!", "maivreau": "I want more!", "maimai": "More! More! More!", "iesi": "Time to get out!", "nuies": "I don't want to get out!", "vii": "Are you coming in?"},
+        "ro": {"nubaie": "Nu vreau la baie!", "place": "Îmi place!", "maivreau": "Mai vreau!", "maimai": "Mai! Mai! Mai!", "iesi": "Gata! Ieși!", "nuies": "Nu vreau să ies!", "vii": "Intri și tu?"}}),
+    # „Zidul cu forme” (blender/zid.py); formele sunt bune și pentru alte episoade
+    "forme": ("z", {
+        "en": {"ce": "What shape?", "patrat": "Square!", "dar": "This one?", "triunghi": "Triangle!", "si": "And this?", "inima": "Heart!", "cerc": "Circle!", "sieu": "And me?!"},
+        "ro": {"ce": "Ce formă e?", "patrat": "Pătrat!", "dar": "Dar asta?", "triunghi": "Triunghi!", "si": "Și asta?", "inima": "Inimă!", "cerc": "Cerc!", "sieu": "Și eu?!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},
@@ -111,6 +121,34 @@ def din_fraza(text: str, fraze: tuple[str, ...], key: str, lang: str = "en") -> 
             "visemes": voice._visemes(words, []), "amp": voice._amp(y), "events": [], "heard": auzit, "match": round(scor, 2)}
 
 
+def curat(amp, sec: float, text: str) -> tuple[float, float, float]:
+    """Cum e spusă o replică: (cât întârzie vocea, cea mai lungă pauză dinăuntru, cadrul de timp în care se termină), în secunde.
+    Pauza de după o virgulă sau un punct dinăuntrul replicii nu se pune la socoteală (docs/GRESELI.md, 4.20)."""
+    import numpy as np
+
+    a = np.asarray(amp, float)
+    on, dt = np.flatnonzero(a > .10 * a.max()), sec / len(a)
+    gol = float((np.diff(on).max() - 1) * dt) if len(on) > 1 and not re.search(r"[,.!?…:;–-]\s", text) else 0.0
+    return float(on[0] * dt), gol, float((on[-1] + 1) * dt)
+
+
+def alege(cands: list[tuple[float, str]], text: str) -> tuple[float, str]:
+    """Dintre variantele auzite la fel de bine, cea spusă dintr-o bucată: fără oftat la început, fără pauză în mijloc, cu vocea cea mai
+    lungă (se înțelege mai ușor). `max` lua ultima variantă la egalitate, oricum era spusă."""
+    top = max(c for c, _ in cands)
+
+    def nota(it):
+        import numpy as np
+
+        with wave.open(str(ROOT / it[1])) as w:
+            sr, y = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).mean(1)
+        k = int(.02 * sr)
+        amp = np.sqrt((y[:len(y) // k * k].reshape(-1, k) ** 2).mean(1))
+        lead, gol, fine = curat(amp, len(amp) * .02, text)
+        return -round(max(0, lead - .30) + max(0, gol - .25), 2), fine - lead
+    return max((c for c in cands if c[0] >= top - .02), key=nota)
+
+
 def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str = "/home/user/omni-venv/bin/python"):
     pre, lines = LINES[film]
     for lang in langs:
@@ -127,7 +165,7 @@ def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str
             subprocess.run([os.environ.get("OMNI_PY", omni_py), str(ROOT / "studio" / "omni_batch.py"), str(lf)], check=True, cwd=ROOT)
             for t in todo.values():
                 cands = [(kids_voice._judge(ROOT / it["out"], t, False), it["out"]) for it in lot if it["text"] == t]
-                score, best = max(cands)
+                score, best = alege(cands, t)
                 print(f"„{t}”: {[round(c, 2) for c, _ in cands]} → {best} ({score:.2f})", flush=True)
                 shutil.copy(ROOT / best, voice.omni_path(t, "ro"))
                 key = hashlib.sha1(f"omni|ro|blup|{t}".encode()).hexdigest()[:12]

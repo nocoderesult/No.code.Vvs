@@ -296,6 +296,95 @@ FILMS: dict[str, dict] = {
                          "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
+    "nu-vreau-la-baie": {
+        "sha256": {"ro": "9ccc7944859e6d9242354215777d0d41a100065d274289996811561cb2209d50", "en": "088eb279c8c9bc4fb801162613411b9c580b9e836f8a70593a283e4fac15b78a"},
+        "sondaj": {"ro": ("Să-l bag", "Să-l scot", "Amândouă"), "en": ("Getting in", "Getting out", "Both")},
+        "objects": ["baie", "spumă", "baloane de săpun", "rățușcă"],
+        "secunde": 17.0,
+        "cover_ms": 12100,  # coperta: cel mic e cât cada și strigă, Blup ține de căciula de spumă
+        "texte": {
+            "ro": dict(
+                title="Nu vreau la baie! 🛁 Îl bagi greu în cadă, îl scoți și mai greu #shorts",
+                yt=["Cel mic nu vrea la baie. Blup suflă un balon de săpun… și în câteva secunde cel mic nu mai vrea să iasă din cadă. Ba mai și crește!",
+                    "Un joc pentru diseară: ia puțină spumă în palmă, suflă baloane și lasă-l pe cel mic să le spargă. Apoi întreabă-l ce culoare "
+                    "are rățușca lui Blup.",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Nu-i spune „gata baia”. Al nostru a crescut cât cada.",
+                        rezultat="N-a vrut la baie. Acum nu mai vrea să iasă.",
+                        curiozitate="Când te lupți să-l bagi la baie, apoi te lupți să-l scoți.",
+                        intreb="La voi ce e mai greu: să-l bagi la baie sau să-l scoți? 🛁",
+                        joc="Un joc pentru diseară: suflă-i baloane de săpun din palmă și lasă-l să le spargă.",
+                        cheie="Desen animat scurt pentru ora de baie, pentru copii de 1–5 ani și părinți.",
+                        motiv="Blup face o trăsnaie nouă în fiecare zi."),
+                tags_ig=["#oradebaie", "#parinti", "#deseneanimate"],
+                tags_yt=["#oradebaie", "#deseneanimate", "#copii"],
+                yt_tags=["ora de baie", "nu vreau la baie", "desene animate baie", "baloane de săpun", "copii mici", "rățușcă de baie",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="I Don't Want a Bath! 🛁 Funny Bath Time Cartoon with Blup #shorts",
+                yt=["The little one won't get in the bath. Blup blows one soap bubble… and a few seconds later the little one won't get out. And he "
+                    "keeps growing!",
+                    "A game for tonight: put some foam in your palm, blow bubbles and let your little one pop them. Then ask what color Blup's "
+                    "rubber duck is.",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="Don't say “bath's over.” Ours grew as big as the tub.",
+                        rezultat="He didn't want a bath. Now he won't get out.",
+                        curiozitate="When they won't get in the bath, and then won't get out.",
+                        intreb="What's harder at your house: getting them in or getting them out? 🛁",
+                        joc="A game for tonight: blow soap bubbles from your palm and let your little one pop them.",
+                        cheie="A short bath time cartoon for kids ages 1 to 5 and their parents.",
+                        motiv="Blup gets into something new every day."),
+                tags_ig=["#bathtime", "#toddlerlife", "#kidsanimation"],
+                tags_yt=["#bathtime", "#kidsanimation", "#toddlers"],
+                yt_tags=["bath time cartoon", "i don't want a bath", "bath song for kids", "soap bubbles", "rubber duck", "funny cartoon for kids",
+                         "toddler cartoon", "kids animation", "Blup"]),
+        },
+    },
+    "zidul-cu-forme": {
+        "sha256": {"ro": "", "en": ""},
+        "sondaj": {"ro": ("Pătratul", "Triunghiul", "Inima"), "en": ("The square", "The triangle", "The heart")},
+        "objects": ["pătrat", "triunghi", "inimă", "cerc"],
+        "secunde": 16.0,
+        "cover_ms": 10000,  # coperta: Blup e inimă, exact în gaura zidului
+        "coperta_ms": 400,  # cu titlu: lipit de ecran, cu ochii deschiși (la 500 ms îi strânge)
+        "texte": {
+            "ro": dict(
+                title="Ce formă e? 🔷 Învață formele cu Blup: pătrat, triunghi, inimă și cerc #shorts",
+                yt=["Din castel vin ziduri de burete, fiecare cu altă gaură: pătrat, triunghi, inimă. Blup ia forma și trece! Ultima gaură e prea "
+                    "mică pentru el… dar nu și pentru cel mic.",
+                    "Un joc pentru azi: căutați prin casă un pătrat, un triunghi și un cerc. Farfuria e cerc, geamul e pătrat… voi ce ați găsit?",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Nu spune „cerc” lângă Blup. A ajuns lipit de ecran.",
+                        rezultat="Trei forme în 16 secunde, apoi Blup s-a lipit de ecran.",
+                        curiozitate="Blup ia orice formă, până vine o gaură mult prea mică.",
+                        intreb="Care formă i-a ieșit cel mai bine lui Blup? 🔷",
+                        joc="Un joc pentru azi: căutați prin casă un pătrat, un triunghi și un cerc.",
+                        cheie="Desen animat scurt în care cei mici învață formele, pentru copii de 2–5 ani.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#formegeometrice", "#invatamprinjoaca", "#deseneanimate"],
+                tags_yt=["#formegeometrice", "#deseneanimate", "#copii"],
+                yt_tags=["forme geometrice", "învață formele", "pătrat triunghi cerc", "forme pentru copii", "jocuri educative copii", "grădiniță",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="What Shape Is It? 🔷 Learn Shapes with Blup: Square, Triangle, Heart, Circle #shorts",
+                yt=["Soft foam walls roll out of the castle, each one with a different hole: a square, a triangle, a heart. Blup turns into the shape "
+                    "and pops right through! The last hole is far too small for him… but not for the little one.",
+                    "A game for today: look around the house for a square, a triangle and a circle. A plate is a circle, a window is a square… what "
+                    "did you find?",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="Don't say “circle” near Blup. He ended up stuck to your screen.",
+                        rezultat="Three shapes in 16 seconds, then Blup hits your screen.",
+                        curiozitate="Blup can turn into any shape, until the hole is way too small.",
+                        intreb="Which shape looks best on Blup? 🔷",
+                        joc="A game for today: find a square, a triangle and a circle around the house.",
+                        cheie="A short cartoon that helps kids ages 2 to 5 learn their shapes.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#learnshapes", "#toddlerlearning", "#kidsanimation"],
+                tags_yt=["#shapes", "#kidsanimation", "#toddlers"],
+                yt_tags=["shapes for kids", "learn shapes", "square triangle circle", "shapes for toddlers", "preschool learning", "toddler cartoon",
+                         "kids animation", "Blup"]),
+        },
+    },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},
