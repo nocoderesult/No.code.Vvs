@@ -58,7 +58,8 @@ FILMS: dict[str, dict] = {
         },
     },
     "ce-culoare-iese": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "8fa01b780b190d68221ce9f7d8d0e1029fa97f95ba1642404bd7d76ad73a3a50",
+                   "en": "4cbc2932097f65a833d7fa4f515ac71264629b38d2df5161b229075af15f6405"},
         "objects": ["roșu", "galben", "albastru", "portocaliu", "verde", "mov"],
         "secunde": 20.0,
         "cover_ms": 5185,  # coperta: vârtejul din burtă și „roșu + galben = ?”
@@ -89,6 +90,41 @@ FILMS: dict[str, dict] = {
                 tags_yt=["#learncolors", "#colormixing", "#toddlerlearning"],
                 yt_tags=["mixing colors", "color mixing for kids", "what color does it make", "learn colors", "learn colors for toddlers",
                          "red and yellow make orange", "toddler learning", "preschool", "Blup"]),
+        },
+    },
+    "impodobim-bradul": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["brad", "globuri", "stea", "beculețe"],
+        "secunde": 18.5,
+        "cover_ms": 17500,  # coperta: Blup împodobit, cu luminițele aprinse și steaua pe cap
+        "texte": {
+            "ro": dict(
+                title="Când îl lași pe cel mic să împodobească bradul 🎄 Desene animate de Crăciun cu Blup #shorts",
+                yt=["Blup pune toate globurile pe aceeași creangă, așază steaua în vârf și anunță: „Gata!”. Creanga are altă părere.",
+                    "Un joc pentru când împodobiți: cel mic alege globul, îi spune culoarea și îi caută o creangă liberă. "
+                    "La sfârșit le numărați împreună.",
+                    kids_texts.WHY["ro"]],
+                ig=["Toate globurile pe aceeași creangă. Ce poate merge prost? 🎄",
+                    "Un joc pentru când împodobiți: cel mic alege globul, îi spune culoarea și îi caută o creangă liberă.",
+                    "La voi în casă cine pune steaua în vârf?"],
+                tags_ig=["#craciun", "#braduldecraciun", "#deseneanimate", "#viatadeparinte", "#blup"],
+                tags_yt=["#craciun", "#deseneanimate", "#bradul"],
+                yt_tags=["desene animate de crăciun", "desene animate de craciun", "împodobim bradul", "impodobim bradul", "bradul de crăciun",
+                         "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
+            "en": dict(
+                title="When You Let the Little One Decorate the Christmas Tree 🎄 Funny Cartoon with Blup #shorts",
+                yt=["Blup hangs every single ornament on the same branch, puts the star on top and announces: “All done!” The branch has "
+                    "other plans.",
+                    "A little game for tree time: your little one picks an ornament, names its color and finds it an empty branch. "
+                    "When you're finished, count them together.",
+                    kids_texts.WHY["en"]],
+                ig=["Every ornament on the same branch. What could go wrong? 🎄",
+                    "A little game for tree time: your little one picks an ornament, names its color and finds it an empty branch.",
+                    "Who puts the star on top at your house?"],
+                tags_ig=["#christmastree", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                tags_yt=["#christmas", "#christmastree", "#kidsanimation"],
+                yt_tags=["christmas cartoon for kids", "decorating the christmas tree", "funny christmas cartoon", "christmas for toddlers",
+                         "christmas tree", "kids animation", "Blup"]),
         },
     },
 }
