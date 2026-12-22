@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import math
 
-import bmesh
-import bpy
 import numpy as np
-from mathutils import Vector
 from skimage.measure import marching_cubes
+
+try:
+    import bmesh
+    import bpy
+    from mathutils import Vector
+except ImportError:  # forma toboganului se poate folosi și fără Blender
+    bmesh = bpy = Vector = None
 
 F = np.float32
 C = {"alb": (.93, .92, .88), "crem": (.96, .84, .62), "turcoaz": (.02, .50, .50), "turcoaz2": (.035, .56, .60), "galben": (1.0, .50, .008), "coral": (1.0, .20, .13),
@@ -159,6 +163,9 @@ def pit(coll):
                 for j in range(k): b = 2 * math.pi * j / k; V.append((PIT[0] + (PR + .24 + rr * math.cos(b)) * math.cos(a), PIT[1] + (PR + .24 + rr * math.cos(b)) * math.sin(a), z + rr * .92 * math.sin(b)))
             for q in range(n):
                 for j in range(k): Fc.append((q * k + j, (q + 1) * k + j, (q + 1) * k + (j + 1) % k, q * k + (j + 1) % k))
+            for q, a in ((0, a0 + g * .8), (n, a0 + 2 * math.pi / seg - g * .8)):  # capetele, închise
+                V.append((PIT[0] + (PR + .24) * math.cos(a), PIT[1] + (PR + .24) * math.sin(a), z)); c0 = len(V) - 1
+                for j in range(k): Fc.append((c0, q * k + j, q * k + (j + 1) % k) if q == 0 else (c0, q * k + (j + 1) % k, q * k + j))
             obj(coll, "perna", mesh("perna", V, Fc, m))
 
 

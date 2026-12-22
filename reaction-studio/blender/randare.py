@@ -19,7 +19,7 @@ def plan(d: Path):
     import numpy as np
 
     import tobogan as T
-    c = json.loads((AICI / "randare.json").read_text()); d.mkdir(parents=True, exist_ok=True); np.savez_compressed(d / "bile.npz", p=T.simulate()); F = T.frames(c["cadre"]); L = [("x", f) for f in F]
+    c = json.loads((AICI / "randare.json").read_text()); d.mkdir(parents=True, exist_ok=True); np.savez_compressed(d / "bile.npz", **T.simulate()); F = T.frames(c["cadre"]); L = [("x", f) for f in F]
     say = {}
     for lang in c.get("limbi", []):
         f = VOCI / lang / "culori.json"; say[lang] = T.talk(json.loads(f.read_text())) if f.exists() else {}
@@ -34,7 +34,7 @@ def cadre(d: Path, out: Path, i: int):
     import numpy as np
 
     import tobogan as T
-    P = json.loads((d / "plan.json").read_text()); c = P["c"]; B = np.load(d / "bile.npz")["p"]; out.mkdir(parents=True, exist_ok=True); say = {lg: T.talk(json.loads((VOCI / lg / "culori.json").read_text())) for lg in c.get("limbi", []) if (VOCI / lg / "culori.json").exists()}; S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0))
+    P = json.loads((d / "plan.json").read_text()); c = P["c"]; B = dict(np.load(d / "bile.npz")); out.mkdir(parents=True, exist_ok=True); say = {lg: T.talk(json.loads((VOCI / lg / "culori.json").read_text())) for lg in c.get("limbi", []) if (VOCI / lg / "culori.json").exists()}; S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0))
     for lg, f in P["parti"][i]: t = time.time(); S.frame(f, B, say.get(lg), c.get("fin", .02)); S.render(out / f"{lg}_{f:04d}.png"); print(f"{lg} {f}: {time.time() - t:.1f} s", flush=True)
 
 

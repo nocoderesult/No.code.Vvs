@@ -5,12 +5,16 @@ from __future__ import annotations
 
 import math
 
-import bpy
 import numpy as np
-from mathutils import Matrix, Vector
 from scipy.ndimage import map_coordinates
 from scipy.sparse import coo_matrix
 from skimage.measure import marching_cubes
+
+try:
+    import bpy
+    from mathutils import Matrix, Vector
+except ImportError:  # fizica și planul cadrelor merg și fără Blender
+    bpy = Matrix = Vector = None
 
 F = np.float32
 H = 1.95  # înălțimea corpului în repaus
@@ -94,7 +98,7 @@ class Pose:
     """Tot ce se poate anima. Unghiurile sunt în radiani; „look” e direcția privirii (dreapta, sus)."""
     def __init__(s, **k):
         s.open = .55; s.width = 1.0; s.smile = 1.0; s.round = 0.0  # gura: deschisă, lățime, colțuri ridicate, „o”
-        s.lid = 0.0; s.lidlow = 0.0; s.look = (0.0, 0.0); s.pupil = 1.0  # pleoape: 0 = deschis, 1 = închis
+        s.lid = 0.0; s.lidlow = 0.0; s.happy = 0.0; s.look = (0.0, 0.0); s.pupil = 1.0  # pleoape: 0 = deschis, 1 = închis
         s.brow = 0.0; s.tilt = 0.0; s.blush = 1.0
         s.armL = .25; s.armR = .25; s.armF = (0.0, 0.0)  # 0 = jos pe lângă corp, 1 = sus; armF = spre față
         s.sz = 1.0; s.bend = (0.0, 0.0); s.wob = 0.0; s.wph = 0.0; s.bulge = 0.0; s.air = 0.0  # air: în aer, baza se rotunjește ca o picătură
@@ -312,7 +316,7 @@ class Blup:
             P = C[:, None] + rad[:, None, None] * (np.cos(a)[None, :, None] * NN[:, None] * .75 + np.sin(a)[None, :, None] * B[:, None]); V.append(P.reshape(-1, 3)); Fc.append(grid_faces(nu, nv, True) + off); off += nu * nv
         set_mesh(s.parts["spr"].data, deform(np.vstack(V), p), np.vstack(Fc))
         # ochii + pleoapele
-        V, Fc, off = [], [], 0; up = 62 - 100 * p.lid; lo = -78 + 42 * max(p.lidlow, p.lid * .95)
+        V, Fc, off = [], [], 0; up = 62 - 100 * p.lid; lo = -78 + 42 * max(p.lidlow, p.lid * .95); up += (24 - up) * p.happy; lo += (27 - lo) * p.happy  # happy: ochi închiși de bucurie, ca două arcuri
         for i, (c, M) in enumerate(s.base):
             e = 1e-3; c0 = deform(c[None], p)[0]; J = np.stack([(deform((c + np.eye(3)[k] * e)[None], p)[0] - c0) / e for k in range(3)], 1)
             A = Matrix.Identity(4)

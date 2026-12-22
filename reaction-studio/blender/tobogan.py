@@ -46,7 +46,7 @@ def on_slide(s):
     S, P, a, L = SP; return np.interp(s, S, P[:, 0]), np.interp(s, S, P[:, 1]), np.interp(s, S, a), L
 
 
-BASE = dict(x=0.0, y=0.0, z=0.0, rx=0.0, ry=0.0, rz=0.0, sz=1.0, bx=0.0, by=0.0, wob=0.0, bulge=0.0, open=.45, width=1.0, smile=1.0, round=0.0, lid=0.0, lidlow=0.0,
+BASE = dict(x=0.0, y=0.0, z=0.0, rx=0.0, ry=0.0, rz=0.0, sz=1.0, bx=0.0, by=0.0, wob=0.0, bulge=0.0, open=.45, width=1.0, smile=1.0, round=0.0, lid=0.0, lidlow=0.0, happy=0.0,
             lx=0.0, lz=0.0, air=0.0, pupil=1.0, brow=.2, tilt=0.0, blush=1.0, armL=.25, armR=.25, fL=0.0, fR=0.0, curc=0.0)
 
 
@@ -99,7 +99,7 @@ def shots():
     S.append(dict(n="galben", a=180, b=228, cam=lambda t: ((2.15 - 1.5 * float(np.clip((t - 186) / 40, 0, 1)), -6.5 + 1.0 * float(np.clip((t - 186) / 40, 0, 1)), 2.35), (.03, -1.25, 1.36), 42), foc=lambda t: (0, -2.2, 1.3), fst=1.1, col="galben", bile="galben", vorba="yellow", vt=188, tr=dict(
         y=tr((180, Y)), z=lambda t, u=up(a): float(u(t)) + (.13 * abs(math.sin((t - 204) / 12 * math.pi)) if t > 204 else 0), sz=lambda t, u=st(a): float(u(t)) * (1 - .07 * math.cos((t - 204) / 6 * math.pi) + .07 if t > 204 else 1),
         armL=lambda t: 1.08 if t < 200 else .62 + .48 * math.sin((t - 204) / 12 * math.pi), armR=lambda t: 1.08 if t < 200 else .62 - .48 * math.sin((t - 204) / 12 * math.pi), rz=lambda t: D(14) if t < 196 else D(8) + D(12) * math.sin((t - 204) / 12 * math.pi), bx=lambda t: 0 if t < 200 else .16 * math.sin((t - 204) / 12 * math.pi),
-        open=tr((180, .95), (190, .7), (204, .8)), lid=tr((180, 0), (201, 0), (204, .72), (222, .72), (225, 0)), lidlow=tr((201, 0), (204, .9), (222, .9), (225, 0)), brow=tr((180, .8), (204, .7)), lz=tr((180, .05)))))
+        open=tr((180, .95), (190, .7), (204, .8)), happy=tr((180, 0), (201, 0), (204, 1), (221, 1), (224, 0)), brow=tr((180, .8), (204, .7)), lz=tr((180, .05)))))
     # 8. De sus, pe spate
     r8 = ride(228, 245, back=True, s0=1.3)
     S.append(dict(n="aluneca3", a=228, b=252, cam=lambda t: ((.35, -4.6 + .03 * (t - 228), 9.6), (0, .55 - .055 * (t - 228), 1.6), 30), foc=lambda t: (0, max(-1.2, r8(t)[1]), max(.8, r8(t)[2] + .6)), fst=2.0, col="galben", bile="albastru", ride=r8, dive=(245, 251), tr=dict(
@@ -121,7 +121,7 @@ def shots():
     # 13. CURCUBEU: iese cu totul, cu o piruetă
     S.append(dict(n="curcubeu", a=372, b=420, cam=lambda t: ((0, -8.0 + 2.0 * float(np.clip((t - 386) / 32, 0, 1)) ** .8, 2.9 - .4 * float(np.clip((t - 386) / 32, 0, 1))), (0, -1.2, 1.95 - .50 * float(np.clip((t - 380) / 16, 0, 1))), 38), foc=lambda t: (0, -2.1, 1.6), fst=1.2, col="roz", curc=1.0, bile="toate", vorba="rainbow", vt=388, tr=dict(
         y=tr((372, Y)), z=tr((369, -1.7), (372, -.7), (378, 1.65), (381, 1.75), (387, .02), (391, .24), (395, .10)), sz=tr((369, .92), (372, 1.25), (377, 1.08), (381, 1.0), (386, 1.08), (388, .70), (392, 1.12), (396, .96), (400, 1.0)), rz=tr((372, 0), (376, D(40)), (384, D(330)), (387, D(360)), (420, D(360))),
-        armL=tr((372, .9), (378, .55), (386, .8), (390, 1.12), (404, 1.0), (408, .75), (412, 1.05), (416, .75), (420, 1.05)), armR=tr((372, .9), (378, .55), (386, .8), (390, 1.12), (404, 1.0), (408, 1.05), (412, .75), (416, 1.05), (420, .75)), open=tr((372, .9), (386, .9), (390, .8)), brow=tr((372, .9)), lid=tr((372, 0), (406, 0), (408, .7), (416, .7), (418, 0)), lidlow=tr((406, 0), (408, .85), (416, .85), (418, 0)), curc=tr((372, 1.0)))))
+        armL=tr((372, .9), (378, .55), (386, .8), (390, 1.12), (404, 1.0), (408, .75), (412, 1.05), (416, .75), (420, 1.05)), armR=tr((372, .9), (378, .55), (386, .8), (390, 1.12), (404, 1.0), (408, 1.05), (412, .75), (416, 1.05), (420, .75)), open=tr((372, .9), (386, .9), (390, .8)), brow=tr((372, .9)), happy=tr((372, 0), (406, 0), (408, 1), (416, 1), (419, 0)), curc=tr((372, 1.0)))))
     # 14. Se scutură, redevine roz: „Încă o dată!”
     sh = lambda t: math.exp(-max(0, t - 434) / 3.2) * min(1, max(0, (t - 420) / 3)) * math.sin((t - 420) * 1.75)
     S.append(dict(n="inca", a=420, b=468, cam=lambda t: ((0, -5.75 + .25 * float(np.clip((t - 440) / 28, 0, 1)), 2.35), (0, -1.25, 1.42), 42), foc=lambda t: (0, -2.25, 1.35), fst=1.0, col="roz", bile="toate", vorba="again", vt=446, tr=dict(
@@ -192,17 +192,17 @@ def simulate():
             sl = (np.abs(q[:, 0]) < 1.55) & (q[:, 1] > -.62) & (q[:, 2] > .78) & (q[:, 2] < 3.0) & (q[:, 1] < .6); q[sl, 1] = np.minimum(q[sl, 1], -.62)  # capătul toboganului
         v = (q - p) / dt; sp = np.linalg.norm(v, axis=1); mx = 9.5; f = np.where(sp > mx, mx / (sp + 1e-9), 1); v = v * f[:, None] * .9975; rest = sp < .9; v[rest] *= .90; return q, v
     for _ in range(int(3.2 * FPS * sub)): p, v = step(p, v, None)
-    p0 = p.copy(); out = np.zeros((468, N, 3), np.float32); mouth = {}
+    p0 = p.copy(); out = np.zeros((468, N, 3), np.float32); vel = np.zeros_like(out)
     turn = {40: 0.0, 132: 2.1, 228: 4.0, 324: 5.2}  # fiecare rundă pornește din altă așezare a acelorași bile
     for f in range(468):
         if f == 0 or f in turn:
             t = turn.get(f, 0.0); c, s_ = math.cos(t), math.sin(t); d = p0 - [*PIT, 0]; p = np.stack([PIT[0] + d[:, 0] * c - d[:, 1] * s_, PIT[1] + d[:, 0] * s_ + d[:, 1] * c, d[:, 2]], 1); v = np.zeros_like(p)
-        out[f] = p; s = shot_at(f)
+        out[f] = p; s = shot_at(f); vel[f] = v
         if f in (372,): v[:, 2] += 3.0 * np.exp(-((p[:, 0] - PIT[0]) ** 2 + (p[:, 1] - PIT[1]) ** 2) / 2.5) + rng.uniform(0, 1.6, N)
         for j in range(sub):
             q = params(f + (j + 1) / sub, s); b0 = (q["x"], q["y"], q["z"], q["rx"], q["rz"], q["sz"])
             p, v = step(p, v, b0 if f >= 40 else None)
-    return out
+    return dict(p=out, v=vel)
 
 
 # ---------------------------------------------------------------- gura care vorbește
@@ -221,7 +221,7 @@ def talk(tracks):
                 for x in vs:
                     if x["t"] <= t + o: cur = x["v"]
                 acc += k * np.array(VIS.get(cur, (.35, 1, 0))); w += k
-            i = int(np.clip(t * 30, 0, len(tk["amp"]) - 1)); am = tk["amp"][i] if 0 <= t < tk["duration"] else 0; o, wd, rd = acc / w; out[f] = (float(o * (.45 + .65 * am) + .02), float(wd), float(rd))
+            i = int(np.clip(t * 30, 0, len(tk["amp"]) - 1)); am = tk["amp"][i] if 0 <= t < tk["duration"] else 0; o, wd, rd = acc / w; k = float(np.clip(min(t - t0 + 1.5 / FPS, min(t1, tk["duration"]) - t + 1.5 / FPS) * FPS / 2.5, 0, 1)); out[f] = (float(o * (.45 + .65 * am) + .02), float(wd), float(rd), k)
     if "count" in tracks:
         c = tracks["count"]; W = c["words"]
         for i, w in enumerate(W[:3]): put(c, i * 12 + 1, max(0, w["start"] - .04), (W[i + 1]["start"] - .02) if i < 2 else c["duration"])
@@ -232,33 +232,41 @@ def talk(tracks):
 
 # ---------------------------------------------------------------- scena
 class Scene:
-    def __init__(s, w, h, spp, dens=1.0, full=True, look="Khronos PBR Neutral"):
+    def __init__(s, w, h, spp, dens=1.0, full=True, look="Khronos PBR Neutral", blur=True):
         import bpy, blup as B, lume as L
-        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.bpy = B, L, bpy; s.sc = sc = bpy.context.scene; L.build(sc, full, dens); s.b = B.Blup(sc.collection); L.setup(sc, w, h, spp, look); s.key = L.key(sc, sc.collection, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}
-        s.bm = {k: L.mat("bila_" + k, c, .24, .9, .22, .06) for k, c in {"rosu": (.80, .006, .010), "galben": (1.0, .47, .004), "albastru": (.010, .13, .86), "verde": (.03, .50, .05), "mov": (.30, .05, .78), "portocaliu": (1.0, .19, .006), "roz": (1.0, .10, .30)}.items()}
+        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.bpy = B, L, bpy; s.sc = sc = bpy.context.scene; L.build(sc, full, dens); s.b = B.Blup(sc.collection); L.setup(sc, w, h, spp, look); s.key = L.key(sc, sc.collection, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .5
+        s.bm = {k: L.mat("bila_" + k, c, .24, .9, .22, .06) for k, c in {"rosu": (.80, .006, .010), "galben": (1.0, .66, .012), "albastru": (.010, .13, .86), "verde": (.03, .50, .05), "mov": (.30, .05, .78), "portocaliu": (1.0, .19, .006), "roz": (1.0, .10, .30)}.items()}
         me = L.ball_mesh("bila", RB, None, 32); me.materials.append(s.bm["rosu"]); s.balls = []
         for i in range(N): o = L.obj(sc.collection, "bila", me); o.material_slots[0].link = "OBJECT"; s.balls.append(o)
         s.mb = L.obj(sc.collection, "bila_gura", me); s.mb.material_slots[0].link = "OBJECT"; s.mb.material_slots[0].material = s.bm["albastru"]; s.setcol = None; from mathutils import Matrix, Euler, Vector; s.M, s.E, s.V = Matrix, Euler, Vector
+
+    def rot(s, q): return s.M.Translation((q["x"], q["y"], q["z"])) @ s.M.Rotation(q["rx"], 4, "X") @ s.M.Rotation(q["ry"], 4, "Y") @ s.M.Rotation(q["rz"], 4, "Z")
 
     def frame(s, f, balls, say=None, h=.02):
         sh = shot_at(f); q = params(f, sh); n = sh["n"]
         if n not in s.jig: s.jig[n] = jiggle(sh)
         js, jb = s.jig[n].get(f, (0, 0)); o, wd, rd = q["open"], q["width"], q["round"]
         if say and f in say:
-            vo, vw, vr = say[f]; o, wd, rd = vo, vw, max(vr, 0)
-        p = s.B.Pose(open=float(np.clip(o, 0, 1.2)), width=wd, smile=q["smile"], round=rd, lid=float(np.clip(q["lid"], 0, 1)), lidlow=q["lidlow"], look=(q["lx"], q["lz"]), pupil=q["pupil"], brow=q["brow"], tilt=q["tilt"], blush=q["blush"], armL=q["armL"], armR=q["armR"], armF=(q["fL"], q["fR"]),
+            vo, vw, vr, k = say[f]; o, wd, rd = o + (vo - o) * k, wd + (vw - wd) * k, rd + (vr - rd) * k
+        p = s.B.Pose(open=float(np.clip(o, 0, 1.2)), width=wd, smile=q["smile"], round=rd, lid=float(np.clip(q["lid"], 0, 1)), lidlow=q["lidlow"], happy=q["happy"], look=(q["lx"], q["lz"]), pupil=q["pupil"], brow=q["brow"], tilt=q["tilt"], blush=q["blush"], armL=q["armL"], armR=q["armR"], armF=(q["fL"], q["fR"]),
                      sz=q["sz"] * (1 + js), bend=(q["bx"] + jb, q["by"]), wob=q["wob"], wph=f * .9, bulge=q["bulge"], air=q["air"]); s.b.pose(p, h); s.b.colour(sh["col"], q["curc"]); r = s.b.root; r.rotation_mode = "XYZ"
-        M = s.M.Translation((q["x"], q["y"], q["z"])) @ s.M.Rotation(q["rx"], 4, "X") @ s.M.Rotation(q["ry"], 4, "Y") @ s.M.Rotation(q["rz"], 4, "Z"); r.matrix_world = M
+        M = s.rot(q); r.rotation_mode = "ZYX"
+        for d in (-.25, .25, 0):  # poziția înainte și după, pentru neclaritatea de mișcare
+            k = params(min(max(f + d, sh["a"]), sh["b"] - 1e-3), sh); r.location = (k["x"], k["y"], k["z"]); r.rotation_euler = (k["rx"], k["ry"], k["rz"])
+            if s.blur: r.keyframe_insert("location", frame=f + d); r.keyframe_insert("rotation_euler", frame=f + d)
         if s.setcol != sh["bile"]:
             K = ["rosu", "galben", "albastru", "verde", "mov", "portocaliu"]
             for i, b in enumerate(s.balls): b.material_slots[0].material = s.bm[K[i % 6] if sh["bile"] == "toate" else sh["bile"]]
             s.setcol = sh["bile"]
-        for b, x in zip(s.balls, balls[f]): b.location = x
+        P, U = balls["p"][f], balls["v"][f] * (.25 / FPS)
+        for b, x, u in zip(s.balls, P, U):
+            if s.blur and abs(u[0]) + abs(u[1]) + abs(u[2]) > .004:
+                for d, y in ((-.25, x - u), (.25, x + u)): b.location = y; b.keyframe_insert("location", frame=f + d)
+            elif b.animation_data: b.animation_data_clear()
+            b.location = x
         s.mb.location = (0, 0, -9)
         if "gura_bila" in sh:  # bila din gură, apoi zboară spre noi
-            f0, v = sh["gura_bila"]; m = M @ s.V((0, -1.0 * self_k(p), .80 * p.sz)); 
-            if f < f0: s.mb.location = m
-            else: M0 = m if f == f0 else s.mouth0; s.mouth0 = M0; t = (f - f0) / FPS; s.mb.location = M0 + s.V((-.55 * t * v * .3, -v * t, 3.6 * t - 8.5 * t * t))
+            f0, v = sh["gura_bila"]; m = s.rot(params(min(f, f0), sh)) @ s.V((0, -1.0 * self_k(p), .80 * p.sz)); t = max(0, f - f0) / FPS; s.mb.location = m + s.V((-.55 * t * v * .3, -v * t, 3.6 * t - 8.5 * t * t))
         loc, tgt, lens = sh["cam"](f); s.L.camera(s.sc, loc, tgt, lens, sh["foc"](f), sh["fst"]); c = M @ s.V((0, -.6, 1.1)); s.L.aim(s.key, c + s.V((-2.6, -4.2, 2.4)), c); s.sc.frame_set(f)
 
     def render(s, path): s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True)
@@ -275,10 +283,10 @@ def frames(spec):
 
 if __name__ == "__main__":
     if sys.argv[1] == "sim":
-        t = time.time(); np.savez_compressed(sys.argv[2], p=simulate()); print("bilele:", round(time.time() - t, 1), "s")
+        t = time.time(); np.savez_compressed(sys.argv[2], **simulate()); print("bilele:", round(time.time() - t, 1), "s")
     else:
-        ap = argparse.ArgumentParser(); ap.add_argument("ce"); ap.add_argument("sim"); ap.add_argument("out"); ap.add_argument("cadre"); ap.add_argument("--w", type=int, default=1080); ap.add_argument("--h", type=int, default=1920); ap.add_argument("--spp", type=int, default=16); ap.add_argument("--lang", default="x"); ap.add_argument("--voci"); ap.add_argument("--fin", type=float, default=.02); ap.add_argument("--dens", type=float, default=1.0); ap.add_argument("--simplu", action="store_true"); A = ap.parse_args()
-        B_ = np.load(A.sim)["p"]; out = Path(A.out); out.mkdir(parents=True, exist_ok=True); say = talk(json.loads((Path(A.voci) / A.lang / "culori.json").read_text())) if A.lang != "x" else None; S_ = Scene(A.w, A.h, A.spp, A.dens, not A.simplu)
+        ap = argparse.ArgumentParser(); ap.add_argument("ce"); ap.add_argument("sim"); ap.add_argument("out"); ap.add_argument("cadre"); ap.add_argument("--w", type=int, default=1080); ap.add_argument("--h", type=int, default=1920); ap.add_argument("--spp", type=int, default=16); ap.add_argument("--lang", default="x"); ap.add_argument("--voci"); ap.add_argument("--fin", type=float, default=.02); ap.add_argument("--dens", type=float, default=1.0); ap.add_argument("--simplu", action="store_true"); ap.add_argument("--clar", action="store_true"); A = ap.parse_args()
+        B_ = dict(np.load(A.sim)); out = Path(A.out); out.mkdir(parents=True, exist_ok=True); say = talk(json.loads((Path(A.voci) / A.lang / "culori.json").read_text())) if A.lang != "x" else None; S_ = Scene(A.w, A.h, A.spp, A.dens, not A.simplu, blur=not A.clar)
         for f in frames(A.cadre):
             p = out / f"{A.lang}_{f:04d}.png"
             if p.exists(): continue
