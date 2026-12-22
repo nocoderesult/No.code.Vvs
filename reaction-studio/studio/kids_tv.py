@@ -248,7 +248,7 @@ LAT = Path(__file__).resolve().parent.parent / "filme" / "lat"
 FUS = {"ro": "Europe/Bucharest", "en": "America/New_York"}
 GATA: dict[str, dict] = {
     "craciunul-lui-blup": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "764be90b68ac82d1513eca41b22a91c5aa73320d14de694f7438a80a180d34ba", "en": "d8bf67c13c1d48b212d03c8c994dc8820a57594e53295d85b2a6782ef41310dc"},
         "pana": "2027-01-02",
         "secunde": 78.7,
         "capitole": (0, 21, 40, 59),  # kids_film_lat.inceputuri(); primul e mereu 0:00
