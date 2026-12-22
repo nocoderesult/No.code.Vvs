@@ -516,3 +516,24 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     varianta plată din aceeași lume.
   - Cost: 0,63 s pe cadru pe 4 nuclee, fără placă video (WebGL prin SwiftShader, lumea la 3/4 din rezoluție, textul la
     rezoluția întreagă): 16 minute pentru un clip de 50 s.
+
+- **2026-12-22 (noaptea): topul mondial, doar animație pentru copii** (proprietarul: „caută pe conturile concurenței,
+  adică în top 1000 global”, „noi facem animații pentru copii”). Ținta de cel puțin 300 de conturi e atinsă.
+  - **Cum**: întâi listele publice cu cele mai mari canale din lume (380 de canale alese, cu Shorts-urile lor), apoi 26 de
+    căutări în ~20 de limbi prin API-ul oficial YouTube (cele mai văzute clipuri din ultimul an: 1.170 de clipuri, 691 de
+    canale). Din fiecare canal s-a văzut cel puțin clipul lui de top, prin cadrele publice; un clasificator de imagini
+    (CLIP, local, MIT) a separat animația de oamenii filmați, iar primele ~120 de clipuri au fost privite cu ochiul.
+  - **Rezultat: 542 de canale de animație pentru copii.** 63 dintre ele sunt chiar în primele 1.000 din lume.
+  - **Cel mai văzut Short animat din studiu: 1 miliard de vizualizări, 21 de secunde.** Copii care alunecă pe un tobogan
+    într-o piscină cu bile de o singură culoare, cu numele culorii scris mare sus. Aceeași idee are încă un clip de 96 de
+    milioane. Tot cu bile și culori: 565, 183 și 145 de milioane; „unu, doi, trei” pe tobogan: 189 de milioane.
+  - **Lungimea** (594 de Shorts animate, 319 canale): mediana e 38 de milioane la 15–20 s și 27 de milioane la 20–30 s,
+    față de 11 milioane la 30–45 s, 2 milioane la 45–60 s și sub un milion la clipurile sub 15 s.
+  - **Imaginea** celor de sus: 3D, un singur personaj mare în cadru, ochi mari și emoție limpede (uimit, speriat, vesel),
+    un loc adevărat în spate (parc, baie, bucătărie), culori vii, cel mult un cuvânt pe ecran.
+  - **Ce NU se poate spune**: care temă e „cea mai bună”. Cifrele pe teme depind de căutările folosite (căutările în engleză
+    aduc și multe canale mici), deci temele de mai sus sunt exemple dovedite, nu un clasament.
+  - **Aplicat**: „Toboganul culorilor”: 19,5 s, tobogan, piscină cu bile, o culoare o dată, numele culorii scris mare,
+    fața lui Blup din primul cadru. Povestea și personajul sunt ale noastre: Blup se ascunde în bile și iese în altă culoare.
+  - **Următoarea idee de film**, tot din top: amestecul culorilor (un clip de 275 de milioane). Blup e din jeleu, deci poate
+    deveni chiar el portocaliu când sare din roșu în galben.
