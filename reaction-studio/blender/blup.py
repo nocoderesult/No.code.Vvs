@@ -284,6 +284,12 @@ def lid_patch(edge, back, upper=True, nu=40, nv=14):
     f = grid_faces(nu, len(rows)); return P.reshape(-1, 3), f if upper else f[:, ::-1]
 
 
+def lash(edge, k, nu=36, nv=8):
+    """Linia pleoapei închise: un arc subțire, întunecat, mai gros la mijloc (în spațiul ochiului)."""
+    u = np.linspace(.20, math.pi - .20, nu); v = math.radians(edge); C = np.stack([np.cos(u), -np.sin(u) * math.cos(v), np.sin(u) * math.sin(v)], 1); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; NN = C / np.linalg.norm(C, axis=1)[:, None]; B = np.cross(T, NN); a = np.linspace(0, 2 * math.pi, nv, endpoint=False); r = .085 * k * np.sqrt(np.clip(np.sin((u - .20) / (math.pi - .40) * math.pi), 0, 1)) + 1e-4
+    P = (C * 1.112)[:, None] + r[:, None, None] * (np.cos(a)[None, :, None] * NN[:, None] * .7 + np.sin(a)[None, :, None] * B[:, None]); return P.reshape(-1, 3).astype(F), grid_faces(nu, nv, True)
+
+
 class Blup:
     def __init__(s, coll, name="Blup"):
         s.root = bpy.data.objects.new(name, None); coll.objects.link(s.root); s.mat = jelly(name + "_jeleu"); s.eye = eye_mat()
@@ -314,9 +320,13 @@ class Blup:
             C = np.array([a for a, _ in pts]); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; NN = np.array([b for _, b in pts]); B = np.cross(T, NN)
             rad = .036 * np.sqrt(np.clip(1 - np.abs(ts) ** 5, .0004, 1)); a = np.linspace(0, 2 * math.pi, nv, endpoint=False)
             P = C[:, None] + rad[:, None, None] * (np.cos(a)[None, :, None] * NN[:, None] * .75 + np.sin(a)[None, :, None] * B[:, None]); V.append(P.reshape(-1, 3)); Fc.append(grid_faces(nu, nv, True) + off); off += nu * nv
+        up = 62 - 100 * p.lid; lo = -78 + 42 * max(p.lidlow, p.lid * .95); up += (24 - up) * p.happy; lo += (27 - lo) * p.happy  # happy: ochi închiși de bucurie, ca două arcuri
+        shut = float(np.clip(1 - (up - lo - 6) / 26, 0, 1))
+        if shut > 0:
+            for _, M in s.base: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
         set_mesh(s.parts["spr"].data, deform(np.vstack(V), p), np.vstack(Fc))
         # ochii + pleoapele
-        V, Fc, off = [], [], 0; up = 62 - 100 * p.lid; lo = -78 + 42 * max(p.lidlow, p.lid * .95); up += (24 - up) * p.happy; lo += (27 - lo) * p.happy  # happy: ochi închiși de bucurie, ca două arcuri
+        V, Fc, off = [], [], 0
         for i, (c, M) in enumerate(s.base):
             e = 1e-3; c0 = deform(c[None], p)[0]; J = np.stack([(deform((c + np.eye(3)[k] * e)[None], p)[0] - c0) / e for k in range(3)], 1)
             A = Matrix.Identity(4)

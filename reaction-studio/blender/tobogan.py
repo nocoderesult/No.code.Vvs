@@ -105,7 +105,7 @@ def shots():
     S.append(dict(n="aluneca3", a=228, b=252, cam=lambda t: ((.35, -4.6 + .03 * (t - 228), 9.6), (0, .55 - .055 * (t - 228), 1.6), 30), foc=lambda t: (0, max(-1.2, r8(t)[1]), max(.8, r8(t)[2] + .6)), fst=2.0, col="galben", bile="albastru", ride=r8, dive=(245, 251), tr=dict(
         sz=tr((228, 1.0), (245, 1.08), (248, .95)), armL=tr((228, .75), (234, 1.0), (240, .7), (245, 1.0)), armR=tr((228, .95), (234, .7), (240, 1.0), (245, .7)), open=tr((228, 1.0)), brow=tr((228, .8)), rz=tr((228, D(10)), (236, D(-12)), (244, D(8))), lz=tr((228, .15)))))
     # 9. Bilele tremură
-    S.append(dict(n="liniste3", a=252, b=276, cam=lambda t: ((-1.75, -6.5, 1.95), (0, -1.3, 1.10), 41), foc=lambda t: (0, -2.0, .8), fst=1.1, col="albastru", bile="albastru", tr=dict(y=tr((252, Y)), x=lambda t: 0.0 if t < 262 else .10 * math.sin(t * 2.4), z=tr((252, -1.75), (261, -1.72), (264, -1.45), (266, -1.58), (269, -1.34), (271, -1.50), (274, -1.62)))))
+    S.append(dict(n="liniste3", a=252, b=276, cam=lambda t: ((-1.9 + .012 * (t - 252), -7.3, 4.05), (0, -1.15, .72), 41), foc=lambda t: (0, -1.7, .5), fst=1.8, col="albastru", bile="albastru", tr=dict(y=tr((252, Y)), x=lambda t: 0.0 if t < 262 else .10 * math.sin(t * 2.4), z=tr((252, -1.75), (261, -1.72), (264, -1.45), (266, -1.58), (269, -1.34), (271, -1.50), (274, -1.62)))))
     # 10. ALBASTRU, cu o bilă în gură
     a = 276
     S.append(dict(n="albastru", a=276, b=324, cam=lambda t: ((-1.75 + 1.2 * float(np.clip((t - 292) / 30, 0, 1)), -6.4 + .9 * float(np.clip((t - 292) / 30, 0, 1)), 1.95 + .15 * float(np.clip((t - 292) / 30, 0, 1))), (0, -1.25, 1.34), 41), foc=lambda t: (0, -2.2, 1.3), fst=1.1, col="albastru", bile="albastru", vorba="blue", vt=300, tr=dict(
@@ -234,7 +234,7 @@ def talk(tracks):
 class Scene:
     def __init__(s, w, h, spp, dens=1.0, full=True, look="Khronos PBR Neutral", blur=True):
         import bpy, blup as B, lume as L
-        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.bpy = B, L, bpy; s.sc = sc = bpy.context.scene; L.build(sc, full, dens); s.b = B.Blup(sc.collection); L.setup(sc, w, h, spp, look); s.key = L.key(sc, sc.collection, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .5
+        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.bpy = B, L, bpy; s.sc = sc = bpy.context.scene; L.build(sc, full, dens); s.b = B.Blup(sc.collection); L.setup(sc, w, h, spp, look); s.key = L.key(sc, sc.collection, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .36
         s.bm = {k: L.mat("bila_" + k, c, .24, .9, .22, .06) for k, c in {"rosu": (.80, .006, .010), "galben": (1.0, .66, .012), "albastru": (.010, .13, .86), "verde": (.03, .50, .05), "mov": (.30, .05, .78), "portocaliu": (1.0, .19, .006), "roz": (1.0, .10, .30)}.items()}
         me = L.ball_mesh("bila", RB, None, 32); me.materials.append(s.bm["rosu"]); s.balls = []
         for i in range(N): o = L.obj(sc.collection, "bila", me); o.material_slots[0].link = "OBJECT"; s.balls.append(o)

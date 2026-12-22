@@ -8,8 +8,8 @@ import numpy as np
 from skimage.measure import marching_cubes
 
 try:
+    import bpy  # primul: bmesh și mathutils există abia după el
     import bmesh
-    import bpy
     from mathutils import Vector
 except ImportError:  # forma toboganului se poate folosi și fără Blender
     bmesh = bpy = Vector = None
