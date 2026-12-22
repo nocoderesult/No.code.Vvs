@@ -82,6 +82,7 @@ _mx, _my, _mz = (tr(*[(a, p[i]) for a, p in MANA]) for i in range(3))
 
 
 def mana(t): return np.array([float(_mx(t)), float(_my(t)), float(_mz(t))])
+DESF = tr((108, 1.0), (112, 1.60), (119, 1.70), (129, 1.60), (132.5, .72), (156, .72))
 
 
 # ---------------------------------------------------------------- robotul
@@ -214,9 +215,9 @@ class Scene(C.Scene):
         """Brațele lungi: cel care mută robotul și cele două care îmbrățișează cutia."""
         n = sh["n"]; M = s.rot(q); ax = (np.array(M.inverted()) @ np.array([0, 1.0, 0, 0]))[:3]; Mi = np.array(M.inverted())[:3, :3]; u = np.linspace(0, 1, 18); o = []
 
-        def brat(l, tinta, dir_, k, t0, r=.120, bun=.9, start=1.4):
-            a, h0 = s.B.arm_pts(l, q["armR" if l > 0 else "armL"], q["fR" if l > 0 else "fL"]); h = s.pe_dos(tinta, M, p)[0]; h = h0 + (h - h0) * k; L_ = float(np.linalg.norm(h - a)); d0 = (h0 - a) / np.linalg.norm(h0 - a); d0 = d0 + (Mi @ np.asarray(t0, float) - d0) * k; t1 = Mi @ np.asarray(dir_, float); t1 = t1 / np.linalg.norm(t1); t1 = d0 + (t1 - d0) * k; P = hermite(a, d0 * L_ * start, h, t1 * L_ * bun, 18); return l, P, r + .045 * net((u - .74) / .20), palma(h, P[-1] - P[-3], ax, k, -l, 1.0 - .25 * k)
-        if n == "uau" and 108 <= f: o.append(brat(1, mana(f), (.12, 0, -1.0), float(net((f - 107.5) / 4.5)), (.25, -.25, 1.0), .125, .55, 1.15))
+        def brat(l, tinta, dir_, k, t0, r=.120, bun=.9, start=1.4, desf=None):
+            a, h0 = s.B.arm_pts(l, q["armR" if l > 0 else "armL"], q["fR" if l > 0 else "fL"]); h = s.pe_dos(tinta, M, p)[0]; h = h0 + (h - h0) * k; L_ = float(np.linalg.norm(h - a)); d0 = (h0 - a) / np.linalg.norm(h0 - a); d0 = d0 + (Mi @ np.asarray(t0, float) - d0) * k; t1 = Mi @ np.asarray(dir_, float); t1 = t1 / np.linalg.norm(t1); t1 = d0 + (t1 - d0) * k; P = hermite(a, d0 * L_ * start, h, t1 * L_ * bun, 18); return l, P, r + .045 * net((u - .74) / .20), palma(h, P[-1] - P[-3], ax, k if desf is None else k * (.80 + .27 * desf), -l, 1.0 - .25 * k if desf is None else desf)
+        if n == "uau" and 108 <= f: o.append(brat(1, mana(f), (.12, 0, -1.0), float(net((f - 107.5) / 4.5)), (.25, -.25, 1.0), .125, .55, 1.15, float(DESF(f))))  # degetele desfăcute cât îl mângâie pe cap, strânse când îl ia
         if n == "imbr": k = 1.0; c = CU; m = .04 * math.sin((f - 176) / 12 * 2 * math.pi) * float(net((f - 176) / 6)); o += [brat(1, np.array([c[0] + SEMI - .02 + m, c[1] + .10, HC + .13]), (.75, 0, -.62), k, (.6, 0, .75), .125, .5, .9), brat(-1, np.array([c[0] + .50 + m, c[1] - SEMI - .17, .74]), (1.0, .10, .28), k, (.30, -.80, -.75), .125, .7, 1.0)]
         return o
 
