@@ -1,7 +1,7 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|salut]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|baie|forme|salut]"""
 from __future__ import annotations
 
 import hashlib
@@ -67,6 +67,10 @@ LINES = {
     "baie": ("w", {
         "en": {"nubaie": "I don't want a bath!", "place": "I love it!", "maivreau": "I want more!", "maimai": "More! More! More!", "iesi": "Time to get out!", "nuies": "I don't want to get out!", "vii": "Are you coming in?"},
         "ro": {"nubaie": "Nu vreau la baie!", "place": "Îmi place!", "maivreau": "Mai vreau!", "maimai": "Mai! Mai! Mai!", "iesi": "Gata! Ieși!", "nuies": "Nu vreau să ies!", "vii": "Intri și tu?"}}),
+    # „Zidul cu forme” (blender/zid.py); formele sunt bune și pentru alte episoade
+    "forme": ("z", {
+        "en": {"ce": "What shape?", "patrat": "Square!", "dar": "This one?", "triunghi": "Triangle!", "si": "And this?", "inima": "Heart!", "cerc": "Circle!", "sieu": "And me?!"},
+        "ro": {"ce": "Ce formă e?", "patrat": "Pătrat!", "dar": "Dar asta?", "triunghi": "Triunghi!", "si": "Și asta?", "inima": "Inimă!", "cerc": "Cerc!", "sieu": "Și eu?!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

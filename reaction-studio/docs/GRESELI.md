@@ -44,6 +44,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.11 | Titlul promitea ceva ce nu era în clip („ATENȚIE LA ULTIMA”). | Fiecare titlu e adevărat în clip. | cu ochiul, la scrierea titlurilor |
 | 1.12 | La „Îl găsești pe Blup?” timpul de căutat era prea scurt pentru un copil mic. | Căutarea ține cel puțin două secunde, cu același ritm la fiecare rundă. | cu ochiul, la viteză normală |
 | 1.13 | Mereu același prieten primul (girafa), aceleași categorii la rând. | Alegerea la întâmplare ține cont de ce s-a postat și se probează pe 200 de semințe când se schimbă regula. | automat: fără prieten repetat în episod (`kids_check`); proba, cu mâna |
+| 1.14 | Întrebarea ținea 1,27 secunde, iar răspunsul venea imediat: copilul nu avea când să ghicească. | Întrebarea ține cel mult o secundă, apoi rămâne cel puțin o jumătate de secundă până la răspuns. Cât se gândește copilul, întrebarea stă scrisă. | înainte de randare, pe lungimile vocii din ambele limbi |
 
 ## 2. Scena în Blender
 
@@ -108,6 +109,12 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.40 | Stropii arătau ca niște cioburi, iar coroana de apă ieșea prin peretele căzii. | Stropii sunt rotunzi, apa se oprește la perete și nu zboară peste fețe. | cu ochiul |
 | 2.41 | Balonul se spărgea fără să se vadă, apoi părea o ploaie de mărgele pe față. | Balonul spart = dungi scurte în jurul locului, cinci cadre. | cadru cu cadru |
 | 2.42 | Valul care schimbă scena semăna cu o pânză, cu o creastă de hârtie ruptă, gri. | Ondulații lungi, spumă care luminează puțin, bule care urcă, un obiect care plutește pe val. | cu ochiul |
+| 2.43 | Inima lui Blup avea vârful rupt și o crestătură urâtă sus. | Formele cu colțuri pornesc dintr-un miez ascuțit, pe care se lățește jeleul. Gaura din zid folosește același contur (`B.contur`), ca Blup să încapă exact. | previzualizare |
+| 2.44 | Mirarea arăta a supărare. | `tilt` pozitiv ridică sprâncenele a mirare sau îngrijorare, negativ le coboară a supărare. | cu ochiul |
+| 2.45 | Când Blup întorcea capul mult, ochiul din spate ieșea din conturul lui. | Capul se întoarce cel mult .70 radiani; restul îl face privirea. | previzualizare |
+| 2.46 | Fața lipită de geam arăta un rând de dinți în trapez. | La fața turtită, gura e rotundă și un ochi stă pe jumătate închis: așa e și caraghioasă. | cu ochiul |
+| 2.47 | Covorul-puzzle avea găuri negre la îmbinări. | Sub plăci stă o podea de culoarea umbrei lor. | cu ochiul, mărit |
+| 2.48 | Cel mic intra în cadru peste Blup. | Când intră cineva, cel din cadru se dă la o parte înainte. | previzualizare |
 
 ## 3. Randarea
 
@@ -126,6 +133,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.11 | Disc plin: 57 de pachete temporare Remotion, fiecare de 627 MB. | Fiecare script își șterge pachetul temporar. | la „no space left” |
 | 3.12 | Cadre vechi amestecate cu cele noi în același dosar: randarea sare peste ce există. | Dosar nou la fiecare probă. | — |
 | 3.13 | „Surface level must be within volume data range”: la o plasă prea rară (`fin` .2), un braț subțire nu mai încape între puncte. | `fin` cel mult .12, chiar și la probe. | se oprește singur |
+| 3.14 | La „Nu vreau la baie!”, marginea căzii era neagră în 11 cadre, toate de pe aceeași mașină, de la un moment dat până la capăt. Blender păstra date între cadre și le încurca. | Datele nu se mai păstrează între cadre (`use_persistent_data` oprit în `lume.setup`): cel mult o secundă în plus pe cadru. Cadrele stricate se refac separat, în `peste/`. | automat: `kids_film_check` caută bucăți de negru pur pe care cadrele vecine nu le au |
+| 3.15 | Blender nu găsea dosarul în care să scrie cadrul. | Calea dosarului se dă întreagă, de la rădăcină. | se oprește singur |
 
 ## 4. Vocea
 
@@ -149,6 +158,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.16 | „More! More! More!” tăiat după timpii cuvintelor auzite dădea o bucată de 0,04 secunde. | Strigătele repetate se taie la cele mai liniștite clipe dintre ele. | automat: `voci` ascultă fiecare bucată |
 | 4.17 | Sfârșitul lui „Ieși!” dispărea când se tăia liniștea de la capete. | Pragul de tăiere e cel mult .008 la cuvintele care se sting încet. | automat: `voci` ascultă fiecare replică |
 | 4.18 | „Vii și tu?” se auzea ca altceva. | O întrebare scurtă începe cu un verb clar („Intri și tu?”). | automat: `--asculta` |
+| 4.19 | Ultima replică în engleză se suprapunea peste lovitura de la final. | Replica se termină înaintea poantei, cu o clipă de liniște între ele. | pe lungimile vocii din ambele limbi |
 
 ## 5. Sunetul și muzica
 
@@ -164,6 +174,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 5.8 | Bipurile numărătorii, împinse în jos de voce. | Sunetele care fac parte din joc au canalul lor. | ascultat |
 | 5.9 | Un sunet prea scurt lăsa o gaură de liniște. | Efectul ține cât mișcarea. | ascultat |
 | 5.10 | Muzica prea încet între replici. | Baza la .55, coborâtă la .16 sub voce. | automat: tăria |
+| 5.11 | Primele 14 cadre erau aproape mute, tocmai când omul hotărăște dacă rămâne. | Muzica, un râs sau un efect pornesc din primul cadru, aproape la fel de tare ca restul. | automat: `kids_film_check` compară prima jumătate de secundă cu restul filmului |
 
 ## 6. Scrisul de pe ecran
 
@@ -186,7 +197,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 
 | Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
 |---|---|---|---|
-| 7.1 | Personaj cu ochii închiși pe copertă. | Coperta se ia la 0,5 s: ochi deschiși, față mare, titlul întreg. | cu ochiul, coperta fiecărei limbi |
+| 7.1 | Personaj cu ochii închiși pe copertă. | Coperta se ia la 0,5 s; dacă acolo Blup clipește, se mută cu câteva cadre (`coperta_ms`): ochi deschiși, față mare, titlul întreg. | cu ochiul, coperta fiecărei limbi |
 | 7.2 | Copertă aglomerată: zece personaje în zigzag. | Un singur subiect mare. | cu ochiul, la 150 px |
 | 7.3 | YouTube refuză coperta (403) până la verificarea canalului prin telefon. | Clipul iese oricum, iar coperta se încearcă din nou singură. | automat |
 | 7.4 | Coperta și locul în grilă nu se mai pot schimba prin API după publicare. | Se trimit bine de la încărcare. | automat: `is_shared_to_feed` |

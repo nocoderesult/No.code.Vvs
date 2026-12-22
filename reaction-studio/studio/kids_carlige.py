@@ -38,6 +38,7 @@ FILM = {
     "trei-oite": {"modul": "trei", "n": 240, "y": 1395, "pana": 44, "yv": 1452, "capat": 222},
     "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 560, "capat": 364},
     "nu-vreau-la-baie": {"modul": "cada", "n": 408, "y": 480, "pana": 44, "yv": 1410, "capat": 0},
+    "zidul-cu-forme": {"modul": "zid", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 364},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -69,6 +70,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "nu-vreau-la-baie": {
         "ro": {"avertisment": ("NU-I SPUNE", "GATA BAIA!"), "rezultat": ("A CRESCUT", "CÂT CADA!"), "curiozitate": ("CUM ÎL BAGI", "LA BAIE?")},
         "en": {"avertisment": ("DON'T END", "BATH TIME!"), "rezultat": ("HE GREW AS BIG", "AS THE TUB!"), "curiozitate": ("HOW TO GET HIM", "IN THE BATH")}},
+    "zidul-cu-forme": {
+        "ro": {"avertisment": ("NU SPUNE", "CERC!"), "rezultat": ("3 FORME,", "APOI BUF!"), "curiozitate": ("TRECE PRIN", "TOATE?")},
+        "en": {"avertisment": ("DON'T SAY", "CIRCLE!"), "rezultat": ("3 SHAPES,", "THEN SPLAT!"), "curiozitate": ("CAN HE FIT", "THEM ALL?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -128,6 +132,11 @@ VORBE: dict[str, dict[str, tuple]] = {
         "en": ((47, 66, "AN IDEA!", "galben"), (96, 109, "POP!", "azur"), (120, 134, "SPLASH!", "azur"), ("vocea", "cada", "place", 146, "I LOVE IT!", ("galben",)), ("vocea", "cada", "maivreau", 168, "I WANT MORE!", ("galben",)),
                (192, 203, "MORE!", "alb", 330), (204, 215, "MORE!", "galben", 330), (216, 227, "MORE!", "portocaliu", 330), (228, 250, "MOOORE!", "verde", 330), ("vocea", "cada", "iesi", 254, "TIME|TO GET OUT!", ("alb", "galben"), 330), ("vocea", "cada", "nuies", 276, "I DON'T WANT|TO GET OUT!", ("alb", "verde"), 330),
                (336, 350, "POP!", "azur", 330), ("vocea", "cada", "vii", 374, "ARE YOU|COMING IN?", ("alb", "galben")))},
+    "zidul-cu-forme": {  # întrebarea rămâne scrisă cât așteaptă răspunsul copilului
+        "ro": ((44, 78, "CE FORMĂ E?", "alb"), ("vocea", "forme", "patrat", 79, "PĂTRAT!", ("galben",)), (113, 150, "DAR ASTA?", "alb"), ("vocea", "forme", "triunghi", 151, "TRIUNGHI!", ("galben",)),
+               (185, 222, "ȘI ASTA?", "alb"), ("vocea", "forme", "inima", 223, "INIMĂ!", ("galben",)), ("vocea", "forme", "cerc", 284, "CERC!", ("galben",)), ("vocea", "forme", "sieu", 302, "ȘI EU?!", ("alb",)), (336, 354, "BUF!", "rosu", 330)),
+        "en": ((44, 78, "WHAT SHAPE?", "alb"), ("vocea", "forme", "patrat", 79, "SQUARE!", ("galben",)), (113, 150, "THIS ONE?", "alb"), ("vocea", "forme", "triunghi", 151, "TRIANGLE!", ("galben",)),
+               (185, 222, "AND THIS?", "alb"), ("vocea", "forme", "inima", 223, "HEART!", ("galben",)), ("vocea", "forme", "cerc", 284, "CIRCLE!", ("galben",)), ("vocea", "forme", "sieu", 302, "AND ME?!", ("alb",)), (336, 354, "SPLAT!", "rosu", 330))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),

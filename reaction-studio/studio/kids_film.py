@@ -340,6 +340,51 @@ FILMS: dict[str, dict] = {
                          "toddler cartoon", "kids animation", "Blup"]),
         },
     },
+    "zidul-cu-forme": {
+        "sha256": {"ro": "", "en": ""},
+        "sondaj": {"ro": ("Pătratul", "Triunghiul", "Inima"), "en": ("The square", "The triangle", "The heart")},
+        "objects": ["pătrat", "triunghi", "inimă", "cerc"],
+        "secunde": 16.0,
+        "cover_ms": 10000,  # coperta: Blup e inimă, exact în gaura zidului
+        "coperta_ms": 400,  # cu titlu: lipit de ecran, cu ochii deschiși (la 500 ms îi strânge)
+        "texte": {
+            "ro": dict(
+                title="Ce formă e? 🔷 Învață formele cu Blup: pătrat, triunghi, inimă și cerc #shorts",
+                yt=["Din castel vin ziduri de burete, fiecare cu altă gaură: pătrat, triunghi, inimă. Blup ia forma și trece! Ultima gaură e prea "
+                    "mică pentru el… dar nu și pentru cel mic.",
+                    "Un joc pentru azi: căutați prin casă un pătrat, un triunghi și un cerc. Farfuria e cerc, geamul e pătrat… voi ce ați găsit?",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Nu spune „cerc” lângă Blup. A ajuns lipit de ecran.",
+                        rezultat="Trei forme în 16 secunde, apoi Blup s-a lipit de ecran.",
+                        curiozitate="Blup ia orice formă, până vine o gaură mult prea mică.",
+                        intreb="Care formă i-a ieșit cel mai bine lui Blup? 🔷",
+                        joc="Un joc pentru azi: căutați prin casă un pătrat, un triunghi și un cerc.",
+                        cheie="Desen animat scurt în care cei mici învață formele, pentru copii de 2–5 ani.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#formegeometrice", "#invatamprinjoaca", "#deseneanimate"],
+                tags_yt=["#formegeometrice", "#deseneanimate", "#copii"],
+                yt_tags=["forme geometrice", "învață formele", "pătrat triunghi cerc", "forme pentru copii", "jocuri educative copii", "grădiniță",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="What Shape Is It? 🔷 Learn Shapes with Blup: Square, Triangle, Heart, Circle #shorts",
+                yt=["Soft foam walls roll out of the castle, each one with a different hole: a square, a triangle, a heart. Blup turns into the shape "
+                    "and pops right through! The last hole is far too small for him… but not for the little one.",
+                    "A game for today: look around the house for a square, a triangle and a circle. A plate is a circle, a window is a square… what "
+                    "did you find?",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="Don't say “circle” near Blup. He ended up stuck to your screen.",
+                        rezultat="Three shapes in 16 seconds, then Blup hits your screen.",
+                        curiozitate="Blup can turn into any shape, until the hole is way too small.",
+                        intreb="Which shape looks best on Blup? 🔷",
+                        joc="A game for today: find a square, a triangle and a circle around the house.",
+                        cheie="A short cartoon that helps kids ages 2 to 5 learn their shapes.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#learnshapes", "#toddlerlearning", "#kidsanimation"],
+                tags_yt=["#shapes", "#kidsanimation", "#toddlers"],
+                yt_tags=["shapes for kids", "learn shapes", "square triangle circle", "shapes for toddlers", "preschool learning", "toddler cartoon",
+                         "kids animation", "Blup"]),
+        },
+    },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},
