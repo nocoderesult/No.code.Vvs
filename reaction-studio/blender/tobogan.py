@@ -114,10 +114,10 @@ def shots():
         by=tr((292, 0), (295, .20), (297, -.22), (301, 0))), gura_bila=(296, 6.5)))
     # 11. Săritura cea mare
     jy = tr((324, 3.15), (329, 3.2), (334, 2.2), (341, .2), (347, -1.0), (350, -1.35)); jz = tr((324, TOP + .02), (328, TOP + .02), (334, TOP + 1.55), (339, TOP + 1.65), (343, TOP + .6), (347, 1.6), (350, -.5), (352, -1.7))
-    S.append(dict(n="saritura", a=324, b=354, cam=lambda t: ((0, -6.9, 1.35), (0, .6 - .02 * (t - 324), 4.75 - .105 * max(0, t - 338)), 25), foc=lambda t: (0, float(jy(t)) - .8, 4.5), fst=2.0, col="albastru", bile="toate", tr=dict(
+    S.append(dict(n="saritura", a=324, b=354, cam=lambda t, u=tr((324, 4.30), (328, 4.15), (334, 5.05), (339, 5.15), (343, 4.55), (348, 2.75), (354, 2.0)): ((0, -6.9, 1.55), (0, .6 - .02 * (t - 324), float(u(t))), 32), foc=lambda t: (0, float(jy(t)) - .8, 4.5), fst=2.0, col="albastru", bile="toate", tr=dict(
         y=jy, z=jz, sz=tr((324, 1.0), (328, .68), (331, 1.22), (337, 1.02), (343, 1.05), (348, 1.15)), rx=tr((324, D(6)), (331, D(10)), (338, D(34)), (346, D(22))), rz=tr((324, 0)), armL=tr((324, .8), (328, .1), (332, 1.1), (337, .72), (347, .95)), armR=tr((324, .8), (328, .1), (332, 1.1), (337, .72), (347, .95)), open=tr((324, .6), (328, .3), (332, 1.15)), brow=tr((324, .4), (332, .9)), lz=tr((324, -.2), (332, 0)))))
     # 12. Toate bilele tremură
-    S.append(dict(n="liniste4", a=354, b=372, cam=lambda t: ((0, -8.1, 2.9), (0, -1.2, 1.55), 38), foc=lambda t: (0, -1.9, .9), fst=1.2, col="roz", bile="toate", tr=dict(y=tr((354, Y)), x=lambda t: .10 * math.sin(t * 2.4) if t > 360 else 0.0, z=tr((354, -1.75), (360, -1.72), (363, -1.45), (365, -1.58), (367, -1.38), (369, -1.52), (371, -1.65)))))
+    S.append(dict(n="liniste4", a=354, b=372, cam=lambda t: ((0, -8.1, 2.9), (0, -1.2, 1.55), 38), foc=lambda t: (0, -1.9, .9), fst=1.2, col="roz", curc=1.0, bile="toate", tr=dict(y=tr((354, Y)), x=lambda t: .10 * math.sin(t * 2.4) if t > 360 else 0.0, z=tr((354, -1.75), (360, -1.72), (363, -1.45), (365, -1.58), (367, -1.38), (369, -1.52), (371, -1.65)))))
     # 13. CURCUBEU: iese cu totul, cu o piruetă
     S.append(dict(n="curcubeu", a=372, b=420, cam=lambda t: ((0, -8.0 + 2.0 * float(np.clip((t - 386) / 32, 0, 1)) ** .8, 2.9 - .4 * float(np.clip((t - 386) / 32, 0, 1))), (0, -1.2, 1.95 - .50 * float(np.clip((t - 380) / 16, 0, 1))), 38), foc=lambda t: (0, -2.1, 1.6), fst=1.2, col="roz", curc=1.0, bile="toate", vorba="rainbow", vt=388, tr=dict(
         y=tr((372, Y)), z=tr((369, -1.7), (372, -.7), (378, 1.65), (381, 1.75), (387, .02), (391, .24), (395, .10)), sz=tr((369, .92), (372, 1.25), (377, 1.08), (381, 1.0), (386, 1.08), (388, .70), (392, 1.12), (396, .96), (400, 1.0)), rz=tr((372, 0), (376, D(40)), (384, D(330)), (387, D(360)), (420, D(360))),
@@ -235,7 +235,7 @@ class Scene:
     def __init__(s, w, h, spp, dens=1.0, full=True, look="Khronos PBR Neutral", blur=True):
         import bpy, blup as B, lume as L
         bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.bpy = B, L, bpy; s.sc = sc = bpy.context.scene; L.build(sc, full, dens); s.b = B.Blup(sc.collection); L.setup(sc, w, h, spp, look); s.key = L.key(sc, sc.collection, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .36
-        s.bm = {k: L.mat("bila_" + k, c, .24, .9, .22, .06) for k, c in {"rosu": (.80, .006, .010), "galben": (1.0, .66, .012), "albastru": (.010, .13, .86), "verde": (.03, .50, .05), "mov": (.30, .05, .78), "portocaliu": (1.0, .19, .006), "roz": (1.0, .10, .30)}.items()}
+        s.bm = {k: L.mat("bila_" + k, c, .24, .9, .22, .06) for k, c in {"rosu": (.80, .006, .010), "galben": (1.0, .66, .012), "albastru": (.006, .17, .92), "verde": (.03, .50, .05), "mov": (.30, .05, .78), "portocaliu": (1.0, .19, .006), "roz": (1.0, .10, .30)}.items()}
         me = L.ball_mesh("bila", RB, None, 32); me.materials.append(s.bm["rosu"]); s.balls = []
         for i in range(N): o = L.obj(sc.collection, "bila", me); o.material_slots[0].link = "OBJECT"; s.balls.append(o)
         s.mb = L.obj(sc.collection, "bila_gura", me); s.mb.material_slots[0].link = "OBJECT"; s.mb.material_slots[0].material = s.bm["albastru"]; s.setcol = None; from mathutils import Matrix, Euler, Vector; s.M, s.E, s.V = Matrix, Euler, Vector

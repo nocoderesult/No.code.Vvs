@@ -21,7 +21,7 @@ H = 1.95  # înălțimea corpului în repaus
 PROF = np.array([(0, 0), (.62, 0), (.88, .055), (1.02, .22), (1.075, .50), (1.065, .80), (1.0, 1.12), (.87, 1.42), (.65, 1.69), (.35, 1.885), (0, 1.95)], F)
 YK = .93  # adâncimea față de lățime
 
-PAL = {"roz": (1.0, .085, .25), "rosu": (.90, .012, .018), "galben": (1.0, .56, .005), "albastru": (.015, .17, .95),
+PAL = {"roz": (1.0, .085, .25), "rosu": (.90, .012, .018), "galben": (1.0, .56, .005), "albastru": (.004, .23, 1.0),
        "verde": (.05, .62, .07), "mov": (.36, .06, .85), "portocaliu": (1.0, .22, .01)}
 
 
@@ -205,12 +205,17 @@ def jelly(name="jeleu"):
     lw = N.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .35
     lum = N.new("ShaderNodeHueSaturation"); lum.inputs["Saturation"].default_value = .86; lum.inputs["Value"].default_value = 1.35
     # curcubeul: benzi moi pe înălțimea din repaus
-    rz = N.new("ShaderNodeAttribute"); rz.attribute_name = "rz"; ramp = N.new("ShaderNodeValToRGB"); cr = ramp.color_ramp; cr.interpolation = "B_SPLINE"
-    cols = ["mov", "albastru", "verde", "galben", "portocaliu", "rosu"]
-    while len(cr.elements) < 6: cr.elements.new(.5)
-    for i, c in enumerate(cols): cr.elements[i].position = .06 + i * .175; cr.elements[i].color = (*PAL[c], 1)
+    rz = N.new("ShaderNodeAttribute"); rz.attribute_name = "rz"; ramp = N.new("ShaderNodeValToRGB"); cr = ramp.color_ramp; cr.interpolation = "EASE"
+    cols = ["mov", "albastru", "verde", "galben", "portocaliu", "rosu"]; st = [(q, PAL[c] if c != "verde" else (.05, .80, .08)) for i, c in enumerate(cols) for q in (i / 6 + .035, (i + 1) / 6 - .035)]  # dungi clare, cu trecere scurtă
+    while len(cr.elements) < len(st): cr.elements.new(.5)
+    for i, (q, c) in enumerate(st): cr.elements[i].position = q; cr.elements[i].color = (*c, 1)
     curc = N.new("ShaderNodeValue"); curc.name = "CURC"; curc.outputs[0].default_value = 0
-    mixr = N.new("ShaderNodeMix"); mixr.data_type = "RGBA"; L.new(rz.outputs["Fac"], ramp.inputs[0]); L.new(curc.outputs[0], mixr.inputs[0]); L.new(cul.outputs[0], mixr.inputs[6]); L.new(ramp.outputs[0], mixr.inputs[7])
+    mixr = N.new("ShaderNodeMix"); mixr.data_type = "RGBA"; L.new(rz.outputs["Fac"], ramp.inputs[0])
+    # trecerea curcubeu → culoare curge de sus în jos, cu margine de lichid
+    tc = N.new("ShaderNodeTexCoord"); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 2.2; no.inputs["Detail"].default_value = 0; L.new(tc.outputs["Object"], no.inputs["Vector"]); val = N.new("ShaderNodeMath"); val.operation = "MULTIPLY_ADD"; val.inputs[1].default_value = -.55; L.new(no.outputs["Fac"], val.inputs[0]); L.new(rz.outputs["Fac"], val.inputs[2])
+    pr = N.new("ShaderNodeMath"); pr.operation = "MULTIPLY_ADD"; pr.inputs[1].default_value = 1.75; pr.inputs[2].default_value = -.65; L.new(curc.outputs[0], pr.inputs[0]); dif = N.new("ShaderNodeMath"); dif.operation = "SUBTRACT"; L.new(pr.outputs[0], dif.inputs[0]); L.new(val.outputs[0], dif.inputs[1])
+    fm = N.new("ShaderNodeMapRange"); fm.interpolation_type = "SMOOTHSTEP"; fm.inputs["From Min"].default_value = -.03; fm.inputs["From Max"].default_value = .03; L.new(dif.outputs[0], fm.inputs["Value"]); L.new(fm.outputs[0], mixr.inputs[0])
+    L.new(cul.outputs[0], mixr.inputs[6]); L.new(ramp.outputs[0], mixr.inputs[7])
     L.new(mixr.outputs[2], lum.inputs["Color"]); mf = N.new("ShaderNodeMix"); mf.data_type = "RGBA"; L.new(lw.outputs["Facing"], mf.inputs[0]); L.new(mixr.outputs[2], mf.inputs[6]); L.new(lum.outputs[0], mf.inputs[7])
     ob = N.new("ShaderNodeAttribute"); ob.attribute_name = "obraz"; mb = N.new("ShaderNodeMix"); mb.data_type = "RGBA"; mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = .42; mul.name = "OBR"
     L.new(ob.outputs["Fac"], mul.inputs[0]); L.new(mul.outputs[0], mb.inputs[0]); L.new(mf.outputs[2], mb.inputs[6]); mb.inputs[7].default_value = (1.0, .045, .10, 1)

@@ -56,8 +56,9 @@ def tube(path, r, m, name="teava", n=14, closed=False):
     for i in range(k):
         N0 = N0 - T[i] * (N0 @ T[i]); N0 /= np.linalg.norm(N0); B = np.cross(T[i], N0); rows.append(P[i] + r * (np.cos(a)[:, None] * N0 + np.sin(a)[:, None] * B))
     if not closed:
+        k0 = 0
         for s, i in ((-1, 0), (1, k - 1)):
-            N1 = rows[i] - P[i]; cap = [P[i] + N1 * math.cos(q) + s * T[i] * r * math.sin(q) for q in (.5, 1.0, 1.35, 1.52)]
+            N1 = rows[i + k0] - P[i]; cap = [P[i] + N1 * math.cos(q) + s * T[i] * r * math.sin(q) for q in (.5, 1.0, 1.35, 1.52)]
             rows = (cap[::-1] + rows) if s < 0 else rows + cap
             if s < 0: k0 = len(cap)
     V = np.vstack(rows); R = len(rows); fs = []
@@ -98,6 +99,7 @@ def slide(coll, w=2.75):
     obj(coll, "tobogan", mesh("tobogan", V, Fc, mat("plastic_turcoaz", C["turcoaz2"], .22, 1.0, .15, .1)))
     for s in (-1, 1):
         obj(coll, "margine", tube([(s * (h + .02), y + ny * .64, z + nz * .64) for (y, z), (ny, nz) in zip(P, Nn)], .115, mat("plastic_galben", C["galben"], .25, 1.0, .15, .08), n=18))
+        obj(coll, "buton", ball_mesh("buton", .19, mat("plastic_galben", C["galben"], .25, 1.0, .15, .08), 28), (s * (h + .02), P[-1][0] + Nn[-1][0] * .64, P[-1][1] + Nn[-1][1] * .64))
     return P
 
 

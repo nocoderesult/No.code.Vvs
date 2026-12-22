@@ -25,7 +25,7 @@ def plan(d: Path):
         f = VOCI / lang / "culori.json"; say[lang] = T.talk(json.loads(f.read_text())) if f.exists() else {}
     # cadrele cu gura care vorbește: câte unul pentru fiecare limbă; restul sunt comune
     vb = sorted({f for s in say.values() for f in s if f in set(F)}); L = [("x", f) for f in F if f not in vb] + [(lg, f) for f in vb for lg in say]; L.sort(key=lambda q: (q[1], q[0]))
-    n = min(c["parti"], len(L)); (d / "plan.json").write_text(json.dumps({"c": c, "parti": [L[i::n] for i in range(n)], "vorba": vb})); (d / "parti.json").write_text(json.dumps(list(range(n)))); print(len(L), "cadre în", n, "părți;", len(vb), "cu vorbă")
+    n = len(c["variante"]) if c.get("variante") else min(c["parti"], len(L)); (d / "plan.json").write_text(json.dumps({"c": c, "parti": [L[i::n] for i in range(n)], "vorba": vb})); (d / "parti.json").write_text(json.dumps(list(range(n)))); print(len(L), "cadre în", n, "părți;", len(vb), "cu vorbă")
 
 
 def cadre(d: Path, out: Path, i: int):
@@ -34,12 +34,47 @@ def cadre(d: Path, out: Path, i: int):
     import numpy as np
 
     import tobogan as T
-    P = json.loads((d / "plan.json").read_text()); c = P["c"]; B = dict(np.load(d / "bile.npz")); out.mkdir(parents=True, exist_ok=True); say = {lg: T.talk(json.loads((VOCI / lg / "culori.json").read_text())) for lg in c.get("limbi", []) if (VOCI / lg / "culori.json").exists()}; S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0))
+    P = json.loads((d / "plan.json").read_text()); c = P["c"]
+    if c.get("variante"): return proba(d, out, i)
+    B = dict(np.load(d / "bile.npz")); out.mkdir(parents=True, exist_ok=True); say = {lg: T.talk(json.loads((VOCI / lg / "culori.json").read_text())) for lg in c.get("limbi", []) if (VOCI / lg / "culori.json").exists()}; S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0))
     for lg, f in P["parti"][i]: t = time.time(); S.frame(f, B, say.get(lg), c.get("fin", .02)); S.render(out / f"{lg}_{f:04d}.png"); print(f"{lg} {f}: {time.time() - t:.1f} s", flush=True)
 
 
+def varianta(S, v: str):
+    """Setări de încercat pe rând (randare.json: „variante”), ca să știm ce costă timp: fiecare parte ia alta."""
+    import bpy
+    sc = S.sc; cy = sc.cycles
+    for x in v.split("+"):
+        if x == "clar": sc.render.use_motion_blur = False
+        elif x == "burley":
+            for m in bpy.data.materials:
+                for nd in (m.node_tree.nodes if m.use_nodes else []):
+                    if nd.type == "BSDF_PRINCIPLED": nd.subsurface_method = "BURLEY"
+        elif x == "faraarbore": cy.use_light_tree = False
+        elif x.startswith("prag"): cy.adaptive_threshold = float(x[4:])
+        elif x == "sarituri": cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces = 3, 1, 1
+        elif x == "gi": cy.use_fast_gi = True; cy.fast_gi_method = "REPLACE"; cy.ao_bounces_render = 1
+        elif x.startswith("spp"): cy.samples = int(x[3:])
+        elif x == "faradof": sc.camera.data.dof.use_dof = False
+        elif x == "fararoua": sc.render.use_persistent_data = False
+        elif x.startswith("fire"): sc.render.threads = int(x[4:])
+        elif x.startswith("lat"): w = int(x[3:]); sc.render.resolution_x, sc.render.resolution_y = w, w * 16 // 9
+
+
+def proba(d: Path, out: Path, i: int):
+    import time
+
+    import numpy as np
+
+    import tobogan as T
+    c = json.loads((AICI / "randare.json").read_text()); B = dict(np.load(d / "bile.npz")); v = c["variante"][i]; out.mkdir(parents=True, exist_ok=True); S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0)); F = T.frames(c["cadre"]); S.frame(F[0], B, None, c.get("fin", .02)); varianta(S, v); S.render(out / "cald.png"); (out / "cald.png").unlink()
+    for f in F: S.frame(f, B, None, c.get("fin", .02)); varianta(S, v); t = time.time(); S.render(out / f"{v}_{f:04d}.png"); print(f"PROBA {v} {f}: {time.time() - t:.1f} s", flush=True)
+
+
 def lipeste(tot: Path, out: Path):
-    P = json.loads(next(tot.rglob("plan.json")).read_text()); out.mkdir(parents=True, exist_ok=True); A = {p.stem: p for p in tot.rglob("*_[0-9][0-9][0-9][0-9].png")}; F = sorted({f for q in P["parti"] for _, f in q}); lipsa = []
+    P = json.loads(next(tot.rglob("plan.json")).read_text()); out.mkdir(parents=True, exist_ok=True)
+    if P["c"].get("variante"): return print("probă de setări: fără film")
+    A = {p.stem: p for p in tot.rglob("*_[0-9][0-9][0-9][0-9].png")}; F = sorted({f for q in P["parti"] for _, f in q}); lipsa = []
     for lg in P["c"].get("limbi") or ["x"]:
         t = out / f"_{lg}"; t.mkdir(exist_ok=True)
         for k, f in enumerate(F):
