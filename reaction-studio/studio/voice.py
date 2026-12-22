@@ -49,6 +49,9 @@ NUMBER_WORDS = {
 }
 
 
+CIFRE = {w: str(i + 1) for lista in ("unu doi trei patru cinci sase sapte opt noua zece", "one two three four five six seven eight nine ten") for i, w in enumerate(lista.split())}
+
+
 def _norm(w: str) -> str:
     w = unicodedata.normalize("NFKD", w.lower())
     w = "".join(c for c in w if not unicodedata.combining(c))
@@ -236,6 +239,8 @@ def _align(script: str, heard: list[dict], total: float) -> tuple[list[dict], fl
         b2 = [w for w in b if not any(ch.isdigit() for ch in w)]
         if a2:
             match = max(match, difflib.SequenceMatcher(a="".join(a2), b="".join(b2), autojunk=False).ratio())
+        a3 = [CIFRE.get(w, w) for w in a]  # „Patru!” auzit „4.” e auzit corect
+        match = max(match, difflib.SequenceMatcher(a="".join(a3), b="".join(b), autojunk=False).ratio())
     return [{"text": w, "start": round(t[0], 3), "end": round(t[1], 3)} for w, t in zip(words, times)], match
 
 

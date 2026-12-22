@@ -398,6 +398,41 @@ FILMS: dict[str, dict] = {
                          "hidden object game for kids", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
+    "cati-sunt-in-pat": {
+        "sha256": {"ro": "", "en": ""},
+        "carlig": {"ro": "cand", "en": "intrebare"},
+        "sondaj": {"ro": ("10", "11", "Am pierdut șirul"), "en": ("10", "11", "I lost count")},
+        "objects": ["numere", "numărat", "pat", "noapte"],
+        "secunde": 16.0,
+        "cover_ms": 10583,  # coperta: toți zece prinși în aer, cu ochii mari, și „Câți sunt în pat?”
+        "texte": {
+            "ro": dict(
+                title="Câți sunt în pat? 🌙 Numără până la 10 cu Blup! #shorts",
+                yt=["E ora de culcare, dar sub pilotă nu doarme nimeni! La fiecare săritură mai iese unul, iar Blup îi numără de la 1 la 10… "
+                    "până se deschide ușa.",
+                    "Cum vă jucați: numărați împreună, cu voce tare, la fiecare săritură. Apoi căutați-l pe al unsprezecelea: el chiar "
+                    "doarme, dar nu în pat.",
+                    kids_texts.WHY["ro"]],
+                ig=["Când îi spui „noapte bună” și închizi ușa. 🌙\nCâți ai numărat?",
+                    "Cum vă jucați: numărați împreună, cu voce tare, la fiecare săritură. Apoi căutați-l pe al unsprezecelea: el chiar doarme, dar nu în pat."],
+                tags_ig=["#numere", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#numere", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["numărăm până la 10", "numerele pentru copii", "învățăm numerele", "ora de culcare", "noapte bună",
+                         "jocuri pentru copii", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="How Many in Bed? 🌙 Count to 10 with Blup! #shorts",
+                yt=["It's bedtime, but nobody under this quilt is sleeping! One more pops out with every bounce, and Blup counts them from "
+                    "1 to 10… until the door opens.",
+                    "How to play: count out loud together on every bounce. Then look for number eleven: really asleep, just not in the bed.",
+                    kids_texts.WHY["en"]],
+                ig=["How many did you count? 🌙\nNumber eleven is really asleep. Just not in the bed.",
+                    "How to play: count out loud together on every bounce, all the way to 10. Then look for the one who is really sleeping."],
+                tags_ig=["#counting", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                tags_yt=["#counting", "#toddlerlearning", "#kidsanimation"],
+                yt_tags=["count to 10", "counting for toddlers", "learn numbers", "numbers for kids", "bedtime cartoon",
+                         "ten in the bed", "funny cartoon for kids", "preschool", "Blup"]),
+        },
+    },
 }
 
 

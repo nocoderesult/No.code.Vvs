@@ -2,7 +2,7 @@
 identice, sărituri în mijlocul unui plan), legătura dintre final și început și ce se aude de fapt peste muzică. Lasă și
 foile cu cadre, de privit cu ochiul: nimic nu se postează doar pe baza cifrelor.
 
-  python -m studio.kids_film_check tobogan|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
+  python -m studio.kids_film_check tobogan|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|pat DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
 
   python -m studio.kids_film_check ploaie - ro,en --texte   # înainte de randare: textele, pe toate cadrele, peste un fundal gol
 
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
           "jucarie": "studio.kids_film_jucarie", "revelion": "studio.kids_film_revelion", "stranut": "studio.kids_film_stranut",
           "contrarii": "studio.kids_film_contrarii", "ploaie": "studio.kids_film_ploaie",
-          "ascuns": "studio.kids_film_ascuns"}
+          "ascuns": "studio.kids_film_ascuns", "pat": "studio.kids_film_pat"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 
 
