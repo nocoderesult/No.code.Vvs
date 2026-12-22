@@ -147,7 +147,9 @@ def make(film: Path, npz: Path, out: Path, lang: str) -> Path:
     while True:
         b = dec.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
-        im = Image.frombytes("RGB", (W, H), b); o = overlay(im, f, lang); enc.stdin.write(o.convert("RGB").tobytes() if o is not im else b); f += 1
+        im = Image.frombytes("RGB", (W, H), b); p = film / "peste" / f"{lang}_{f:04d}.png"  # un cadru refăcut separat (altă replică) îl înlocuiește pe cel din film
+        if p.exists(): im = Image.open(p).convert("RGB"); b = im.tobytes()
+        o = overlay(im, f, lang); enc.stdin.write(o.convert("RGB").tobytes() if o is not im else b); f += 1
     enc.stdin.close(); enc.wait(); dec.wait(); print(lang, f, "cadre →", dst); return dst
 
 

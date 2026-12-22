@@ -1,9 +1,9 @@
 """Clipurile lui Blup făcute în Blender (blender/, studio/kids_film_make.py): se randează o singură dată, în paralel, pe
-GitHub (.github/workflows/blup-film.yml), iar clipul gata stă ca fișier public în release-ul „blup-filme” al repo-ului.
-Postarea lui trece prin aceeași automatizare și aceleași reguli ca orice episod (formatul „film”): fiecare film iese o
-singură dată pe fiecare cont. Un film nou, nepostat, vine înaintea formatelor obișnuite.
+GitHub (.github/workflows/blup-film.yml), iar clipul gata, cu sunet, stă în filme/. Postarea lui trece prin aceeași
+automatizare și aceleași reguli ca orice episod (formatul „film”): fiecare film iese o singură dată pe fiecare cont. Un film
+nou, nepostat, vine înaintea formatelor obișnuite.
 
-  python -m studio.kids_film verifica     # fișierele există, au durata și mărimea așteptate"""
+  python -m studio.kids_film verifica     # fișierele există, au amprenta, durata și mărimea așteptate"""
 from __future__ import annotations
 
 import datetime as dt
@@ -15,10 +15,9 @@ from pathlib import Path
 
 from . import kids_match, kids_texts
 
-OUT = kids_match.OUT
 STATE = kids_match.STATE
 SERIES = "film"
-BASE = "https://github.com/nocoderesult/No.code.Vvs/releases/download/blup-filme"
+FILES = Path(__file__).resolve().parent.parent / "filme"
 
 # fiecare film: fișierul pe limbă (cu amprenta lui, ca să postăm exact clipul verificat), ce se vede în el și textele
 FILMS: dict[str, dict] = {
@@ -96,13 +95,9 @@ def pending(plan: dict[str, list[str]], posts: list[dict]) -> dict[str, tuple[st
 
 
 def fetch(film: str, lang: str) -> Path:
-    """Descarcă filmul și îi verifică amprenta: se postează doar fișierul verificat cadru cu cadru."""
-    p = OUT / f"{film}-{lang}.mp4"
-    want = FILMS[film]["sha256"][lang]
-    p.parent.mkdir(parents=True, exist_ok=True)
-    if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != want:
-        subprocess.run(["curl", "-fsSL", "--retry", "4", "-o", str(p), f"{BASE}/{film}-{lang}.mp4"], check=True)
-    got = hashlib.sha256(p.read_bytes()).hexdigest()
+    """Fișierul filmului, cu amprenta verificată: se postează doar clipul verificat cadru cu cadru."""
+    p = FILES / f"{film}-{lang}.mp4"
+    want, got = FILMS[film]["sha256"][lang], hashlib.sha256(p.read_bytes()).hexdigest()
     if got != want:
         raise RuntimeError(f"{p.name}: fișierul nu e cel verificat ({got[:12]}, așteptat {want[:12]})")
     return p

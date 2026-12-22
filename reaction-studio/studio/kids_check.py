@@ -375,6 +375,11 @@ def check_film():
                 bad(f"film {film} {lang}: titlul nu se termină cu #shorts")
             if x["sha256"].get(lang) and not re.fullmatch(r"[0-9a-f]{64}", x["sha256"][lang]):
                 bad(f"film {film} {lang}: amprenta fișierului e greșită")
+            elif x["sha256"].get(lang):
+                try:
+                    kids_film.fetch(film, lang)
+                except (OSError, RuntimeError) as e:
+                    bad(f"film {film} {lang}: fișierul de postat lipsește sau e altul ({e})")
         if x.get("cover_ms") and not 0 <= x["cover_ms"] / 1000 <= x["secunde"]:
             bad(f"film {film}: coperta e în afara clipului")
     film = next(iter(kids_film.FILMS))
