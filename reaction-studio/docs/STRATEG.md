@@ -79,7 +79,8 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
   Uită-te ce s-a postat în zilele în care au crescut și ce în zilele în care au stat pe loc.
 - Apoi **filmele** (tabelul „Filmele” din același raport): aprecieri și distribuiri la mia de vizualizări, câți trec mai
   departe în primele 3 secunde și felul primului rând din text (`carlig` în `studio/kids_film.py`). Compară clipurile la
-  aceeași vârstă: cifra din prima oră vine din prea puțini oameni.
+  aceeași vârstă: cifra din prima oră vine din prea puțini oameni. Sub tabel sunt voturile de la sondajele de pe Instagram: câte vin
+  la mia de vizualizări și ce răspuns câștigă; de acolo afli ce cred oamenii și ce întrebare îi face să apese.
 - `python -m studio.kids_report`: cele mai bune și cele mai slabe postări la 48 h, cu alegerile și obiectele lor,
   plus scorul fiecărei variante din învățare.
 - Compară cele mai bune cu cele mai slabe postări de pe fiecare canal:
@@ -416,7 +417,8 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 6. **Verificarea**: `python -m studio.kids_film_check tobogan|amestec OUT ro,en --asculta` (date tehnice, sărituri, cadre
    stricate, tăria −14 LUFS, ce aude Whisper peste muzică), apoi te uiți la foile din `OUT/ver`, toate patru, pe fiecare limbă.
 7. **Postarea**: fișierele intră în `filme/`, iar titlul, textele, coperta (`cover_ms`) și amprenta lor în `studio/kids_film.py`. Alegi
-   și felul primului rând (`carlig`), altul în română decât în engleză, ca tabelul „Filmele” să le poată compara.
+   și felul primului rând (`carlig`), altul în română decât în engleză, ca tabelul „Filmele” să le poată compara, și răspunsurile
+   sondajului de sub Reel (`sondaj`): textul are o singură întrebare, în primul paragraf, iar răspunsurile te fac să ghicești finalul.
    `python -m studio.kids_film verifica`, `python -m studio.kids_check`, apoi pe `main`. Filmul iese primul, la următoarea oră
    bună. Cât timp îl randezi, `ASTEAPTA_PANA` ține formatele obișnuite pe loc, până la ora pe care o scrii acolo.
 
