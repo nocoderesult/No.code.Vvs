@@ -380,6 +380,8 @@ def check_film():
                     kids_film.fetch(film, lang)
                 except (OSError, RuntimeError) as e:
                     bad(f"film {film} {lang}: fișierul de postat lipsește sau e altul ({e})")
+        if x.get("pana") and not re.fullmatch(r"20\d\d-\d\d-\d\d", x["pana"]):
+            bad(f"film {film}: data „pana” e scrisă greșit ({x['pana']})")
         if x.get("cover_ms") and not 0 <= x["cover_ms"] / 1000 <= x["secunde"]:
             bad(f"film {film}: coperta e în afara clipului")
     film = next(iter(kids_film.FILMS))
@@ -416,6 +418,10 @@ def check_film():
                 bad("film: după o postare reușită doar pe YouTube trebuie reluate exact celelalte canale")
             if kids_film.pending(plan, [post(p) for p in plan["ro"]]):
                 bad("film: ar ieși a doua oară pe același cont")
+            kids_film.FILMS[film] = {**only[film], "pana": "2026-12-25"}
+            zi = lambda d: bool(kids_film.pending(plan, [], dt.datetime(2026, 12, d, 23, 0, tzinfo=dt.timezone.utc)))  # noqa: E731
+            if not zi(25) or zi(26):
+                bad("film: un film de sărbătoare trebuie postat până în ziua lui și niciodată după")
         finally:
             kids_film.FILMS.clear()
             kids_film.FILMS.update(full)

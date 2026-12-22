@@ -22,6 +22,7 @@ NUME, SETURI, N, FPS = "impodobim-bradul", ("brad",), 444, 24
 SAY = {"gata": 175, "opa": 234, "tada": 409}  # la fel ca în blender/brad.py
 AGAT, STEA, ZBANG, GHIR, STEA2, LUM = (12, 24, 36, 60, 72, 84), 156, 253, 360, 372, 408
 PLOP = (312, 318, 324, 330, 336, 342, 348, 354)
+CLIPIRI = (414, 418)  # luminițele pâlpâie o dată când se aprind
 SCRIS = {"ro": ("Când îl lași pe cel mic", "să împodobească bradul"), "en": ("When you let the little one", "decorate the tree")}
 
 
@@ -127,7 +128,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i, (a, d) in enumerate(((206.5, .26), (213.5, .30), (220.5, .36), (242.5, .24), (248.5, .20))): put(F, scart(d, 20 + 6 * i, 46 + 12 * i, (380 + 40 * i, 720 + 60 * i, 1240 + 90 * i), i), a, .52, .62); put(F, clinchet(2700 + 130 * i, .16), a + 3, .13, .66); put(F, clinchet(3300 - 90 * i, .14), a + 4.4, .08, .6)
     put(F, S.bloop(640, 860, .07), 233, .22); put(F, S.bloop(860, 620, .07), 245, .18)
     # ZBANG: arc uriaș, vâjâit în sus, globurile care zornăie
-    put(F, S.boing(82, 1.0, 2.6), ZBANG, .95); put(F, S.boing(230, .7, 1.8), ZBANG, .34); put(F, S.thump(.6), ZBANG, 1.1); put(F, S.swish(.8, 350, 6500, 8), ZBANG - 1, .75); put(F, S.whistle(420, 2500, 1.15, 8, .7), ZBANG + 2, .24); put(F, scart(.16, 90, 160, (520, 900, 1500), 9), ZBANG - 1, .6)
+    put(F, S.boing(82, 1.0, 2.6), ZBANG, .56); put(F, S.boing(230, .7, 1.8), ZBANG, .26); put(F, S.thump(.6), ZBANG, .78); put(F, S.swish(.8, 350, 6500, 8), ZBANG - 1, .46); put(F, S.whistle(420, 2500, 1.15, 8, .7), ZBANG + 2, .24); put(F, scart(.16, 90, 160, (520, 900, 1500), 9), ZBANG - 1, .6)
     rng = np.random.default_rng(5)
     for i in range(9): put(F, clinchet(rng.uniform(1900, 3600), .22), ZBANG + 1 + i * 1.5, .15, rng.uniform(.3, .8))
     for i in range(7): put(F, clinchet(rng.uniform(2600, 4200), .4), 278 + i * 2.6, .055, rng.uniform(.15, .85))
@@ -149,22 +150,23 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for k, f in SAY.items(): put(V, fade(clip(k)), f)
     act = np.abs(V) > .02; V *= 10 ** (-15.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
-    M *= 1 - .50 * e; F *= 1 - .50 * e; X = M + F + np.stack([V, V], 1); k = int(.03 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
+    e = np.minimum(.72, .50 * e * np.where(np.arange(L) > 404 / FPS * S.SR, 1.4, 1.0)[:, None])  # la „Ta-daa!” cântă toată formația, deci se lasă mai jos
+    M *= 1 - e; F *= 1 - e; X = M + F + np.stack([V, V], 1); k = int(.03 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
 
 
-def clear(parts: dict, tracks: dict) -> dict:
+def clear(parts: dict, tracks: dict, say: dict = SAY) -> dict:
     """Cu câți dB stă vocea peste muzică + efecte, în banda vorbirii (300–4000 Hz), la fiecare replică."""
     from scipy.signal import butter, sosfiltfilt
     b = butter(4, [300, 4000], "band", fs=S.SR, output="sos"); v = sosfiltfilt(b, parts["voce"]); r = sosfiltfilt(b, parts["muzica"] + parts["efecte"]); o = {}
-    for k, f in SAY.items(): a = int(f / FPS * S.SR); q = slice(a, a + int(tracks[k]["duration"] * S.SR)); m = np.abs(v[q]) > .15 * np.abs(v[q]).max(); o[k] = round(float(10 * np.log10((v[q][m] ** 2).mean() / ((r[q][m] ** 2).mean() + 1e-12))), 1)
+    for k, f in say.items(): a = int(f / FPS * S.SR); q = slice(a, a + int(tracks[k]["duration"] * S.SR)); m = np.abs(v[q]) > .15 * np.abs(v[q]).max(); o[k] = round(float(10 * np.log10((v[q][m] ** 2).mean() / ((r[q][m] ** 2).mean() + 1e-12))), 1)
     return o
 
 
 # ---------------------------------------------------------------- replica scrisă
 @lru_cache(None)
-def eticheta(lang: str) -> Image.Image:
+def eticheta(L: tuple) -> Image.Image:
     """Două rânduri pe o etichetă albă, cu colțuri rotunde, ca scrisul pe care îl pun oamenii pe Instagram."""
-    s = 2; L = SCRIS[lang]; mare = 82
+    s = 2; mare = 82
 
     def lat(x, z): return sum(K.font(z, ord(c) > 255).getlength(c) for c in x)
     while max(lat(x, mare) for x in L) > 850: mare -= 1
@@ -178,7 +180,7 @@ def eticheta(lang: str) -> Image.Image:
 
 
 def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
-    im = im.convert("RGBA"); im.alpha_composite(eticheta(lang), (0, 262)); return im
+    im = im.convert("RGBA"); im.alpha_composite(eticheta(SCRIS[lang]), (0, 262)); return im
 
 
 if __name__ == "__main__":
