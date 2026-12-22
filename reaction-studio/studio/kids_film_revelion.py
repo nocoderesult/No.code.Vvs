@@ -21,6 +21,7 @@ from .kids_music import n as n_, render
 
 NUME, SETURI, N, FPS = "treaz-pana-la-miezul-noptii", ("revelion",), 456, 24
 SAY = {"somn": 26, "trei": 217, "doi": 241, "ani": 379}  # la fel ca în blender/revelion.py
+CLIPIRI = (353,)  # două artificii deodată luminează toată camera
 CEAS, OBOSIT, PLEOAPE, NUMARA, FOCURI, ANI = 72, 96, 150, 210, 288, 372
 SCRIS = {"ro": ("Când îl lași treaz", "până la miezul nopții"), "en": ("When you let them", "stay up until midnight")}
 CL, TB, TU, AC, GL, PZ, BC, VI, TI, MB, CE, CH, BR, FL, HP = 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15  # canalele

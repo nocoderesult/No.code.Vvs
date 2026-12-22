@@ -22,7 +22,7 @@ SAY = {"red": 25, "andyellow": 66, "ask": 89, "orange": 135, "yb": 170, "guess":
 # rundele: (bila 1, bila 2, semnul întrebării, POC, sfârșit, culoarea 1, culoarea 2, rezultatul)
 RUNDE = [(12, 60, 84, 132, 167, "rosu", "galben", "portocaliu", "orange"), (171, 185, 228, 264, 299, "galben", "albastru", "verde", "green"), (312, 318, 326, 360, 395, "albastru", "rosu", "mov", "purple")]
 WORDS = {"ro": {"orange": "PORTOCALIU", "green": "VERDE", "purple": "MOV"}, "en": {"orange": "ORANGE", "green": "GREEN", "purple": "PURPLE"}}
-INK = {"rosu": (214, 22, 34), "galben": (255, 205, 24), "albastru": (24, 84, 224), "portocaliu": (240, 104, 8), "verde": (22, 150, 48), "mov": (120, 48, 204)}
+INK = {"rosu": (214, 22, 34), "galben": (255, 205, 24), "albastru": (24, 84, 224), "portocaliu": (240, 104, 8), "verde": (22, 150, 48), "mov": (120, 48, 204), "alb": (222, 230, 244), "bleu": (112, 186, 250), "galbui": (255, 226, 120), "roz": (244, 74, 142)}
 
 
 # ---------------------------------------------------------------- muzica
