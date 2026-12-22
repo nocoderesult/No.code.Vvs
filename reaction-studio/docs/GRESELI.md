@@ -158,7 +158,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.16 | „More! More! More!” tăiat după timpii cuvintelor auzite dădea o bucată de 0,04 secunde. | Strigătele repetate se taie la cele mai liniștite clipe dintre ele. | automat: `voci` ascultă fiecare bucată |
 | 4.17 | Sfârșitul lui „Ieși!” dispărea când se tăia liniștea de la capete. | Pragul de tăiere e cel mult .008 la cuvintele care se sting încet. | automat: `voci` ascultă fiecare replică |
 | 4.18 | „Vii și tu?” se auzea ca altceva. | O întrebare scurtă începe cu un verb clar („Intri și tu?”). | automat: `--asculta` |
-| 4.19 | Ultima replică în engleză se suprapunea peste lovitura de la final. | Replica se termină înaintea poantei, cu o clipă de liniște între ele. | pe lungimile vocii din ambele limbi |
+| 4.19 | Ultima replică se suprapunea peste lovitura de la final, întâi în engleză, apoi și în română. | Replica se termină înaintea poantei. Filmul spune în `PANA` până la ce cadru are voie să țină fiecare replică de dinaintea unei poante. | automat: `kids_check`, pe lungimile vocii din ambele limbi |
+| 4.20 | „Și… eu?!” avea o pauză de jumătate de secundă în mijloc, iar „Inimă!” începea cu un oftat. Între variantele auzite la fel de bine, programul o lua pe ultima, oricum era spusă. | La scor egal câștigă varianta spusă dintr-o bucată: fără oftat la început, fără pauză în mijloc. | automat: `kids_slide_voice` alege, `kids_check` verifică |
+| 4.21 | „Cerc!” se auzea „cer”: ultima consoană era mult mai slabă decât vocala, iar glasul subțire al celui mic o acoperea. | La cuvântul pe care îl învață copilul, consoana de la sfârșit se ridică (`consoana`, în `kids_film_zid.py`). | Whisper, pe mixul întreg și pe fiecare răspuns în parte |
 
 ## 5. Sunetul și muzica
 

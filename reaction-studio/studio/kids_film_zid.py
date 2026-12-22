@@ -31,6 +31,7 @@ NUME, SETURI = "zidul-cu-forme", ("forme",)
 W, H, FPS, N = 1080, 1920, 24, F.FINAL
 SAY = {k: f for k, _, f in F.SAY}
 MIC = {k for k, c, _ in F.SAY if c == "m"}  # replicile celui mic
+PANA = {"sieu": F.LOV}  # replica asta se termină înainte să-l lovească zidul (docs/GRESELI.md, 4.19)
 
 # ---------------------------------------------------------------- muzica
 PZ, TU, FG, CE, GL, MR, HP, BR, ST, XY, CL, TM, SX = 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13
@@ -111,6 +112,13 @@ def ventuza() -> np.ndarray:
     x = np.zeros(int(.26 * S.SR)); a = S.bloop(180, 1250, .10); b = poc(300, .12, 4); x[:len(a)] += a; k = int(.055 * S.SR); x[k:k + len(b)] += b * .9; return x
 
 
+def consoana(x: np.ndarray, tinta=-13.0, urca=16.0) -> np.ndarray:
+    """Consoana de la sfârșit se aude: „cerc”, nu „cer”. Ce vine după ultima pauză scurtă urcă până la `tinta` dB sub vocală."""
+    k = int(.01 * S.SR); e = 20 * np.log10(np.sqrt((x[:len(x) // k * k].reshape(-1, k) ** 2).mean(1)) + 1e-7); e -= e.max(); on = np.flatnonzero(e > -48); j = np.flatnonzero(np.diff(on) >= 5)
+    if not len(j): return x
+    a = int(on[j[-1] + 1]); g = min(urca, tinta - e[a:].max()); w = np.zeros(len(x)); w[max(0, a * k - k):] = 1; w = np.convolve(w, np.ones(k) / k, "same"); return x * 10 ** (max(0, g) * w / 20)
+
+
 def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     L = int(S.SR * N / FPS); Mz = np.zeros((L, 2)); X = np.zeros((L, 2)); V = np.zeros((L, 2)); P = K.PUB
 
@@ -148,7 +156,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     # vocile
     G = dict(ce=1.0, dar=1.0, si=1.0, cerc=.95, sieu=1.05)
     for k, f in SAY.items():
-        x = tunde(S.load(P / tracks[k]["audio"]), .02) if k not in MIC else tunde(glas(S.load(P / tracks[k]["audio"]), 1.26, 1.0), .02)
+        x = tunde(S.load(P / tracks[k]["audio"]), .02) if k not in MIC else tunde(glas((consoana if k == "cerc" and lang == "ro" else np.asarray)(S.load(P / tracks[k]["audio"])), 1.26, 1.0), .02)
         x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b); put(V, x, f + .4, G.get(k, 1.0), .56 if k in MIC else .48)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * (.70 if lang == "ro" else .78)

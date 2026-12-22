@@ -465,7 +465,7 @@ def check_film():
 
 def check_greseli():
     """Greșelile din docs/GRESELI.md pe care le poate opri un program (numerele sunt cele de acolo)."""
-    from . import kids_carlige as C, kids_film_check
+    from . import kids_carlige as C, kids_film_check, kids_slide_voice
 
     for film in kids_film_check.MONTAJ:
         M = kids_film_check.montaj(film)
@@ -477,6 +477,12 @@ def check_greseli():
             for k, f in dict(M.SAY).items():
                 if k not in voce or M.N / M.FPS - f / M.FPS - voce[k]["duration"] < -.08:  # la „Toboganul”, ultimele sutimi ale înregistrării sunt liniște
                     bad(f"greșeli 4.6: {film} {lang}: replica „{k}” lipsește sau trece de sfârșitul clipului")
+                    continue
+                lead, gol, fine = kids_slide_voice.curat(voce[k]["amp"], voce[k]["duration"], voce[k]["text"])
+                if lead > .35 or gol > .45:
+                    bad(f"greșeli 4.20: {film} {lang}: „{voce[k]['text']}” începe târziu ({lead:.2f} s) sau are o pauză în mijloc ({gol:.2f} s)")
+                if (z := getattr(M, "PANA", {}).get(k)) and f + fine * M.FPS > z:
+                    bad(f"greșeli 4.19: {film} {lang}: „{voce[k]['text']}” ține până la cadrul {f + fine * M.FPS:.0f}, peste poanta de la {z}")
     for p in sorted((ROOT / "blender").glob("*.py")):  # 3.1: două cadre la rând cu aceeași poză = personaj negru
         for corp in re.findall(r"    def render\(s, path\):.*?(?=\n    def |\n\S|\Z)", p.read_text(), re.S):
             if "render.render(" in corp and "altfel(" not in corp:

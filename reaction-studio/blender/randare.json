@@ -6,7 +6,9 @@
   "spp": 4,
   "fin": 0.04,
   "parti": 9,
-  "limbi": ["en"],
+  "limbi": [
+    "ro"
+  ],
   "fps": 24,
-  "scop": "Filmul 14, „Zidul cu forme”: previzualizare mica, fiecare cadru (cu gurile in engleza), ca sa nu ocupam calculatorul de lucru"
+  "scop": "Filmul 14, previzualizare mică în română, cu toate vocile"
 }

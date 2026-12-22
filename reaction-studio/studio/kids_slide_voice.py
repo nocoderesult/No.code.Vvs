@@ -7,9 +7,11 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import wave
 
 from . import kids_voice, voice
 from .kids_voice import OUT, ROOT
@@ -119,6 +121,34 @@ def din_fraza(text: str, fraze: tuple[str, ...], key: str, lang: str = "en") -> 
             "visemes": voice._visemes(words, []), "amp": voice._amp(y), "events": [], "heard": auzit, "match": round(scor, 2)}
 
 
+def curat(amp, sec: float, text: str) -> tuple[float, float, float]:
+    """Cum e spusă o replică: (cât întârzie vocea, cea mai lungă pauză dinăuntru, cadrul de timp în care se termină), în secunde.
+    Pauza de după o virgulă sau un punct dinăuntrul replicii nu se pune la socoteală (docs/GRESELI.md, 4.20)."""
+    import numpy as np
+
+    a = np.asarray(amp, float)
+    on, dt = np.flatnonzero(a > .10 * a.max()), sec / len(a)
+    gol = float((np.diff(on).max() - 1) * dt) if len(on) > 1 and not re.search(r"[,.!?…:;–-]\s", text) else 0.0
+    return float(on[0] * dt), gol, float((on[-1] + 1) * dt)
+
+
+def alege(cands: list[tuple[float, str]], text: str) -> tuple[float, str]:
+    """Dintre variantele auzite la fel de bine, cea spusă dintr-o bucată: fără oftat la început, fără pauză în mijloc, cu vocea cea mai
+    lungă (se înțelege mai ușor). `max` lua ultima variantă la egalitate, oricum era spusă."""
+    top = max(c for c, _ in cands)
+
+    def nota(it):
+        import numpy as np
+
+        with wave.open(str(ROOT / it[1])) as w:
+            sr, y = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels()).mean(1)
+        k = int(.02 * sr)
+        amp = np.sqrt((y[:len(y) // k * k].reshape(-1, k) ** 2).mean(1))
+        lead, gol, fine = curat(amp, len(amp) * .02, text)
+        return -round(max(0, lead - .30) + max(0, gol - .25), 2), fine - lead
+    return max((c for c in cands if c[0] >= top - .02), key=nota)
+
+
 def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str = "/home/user/omni-venv/bin/python"):
     pre, lines = LINES[film]
     for lang in langs:
@@ -135,7 +165,7 @@ def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str
             subprocess.run([os.environ.get("OMNI_PY", omni_py), str(ROOT / "studio" / "omni_batch.py"), str(lf)], check=True, cwd=ROOT)
             for t in todo.values():
                 cands = [(kids_voice._judge(ROOT / it["out"], t, False), it["out"]) for it in lot if it["text"] == t]
-                score, best = max(cands)
+                score, best = alege(cands, t)
                 print(f"„{t}”: {[round(c, 2) for c, _ in cands]} → {best} ({score:.2f})", flush=True)
                 shutil.copy(ROOT / best, voice.omni_path(t, "ro"))
                 key = hashlib.sha1(f"omni|ro|blup|{t}".encode()).hexdigest()[:12]
