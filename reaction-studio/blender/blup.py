@@ -163,6 +163,7 @@ class Pose:
     def __init__(s, **k):
         s.open = .55; s.width = 1.0; s.smile = 1.0; s.round = 0.0  # gura: deschisă, lățime, colțuri ridicate, „o”
         s.lid = 0.0; s.lidlow = 0.0; s.happy = 0.0; s.look = (0.0, 0.0); s.pupil = 1.0  # pleoape: 0 = deschis, 1 = închis
+        s.lidjos = 0.0  # 1 = pleoapa coboară până jos de tot: pe ea încape un ochi pictat întreg (clipit.py)
         s.lidL = None; s.lidR = None  # fiecare ochi cu pleoapa lui (somnoros); sub 0 = ținută larg deschisă. None = ca „lid”
         s.brow = 0.0; s.tilt = 0.0; s.blush = 1.0
         s.armL = .25; s.armR = .25; s.armF = (0.0, 0.0)  # 0 = jos pe lângă corp, 1 = sus; armF = spre față
@@ -266,6 +267,8 @@ def build_body(p: Pose, h=.02):
     for w in lungi if p.brat_fata else (): pe_brat |= sd_brat(v[:, 0], v[:, 1], v[:, 2], *w[1:]) < .012
     mm = np.where(pe_brat, 1.0, mm)  # pe mână nu se desenează gura
     inside = sd_body(v[:, 0], v[:, 1], v[:, 2])
+    # pereții gurii: după adâncime, nu după conturul văzut din față. Altfel, la capul întors, peretele rămâne de culoarea pielii și se rupe zimțat
+    per = (v[:, 1] < -.30) & (mm < .03) & (inside < 0) & ~pe_brat; mm = np.where(per, np.minimum(mm, .006 - .022 * np.clip((-inside - .030) / .035, 0, 1)), mm)
     bl = sum(np.exp(-(((v[:, 0] - s * .60) / .17) ** 2 + ((v[:, 2] - .93) / .115) ** 2)) for s in (-1, 1)) * (v[:, 1] < 0) * ~pe_brat
     return v, f, mm.astype(F), (bl * p.blush).astype(F), inside.astype(F)
 
@@ -305,6 +308,7 @@ def deform(v, p: Pose):
 def set_mesh(me, v, f, attrs=None, normals=None):
     me.clear_geometry(); n, m = len(v), len(f)
     if n == 0: return
+    f = np.asarray(f, np.int32); assert f.ndim == 2 and f.shape[1] == 3, "set_mesh primește triunghiuri: un patrulater se sparge și jumătate din formă lipsește (docs/GRESELI.md, 2.54)"
     me.vertices.add(n); me.vertices.foreach_set("co", np.asarray(v, F).ravel()); me.loops.add(m * 3); me.loops.foreach_set("vertex_index", f.ravel())
     me.polygons.add(m); me.polygons.foreach_set("loop_start", np.arange(0, m * 3, 3, dtype=np.int32)); me.update(calc_edges=True)
     me.shade_smooth()
@@ -454,13 +458,13 @@ class Blup:
             P = C[:, None] + rad[:, None, None] * (np.cos(a)[None, :, None] * NN[:, None] * .75 + np.sin(a)[None, :, None] * B[:, None]); V.append(P.reshape(-1, 3)); Fc.append(grid_faces(nu, nv, True) + off); off += nu * nv
         UL = []
         for _, l in zip(s.base, (p.lidL, p.lidR)):
-            l = p.lid if l is None else l; up = 62 - 100 * l; lo = -78 + 42 * max(p.lidlow, l * .95); UL.append((up + (24 - up) * p.happy, lo + (27 - lo) * p.happy))  # happy: ochi închiși de bucurie, ca două arcuri
+            l = p.lid if l is None else l; up = 62 - (100 + 36 * p.lidjos) * l; lo = -78 + 42 * max(p.lidlow, l * .95 * (1 - p.lidjos)); UL.append((up + (24 - up) * p.happy, lo + (27 - lo) * p.happy))  # happy: ochi închiși de bucurie, ca două arcuri
         for (_, M), (up, lo), e in zip(baza, UL, p.fata):
             shut = float(np.clip(1 - (up - lo - 6) / 26, 0, 1))
             if shut > 0 and e > .02: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
         set_mesh(s.parts["spr"].data, deform(np.vstack(V), p), np.vstack(Fc))
         # ochii + pleoapele
-        V, Fc, off, G = [np.zeros((0, 3))], [np.zeros((0, 3), np.int32)], 0, [np.zeros((0, 3))]  # pleoapa merge mereu exact după ochi: altfel, la o turtire sau o aplecare, ochiul iese prin ea (docs/GRESELI.md, 2.5)
+        V, Fc, off, G, PL = [np.zeros((0, 3))], [np.zeros((0, 3), np.int32)], 0, [np.zeros((0, 3))], [np.zeros((0, 3))]  # pleoapa merge mereu exact după ochi: altfel, la o turtire sau o aplecare, ochiul iese prin ea (docs/GRESELI.md, 2.5)
         for i, (c, M) in enumerate(baza):
             s.eyes[i].hide_render = p.fata[i] < .02
             if p.fata[i] < .02: continue
@@ -471,9 +475,9 @@ class Blup:
                 for k in range(3): A[r][k] = J[r, k]
                 A[r][3] = c0[r] - J[r] @ c
             s.eyes[i].matrix_parent_inverse = A; s.eyes[i].matrix_basis = M  # exact, cu tot cu înclinare: matrix_local ar pierde-o, iar ochiul ar ieși prin pleoapă
-            for (P, f2) in (lid_patch(UL[i][0], 125), lid_patch(UL[i][1], -125, False)):
-                Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W); G.append(c0 + (W - c) @ J.T)
-        W = np.vstack(V); set_mesh(s.parts["ple"].data, np.vstack(G), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
+            for (P, f2), du in ((lid_patch(UL[i][0], 125), 62 - (100 + 36 * p.lidjos) - UL[i][0]), (lid_patch(UL[i][1], -125, False), 0.0)):
+                g, k = math.cos(math.radians(du)), math.sin(math.radians(du)); PL.append(np.stack([P[:, 0], P[:, 1] * g + P[:, 2] * k, -P[:, 1] * k + P[:, 2] * g], 1)); Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W); G.append(c0 + (W - c) @ J.T)
+        W = np.vstack(V); set_mesh(s.parts["ple"].data, np.vstack(G), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W, "pl": np.vstack(PL)})
         N = s.eye.node_tree.nodes; N["PRIV"].inputs[0].default_value = p.look[0]; N["PRIV"].inputs[2].default_value = p.look[1]
         N["PUP"].inputs["From Min"].default_value = .47 * p.pupil + .035; N["PUP"].inputs["From Max"].default_value = .47 * p.pupil - .035
         for k, r, w in (("IRI", .80, .018), ("INEL", .70, .05)): N[k].inputs["From Min"].default_value = r * p.iris + w; N[k].inputs["From Max"].default_value = r * p.iris - w

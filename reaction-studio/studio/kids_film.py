@@ -386,7 +386,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "nu-l-trezi-pe-blup": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "ef9af181b8eceda67b71eb771182fb56f652cbb66f2dc599fad4deff9bea31ec", "en": "e4c93842d477835c604ff74d200cb40a5d2e84e2ed82bfe80bd2dba96caf5fcf"},
         "sondaj": {"ro": ("Mustață", "Ochelari", "Nas roșu"), "en": ("A mustache", "Glasses", "A red nose")},
         "objects": ["albastru", "verde", "roșu"],
         "secunde": 17.0,
@@ -426,6 +426,50 @@ FILMS: dict[str, dict] = {
                 tags_yt=["#learncolors", "#kidscartoon", "#toddlers"],
                 yt_tags=["learn colors", "colors for kids", "blue green red", "what color is it", "toddler learning", "preschool learning",
                          "cartoon for kids", "Blup"])},
+    },
+    "nu-clipi": {
+        "sha256": {"ro": "", "en": ""},
+        "sondaj": {"ro": ("Da, la balon", "Da, mai devreme", "Deloc!"), "en": ("Yes, at the pop", "Yes, before that", "Not once!")},
+        "objects": ["numere", "numărat", "balon", "confetti"],
+        "secunde": 17.0,
+        "cover_ms": 11600,  # coperta: balonul uriaș lipit de obrazul lui Blup, cel mic abia mai ține ochii deschiși
+        "coperta_ms": 1100,  # cu titlu: cel mic îi face „nu-nu” cu degetul, Blup se uită țintă
+        "texte": {
+            "ro": dict(
+                title="Nu clipi! 👀 Numără până la 10 cu Blup: cine clipește primul? #shorts",
+                yt=["Concurs de privit: cel mic numără până la zece și face de toate ca să-l facă pe Blup să clipească. Nu merge nici când se sparge "
+                    "balonul. Iar de ce, se vede abia la sfârșit.",
+                    "Un joc pentru azi: stați față în față, numărați împreună, cu voce tare, până la zece și vedeți cine clipește primul.",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Nu clipi până la zece. Cel mic a rezistat până la balon.",
+                        rezultat="Zece secunde, un balon spart, iar Blup n-a clipit nici măcar o dată.",
+                        curiozitate="Blup nu clipește deloc. De ce, se vede abia la sfârșit.",
+                        intreb="Tu ai clipit? 👀",
+                        joc="Un joc pentru azi: stați față în față, numărați împreună până la zece și vedeți cine clipește primul.",
+                        cheie="Desen animat scurt în care cei mici numără până la 10, pentru copii de 2–6 ani.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#numere", "#jocuripentrucopii", "#deseneanimate"],
+                tags_yt=["#numere", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["numărăm până la 10", "numerele pentru copii", "învățăm numerele", "cine clipește primul", "concurs de privit", "jocuri pentru copii",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="Don't Blink! 👀 Count to 10 with Blup: Who Blinks First? #shorts",
+                yt=["A staring contest: the little one counts to ten and tries everything to make Blup blink. Even the popping balloon doesn't work. "
+                    "You only find out why at the very end.",
+                    "A game for today: sit face to face, count out loud together to ten and see who blinks first.",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="Don't blink until ten. The little one lasted until the balloon.",
+                        rezultat="Ten seconds, one popped balloon, and Blup never blinked once.",
+                        curiozitate="Blup never blinks. You only see why at the very end.",
+                        intreb="Did you blink? 👀",
+                        joc="A game for today: sit face to face, count to ten together and see who blinks first.",
+                        cheie="A short cartoon where little ones count to 10, for kids ages 2 to 6.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#counting", "#toddlerlearning", "#kidscartoon"],
+                tags_yt=["#counting", "#toddlerlearning", "#kidsanimation"],
+                yt_tags=["count to 10", "counting for toddlers", "learn numbers", "staring contest", "don't blink challenge", "numbers for kids",
+                         "funny cartoon for kids", "preschool", "Blup"]),
+        },
     },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
