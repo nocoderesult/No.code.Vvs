@@ -1,7 +1,7 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|salut]"""
 from __future__ import annotations
 
 import hashlib
@@ -63,6 +63,10 @@ LINES = {
     "numere": ("n", {
         "en": {"1": "One!", "2": "Two!", "3": "Three!", "4": "Four!", "5": "Five!", "6": "Six!", "7": "Seven!", "8": "Eight!", "9": "Nine!", "10": "Ten!"},
         "ro": {"1": "Unu!", "2": "Doi!", "3": "Trei!", "4": "Patru!", "5": "Cinci!", "6": "Șase!", "7": "Șapte!", "8": "Opt!", "9": "Nouă!", "10": "Zece!"}}),
+    # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
+    "salut": ("k", {
+        "en": {"craciun": "Merry Christmas!"},
+        "ro": {"craciun": "Crăciun fericit!"}}),
 }
 
 

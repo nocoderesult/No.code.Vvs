@@ -7,16 +7,21 @@ alta, fiecare întreagă, cu o trecere roz între ele (remotion/src/kids/ParadeT
 
 Se postează doar pe YouTube. Ordinea paradelor se rotește de la un episod la altul, ca clipurile să nu fie la fel.
 
+Tot aici stau și clipurile lungi făcute în Blender (GATA; montajul: studio/kids_film_lat.py): sunt deja randate și
+verificate, iar cât timp unul e nepostat, el ia pe YouTube locul Shorts-ului (pe Instagram și Facebook iese clipul scurt).
+
   python -m studio.kids_tv            # EN + RO
   python -m studio.kids_tv en         # doar EN
 """
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import random
 import subprocess
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import kids_match, kids_parade, kids_texts
 
@@ -224,8 +229,9 @@ def fix_thumbs(posts: list[dict], now: dt.datetime | None = None) -> int:
             continue
         rec["thumb_try"] = now.isoformat(timespec="seconds")
         try:
+            clip = (rec.get("choices") or {}).get("clip")
             job = kids_match.PUB / "render" / rec["episode"]
-            img = thumb(rec["lang"], len(rec.get("objects") or []) or 60, job / f"thumb-{rec['lang']}.jpg", job)
+            img = LAT / f"{clip}-{rec['lang']}.jpg" if clip else thumb(rec["lang"], len(rec.get("objects") or []) or 60, job / f"thumb-{rec['lang']}.jpg", job)
             youtube.thumbnail(prefix, rec["id"], img)
             rec["thumb"] = True
             done += 1
@@ -234,6 +240,99 @@ def fix_thumbs(posts: list[dict], now: dt.datetime | None = None) -> int:
             rec["thumb"] = kids_guard.redact(f"{type(e).__name__}: {str(e)[:200]} {getattr(getattr(e, 'response', None), 'text', '')[:200]}".strip())
             print(f"[{rec['lang']}] youtube: coperta tot nu e primită pentru {rec['id']}")
     return done
+
+
+# ---------------------------------------------------------------- clipurile lungi din Blender, gata de postat
+
+LAT = Path(__file__).resolve().parent.parent / "filme" / "lat"
+FUS = {"ro": "Europe/Bucharest", "en": "America/New_York"}
+GATA: dict[str, dict] = {
+    "craciunul-lui-blup": {
+        "sha256": {"ro": "", "en": ""},
+        "pana": "2027-01-02",
+        "secunde": 78.7,
+        "capitole": (0, 21, 40, 59),  # kids_film_lat.inceputuri(); primul e mereu 0:00
+        "objects": ["craciun", "brad", "cadouri", "revelion"],
+        "texte": {
+            "ro": dict(
+                title="Crăciunul lui Blup 🎄 Desene animate de Crăciun pentru copii",
+                capitole=("Blup împodobește bradul", "Blup așteaptă cadourile", "Blup și cea mai tare jucărie", "Blup stă treaz până la miezul nopții"),
+                yt=["Crăciunul văzut de cineva mic, roz și foarte nerăbdător: Blup împodobește bradul, așteaptă cadourile, primește cea mai "
+                    "tare jucărie (și se joacă numai cu cutia) și e sigur că rămâne treaz până la miezul nopții.",
+                    "Cum vă uitați împreună: înainte de finalul fiecărei povești, puneți pauză și întrebați-l pe cel mic ce crede că urmează. "
+                    "La sfârșit, întrebați-l care i s-a părut cea mai caraghioasă."],
+                tags=["#craciun", "#deseneanimate", "#craciunpentrucopii"],
+                yt_tags=["desene animate de craciun", "craciun pentru copii", "desene animate pentru copii", "bradul de craciun",
+                         "cadouri de craciun", "filme de craciun pentru copii", "revelion pentru copii", "desene amuzante pentru copii", "Blup"]),
+            "en": dict(
+                title="Blup's Christmas 🎄 Funny Christmas Cartoon for Kids",
+                capitole=("Blup decorates the tree", "Blup waits for the presents", "Blup gets the coolest toy", "Blup stays up until midnight"),
+                yt=["Christmas as seen by someone small, pink and very impatient: Blup decorates the tree, waits for the presents, gets the "
+                    "coolest toy ever (and only plays with the box) and is sure about staying up until midnight.",
+                    "How to watch together: pause before the end of each story and ask your little one what happens next. At the end, ask "
+                    "which one was the silliest."],
+                tags=["#christmas", "#kidsanimation", "#christmascartoon"],
+                yt_tags=["christmas cartoon for kids", "christmas videos for toddlers", "funny christmas animation", "christmas tree for kids",
+                         "christmas presents", "new years eve for kids", "funny cartoon for kids", "3d animation for kids", "Blup"]),
+        },
+    },
+}
+
+
+def texts_gata(clip: str, lang: str) -> dict:
+    x, t = GATA[clip], GATA[clip]["texte"][lang]
+    cap = "\n".join(f"{stamp(s)} {c}" for s, c in zip(x["capitole"], t["capitole"]))
+    yt = [*t["yt"], f"{'Chapters' if lang == 'en' else 'Capitole'}:\n{cap}", kids_texts.WHY[lang]]
+    return kids_texts.pack(title=t["title"], yt=yt, ig=yt, tags_ig=t["tags"], tags_yt=t["tags"], yt_tags=t["yt_tags"], credit="")
+
+
+def fetch(clip: str, lang: str) -> Path:
+    """Fișierul clipului, cu amprenta verificată: se postează doar cel verificat cadru cu cadru."""
+    p, want = LAT / f"{clip}-{lang}.mp4", GATA[clip]["sha256"][lang]
+    got = hashlib.sha256(p.read_bytes()).hexdigest()
+    if got != want:
+        raise RuntimeError(f"{p.name}: fișierul nu e cel verificat ({got[:12]}, așteptat {want[:12]})")
+    return p
+
+
+def lungi(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | None = None) -> dict[str, str]:
+    """Clipul lung din Blender de postat acum pe YouTube, în fiecare limbă: gata, de sezon, încă nepostat pe canal și la cel
+    puțin 20 de ore de la clipul lung dinainte."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    hist, out = _hist(), {}
+    for lang, plats in plan.items():
+        if "youtube" not in plats:
+            continue
+        yt = [p for p in posts if p.get("ok") and p.get("lang") == lang and p.get("platform") == "youtube" and p.get("id") != "dry-run"]
+        ids = {e["id"] for e in hist.get("episodes", []) if e.get("series") == SERIES}
+        if any(p.get("episode") in ids and now - dt.datetime.fromisoformat(p["time"]) < dt.timedelta(hours=20) for p in yt):
+            continue
+        zi = now.astimezone(ZoneInfo(FUS[lang])).date().isoformat()
+        for clip, x in GATA.items():
+            if x["sha256"].get(lang) and x.get("de_la", "") <= zi <= x.get("pana", "9999-12-31") and clip not in {(p.get("choices") or {}).get("clip") for p in yt}:
+                out[lang] = clip
+                break
+    return out
+
+
+def make_gata(todo: dict[str, str]) -> list[dict]:
+    """Episoadele de postat din clipurile lungi gata făcute, trecute și în istoric."""
+    if not todo:
+        return []
+    hist, res = _hist(), []
+    for lang, clip in todo.items():
+        ep, cover, ch = f"tv-{clip}", LAT / f"{clip}-{lang}.jpg", {"format": FORMAT, "clip": clip}
+        res.append({"file": str(fetch(clip, lang)), "lang": lang, "episode": ep, **texts_gata(clip, lang), "objects": GATA[clip]["objects"], "music": "proprie",
+                    "choices": ch, "number": kids_match.episode_number(lang, FORMAT, SERIES), "platforms": ["youtube"], "thumb": str(cover) if cover.exists() else None})
+        now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        old = next((e for e in hist["episodes"] if e["id"] == ep), None)
+        if old:
+            old.update(langs=sorted({*old.get("langs", []), lang}), time=now)
+        else:
+            hist["episodes"].append({"id": ep, "format": FORMAT, "series": SERIES, "langs": [lang], "objects": GATA[clip]["objects"], "choices": ch, "time": now})
+    kids_match.STATE.parent.mkdir(parents=True, exist_ok=True)
+    kids_match.STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
+    return res
 
 
 def make(langs=("en", "ro"), seed: int | None = None) -> list[dict]:

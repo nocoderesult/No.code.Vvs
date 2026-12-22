@@ -468,15 +468,16 @@ def in_season(film: str, lang: str, now: dt.datetime | None = None) -> bool:
 
 
 def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | None = None) -> dict[str, tuple[str, list[str]]]:
-    """Pentru fiecare limbă care postează acum: primul film încă nepostat (și încă de sezon) și canalele pe care lipsește."""
+    """Pentru fiecare limbă care postează acum: primul film încă nepostat (și încă de sezon) și canalele pe care lipsește.
+    Întâi cele care lipsesc pe Instagram sau Facebook: unul rămas în urmă doar pe YouTube (acolo a ieșit atunci clipul lung)
+    nu ține ocupat locul zilei de pe celelalte."""
     done = {(p.get("lang"), p.get("platform"), (p.get("choices") or {}).get("film")) for p in posts if p.get("ok") and p.get("id") != "dry-run"}
     out: dict[str, tuple[str, list[str]]] = {}
     for lang, plats in plan.items():
-        for film in FILMS:
-            miss = [pl for pl in plats if (lang, pl, film) not in done]
-            if ready(film, lang) and miss and in_season(film, lang, now):
-                out[lang] = (film, miss)
-                break
+        lipsa = [(film, miss) for film in FILMS if ready(film, lang) and in_season(film, lang, now)
+                 and (miss := [pl for pl in plats if (lang, pl, film) not in done])]
+        if lipsa:
+            out[lang] = next((x for x in lipsa if {"instagram", "facebook"} & set(x[1])), lipsa[0])
     return out
 
 
