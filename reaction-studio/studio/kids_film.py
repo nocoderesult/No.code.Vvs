@@ -341,7 +341,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "zidul-cu-forme": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "b17bfd99f1f750207fa9aba37482308f0ad3dfee3d4bd60c05791a23ac9c1532", "en": "216888360aee3798f8a60c551fedfa96530785a51ff3fbd5c745e7eaa33a8532"},
         "sondaj": {"ro": ("Pătratul", "Triunghiul", "Inima"), "en": ("The square", "The triangle", "The heart")},
         "objects": ["pătrat", "triunghi", "inimă", "cerc"],
         "secunde": 16.0,

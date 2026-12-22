@@ -138,9 +138,9 @@ VORBE: dict[str, dict[str, tuple]] = {
                (336, 350, "POP!", "azur", 330), ("vocea", "cada", "vii", 374, "ARE YOU|COMING IN?", ("alb", "galben")))},
     "zidul-cu-forme": {  # întrebarea rămâne scrisă cât așteaptă răspunsul copilului
         "ro": ((44, 78, "CE FORMĂ E?", "alb"), ("vocea", "forme", "patrat", 79, "PĂTRAT!", ("galben",)), (113, 150, "DAR ASTA?", "alb"), ("vocea", "forme", "triunghi", 151, "TRIUNGHI!", ("galben",)),
-               (185, 222, "ȘI ASTA?", "alb"), ("vocea", "forme", "inima", 223, "INIMĂ!", ("galben",)), ("vocea", "forme", "cerc", 284, "CERC!", ("galben",)), ("vocea", "forme", "sieu", 302, "ȘI EU?!", ("alb",)), (336, 354, "BUF!", "rosu", 330)),
+               (185, 222, "ȘI ASTA?", "alb"), ("vocea", "forme", "inima", 223, "INIMĂ!", ("galben",)), ("vocea", "forme", "cerc", 284, "CERC!", ("galben",)), ("vocea", "forme", "sieu", 302, "ȘI EU?!", ("alb",)), (336, 354, "BUF!", "galben", 330)),
         "en": ((44, 78, "WHAT SHAPE?", "alb"), ("vocea", "forme", "patrat", 79, "SQUARE!", ("galben",)), (113, 150, "THIS ONE?", "alb"), ("vocea", "forme", "triunghi", 151, "TRIANGLE!", ("galben",)),
-               (185, 222, "AND THIS?", "alb"), ("vocea", "forme", "inima", 223, "HEART!", ("galben",)), ("vocea", "forme", "cerc", 284, "CIRCLE!", ("galben",)), ("vocea", "forme", "sieu", 302, "AND ME?!", ("alb",)), (336, 354, "SPLAT!", "rosu", 330))},
+               (185, 222, "AND THIS?", "alb"), ("vocea", "forme", "inima", 223, "HEART!", ("galben",)), ("vocea", "forme", "cerc", 284, "CIRCLE!", ("galben",)), ("vocea", "forme", "sieu", 302, "AND ME?!", ("alb",)), (336, 354, "SPLAT!", "galben", 330))},
     "nu-l-trezi-pe-blup": {
         "ro": ((44, 65, "CE CULOARE E?", "alb"), ("vocea", "culori", "blue", 66, "ALBASTRU!", ("albastru",)), (121, 136, "ȘȘȘT!", "alb"), (141, 178, "ȘI ASTA?", "alb"), ("vocea", "amestec", "green", 179, "VERDE!", ("verde",)),
                (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
