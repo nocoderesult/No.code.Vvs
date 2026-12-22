@@ -576,3 +576,24 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     coloană roz (refăcut: sare tot mai sus, plutește o clipă și dă din mâini); la crucea ferestrei clipea un pătrățel negru
     (două piese exact în același plan: una trebuie să fie puțin mai groasă); steaua din vârf ieșea pe jumătate de sub text
     (bradul e acum la scara 0,80 în toate planurile cu text sus).
+
+- **2026-12-22 (09:40, ora României): primul clip care iese din tipar.** „Ce culoare iese?”, în română pe Instagram, are
+  **765 de vizualizări la 2,6 ore** de la postare. Cel mai bun Reel de până acum avea 561, adunate în zile.
+
+  | Clip, Instagram | După | Vizualizări | Vizionare medie | Trec mai departe în primele 3 s |
+  |---|---|---|---|---|
+  | „Ce culoare iese?” RO | 1,7 ore | 195 | 19,3 s din 20 | 11% |
+  | „Ce culoare iese?” RO | 2,6 ore | 765 | 14,4 s din 20 | 16% |
+  | „Toboganul culorilor” EN | 5,4 ore | 406 | 10,9 s din 19,5 | 39% |
+  | „Toboganul culorilor” RO | 5,3 ore | 102 | 6,5 s din 19,5 | 49% |
+
+  - Ce are în plus: **o întrebare din primul cadru, cu răspunsul la capăt** („roșu + galben = ?”), pusă de trei ori; semnul
+    întrebării stă pe ecran o secundă-două, cât să ghicească cel mic; se înțelege fără sunet; fața mare, în mijloc. La tobogan
+    te uiți la o cursă, dar nu ai de ce să aștepți ceva anume.
+  - Cifra din a doua oră (19,3 s) a scăzut pe măsură ce clipul a ajuns la mai mulți: compară clipurile la aceeași vârstă.
+  - E un singur clip. De urmărit: varianta în engleză (postată azi la 09:37) și „Hap-ciu!”, făcut pe aceeași mecanică.
+  - **Aplicat**: „Hap-ciu!” (`blender/stranut.py`). Blup strănută, îi zboară culoarea și încearcă trei bile: greșit, greșit,
+    bine. Întrebarea e scrisă din primul cadru, iar ultimul cadru e chiar primul.
+  - **Greșeli prinse înainte de randarea finală**: petalele erau goale pe dinăuntru și se vedea o gaură neagră (orice formă
+    desprinsă se închide la capete); gura „vorbea” deja în timp ce el trăgea aer pentru strănut (sunetele jucate, ca strănutul
+    și căscatul, nu intră în `SAY` din scenă); petale albe lângă un Blup alb nu se văd (florile din față sunt acum colorate).

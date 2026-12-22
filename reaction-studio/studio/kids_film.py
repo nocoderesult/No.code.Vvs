@@ -239,7 +239,8 @@ FILMS: dict[str, dict] = {
         },
     },
     "si-a-pierdut-culoarea": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "b7b1bf00fa486899ea006dd93d08e906f9175804c2c8488c3bf273b3e3931b1d",
+                   "en": "8cc11d202df6eec26de36591f87c292636d8adc778a5c1a231a4bf77250ecb1c"},
         "objects": ["alb", "albastru", "galben", "roșu", "roz", "margaretă", "curcubeu"],
         "secunde": 20.0,
         "cover_ms": 3750,  # coperta: Blup alb, cele trei bile și întrebarea
@@ -274,6 +275,44 @@ FILMS: dict[str, dict] = {
                 tags_yt=["#learncolors", "#colormixing", "#toddlerlearning"],
                 yt_tags=["white and red make pink", "what color makes pink", "mixing colors", "color mixing for kids", "learn colors",
                          "learn colors for toddlers", "funny cartoon for kids", "preschool", "Blup"]),
+        },
+    },
+    "care-e-contrariul": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["mare", "mic", "cald", "rece", "sus", "jos", "da", "nu"],
+        "secunde": 22.0,
+        "cover_ms": 830,  # coperta: Blup cât palmierii, cu întrebarea și „MARE ↔ ?”
+        "texte": {
+            "ro": dict(
+                title="Care e contrariul? 🎈 Ultimul e cuvântul preferat al oricărui copil! #shorts",
+                yt=["Mare cât palmierii… apoi așa de mic, că încape pe castelul de nisip! Blup joacă toate contrariile: mare și mic, cald și "
+                    "rece, sus și jos. Iar la „da”, răspunsul vine singur.",
+                    "Cum vă jucați: la semnul întrebării, cel mic spune contrariul înaintea lui Blup. Apoi jucați-le și voi, cu tot corpul: "
+                    "tu te faci mare, el se face mic; tu te ridici pe vârfuri, el se lasă pe vine.",
+                    kids_texts.WHY["ro"]],
+                ig=["Care e contrariul lui „da”? Blup îl știe cel mai bine. 🎈",
+                    "Cum vă jucați: la semnul întrebării, cel mic spune contrariul înaintea lui Blup. Apoi jucați-le și voi, cu tot corpul: "
+                    "tu te faci mare, el se face mic.",
+                    "Care e cuvântul preferat al celui mic zilele astea?"],
+                tags_ig=["#contrarii", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#contrarii", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["contrarii pentru copii", "care e contrariul", "învățăm contrariile", "cuvinte cu sens opus", "mare și mic",
+                         "cald și rece", "sus și jos", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="What's the Opposite? 🎈 The Last One Is Every Toddler's Favorite Word! #shorts",
+                yt=["As big as the palm trees… then small enough to stand on a sandcastle! Blup acts out all the opposites: big and small, "
+                    "hot and cold, up and down. And after “yes”, the answer comes all by itself.",
+                    "How to play: at the question mark, your little one says the opposite before Blup does. Then act them out with your "
+                    "whole body: you get big, they get small; you go up on your toes, they crouch down low.",
+                    kids_texts.WHY["en"]],
+                ig=["What's the opposite of “yes”? Blup knows that one best. 🎈",
+                    "How to play: at the question mark, your little one says the opposite before Blup does. Then act them out with your whole "
+                    "body: you get big, they get small.",
+                    "What's your little one's favorite word these days?"],
+                tags_ig=["#opposites", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                tags_yt=["#opposites", "#toddlerlearning", "#kidsanimation"],
+                yt_tags=["opposites for kids", "what's the opposite", "learn opposites", "big and small", "hot and cold", "up and down",
+                         "opposites for toddlers", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
 }

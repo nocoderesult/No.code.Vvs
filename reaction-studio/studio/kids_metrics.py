@@ -24,6 +24,7 @@ from .publish import youtube as yt_pub
 ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "state" / "kids_posts.json"
 METRICS = ROOT / "state" / "kids_metrics.json"
+FOLLOWERS = ROOT / "state" / "kids_followers.json"  # {„instagram:ro”: [[ora, câți], …]}: creșterea fiecărui cont
 G = meta_pub.G
 KEEP_DAYS = 8
 
@@ -174,6 +175,18 @@ def due(now: dt.datetime | None = None) -> bool:
     return False
 
 
+def note_followers(counts: dict[str, int], now: dt.datetime) -> str:
+    """Trece în istoric urmăritorii de acum: o linie nouă doar când numărul s-a schimbat sau a trecut o zi."""
+    hist = _load(FOLLOWERS, {})
+    for k, n in counts.items():
+        h = hist.setdefault(k, [])
+        if not h or h[-1][1] != n or now - dt.datetime.fromisoformat(h[-1][0]) >= dt.timedelta(hours=20):
+            hist[k] = (h + [[now.isoformat(timespec="minutes"), n]])[-1000:]
+    FOLLOWERS.parent.mkdir(parents=True, exist_ok=True)
+    FOLLOWERS.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
+    return " · ".join(f"{k} {n}" for k, n in counts.items())
+
+
 def refresh() -> dict:
     """Măsoară postările din ultimele 8 zile. Întoarce un rezumat pentru jurnal."""
     posts = _load(POSTS, [])
@@ -243,6 +256,11 @@ def refresh() -> dict:
             summary[f"{plat}:{lang}"] += " — " + guard.record_error(plat, lang, "unaudited: clipuri blocate ca private")
     METRICS.parent.mkdir(parents=True, exist_ok=True)
     METRICS.write_text(json.dumps(metrics, ensure_ascii=False, indent=1))
+    try:  # ținta e numărul de urmăritori: îl notăm la fiecare măsurare
+        from . import kids_accounts
+        summary["urmăritori"] = note_followers(kids_accounts.all_followers(), now)
+    except Exception as e:  # noqa: BLE001 — fără el, măsurarea postărilor rămâne bună
+        summary["urmăritori"] = f"eroare: {type(e).__name__}"
     return summary
 
 

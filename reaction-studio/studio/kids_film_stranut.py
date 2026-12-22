@@ -6,6 +6,7 @@ deci reluarea nu se aude. Montajul propriu-zis e cel comun:
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -148,6 +149,18 @@ def pauza(x: np.ndarray) -> int:
     h = int(.01 * S.SR); e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); a = int(np.argmax(e > .35 * e.max())); q = a + 6; return h * (q + int(np.argmin(e[q:q + 18])))
 
 
+def tipat(x: np.ndarray, sus=520.0) -> np.ndarray:
+    """„ciu!” rostit potolit devine strigăt: tonul urcă până începe pe la 520 Hz, iar timbrul lui Blup rămâne."""
+    h = int(.04 * S.SR); e = [float((x[i:i + h] ** 2).mean()) for i in range(0, len(x) - h, h // 4)]; T = []
+    for i, v in enumerate(e):
+        if v < .12 * max(e): continue
+        y = x[i * (h // 4):i * (h // 4) + h] * np.hanning(h); r = np.correlate(y, y, "full")[h - 1:]; a, b = int(S.SR / 700), int(S.SR / 140); k = a + int(np.argmax(r[a:b]))
+        if r[k] > .5 * r[0]: T.append(S.SR / k)
+    k = float(np.clip(sus / T[0], 1.0, 2.2)) if T else 1.4
+    y = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(S.SR), "-ac", "1", "-i", "-", "-af", f"rubberband=pitch={k:.3f}:formant=preserved:tempo=1.12", "-f", "f32le", "-ar", str(S.SR), "-"], input=x.astype(np.float32).tobytes(), check=True, capture_output=True).stdout, np.float32).astype(float)
+    q = np.convolve(np.abs(y), np.ones(441) / 441, "same"); return y[max(0, int(np.argmax(q > .10 * q.max())) - 220):]  # fără liniștea din față
+
+
 def limita(x: np.ndarray, sus=.96, w=.012) -> np.ndarray:
     """Vârfurile (strănutul, POC) coboară lin, câteva sutimi de secundă, fără să hârâie."""
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
@@ -201,9 +214,9 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
 
     def fade(x, a=.006, b=.02): x = x.copy(); i, j = int(a * S.SR), int(b * S.SR); x[:i] *= np.linspace(0, 1, i); x[-j:] *= np.linspace(1, 0, j); return x
     for k_, f in SAY.items():
-        x = clip(k_); x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9)
-        if k_ == "ciu": a = pauza(x); x = x[a:] * 1.15; f = CIU - .3
-        put(V, fade(x), f)
+        x = clip(k_)
+        if k_ == "ciu": x = tipat(x[pauza(x):]); f = CIU - .3
+        x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); put(V, fade(x), f, 1.15 if k_ == "ciu" else 1.0)
     act = np.abs(V) > .15 * np.abs(V).max(); V *= 10 ** (-14.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
     e[:int(24 / FPS * S.SR)] *= .3  # strănutul rămâne aproape la toată tăria
