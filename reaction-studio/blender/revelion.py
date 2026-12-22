@@ -167,6 +167,9 @@ def shots():
 
 _pl = tr((150, -.20), (171, -.20), (173.5, .62), (176, .54), (181, .60), (183.5, .60), (187.5, -.20), (190, -.18), (202, .46), (203.5, .48), (206, -.22), (210, -.20))  # pleoapa stângă: îi scapă o dată din deget
 _pr = tr((150, -.20), (189, -.20), (202, .52), (203.5, .54), (206, -.22), (210, -.20))
+_num = tr((210, .02), (212, .02), (217.5, 1.0), (236, .94), (239, .84), (243, 1.0), (251, .90), (259, .55), (268, .04))  # cât de sus e mâna care numără
+_d1 = tr((210, 0), (213.5, 0), (217.5, 1.06), (219, 1), (252, 1), (261, .45), (267, 0))  # degetele întinse: două până la capăt, al treilea doar la „trei”
+_d3 = tr((210, 0), (213.5, 0), (217.5, 1.06), (219, 1), (237.5, 1), (241, 0))
 _scap = tr((170, 0), (173, 1), (179, 1), (183.5, 0))  # cât de departe e degetul scăpat
 SH = None
 
@@ -279,6 +282,7 @@ class Scene(C.Scene):
         if sh["n"] not in s.jig: s.jig[sh["n"]] = R.jiggle(sh)
         js, jb = s.jig[sh["n"]].get(int(f), (0, 0)); p = s.pose(q, js, jb, say); p.lidL, p.lidR = q.get("lL", p.lid), q.get("lR", p.lid); p.lidlow = q["lidlow"]; p.iris = .80 if sh["n"] == "pleoape" else 1.0
         if sh["n"] == "pleoape": p.brat = s.degete(f, p); p.lipire = .022
+        if sh["n"] == "numara" and 212 <= f <= 268: p.brat = [s.numaratoare(f)]; p.lipire = .06
         return p
 
     def degete(s, f, p):
@@ -293,6 +297,13 @@ class Scene(C.Scene):
             dg = deget(b1, np.array([l * .78, -1.22, zs + .24]), t1, .082, .070) + deget(b2, np.array([l * .78, -1.20, E["z"] - .40]), t2, .082, .070) + deget(pal + np.array([0, -.02, .10]), pal + np.array([l * .02, -.10, .30]), pal + np.array([-l * (.02 + w), -.12, .46]), .078, .068, 4) + deget(pal + np.array([l * .05, 0, .06]), pal + np.array([l * .16, -.05, .22]), pal + np.array([l * (.20 - w), -.07, .38]), .078, .066, 4)
             o.append((l, P, .122 + .050 * net((u - .70) / .24), dg))
         return o
+
+    def numaratoare(s, f):
+        """Numără pe degete: trei; la „doi” unul se strânge; când adoarme, mâna i se lasă încet în jos."""
+        l, u = -1, float(_num(f)); a = s.B.arm_pts(l, .30, .3)[0]; jos = s.B.arm_pts(l, .20, .3)[1]; pal = jos + (np.array([-1.20, -.78, 1.36]) - jos) * u + np.array([0, 0, .02 * math.sin(f * .5) * u]); T = np.array([-.20 - .75 * (1 - u), -.12, .10 + .95 * u]); T /= np.linalg.norm(T); N = np.cross(T, np.array([0, 1.0, 0])); N /= np.linalg.norm(N)
+        L_ = float(np.linalg.norm(pal - a)); P = hermite(a, np.array([-1.0, -.30, -.25 * u]) * L_ * 1.15, pal, T * L_ * .95, 16); v = np.linspace(0, 1, 16); o = []
+        for g, k in ((.56, float(_d1(f))), (0.0, float(_d1(f))), (-.56, float(_d3(f)))): d = T * math.cos(g) + N * math.sin(g); o.append((pal + d * .07, pal + d * (.12 + .33 * k), .092, .083))
+        o.append((pal + N * .07 + np.array([0, -.11, .02]), pal - N * .08 + np.array([0, -.14, .06]), .074, .068)); return l, P, .125 + .045 * net((v - .62) / .3) + .018 * u * net((v - .75) / .25), o
 
     def capul(s, C_, sus=1.95): v = s.pe_corp(C_, [(0, 0, sus), (0, 0, sus - .40), (.25, 0, sus - .15)]); up = (v[0] - v[1]) / np.linalg.norm(v[0] - v[1]); return v[0], up, v[2]
 
