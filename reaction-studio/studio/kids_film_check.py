@@ -2,7 +2,9 @@
 identice, sărituri în mijlocul unui plan), legătura dintre final și început și ce se aude de fapt peste muzică. Lasă și
 foile cu cadre, de privit cu ochiul: nimic nu se postează doar pe baza cifrelor.
 
-  python -m studio.kids_film_check tobogan|amestec|brad|cadou|jucarie|revelion|stranut|contrarii DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
+  python -m studio.kids_film_check tobogan|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie DIR [ro,en] [--asculta]   # DIR: {nume}-{limba}.mp4 → DIR/ver/*.jpg
+
+  python -m studio.kids_film_check ploaie - ro,en --texte   # înainte de randare: textele, pe toate cadrele, peste un fundal gol
 
 „--asculta” cere faster-whisper (large-v3-turbo) și durează ~1 minut pe limbă."""
 from __future__ import annotations
@@ -11,14 +13,16 @@ import importlib
 import re
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
           "jucarie": "studio.kids_film_jucarie", "revelion": "studio.kids_film_revelion", "stranut": "studio.kids_film_stranut",
-          "contrarii": "studio.kids_film_contrarii"}
+          "contrarii": "studio.kids_film_contrarii", "ploaie": "studio.kids_film_ploaie"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 
 
@@ -94,9 +98,28 @@ def asculta(v: Path, say, fps: int, lang: str, model) -> None:
         print(f"    {k} ({t:.2f} s):", aude(y[max(0, int((t - .25) * 16000)):int((t + 1.6) * 16000)]))
 
 
+def _text(x: tuple[str, str, int]) -> str:
+    film, lang, f = x
+    try:
+        montaj(film).overlay(Image.new("RGB", (1080, 1920), (120, 190, 240)), f, lang)
+    except Exception as e:  # orice eroare de desenare ar opri montajul la jumătate
+        return f"{lang}, cadrul {f}: {type(e).__name__}: {e}"
+    return ""
+
+
+def texte(film: str, langs: list[str]) -> list[str]:
+    """Textele de pe ecran, desenate pe fiecare cadru, fără imaginea randată: prinde erorile înainte de montaj."""
+    with ProcessPoolExecutor(4) as ex:
+        return [e for e in ex.map(_text, [(film, lang, f) for lang in langs for f in range(montaj(film).N)], chunksize=12) if e]
+
+
 def main() -> int:
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     film, d, langs = a[0], Path(a[1]), (a[2] if len(a) > 2 else "ro,en").split(",")
+    if "--texte" in sys.argv:
+        rau_ = texte(film, langs)
+        print("\n".join(rau_[:12]) or f"textele filmului „{film}” se desenează pe toate cadrele ({', '.join(langs)})")
+        return 1 if rau_ else 0
     M, rau, model = montaj(film), 0, None
     cuts = sorted({*taieturi(film), *getattr(M, "CLIPIRI", ())})  # și cadrele în care lumina pâlpâie sau se aprinde voit
     if "--asculta" in sys.argv:

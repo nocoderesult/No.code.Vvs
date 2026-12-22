@@ -228,6 +228,10 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-22 | Randare în paralel pe GitHub Actions (`.github/workflows/blup-film.yml`): fiecare mașină face o parte din cadre, la final se lipesc | gratuit pentru un repo public | un film care cere ~11 ore de calcul (18 mașini a câte 29–46 de minute) e gata în ~50 de minute | **adoptat** |
 | 2026-12-22 | Setările Cycles măsurate pe mașinile GitHub, același cadru: jeleu cu Burley în loc de Random Walk, fără „light tree”, o singură reflexie difuză, denoiser OpenImageDenoise cu prefiltru rapid | setări | de ~3 ori mai repede, fără diferență vizibilă; „fast GI” a fost respins: înnegrește umbrele | **adoptat** |
 | 2026-12-22 | Fizica bilelor scrisă în numpy (440 de bile, ciocniri rezolvate pe poziții), iar sunetul fiecărei ciocniri scos din aceeași simulare | al nostru, gratuit | bilele sar când cade Blup, iar pocnetul lor se aude exact când se ating | **adoptat** (`blender/tobogan.py`, `studio/kids_film_sound.py`) |
+| 2026-12-22 | Personajul care se simte în bile: fiecare lovitură pe umbrelă (degetul) și pe jeleu vine din simulare, iar marimba cântă nota la cea mai tare lovitură din fiecare șaisprezecime | al nostru, gratuit | muzica pare cântată de bilele care cad; imaginea, sunetul și ritmul nu se pot despărți | **adoptat** (`blender/ploaie.py`, `studio/kids_film_ploaie.py`) |
+| 2026-12-22 | Proba textelor pe cadre goale înainte de montaj: fiecare cadru al filmului trece prin `overlay` în ambele limbi | metodă | o literă care iese de tot din ecran oprea montajul la jumătate; acum se vede în ~1 minut, nu după randare | **adoptat** (`python -m studio.kids_film_check NUME - ro,en --texte`) |
+| 2026-12-22 | Blender 5.2 LTS ([noutăți](https://www.blender.org/releases/5-2/), [CG Channel](https://www.cgchannel.com/2026/07/blender-5-2-lts-is-here-discover-its-5-key-features/)): fizică pe noduri pentru păr și țesături (solver XPBD, experimental) | GPL, gratuit | blană, fulare și perdele care se mișcă singure la prietenii lui Blup | de încercat la primul personaj cu blană |
+| 2026-12-22 | Suplimentul [Lip Sync](https://extensions.blender.org/add-ons/iocgpoly-lip-sync/) pentru Blender: ascultă replica și pune singur cadrele cheie ale gurii | GPL, gratuit | gura după sunetul real | nefolosit: buzele lui Blup urmează deja timpii fiecărui sunet din voce |
 | 2026-12-22 | [Higgsfield Anime Studio](https://higgsfield.ai/anime-studio-intro): clipuri 2D în stil anime, 3–45 s | cu credite: ~1 credit pe secundă la 480p, 2,5 la 1080p; pornit prin Claude consumă mereu credite, nu e gratuit | animație rapidă, dar desenul se schimbă de la un clip la altul | nefolosit în producție (cere bani) |
 | 2026-12-22 | Paginile publice de statistici [vidIQ](https://vidiq.com/youtube-stats/) (listele pe țări și categorii) + cadrele publice ale fiecărui Short (`i.ytimg.com`) | gratuit | vezi topul mondial și cum arată clipurile lui, cadru cu cadru, fără să descarci videoclipuri; rar (o cerere la ~2 s), altfel te oprește | **adoptat** pentru studiu |
 
@@ -648,4 +652,19 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     Momentul cunoscut vine de obicei la clipuri cu glume din viața de zi cu zi, deci nu știm cât e textul și cât e ideea.
   - **Aplicat azi**: textele filmelor nepostate sunt rescrise, cu trei feluri de prim rând împărțite între filme și limbi (`carlig`),
     ca să vedem care merge la noi; tabelul „Filmele” din raport le compară.
-  - **Urmează**: „Pune degetul aici și gâdilă-l pe Blup!”, apoi lecții cu umor, începând cu fructele.
+  - **Urmează**: „Apără-l pe Blup 10 secunde!” (degetul privitorului e umbrela lui Blup), apoi lecții cu umor, începând cu fructele.
+- **2026-12-22 (12:00): a doua citire a creatorilor** (107 nume căutate, 75 găsite, 183 de clipuri măsurate, 223 de coperte).
+  - **Formatul cu degetul, măsurat pe un singur cont** (488 de mii de urmăritori, ultimele 50 de clipuri): cele 36 care îți cer să
+    pui degetul au, la mijloc, **49.534 de aprecieri și 470 de comentarii**; celelalte 14 au 13.845 și 138. Adică de 3,6 ori mai multe
+    aprecieri și de două ori mai multe comentarii la mia de aprecieri (15,6 față de 7,5).
+  - **Degetul stă deasupra ecranului, nu pe el.** Din martie 2026, o atingere pune Reelul pe pauză
+    ([9to5Google](https://9to5google.com/2026/03/19/instagram-finally-settles-on-pause-for-a-tap-on-reels-instead-of-mute/),
+    [Social Media Today](https://www.socialmediatoday.com/news/instagram-adds-ability-to-pause-reels-with-a-single-tap/815150/)).
+    Clipul nostru scrie asta pe degetul desenat: „fără să atingi ecranul”.
+  - **Lecția singură nu ajunge.** Brandurile mari de cântece și lecții cresc cu 0–92 de urmăritori pe zi, două chiar scad (−302 și
+    −450). Crește repede cine pune în lecție personaje drăguțe, prezentate pe rând, și postează în fiecare zi.
+  - **Clipul zilei**: 6,3 milioane de aprecieri, de 1.361 de ori peste mediana contului. Un pui minuscul hotărăște că un uriaș morocănos
+    e tatăl lui. Coperta spune totul dintr-o privire: micul pe capul marelui, ochii marelui ridicați spre el și un titlu de două
+    cuvinte. Clipurile lui următoare, cu titlu de două sau trei cuvinte pe copertă, au 525 și 146 de mii.
+  - **Ce schimbăm**: titlul de pe copertă are cel mult 4 cuvinte în mijlocul sfertului de sus, iar primul cadru arată problema, nu
+    personajul care stă. O poveste cu un pui mic și un prieten uriaș intră în lista de idei.

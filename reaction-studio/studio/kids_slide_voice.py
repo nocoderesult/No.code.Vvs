@@ -1,7 +1,7 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie]"""
 from __future__ import annotations
 
 import hashlib
@@ -51,6 +51,10 @@ LINES = {
     "contrarii": ("o", {
         "en": {"mare": "Big!", "intreb": "What's the opposite?", "mic": "Small!", "cald": "Hot!", "rece": "Cold!", "sus": "Up!", "jos": "Down!", "da": "Yes!", "nu": "No!"},
         "ro": {"mare": "Mare!", "intreb": "Care e contrariul?", "mic": "Mic!", "cald": "Cald!", "rece": "Rece!", "sus": "Sus!", "jos": "Jos!", "da": "Da!", "nu": "Nu!"}}),
+    # „Apără-l pe Blup! Pune degetul aici” (blender/ploaie.py); culorile și „Încă o dată!” vin din setul „culori”
+    "ploaie": ("u", {
+        "en": {"ajutor": "Help!", "deget": "Put your finger here!", "toate": "All of them!", "multumesc": "Thank you!", "ridica": "Now lift your finger!"},
+        "ro": {"ajutor": "Ajutor!", "deget": "Pune degetul aici!", "toate": "Toate deodată!", "multumesc": "Mulțumesc!", "ridica": "Acum ridică degetul!"}}),
 }
 
 

@@ -24,7 +24,7 @@ from .kids_film_stranut import limita
 from .kids_music import n, render
 
 NUME, SETURI, N, FPS = "care-e-contrariul", ("contrarii",), 528, 24
-SAY = {"mare": 2, "intreb": 27, "mic": 114, "cald": 148, "rece": 219, "sus": 268, "jos": 345, "da": 388, "nu": 457}  # la fel ca în blender/contrarii.py
+SAY = {"mare": 7, "intreb": 27, "mic": 114, "cald": 148, "rece": 219, "sus": 268, "jos": 345, "da": 388, "nu": 457}  # la fel ca în blender/contrarii.py
 NU = (457, 469, 481)
 POC, PLOP, NINGE, GULP, CADE, SPLASH, BOC = 84, 111, 208, 315, 321, 336, 366
 SCRIS = {"ro": ("Care e contrariul?",), "en": ("What's the opposite?",)}
@@ -33,7 +33,7 @@ WORDS = {"ro": (("MARE", "mic"), ("CALD", "RECE"), ("SUS", "JOS"), ("DA", "NU!")
 CERNEALA = {"mare": (233, 48, 118), "mic": (150, 84, 214), "cald": (238, 74, 18), "rece": (24, 122, 232), "sus": (14, 152, 205), "jos": (176, 104, 30), "da": (30, 166, 70), "nu": (226, 26, 44), "?": (96, 62, 168)}
 # Ce facem din glasul lui Blup la fiecare cuvânt: (cât de gros sau subțire, cât de repede). La fel ca în blender/contrarii.py, unde gura
 # se mișcă după aceleași numere (verificat în kids_check).
-GLAS = {"en": {"mare": (.74, .56), "mic": (1.36, .95), "cald": (.94, .80), "rece": (1.06, .90), "sus": (1.08, .85), "jos": (.90, .92)},
+GLAS = {"en": {"mare": (.80, .66), "mic": (1.36, .92), "cald": (.94, .80), "rece": (1.06, .90), "sus": (1.12, .82), "jos": (.90, .92)},
         "ro": {"mare": (.72, .70), "mic": (1.40, .90), "cald": (.93, .76), "rece": (1.06, .92), "sus": (1.10, .85), "jos": (.90, .92)}}
 TU, BR, FG, CE, SP, MB, GT, PZ, HP, TD, TI, ST, MT, GL, PC = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 PROG = {TU: 58, BR: 61, FG: 70, CE: 8, SP: 114, MB: 12, GT: 24, PZ: 45, HP: 46, TI: 47, ST: 44, MT: 59, GL: 9, PC: 72}
@@ -87,8 +87,8 @@ def music(path: Path):
     for i in range(24): drum(217 + 1.5 * i + (3 if i > 11 else 0), 76 if i % 2 else 77, 34 + (i * 7) % 16, .06)
     for f in (216, 240): drum(f, 81, 56, .6); add(f, FG, "E2", 62, .4)
     # SUS: se înalță; tobele de tablă din Caraibe duc melodia
-    for i, x in enumerate(("C4", "E4", "G4", "C5", "E5", "G5", "C6", "E6", "G6", "C7")): add(262 + 1.5 * i, HP, x, 62 + 5 * i, .5)
-    drum(264, 49, 92, 1.2); drum(264, 36, 100)
+    for i, x in enumerate(("C4", "E4", "G4", "C5", "E5", "G5", "C6", "E6", "G6", "C7")): add(262 + 1.5 * i, HP, x, 46 + 4 * i, .5)  # încet: aici spune „Sus!”
+    drum(264, 49, 54, 1.0); drum(264, 36, 96)
     motiv(270, SP, 5, 112, 1.5, 5, 1.1); motiv(270, GL, 6, 44, 1.5, 5); motiv(270, MB, 4, 64, 1.5, 5)
     for i in range(6): drum(270 + 6 * i, 54, 48); drum(273 + 6 * i, 70, 36); [add(270 + 6 * i, GT, x, 52, .3, 12) for x in AC["F" if i % 4 < 2 else "C"]]
     for x in ("F2", "C3", "F2"): add(270 + 12 * ("F2", "C3", "F2").index(x), TU, x, 82, .4)
@@ -242,13 +242,13 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     def fade(x, a=.006, b=.02): x = x.copy(); i, j = int(a * S.SR), int(b * S.SR); x[:i] *= np.linspace(0, 1, i); x[-j:] *= np.linspace(1, 0, j); return x
 
     def zi(x, f, g=1.0): x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); put(V, fade(x), f, g)
-    G = GLAS[lang]; zi(urias(clip("mare"), *G["mare"], .14, .22), SAY["mare"], 1.25); zi(clip("intreb"), SAY["intreb"]); zi(tunde(glas(clip("mic"), *G["mic"]), .008), SAY["mic"], 1.0)
+    G = GLAS[lang]; zi(urias(clip("mare"), *G["mare"], .12, .20), SAY["mare"], 1.35); zi(clip("intreb"), SAY["intreb"]); zi(tunde(glas(clip("mic"), *G["mic"], True), .008), SAY["mic"], 1.12)
     x = tunde(glas(clip("cald"), *G["cald"]), .02); zi(R.banda(np.stack([x, x], 1), (0, 1.04), (len(x) / S.SR * .45, 1.0), (len(x) / S.SR * 1.2, .84))[:, 0], SAY["cald"], 1.0); zi(tremura(clip("rece"), *G["rece"]), SAY["rece"], 1.05)
-    zi(tunde(glas(clip("sus"), *G["sus"]), .02), SAY["sus"], 1.25); zi(tunde(glas(clip("jos"), *G["jos"]), .02), SAY["jos"], .95); zi(clip("da"), SAY["da"])
+    zi(tunde(glas(clip("sus"), *G["sus"], True), .02), SAY["sus"], 1.38); zi(tunde(glas(clip("jos"), *G["jos"]), .02), SAY["jos"], .95); zi(clip("da"), SAY["da"])
     for i, f in enumerate(NU): x = clip("nu"); zi(tunde(glas(x, 1.04)) if i == 0 else urias(x, (.86, .74)[i - 1], ecou=(.12, .28)[i - 1]), f, (1.0, 1.08, 1.22)[i])
     act = np.abs(V) > .15 * np.abs(V).max(); V *= 10 ** (-14.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
-    e = e * .58; Mz *= 1 - e; F *= 1 - e; X = limita(Mz + F + np.stack([V, V], 1)); S.save(out, X); return {"muzica": Mz.mean(1), "efecte": F.mean(1), "voce": V}
+    e = e * .70; Mz *= 1 - e; F *= 1 - e; X = limita(Mz + F + np.stack([V, V], 1)); S.save(out, X); return {"muzica": Mz.mean(1), "efecte": F.mean(1), "voce": V}
 
 
 def clear(parts: dict, tracks: dict) -> dict: return B.clear(parts, tracks, SAY)
@@ -282,6 +282,12 @@ def ricoseu(t: float) -> float:
     return 0.0
 
 
+def lipeste(im: Image.Image, z: Image.Image, px: float, py: float):
+    """Pune litera cu centrul în (px, py); cât iese din ecran se taie, iar ce e cu totul afară nu se mai desenează."""
+    x, y = int(round(px - z.width / 2)), int(round(py - z.height / 2)); a, b, c, d = max(0, -x), max(0, -y), min(z.width, im.width - x), min(z.height, im.height - y)
+    if a < c and b < d: im.alpha_composite(z.crop((a, b, c, d)), (x + a, y + b))
+
+
 def cuvant(im: Image.Image, text: str, ink: tuple, cx: float, cy: float, marime: int, varsta: float, k: float = 1.0, fel: str = ""):
     """Un cuvânt care face ce spune. `varsta` = secunde de când a apărut."""
     if varsta <= 0 or k < .03: return
@@ -295,11 +301,12 @@ def cuvant(im: Image.Image, text: str, ink: tuple, cx: float, cy: float, marime:
             if fel == "urca": dy = -14 * abs(np.sin(T * 6.3 + i * .55))
             if fel == "cade": e = ricoseu(T - i * .035); dy = -520 * e; rot = (-7, 5, -4, 6, -5)[i % 5] * min(1, max(0, T - .2) / .2)
             if fel == "urlet": q = k * (1 + .38 * np.exp(-max(0, T - .02) / .055)); dx = 5 * np.sin(T * 47 + i * 2) * np.exp(-T / .18); dy = 4 * np.cos(T * 43 + i) * np.exp(-T / .18); rot = (-3, 3, 2)[i % 3]
-            z = g.resize((max(1, int(g.width * q * sx)), max(1, int(g.height * q * sy))), Image.LANCZOS).rotate(rot, Image.BICUBIC); px, py = x + w * k / 2 + dx, cy + dy; im.alpha_composite(z, (int(round(px - z.width / 2)), int(round(max(-z.height / 2 + 4, py - z.height / 2)))) if py - z.height / 2 >= 0 else (int(round(px - z.width / 2)), 0), (0, 0) if py - z.height / 2 >= 0 else (0, int(round(z.height / 2 - py))))
+            z = g.resize((max(1, int(g.width * q * sx)), max(1, int(g.height * q * sy))), Image.LANCZOS).rotate(rot, Image.BICUBIC); px, py = x + w * k / 2 + dx, cy + dy; lipeste(im, z, px, py)
             if fel == "frig" and T > .10: s_ = omat(int(w * 1.10), i + len(text)); e = min(1, (T - .10) / .25); s_ = s_.resize((max(1, int(s_.width * q)), max(1, int(s_.height * q * e)))); im.alpha_composite(s_, (int(round(px - s_.width / 2)), int(round(py - marime * .335 * q - s_.height * .62))))
         x += (w + gol) * k
 
 
+CLIPIRI = (506,)  # aici „NU!” și eticheta lui se strâng și dispar: schimbare voită, nu sare imaginea
 # perechile: (început, când se vede răspunsul, sfârșit, cernelurile, cum se poartă cuvintele)
 PER = ((0, 114, 144, "mare", "mic", "", ""), (144, 219, 264, "cald", "rece", "topit", "frig"), (264, 345, 384, "sus", "jos", "urca", "cade"), (384, 456, 456, "da", "nu", "", ""))
 
