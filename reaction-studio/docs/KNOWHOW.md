@@ -105,6 +105,22 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
   - like-urile raportate la reach;
   - trimiterile (sends) raportate la reach.
 - Conținutul original e favorizat.
+- **Ce s-a schimbat în toamna lui 2026** (citit pe 22 dec.):
+  - Mosseri, 23 oct.: caută „mult mai mult” clipurile pe care le-ai trimite unui prieten. Aprecierile contează puțin mai mult la cei
+    care te urmăresc deja, trimiterile la cei care nu te știu
+    ([ZoomSphere](https://www.zoomsphere.com/blog/instagram-algorithm-2026-what-actually-gets-reach)).
+  - Conturile mici sunt arătate de probă celor care nu le urmăresc; contează originalitatea și cât de proaspăt e clipul
+    ([Social Media Today](https://www.socialmediatoday.com/news/instagram-chief-shares-algorithm-insights-and-posting-tips/831326/)).
+    Aproape 45% din Reels-urile recomandate au sub o zi, deci un clip nou pe zi ajută
+    ([Keywords Everywhere](https://keywordseverywhere.com/news/instagram-algorithm-updates/)).
+  - Din 2 dec., imaginile AI realiste fără etichetă nu mai sunt recomandate. Desenele și animația stilizată nu cer etichetă (aceeași
+    sursă).
+  - Nu există listă secretă de cuvinte interzise (Mosseri, 18 dec.:
+    [Social Media Today](https://www.socialmediatoday.com/news/instagram-chief-says-adding-link-in-bio-wont-impact-reach/886394/)).
+  - Hashtag-urile nu aduc vizualizări; ele spun doar despre ce e clipul.
+  - 3–5 postări pe săptămână cresc urmăritorii cam de două ori mai repede decât 1–2, iar răspunsul la comentarii vine cu 21% mai
+    multă implicare ([Buffer](https://buffer.com/resources/grow-on-instagram/), 52 de milioane de postări).
+  - **Nedovedit**: „lungimea ideală”, „de 3–5 ori mai mult reach” și alte cifre fără sursă.
 - **Trial reels**:
   - se pot posta și prin API (`trial_params.graduation_strategy`: MANUAL / SS_PERFORMANCE), din ~dec. 2025;
   - întâi sunt arătate celor care nu te urmăresc;
@@ -156,6 +172,10 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Hashtag-uri pe limbă, din cele folosite de Shorts-urile mari pentru copii; 3 pe YouTube, 5 pe Instagram/Facebook | YouTube (3 deasupra titlului), Instagram (max. 5), datele noastre | `kids_texts.*_TAGS` |
 | Etichete YouTube pe episod, cu variantele fără diacritice | Google (etichetele ajută la scrieri diferite) | `yt_tags`, `kids_autopost` |
 | Creditul spune adevărul: „personaje originale, făcute de echipa Blup” doar la cele desenate de noi | transparență | `kids_parade.ART_CREDIT`, `kids_match.ART_CREDIT` |
+
+| Lecții cu umor: din trei filme noi, cel puțin două îl învață pe copil ceva | studiul creatorilor, 22 dec.: lecțiile aduc urmăritori, glumele aduc aprecieri | `docs/STRATEG.md`, pasul 4 |
+| Primul rând din textul de Instagram: scurt (cel mult 90 de caractere) și de unul din trei feluri: moment cunoscut, continuarea glumei, întrebare cu răspuns în clip | aceleași date, 128 de conturi | `kids_film.FILMS[…]["carlig"]`, `kids_report.films` |
+| Promisiunea din primul cadru se ține în clip: întrebarea primește răspuns, „fii atent la creangă” chiar se întâmplă | momeala cinstită ține omul până la capăt; cea falsă îl pierde | `studio/kids_film.py` |
 
 ## 3. Ce evităm
 
@@ -597,3 +617,35 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **Greșeli prinse înainte de randarea finală**: petalele erau goale pe dinăuntru și se vedea o gaură neagră (orice formă
     desprinsă se închide la capete); gura „vorbea” deja în timp ce el trăgea aer pentru strănut (sunetele jucate, ca strănutul
     și căscatul, nu intră în `SAY` din scenă); petale albe lângă un Blup alb nu se văd (florile din față sunt acum colorate).
+
+- **2026-12-22 (10:45): cei mai buni creatori de animație de pe Instagram.** Proprietarul: „să învățăm de la cei mai buni 50 de
+  creatori”, „ce face ca numărul de urmăritori să crească mai rapid”. Măsurat prin API-ul oficial: 128 de conturi de animație și
+  personaje, 4.707 Reels. Doar cifre adunate; numele rămân în afara repo-ului.
+  - **Lecțiile aduc urmăritori, glumele aduc aprecieri.** La 1.000 de aprecieri noi, conturile de lecții (numele fructelor, numere,
+    animale) au câștigat **232–279 de urmăritori**, iar cele de comedie, în medie, **21** (între 11 și 58). Pe toată viața contului:
+    219–244 față de 40–61. Atenție: sunt doar 2 conturi de lecții cu două citiri și 11 de comedie. Se verifică în fiecare zi cu
+    `studio/kids_creators.py`.
+  - **Contul care crește cel mai repede** a trecut de la 100.273 la 148.447 de urmăritori în patru zile. Un Reel pe zi, la aceeași
+    oră; fiecare clip prezintă 10 prieteni dintr-o temă. Temele, după aprecieri: fructe (209 mii), numere de la 1 la 10 (116 mii),
+    animale de la fermă (78 mii), culori (27 mii); restul sub 25 de mii. Brandurile mari de televiziune stau pe loc (+124 de
+    urmăritori în patru zile la 788 de mii).
+  - **Pune degetul pe ecran.** Un format simplu, desenat 2D: primul cadru cere ceva („Protejează-i de val!”), arată un deget cu
+    linie întreruptă și numără 3, 2, 1. Cele mai bune: 527 de mii de aprecieri și 12.700 de comentarii. Privitorul are o treabă de
+    făcut, deci nu trece mai departe.
+  - **Primul cadru** la clipurile care au sărit cel mai mult (până la de 75 de ori peste mediana contului): o propoziție din viața
+    de acasă, sus, cu litere mari („Mama doarme douăzeci de minute”), apoi personajul face exact pe dos.
+  - **Textul de sub clip**, comparat în interiorul aceluiași cont (raportul aprecierilor, cu intervalul de 95%):
+
+    | Ce are textul | Aprecieri | Conturi |
+    |---|---|---|
+    | începe cu un moment cunoscut („când…”, „POV”) | 2,30× [1,36–5,21] | 10 |
+    | 5 hashtag-uri sau mai multe | 1,25× [1,01–1,60] | 46 |
+    | doar emoji și hashtag-uri, fără propoziție | 0,61× [0,37–0,89] | 12 |
+    | cere like, share, salvare sau etichetare | 0,90× [0,76–1,05], nesigur | 32 |
+    | întrebare în primul rând | 1,11× [0,99–1,27], nesigur | 72 |
+    | text scurt (sub 60 de caractere) | 1,09× [0,95–1,25], nesigur | 85 |
+
+    Momentul cunoscut vine de obicei la clipuri cu glume din viața de zi cu zi, deci nu știm cât e textul și cât e ideea.
+  - **Aplicat azi**: textele filmelor nepostate sunt rescrise, cu trei feluri de prim rând împărțite între filme și limbi (`carlig`),
+    ca să vedem care merge la noi; tabelul „Filmele” din raport le compară.
+  - **Urmează**: „Pune degetul aici și gâdilă-l pe Blup!”, apoi lecții cu umor, începând cu fructele.

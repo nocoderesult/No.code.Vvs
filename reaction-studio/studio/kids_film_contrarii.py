@@ -31,6 +31,10 @@ SCRIS = {"ro": ("Care e contrariul?",), "en": ("What's the opposite?",)}
 FINAL = {"ro": ("cuvântul lui preferat",), "en": ("his favorite word",)}
 WORDS = {"ro": (("MARE", "mic"), ("CALD", "RECE"), ("SUS", "JOS"), ("DA", "NU!")), "en": (("BIG", "small"), ("HOT", "COLD"), ("UP", "DOWN"), ("YES", "NO!"))}
 CERNEALA = {"mare": (233, 48, 118), "mic": (150, 84, 214), "cald": (238, 74, 18), "rece": (24, 122, 232), "sus": (14, 152, 205), "jos": (176, 104, 30), "da": (30, 166, 70), "nu": (226, 26, 44), "?": (96, 62, 168)}
+# Ce facem din glasul lui Blup la fiecare cuvânt: (cât de gros sau subțire, cât de repede). La fel ca în blender/contrarii.py, unde gura
+# se mișcă după aceleași numere (verificat în kids_check).
+GLAS = {"en": {"mare": (.74, .56), "mic": (1.36, .95), "cald": (.94, .80), "rece": (1.06, .90), "sus": (1.08, .85), "jos": (.90, .92)},
+        "ro": {"mare": (.72, .70), "mic": (1.40, .90), "cald": (.93, .76), "rece": (1.06, .92), "sus": (1.10, .85), "jos": (.90, .92)}}
 TU, BR, FG, CE, SP, MB, GT, PZ, HP, TD, TI, ST, MT, GL, PC = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 PROG = {TU: 58, BR: 61, FG: 70, CE: 8, SP: 114, MB: 12, GT: 24, PZ: 45, HP: 46, TI: 47, ST: 44, MT: 59, GL: 9, PC: 72}
 AC = {"C": ("C4", "E4", "G4"), "F": ("C4", "F4", "A4"), "G": ("B3", "D4", "G4"), "Am": ("C4", "E4", "A4")}
@@ -165,16 +169,20 @@ def tunde(x: np.ndarray, prag=.05) -> np.ndarray:
     q = np.convolve(np.abs(x), np.ones(441) / 441, "same"); k = np.flatnonzero(q > prag * q.max()); return x[max(0, k[0] - 220):k[-1] + 1100]
 
 
-def urias(x: np.ndarray, ton: float, ecou=.30) -> np.ndarray:
-    """Glas de uriaș: gros, dublat, cu un ecou scurt din larg."""
-    a = tunde(glas(x, ton, .92)); b = tunde(glas(x, ton * .75, .92)); m = max(len(a), len(b)) + int(.34 * S.SR); y = np.zeros(m); y[:len(a)] += a; y[:len(b)] += .38 * b
+def urias(x: np.ndarray, ton: float, timp=.92, ecou=.30, jos=.38) -> np.ndarray:
+    """Glas de uriaș: gros, rar, dublat, cu un ecou scurt din larg."""
+    a = tunde(glas(x, ton, timp), .02); b = tunde(glas(x, ton * .75, timp), .02); m = max(len(a), len(b)) + int(.34 * S.SR); y = np.zeros(m); y[:len(a)] += a; y[:len(b)] += jos * b
     for d, g in ((.12, ecou), (.23, ecou * .5)): k = int(d * S.SR); y[k:k + len(a)] += g * a[:m - k]
     return y
 
 
-def tremura(x: np.ndarray) -> np.ndarray:
-    """„R-r-rece!”: sunetul dinainte se repetă, iar glasul tremură de frig."""
-    x = tunde(glas(x, 1.10)); k = int(.085 * S.SR); c = x[:k] * np.minimum(1, np.arange(k) / 200) * np.minimum(1, np.arange(k)[::-1] / 500); g = np.zeros(int(.045 * S.SR)); t = np.arange(len(x)) / S.SR; y = x * (1 - .42 * (.5 + .5 * np.sin(2 * np.pi * 11.5 * t))); return np.concatenate([c, g, c, g, y])
+BALBAIE = .13  # cât ține „r-” dinainte, repetat o dată (secunde): gura pornește și ea mai târziu cu atât
+
+
+def tremura(x: np.ndarray, ton: float, timp: float) -> np.ndarray:
+    """„R-rece!”: sunetul dinainte se repetă o dată, iar glasul tremură de frig."""
+    x = tunde(glas(x, ton, timp), .02); k = int(.07 * S.SR); c = x[:k] * np.minimum(1, np.arange(k) / 200) * np.minimum(1, np.arange(k)[::-1] / 500)
+    g = np.zeros(int(BALBAIE * S.SR) - k); t = np.arange(len(x)) / S.SR; return np.concatenate([c, g, x * (1 - .28 * (.5 + .5 * np.sin(2 * np.pi * 9.5 * t)))])
 
 
 def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
@@ -211,9 +219,9 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for a, b in ((214, 218), (236, 243), (248, 256)):
         for i, f in enumerate(np.arange(a, b, .95)): put(F, R.tic(.5, i % 2 == 0)[:int(.05 * S.SR)], f, .20, .5 + .06 * (-1) ** i)
     # SUS: țâșnește, plutește… se uită în jos
-    put(F, S.swish(.8, 300, 5600, 95), 263, .40); put(F, S.whistle(420, 1500, .72, 7, .8), 264, .15); put(F, S.boing(240, .3, 1.2), 285, .20)
+    put(F, S.swish(.8, 300, 5600, 95), 263, .26); put(F, S.whistle(420, 1500, .72, 7, .8), 266, .09); put(F, S.boing(240, .3, 1.2), 285, .20)
     for f in (290, 296): put(F, S.swish(.14, 700, 3200, 100 + f), f, .12, .3 if f == 290 else .7)
-    put(F, S.bloop(520, 380, .12), 304, .34); put(F, S.bloop(380, 300, .12), 309, .26); put(F, A.gulp(), GULP, .80); put(F, S.bloop(900, 1100, .04), 318, .16)
+    put(F, S.bloop(520, 380, .12), 304, .34); put(F, S.bloop(380, 300, .12), 309, .26); put(F, A.gulp(), GULP, .58); put(F, S.bloop(900, 1100, .04), 318, .16)
     d = (SPLASH - CADE) / FPS; put(F, S.whistle(1750, 300, d, 6, 1.3) * np.linspace(.5, 1, int(S.SR * d))[:len(S.whistle(1750, 300, d, 6, 1.3))], CADE, .24); put(F, S.swish(d + .05, 400, 5200, 104) * np.linspace(.1, 1, int(S.SR * (d + .05))) ** 1.5, CADE, .40)
     # JOS: pleosc; plouă cu nisip; „boc!”
     put(F, nisip(1.0, 5), SPLASH - .2, .92); put(F, S.thump(.8), SPLASH, 1.05); put(F, S.boing(92, .7, 1.8), SPLASH + 2, .26)
@@ -234,10 +242,10 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     def fade(x, a=.006, b=.02): x = x.copy(); i, j = int(a * S.SR), int(b * S.SR); x[:i] *= np.linspace(0, 1, i); x[-j:] *= np.linspace(1, 0, j); return x
 
     def zi(x, f, g=1.0): x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); put(V, fade(x), f, g)
-    zi(urias(clip("mare"), .66), SAY["mare"], 1.12); zi(clip("intreb"), SAY["intreb"]); zi(tunde(glas(clip("mic"), 1.50)), SAY["mic"], .92)
-    x = tunde(glas(clip("cald"), .93, .74)); zi(R.banda(np.stack([x, x], 1), (0, 1.04), (len(x) / S.SR * .45, 1.0), (len(x) / S.SR * 1.2, .80))[:, 0], SAY["cald"], 1.0); zi(tremura(clip("rece")), SAY["rece"], 1.0)
-    zi(tunde(glas(clip("sus"), 1.14)), SAY["sus"]); zi(tunde(glas(clip("jos"), .90, .92)), SAY["jos"], .95); zi(clip("da"), SAY["da"])
-    for i, f in enumerate(NU): x = clip("nu"); zi(tunde(glas(x, 1.04)) if i == 0 else urias(x, (.86, .70)[i - 1], (.12, .32)[i - 1]), f, (1.0, 1.08, 1.18)[i])
+    G = GLAS[lang]; zi(urias(clip("mare"), *G["mare"], .14, .22), SAY["mare"], 1.25); zi(clip("intreb"), SAY["intreb"]); zi(tunde(glas(clip("mic"), *G["mic"]), .008), SAY["mic"], 1.0)
+    x = tunde(glas(clip("cald"), *G["cald"]), .02); zi(R.banda(np.stack([x, x], 1), (0, 1.04), (len(x) / S.SR * .45, 1.0), (len(x) / S.SR * 1.2, .84))[:, 0], SAY["cald"], 1.0); zi(tremura(clip("rece"), *G["rece"]), SAY["rece"], 1.05)
+    zi(tunde(glas(clip("sus"), *G["sus"]), .02), SAY["sus"], 1.25); zi(tunde(glas(clip("jos"), *G["jos"]), .02), SAY["jos"], .95); zi(clip("da"), SAY["da"])
+    for i, f in enumerate(NU): x = clip("nu"); zi(tunde(glas(x, 1.04)) if i == 0 else urias(x, (.86, .74)[i - 1], ecou=(.12, .28)[i - 1]), f, (1.0, 1.08, 1.22)[i])
     act = np.abs(V) > .15 * np.abs(V).max(); V *= 10 ** (-14.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
     e = e * .58; Mz *= 1 - e; F *= 1 - e; X = limita(Mz + F + np.stack([V, V], 1)); S.save(out, X); return {"muzica": Mz.mean(1), "efecte": F.mean(1), "voce": V}
@@ -300,7 +308,7 @@ def pereche(im, f, a, r, e, i, lang, cy, vechi=False):
     """CUVÂNT ↔ ? … ↔ CONTRARIUL"""
     c1, c2, m1, m2 = PER[i][3:]; w1, w2 = WORDS[lang][i]; t = f / FPS; out = float(np.clip((e - f) / FPS / .14, 0, 1)); v = 9.0 + t if vechi else (f - a + 1) / FPS; sp = lambda d: K.spring(v - d) * out; M1 = {"mare": 205}.get(c1, 178); M2 = {"mic": 92}.get(c2, 178)  # noqa: E731
     lat = lambda x, m: sum(K.letter(c, m, (0, 0, 0))[1] for c in x) + m * .045 * (len(x) - 1)  # noqa: E731
-    M1 = int(M1 * min(1, 372 / lat(w1, M1))); M2 = int(M2 * min(1, 372 / lat(w2, M2))); L1, L2, sg, gol = lat(w1, M1), max(lat(w2, M2), lat("?", 215)), 126, 56; x0 = 540 - (L1 + L2 + sg + 2 * gol) / 2; x1, xs, x2 = x0 + L1 / 2, x0 + L1 + gol + sg / 2, x0 + L1 + 2 * gol + sg + L2 / 2; puls = 1 + (.10 * np.exp(-((f - 5) / 3.0) ** 2) if i == 0 else 0)
+    M1 = int(M1 * min(1, 356 / lat(w1, M1))); M2 = int(M2 * min(1, 356 / lat(w2, M2))); L1, L2, sg, gol = lat(w1, M1), max(lat(w2, M2), lat("?", 215)), 126, 56; x0 = 540 - (L1 + L2 + sg + 2 * gol) / 2; x1, xs, x2 = x0 + L1 / 2, x0 + L1 + gol + sg / 2, x0 + L1 + 2 * gol + sg + L2 / 2; puls = 1 + (.10 * np.exp(-((f - 5) / 3.0) ** 2) if i == 0 else 0)
     cuvant(im, w1, CERNEALA[c1], x1, cy, M1, v, out * puls, m1); A.pune(im, sageata(120, CERNEALA["?"]), xs, cy + 5 * np.sin(t * 5.2 + 1), sp(.12))
     if f < r: sw = 1 + .06 * np.sin(t * 20) * float(np.clip((f - r + 34) / 18, 0, 1)); A.pune(im, K.letter("?", 215, CERNEALA["?"])[0], x2 - .22 * (L2 - lat("?", 215)), cy - 8 + 5 * np.sin(t * 5.2 + 3), sp(.20) * sw, 9 * np.sin(t * 6.5))
     else: cuvant(im, w2, CERNEALA[c2], x2, cy, M2, (f - r + 1) / FPS, out, m2)

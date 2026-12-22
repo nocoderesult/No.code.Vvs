@@ -54,6 +54,47 @@ LINES = {
 }
 
 
+# Kokoro spune prost un cuvânt scurt rostit singur („Up!” se aude „happy”, „Hot!” se aude „heart”): îl tăiem din capătul unei
+# propoziții scurte, unde sună firesc, și păstrăm varianta pe care Whisper o aude exact
+FRAZE = {("contrarii", "en"): {"sus": ("Going up!", "We go up!"), "mic": ("It is so small!", "I am small!"), "cald": ("Very hot!", "It is so hot!")}}
+
+
+def din_fraza(text: str, fraze: tuple[str, ...], key: str, lang: str = "en") -> dict:
+    """Replica `text`, tăiată din propozițiile `fraze` (se termină cu ea). Aceeași formă ca la kids_voice.line."""
+    import numpy as np
+
+    sr, best = voice.SR, (-1.0, 0.0, None, "")
+    for fr in fraze:
+        for viteza in (.75, .92):
+            x = voice._trim(voice._kokoro_synth(fr, speed=viteza))
+            w = voice._whisper_words(x, lang)
+            if len(w) < 2:
+                continue
+            q, t = np.convolve(np.abs(x), np.ones(300) / 300, "same"), w[-1]["start"]
+            a = int(max(0, t - .09) * sr)
+            y = x[a + int(np.argmin(q[a:int((t + .05) * sr)])):].copy()
+            n = min(len(y), 130)
+            y[:n] *= np.linspace(0, 1, n)
+            y = np.concatenate([np.zeros(int(.04 * sr)), voice._trim(y) / np.abs(y).max() * .89, np.zeros(int(.12 * sr))]).astype(np.float32)
+            heard = voice._whisper_words(y, lang)
+            auzit = " ".join(h["text"] for h in heard)
+            scor = 1.0 if voice._norm(auzit) == voice._norm(text) else voice._align(text, heard, len(y) / sr)[1] * .5
+            print(f"    „{fr}” ×{viteza}: „{auzit}” ({scor:.2f}, {len(y) / sr:.2f} s)", flush=True)
+            best = max(best, (scor, len(y) / sr, y, auzit), key=lambda b: b[:2])
+    scor, dur, y, auzit = best
+    if y is None or scor < 1:
+        raise RuntimeError(f"„{text}”: nicio variantă tăiată din propoziție nu se aude exact („{auzit}”): încearcă alte propoziții")
+    tare = np.flatnonzero(np.convolve(np.abs(y), np.ones(441) / 441, "same") > .06 * np.abs(y).max())
+    words = [{"text": text, "start": round(tare[0] / sr, 3), "end": round(tare[-1] / sr, 3)}]
+    wav, dst = ROOT / "voices" / "cache" / f"taiat_{lang}_{key}.wav", OUT / lang / f"{key}.mp3"
+    wav.parent.mkdir(parents=True, exist_ok=True)
+    voice._write_wav(wav, y)
+    ton = kids_voice.PITCH[lang]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-af", f"rubberband=pitch={ton}:formant=preserved,volume=1.15", "-ac", "1", "-b:a", "96k", str(dst)], check=True)
+    return {"audio": f"kids/v/{lang}/{key}.mp3", "duration": round(dur, 3), "engine": kids_voice.ENGINE[lang][0], "text": text, "lang": lang, "words": words,
+            "visemes": voice._visemes(words, []), "amp": voice._amp(y), "events": [], "heard": auzit, "match": round(scor, 2)}
+
+
 def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str = "/home/user/omni-venv/bin/python"):
     pre, lines = LINES[film]
     for lang in langs:
@@ -78,7 +119,10 @@ def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str
                     old.unlink()
         for k, t in todo.items():
             (OUT / lang / f"{pre}_{k}.mp3").unlink(missing_ok=True)
-            tracks[k] = kids_voice.line(t, lang, f"{pre}_{k}")
+            fraze = FRAZE.get((film, lang), {}).get(k)
+            if fraze:
+                voice.WHISPER_MODEL, voice._whisper = "large-v3-turbo", None if voice.WHISPER_MODEL != "large-v3-turbo" else voice._whisper
+            tracks[k] = din_fraza(t, fraze, f"{pre}_{k}", lang) if fraze else kids_voice.line(t, lang, f"{pre}_{k}")
             print(f"  {lang} {k}: „{t}” → auzit „{tracks[k].get('heard')}” ({tracks[k].get('match')}) {tracks[k]['duration']}s", flush=True)
         f.write_text(json.dumps(tracks, ensure_ascii=False))
 

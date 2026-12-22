@@ -19,6 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent)); warnings.filterwarnings("ignore")
 import amestec as R  # noqa: E402
 from amestec import lin, tot  # noqa: E402
+from cadou import hermite, palma  # noqa: E402
 from tobogan import FPS, D, frames, spune, tr  # noqa: E402
 
 FINAL = 528
@@ -126,10 +127,26 @@ def shot_at(f):
 def simulate(): return dict(p=np.zeros((1, 1, 3), np.float32))
 
 
+# la fel ca GLAS din studio/kids_film_contrarii.py (verificat în kids_check): (cât de gros sau subțire, cât de repede)
+GLAS = {"en": {"mare": (.74, .56), "mic": (1.36, .95), "cald": (.94, .80), "rece": (1.06, .90), "sus": (1.08, .85), "jos": (.90, .92)},
+        "ro": {"mare": (.72, .70), "mic": (1.40, .90), "cald": (.93, .76), "rece": (1.06, .92), "sus": (1.10, .85), "jos": (.90, .92)}}
+BALBAIE = .13
+
+
+def intins(tk, timp, d=0.0):
+    """Aceeași replică, spusă de „timp” ori mai repede (sub 1: mai rar) și pornită cu d secunde mai târziu: gura ține pasul cu glasul."""
+    dur = tk["duration"] / timp + d; m = int(dur * 30) + 1; a = np.interp((np.arange(m) / 30 - d) * timp * 30, np.arange(len(tk["amp"])), tk["amp"], left=0, right=0)
+    return {**tk, "duration": dur, "visemes": [{"t": max(0.0, x["t"] / timp + d), "v": x["v"]} for x in tk["visemes"]], "amp": a.tolist()}
+
+
 def talk(tracks):
     out = {}
     for k, f in SAY:
-        if k in tracks: spune(out, tracks[k], f)
+        if k not in tracks: continue
+        tk = tracks[k]; g = GLAS[tk["lang"]].get(k)
+        if g: tk = intins(tk, g[1], -.035 / g[1] + (BALBAIE if k == "rece" else 0))
+        if k == "rece": tk["visemes"] = [{"t": 0.0, "v": "CDG"}, {"t": .07, "v": "X"}] + tk["visemes"]; tk["amp"][0] = tk["amp"][1] = .6
+        spune(out, tk, f)
     return out
 
 
@@ -160,6 +177,15 @@ class Scene(R.Scene):
 
     def in_lume(s, q, p, X): M = s.rot(q); return np.array([M @ s.V(v) for v in s.B.deform(np.atleast_2d(np.asarray(X, float)), p)])
 
+    def brate(s, f, n, q):
+        """RECE: se strânge în brațe și își freacă burta, să se încălzească."""
+        if n != "cald" or f < 213: return None
+        k = lin(f, 213, 220, 0, 1); o = []
+        for l, zt in ((1, .37), (-1, .55)):
+            a, h0 = s.B.arm_pts(l, q["armR" if l > 0 else "armL"], q["fR" if l > 0 else "fL"]); pt, nn = s.B.front(-l * .30, zt + l * .035 * math.sin(f * 1.25) * float(np.clip((f - 220) / 4, 0, 1))); h = h0 + (pt + nn * .10 - h0) * k; L_ = float(np.linalg.norm(h - a)); d0 = (h0 - a) / np.linalg.norm(h0 - a); t0 = d0 + (np.array([l * .75, -1.0, -.45]) - d0) * k; t1 = d0 + (np.array([-l * 1.0, .16, .05]) - d0) * k; t1 = t1 / np.linalg.norm(t1); P = hermite(a, t0 * L_ * 1.25, h, t1 * L_ * .85, 18)
+            o.append((l, P, np.linspace(.125, .140, 18), palma(h, t1, tuple(nn), .55 * k, -1, 1.35) if k > .3 else ()))
+        return o
+
     def misca(s, o, f, pos, e=(-.25, .25)):
         """Pune obiectul la pos(f), cu neclaritatea mișcării."""
         o.animation_data_clear()
@@ -172,6 +198,8 @@ class Scene(R.Scene):
         if n not in s.jig: s.jig[n] = R.jiggle(sh)
         js, jb = s.jig[n].get(f, (0, 0)); js, jb = (0, 0) if n == "fas" else (js * (.5 if n in ("jos", "sus") else 1), jb); p = s.pose(q, js, jb, say.get(f) if say else None); p.lidL = p.lidR = p.lid; m = q.get("topit", 0.0)
         if m > .01: p.post = topit(m)
+        p.brat = s.brate(f, n, q)
+        if p.brat: p.lipire = .030
         s.b.pose(p, h); r = s.b.root; r.rotation_mode = "ZYX"; r.animation_data_clear()
         for d in (-.25, .25, 0):
             k = R.params(ins(f + d), sh); r.location = (k["x"], k["y"], k["z"]); r.rotation_euler = (k["rx"], k["ry"], k["rz"]); r.scale = (k["k"],) * 3

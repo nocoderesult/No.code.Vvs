@@ -373,6 +373,11 @@ def check_film():
             check_post(f"film {film} {lang}", t, own_music=True)
             if not t["title"].endswith("#shorts"):
                 bad(f"film {film} {lang}: titlul nu se termină cu #shorts")
+            if x.get("carlig", {}).get(lang) not in kids_film.CARLIGE:
+                bad(f"film {film} {lang}: „carlig” lipsește sau nu e unul dintre {kids_film.CARLIGE}")
+            prim = t["body"].split("\n")[0]
+            if len(prim) > 90:
+                bad(f"film {film} {lang}: primul rând din Instagram are {len(prim)} de caractere (maximum 90, ca să se vadă fără „mai mult”)")
             if x["sha256"].get(lang) and not re.fullmatch(r"[0-9a-f]{64}", x["sha256"][lang]):
                 bad(f"film {film} {lang}: amprenta fișierului e greșită")
             elif x["sha256"].get(lang):
@@ -672,6 +677,74 @@ def check_followers():
             os.environ.pop(k, None) if v is None else os.environ.update({k: v})
 
 
+def check_voice_warp():
+    """„Care e contrariul?”: gura din scenă (blender/contrarii.py) merge după aceleași glasuri ca montajul."""
+    import ast
+
+    from . import kids_film_contrarii as m
+    src = (ROOT / "blender" / "contrarii.py").read_text()
+    val = {k: next(ast.literal_eval(n.value) for n in ast.parse(src).body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == k)
+           for k in ("GLAS", "BALBAIE", "SAY")}
+    if val["GLAS"] != m.GLAS or val["BALBAIE"] != m.BALBAIE:
+        bad("contrarii: glasurile din scenă nu mai sunt cele din montaj, deci gura nu ține pasul cu vocea")
+    if dict((k, f) for k, f in val["SAY"] if k != "nu") != {k: f for k, f in m.SAY.items() if k != "nu"} or tuple(f for k, f in val["SAY"] if k == "nu") != m.NU:
+        bad("contrarii: cadrele replicilor diferă între scenă și montaj")
+
+
+def check_creators():
+    """Studiul zilnic al celor mai buni creatori: creșterea, urmăritorii la mia de aprecieri, clipurile care sar, fără nume în repo."""
+    import datetime as dt
+
+    from . import kids_creators as kc
+    t0 = dt.datetime(2026, 12, 21, 8, tzinfo=dt.timezone.utc)
+    clip = lambda i, n, ore, text: {"id": str(i), "like_count": n, "media_product_type": "REELS", "caption": text, "timestamp": (t0 - dt.timedelta(hours=ore)).isoformat()}  # noqa: E731
+    lectii = {"urm": 1000, "media": [clip(i, 100, 48 + i, "Learn fruit names with us!") for i in range(10)]}
+    glume = {"urm": 1000, "media": [clip(i, 100, 28 + i, "he lasted 20 minutes") for i in range(20, 30)]}
+    for a in (lectii, glume):
+        a["clipuri"] = {m["id"]: m["like_count"] for m in a["media"]}
+    stare = kc.scrie({"cont_unu": lectii, "cont_doi": glume}, {}, t0)
+    if "cont_unu" in json.dumps(stare):
+        bad("creatori: un nume de cont ar ajunge în repo-ul public")
+    now = t0 + dt.timedelta(hours=24)
+    l2 = {"urm": 1240, "media": [clip(99, 1000, -2, "Counting 1 to 10")] + lectii["media"]}
+    g2 = {"urm": 1050, "media": glume["media"][:-1] + [{**glume["media"][-1], "like_count": 1100}]}
+    for a in (l2, g2):
+        a["clipuri"] = {m["id"]: m["like_count"] for m in a["media"]}
+    azi = {"cont_unu": l2, "cont_doi": g2}
+    rows = kc.crestere(azi, stare, now)
+    if [(r["cont"], r["fel"], r["plus"], r["apr"]) for r in rows] != [("cont_unu", "lectii", 240, 1000), ("cont_doi", "glume", 50, 1000)]:
+        bad(f"creatori: creșterea e greșită ({rows})")
+    if [x.split("adică ")[1] for x in kc.pe_feluri(rows)] != ["240 la mia de aprecieri", "50 la mia de aprecieri"]:
+        bad(f"creatori: urmăritorii la mia de aprecieri sunt greșiți ({kc.pe_feluri(rows)})")
+    if [(u, m["id"]) for _, u, m in kc.sarituri(azi, now)] != [("cont_doi", "29"), ("cont_unu", "99")]:
+        bad(f"creatori: clipurile care sar nu sunt găsite ({[(u, m['id']) for _, u, m in kc.sarituri(azi, now)]})")
+
+
+def check_films_report():
+    """Bilanțul filmelor: aprecierile la mia de vizualizări, pe felul primului rând; postările abia văzute nu intră."""
+    from . import kids_film
+    from . import kids_report as rep
+    f1, f2 = list(kids_film.FILMS)[:2]
+    snap = lambda **k: [{"age_h": 24.0, **k}]  # noqa: E731
+    tmp, old = Path(tempfile.mkdtemp()), rep.STATE
+    (tmp / "kids_metrics.json").write_text(json.dumps({
+        "instagram:1": {"platform": "instagram", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=1000, likes=5, shares=1, reposts=1, saves=2, skip_rate=19.4, avg_watch_ms=13700)},
+        "instagram:2": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=500, likes=10, shares=0)},
+        "youtube:3": {"platform": "youtube", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=3, likes=0)},
+        "instagram:4": {"platform": "instagram", "lang": "ro", "episode": "umbre-7", "snaps": snap(views=900, likes=9)}}))
+    try:
+        rep.STATE = tmp
+        t = rep.films()
+    finally:
+        rep.STATE = old
+    c1, c2 = (kids_film.FILMS[f]["carlig"]["ro"] for f in (f1, f2))
+    want = [f"| {f1} | instagram RO | {c1} | 24 | 1000 | 5.0 | 4.0 | 19% | 13.7 s |", f"| {f2} | instagram RO | {c2} | 24 | 500 | 20.0 | 0.0 | – | 0.0 s |"]
+    if t[2:4] != want or any("youtube" in x or "umbre" in x for x in t):
+        bad(f"bilanț: tabelul filmelor e greșit ({t[2:]})")
+    if c1 != c2 and not any(f"„{c1}”" in x and "5.0 aprecieri" in x for x in t):
+        bad(f"bilanț: aprecierile pe felul primului rând sunt greșite ({t[4:]})")
+
+
 def check_safety():
     """Token-urile nu ajung în istoricul public, iar paza de identitate oprește conturile care nu sunt Blup."""
     import os
@@ -729,7 +802,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()
