@@ -766,6 +766,16 @@ def check_learning():
                 bad(f"Instagram: „trec mai departe” / redistribuirile nu se citesc bine ({x}, {len(calls)} apeluri)")
             if not merge and ("skip_rate" in x or len(calls) != 10 + km.IG_RENUNTA):
                 bad(f"Instagram: un set refuzat e cerut mereu ({len(calls)} apeluri pentru 10 postări)")
+        lipsa = R(False, {})
+        lipsa.text = "Unsupported get request. Object with ID '3' does not exist, cannot be loaded due to missing permissions"
+        km.requests = type("Q", (), {"get": staticmethod(lambda url, params, timeout: lipsa if "/3/" in url else R(True, {k: v for k, v in val.items() if k in params["metric"].split(",")}))})
+        if sorted(km._instagram("IG_XX", [str(i) for i in range(10)])) != [str(i) for i in range(10) if i != 3]:
+            bad("Instagram: o postare ștearsă de mână oprește cifrele celorlalte")
+        try:
+            km._instagram("IG_XX", ["3"])
+            bad("Instagram: un token fără drepturi nu mai e semnalat")
+        except PermissionError:
+            pass
     finally:
         km.requests = old_req
         os.environ.pop("IG_XX_TOKEN", None) if old_tok is None else os.environ.update(IG_XX_TOKEN=old_tok)
