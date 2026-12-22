@@ -21,7 +21,7 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_learn, kids_match, kids_metrics, kids_parade, kids_tv, kids_words
+from . import kids_film, kids_learn, kids_match, kids_metrics, kids_parade, kids_tv, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -128,6 +128,9 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
         ids = {e["id"] for e in hist.get("episodes", []) if e.get("series") == series}
         return {p.get("lang") for p in posts if p.get("ok") and p.get("episode") in ids}
 
+    # un film nou făcut în Blender, încă nepostat pe unul dintre conturile care au voie acum, iese primul
+    if kids_film.pending(plan, posts):
+        return "film"
     # clipul lung pentru televizor (doar YouTube), o dată pe săptămână, după ce primul a fost postat la cerere
     if kids_tv.auto_ready(plan, posts, now):
         return "tv"
@@ -180,7 +183,7 @@ def _run(dry: bool) -> int:
     # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
     ensure_assets()
     fmt = os.environ.get("FORMAT") or "auto"
-    if fmt not in ("umbre", "cuvinte", "parada", "tv"):
+    if fmt not in ("umbre", "cuvinte", "parada", "tv", "film"):
         fmt = pick_format(plan, posts, start)
     if fmt == "tv":  # „Marea paradă a lui Blup”: clipul lung pe lat, doar pe YouTube (Instagram/Facebook rămân pentru rularea următoare)
         langs = kids_tv.langs_for(plan, start, manual=os.environ.get("FORMAT") == "tv")
@@ -192,6 +195,16 @@ def _run(dry: bool) -> int:
         choices = {"format": "tv"}
         print("format: Marea paradă a lui Blup (clipul lung, pe lat, doar YouTube):", ", ".join(langs))
         eps = kids_tv.make(langs)
+    elif fmt == "film":  # clip făcut în Blender, deja randat și verificat (studio/kids_film.py): o dată pe fiecare cont
+        todo = kids_film.pending(plan, posts)
+        plan = {lang: plats for lang, (_, plats) in todo.items()}
+        if not plan:
+            print("format: film, dar nu e niciunul nepostat pe conturile care au voie acum")
+            _save_tokens(tt_before)
+            return 1 if wrong else 0
+        print("format: film din Blender:", json.dumps(todo, ensure_ascii=False))
+        eps = kids_film.make(todo)
+        choices = {"format": "film"}
     elif fmt == "parada":  # „10 prieteni cu Blup” — parada de personaje 3D
         choices = {"format": "parada"}
         print("format: 10 prieteni cu Blup (parada)")
@@ -213,7 +226,7 @@ def _run(dry: bool) -> int:
         L = lang.upper()
         for plat in plan[lang]:
             rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
-                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": choices}
+                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": m["choices"] if fmt == "film" else choices}
             try:
                 if dry:
                     rec["id"] = "dry-run"

@@ -121,7 +121,7 @@ NO_COMMENTS = re.compile(r"comment|comentari|scrie-ne|scrieți|tell us|👇", re
 NO_ART_CREDIT = re.compile(r"ilustra|illustrat|personaje și animație|characters and animation|dreamshaper|fluent emoji", re.I)
 
 
-def check_post(label: str, x: dict):
+def check_post(label: str, x: dict, own_music: bool = False):
     """Textele unei postări (docs/KNOWHOW.md, „Descrierile”): titlul încape, fiecare platformă primește cât îi permit
     regulile, fără cuvinte de momeală, iar pe YouTube fără trimiteri la comentarii."""
     R = guard.rules()
@@ -150,7 +150,9 @@ def check_post(label: str, x: dict):
     for plat in R["platforms"]:
         if NO_ART_CREDIT.search(guard.caption_for(plat, x)):
             bad(f"{label} {plat}: descrierea are din nou rândul despre desene/ilustrații")
-    if "creativecommons.org/licenses/by/4.0" not in x.get("credit", ""):
+    if own_music and "Kevin MacLeod" in x.get("credit", ""):
+        bad(f"{label}: muzica e a noastră, dar textul o dă altcuiva")
+    if not own_music and "creativecommons.org/licenses/by/4.0" not in x.get("credit", ""):
         bad(f"{label}: creditul muzicii nu are licența CC BY 4.0 cu adresa ei")
 
 
@@ -361,6 +363,42 @@ def check_parade():
             bad("parada: fără istoric, toate categoriile desenate ar trebui să fie noi")
 
 
+def check_film():
+    """Clipurile din Blender (studio/kids_film.py): textele, amprenta fișierelor, fiecare film o singură dată pe cont."""
+    from . import kids_film
+
+    for film, x in kids_film.FILMS.items():
+        for lang in ("ro", "en"):
+            t = kids_film.texts(film, lang)
+            check_post(f"film {film} {lang}", t, own_music=True)
+            if not t["title"].endswith("#shorts"):
+                bad(f"film {film} {lang}: titlul nu se termină cu #shorts")
+            if x["sha256"].get(lang) and not re.fullmatch(r"[0-9a-f]{64}", x["sha256"][lang]):
+                bad(f"film {film} {lang}: amprenta fișierului e greșită")
+    film = next(iter(kids_film.FILMS))
+    keep = kids_film.FILMS[film]["sha256"]
+    try:
+        kids_film.FILMS[film]["sha256"] = {"ro": "0" * 64, "en": ""}
+        plan = {"ro": ["youtube", "instagram", "facebook"], "en": ["youtube"]}
+        post = lambda pl, ok=True: {"ok": ok, "lang": "ro", "platform": pl, "id": "1", "choices": {"format": "film", "film": film}}  # noqa: E731
+        only = {film: kids_film.FILMS[film]}
+        full = dict(kids_film.FILMS)
+        kids_film.FILMS.clear()
+        kids_film.FILMS.update(only)
+        try:
+            if kids_film.pending(plan, []) != {"ro": (film, ["youtube", "instagram", "facebook"])}:
+                bad("film: un film nou nu e pus la postat (sau e pus unul care nu e gata)")
+            if kids_film.pending(plan, [post("youtube"), post("instagram", False)]) != {"ro": (film, ["instagram", "facebook"])}:
+                bad("film: după o postare reușită doar pe YouTube trebuie reluate exact celelalte canale")
+            if kids_film.pending(plan, [post(p) for p in plan["ro"]]):
+                bad("film: ar ieși a doua oară pe același cont")
+        finally:
+            kids_film.FILMS.clear()
+            kids_film.FILMS.update(full)
+    finally:
+        kids_film.FILMS[film]["sha256"] = keep
+
+
 def check_tv():
     """„Marea paradă a lui Blup” (clipul lung pentru YouTube): toate paradele intră, durata e de clip lung, capitolele
     sunt valide pentru YouTube (primul la 0:00, cel puțin 3, fiecare de cel puțin 10 s), textele sunt curate, iar
@@ -562,7 +600,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("logică", check_logic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

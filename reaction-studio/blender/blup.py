@@ -225,7 +225,7 @@ def jelly(name="jeleu"):
     L.new(mg.outputs[2], b.inputs["Base Color"])
     inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1; L.new(mr.outputs[0], inv.inputs[1])
     sss = N.new("ShaderNodeMath"); sss.operation = "MULTIPLY"; sss.inputs[1].default_value = .55; L.new(inv.outputs[0], sss.inputs[0]); L.new(sss.outputs[0], b.inputs["Subsurface Weight"])
-    b.inputs["Subsurface Radius"].default_value = (1, .35, .40); b.inputs["Subsurface Scale"].default_value = .12
+    b.inputs["Subsurface Radius"].default_value = (1, .35, .40); b.inputs["Subsurface Scale"].default_value = .12; b.subsurface_method = "BURLEY"
     b.inputs["Roughness"].default_value = .28; b.inputs["Coat Weight"].default_value = .75; b.inputs["Coat Roughness"].default_value = .10; b.inputs["Specular IOR Level"].default_value = .4
     return m
 

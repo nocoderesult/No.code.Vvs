@@ -60,7 +60,7 @@ def mix(tracks: dict, lang: str, npz: Path, music: Path, out: Path):
     # săritura: arc mare, fluier în sus, apoi căderea
     put(F, S.boing(130, .7, 2.2), 328, .58); put(F, S.whistle(620, 1650, .42, 9, .7), 329, .20); put(F, S.whistle(1650, 380, .44, 9, 1.4), 339, .24); put(F, S.thump(.7), 349, 1.25); put(F, S.swish(.6, 150, 2400, 5), 348, .8)
     # curcubeul: clopoței, rotirea, aterizarea
-    put(F, fx["magic"], 372, .42); put(F, S.swish(.6, 900, 6500, 6), 373, .34); put(F, S.boing(170, .5, 1.0), 387, .34); put(F, fx["sparkle"], 387, .42); put(F, fx["tada"], 388, .13)
+    put(F, fx["magic"], 372, .30); put(F, S.swish(.6, 900, 6500, 6), 373, .34); put(F, S.boing(170, .5, 1.0), 387, .34); put(F, fx["sparkle"], 387, .24); put(F, fx["tada"], 392, .06)
     # se scutură și redevine roz; ultimul hop
     for i in range(7): put(F, S.boing(260 + 26 * (i % 2), .13, .4), 420 + 2 * i, .20 - .02 * i)
     put(F, S.swish(.5, 700, 5200, 8), 425, .22); put(F, fx["magic"][::1], 429, .16); put(F, S.boing(190, .42, 1.3), 443, .38)
@@ -76,7 +76,16 @@ def mix(tracks: dict, lang: str, npz: Path, music: Path, out: Path):
     act = np.abs(V) > .02; V *= 10 ** (-15.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     # muzica și efectele se dau puțin la o parte când vorbește Blup
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
-    X = M * (1 - .42 * e) + F * (1 - .30 * e) + np.stack([V, V], 1); k = int(.05 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X)
+    M *= 1 - .42 * e; F *= 1 - .30 * e; X = M + F + np.stack([V, V], 1); k = int(.05 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
+
+
+def clear(parts: dict, tracks: dict) -> dict:
+    """Cu câți dB stă vocea peste muzică + efecte, în banda vorbirii (300–4000 Hz), la fiecare cuvânt."""
+    from scipy.signal import butter, sosfiltfilt
+    b = butter(4, [300, 4000], "band", fs=S.SR, output="sos"); v = sosfiltfilt(b, parts["voce"]); r = sosfiltfilt(b, parts["muzica"] + parts["efecte"]); at = {"count": 1, "whee": 42, **SAY}; o = {}
+    for k, f in at.items():
+        a = int(f / FPS * S.SR); d = 1.5 if k == "count" else tracks[k]["duration"]; q = slice(a, a + int(d * S.SR)); m = np.abs(v[q]) > .15 * np.abs(v[q]).max(); o[k] = round(float(10 * np.log10((v[q][m] ** 2).mean() / ((r[q][m] ** 2).mean() + 1e-12))), 1)
+    return o
 
 
 # ---------------------------------------------------------------- literele

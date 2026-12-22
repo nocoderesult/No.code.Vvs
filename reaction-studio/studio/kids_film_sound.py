@@ -60,7 +60,7 @@ def music(path: Path):
             drum(b, 36 if q % 2 == 0 else 39, 104 if q % 2 == 0 else 96); drum(b, 42, 58); drum(b + .5, 42, 44); drum(b + .25, 70, 40); drum(b + .5, 54, 58); drum(b + .75, 70, 36)
         for x, s, d in mel:
             add(t0 + s, GL, n(x) + 12 + up, 112, d); add(t0 + s, XY, n(x) + 12 + up, 84, d * .6); add(t0 + s, CL, n(x) + up, 70, d * .85)
-            if big: add(t0 + s, BR, n(x) + up, 92, d * .8); add(t0 + s, BR, n(x) + up - 12, 80, d * .8)
+            if big: add(t0 + s, BR, n(x) + up, 74, d * .8); add(t0 + s, BR, n(x) + up - 12, 66, d * .8)
 
     def slide(t0, up, dive):
         """Alunecarea: fuge în jos pe xilofon, apoi 2 bătăi pe vârfuri până la ieșire."""

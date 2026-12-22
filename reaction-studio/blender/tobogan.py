@@ -234,7 +234,7 @@ def talk(tracks):
 class Scene:
     def __init__(s, w, h, spp, dens=1.0, full=True, look="Khronos PBR Neutral", blur=True):
         import bpy, blup as B, lume as L
-        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.bpy = B, L, bpy; s.sc = sc = bpy.context.scene; L.build(sc, full, dens); s.b = B.Blup(sc.collection); L.setup(sc, w, h, spp, look); s.key = L.key(sc, sc.collection, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .36
+        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.bpy = B, L, bpy; s.sc = sc = bpy.context.scene; L.build(sc, full, dens); s.b = B.Blup(sc.collection); L.setup(sc, w, h, spp, look); s.key = L.key(sc, sc.collection, [o for o in s.b.parts.values()] + s.b.eyes); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .18
         s.bm = {k: L.mat("bila_" + k, c, .24, .9, .22, .06) for k, c in {"rosu": (.80, .006, .010), "galben": (1.0, .66, .012), "albastru": (.006, .17, .92), "verde": (.03, .50, .05), "mov": (.30, .05, .78), "portocaliu": (1.0, .19, .006), "roz": (1.0, .10, .30)}.items()}
         me = L.ball_mesh("bila", RB, None, 32); me.materials.append(s.bm["rosu"]); s.balls = []
         for i in range(N): o = L.obj(sc.collection, "bila", me); o.material_slots[0].link = "OBJECT"; s.balls.append(o)
