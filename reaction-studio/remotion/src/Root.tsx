@@ -1,5 +1,8 @@
 import React from "react";
 import { CalculateMetadataFunction, Composition, Folder } from "remotion";
+import { ToyTest } from "./kids/three/ToyTest";
+import { WordsShow3D } from "./kids/three/WordsShow3D";
+import { AnimalSheet3D } from "./kids/three/AnimalSheet3D";
 import { CharacterFull, CharacterSheet } from "./CharacterSheet";
 import { SheetV3 } from "./max/SheetV3";
 import { MotionV3 } from "./max/MotionV3";
@@ -108,7 +111,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="BrandAvatar" component={BrandAvatar} fps={30} width={1080} height={1080} durationInFrames={30} defaultProps={{ expr: "excited" as const, arms: "down" as const }} />
     <Composition id="BrandFb" component={BrandCover} fps={30} width={1640} height={624} durationInFrames={30} defaultProps={{ lang: "en" as const, kind: "fb" as const }} />
     <Composition id="BrandYt" component={BrandCover} fps={30} width={2560} height={1440} durationInFrames={30} defaultProps={{ lang: "en" as const, kind: "yt" as const }} />
+    <Composition id="AnimalSheet3D" component={AnimalSheet3D} fps={30} width={1920} height={1080} durationInFrames={60} />
+    <Composition id="ToyTest" component={ToyTest} fps={30} width={1080} height={1920} durationInFrames={150} />
     <Composition id="WordsShow" component={WordsShow} fps={30} width={1080} height={1920} durationInFrames={600} defaultProps={wordsDefaults} calculateMetadata={wordsMeta} />
+    <Composition id="WordsShow3D" component={WordsShow3D} fps={30} width={1080} height={1920} durationInFrames={600} defaultProps={wordsDefaults} calculateMetadata={wordsMeta} />
     <Composition id="ParadeShow" component={ParadeShow} fps={30} width={1080} height={1920} durationInFrames={1200} defaultProps={paradeDefaults} calculateMetadata={paradeMeta} />
     <Composition id="ParadeThumb" component={ParadeThumb} fps={30} width={1920} height={1080} durationInFrames={1} defaultProps={thumbDefaults} />
     <Composition id="ParadeTV" component={ParadeTV} fps={30} width={1920} height={1080} durationInFrames={9000} defaultProps={{ lang: "en" as const, parts: [] as ParadeProps[] }} calculateMetadata={tvMeta} />

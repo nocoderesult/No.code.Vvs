@@ -130,6 +130,13 @@ def texts(lang: str, slugs: list[str], ep: int, music: str = MUSIC) -> dict:
     return kids_texts.words(lang, rows, ep, kids_match.TRACK_TITLE[music])
 
 
+# Din 22 dec.: varianta 3D (lume de jucărie randată cu three.js, desenată tot în cod: remotion/src/kids/three/), după
+# primele loturi din studiul conturilor (docs/KNOWHOW.md, jurnalul din 21–22 dec.: câte conturi și câte clipuri măsurate).
+# „WordsShow” = varianta desenată plat (2D), păstrată ca rezervă.
+COMP = "WordsShow3D"
+LOOK = "3d" if COMP.endswith("3D") else "2d"
+
+
 def make(langs=("en", "ro"), slugs: list[str] | None = None, seed: int | None = None) -> list[dict]:
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}
     seed = seed if seed is not None else int(dt.datetime.now().timestamp())
@@ -141,12 +148,12 @@ def make(langs=("en", "ro"), slugs: list[str] | None = None, seed: int | None = 
         num = kids_match.episode_number(lang, "cuvinte", SERIES)
         p = props(lang, slugs, num)
         out = OUT / f"{ep}-{lang}.mp4"
-        kids_match.render(p, out, job, comp="WordsShow")
+        kids_match.render(p, out, job, comp=COMP)
         meta = {"file": str(out), "lang": lang, "episode": ep, **texts(lang, slugs, num), "objects": slugs, "music": MUSIC,
-                "choices": {"format": "ascunde"}, "number": num}
+                "choices": {"format": "ascunde"}, "number": num, "look": LOOK}
         out.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         res.append(meta)
-    hist["episodes"].append({"id": ep, "seed": seed, "format": "cuvinte", "series": SERIES, "objects": slugs,
+    hist["episodes"].append({"id": ep, "seed": seed, "format": "cuvinte", "series": SERIES, "objects": slugs, "look": LOOK,
                              "choices": {"format": "ascunde"}, "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1))

@@ -206,6 +206,9 @@ trecut proba și arată sau sună mai bine decât înainte.
 
 Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu linkuri) și ce tactică testează.
 
+Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel puțin 300 de conturi** și se uită la
+**videoclipurile** lor (cadru cu cadru: culoare, lumină, mișcare, tăieturi), nu doar la cifre și coperte.
+
 - **2026-12-18**:
   - Studiate:
     - ghidul Google pentru Shorts „Made for Kids”;
@@ -478,3 +481,32 @@ Strategul adaugă aici, în fiecare zi: ce conturi a studiat, ce a observat (cu 
     între runde camera merge cu el până la locul rundei următoare. Cârligul ei (primele 2 secunde) e încă prea
     nemișcat: 55 din primele 60 de cadre au sub 1,2% mișcare, și înainte, și acum (vezi sarcina „cartonașele pe ritm”).
   - Urmează: aceeași lume la paradă.
+
+- **2026-12-21/22 (noaptea, „vreau ceva mai instagramabil”: studiul conturilor, în lucru)**:
+  - Metoda: `blup-studiu` în mod „lot mare” (Instagram Business Discovery, doar API-ul oficial; rezultatul criptat, nu
+    public): conturi de animație pentru copii, branduri cu personaje, creatori 3D „cute”, plus hashtagurile nișei. Pentru
+    fiecare cont: urmăritori, like-uri și comentarii pe postare, ritmul postărilor și clipurile măsurate cadru cu cadru
+    (luminozitate, saturație, căldura culorii, mișcare, tăieturi). Loturile vin câte unul pe oră, ca să nu consume limita
+    de apeluri a postării automate.
+  - **Stadiul: ținta de 300 de conturi NU e atinsă încă.** 139 de conturi găsite (loturile A și B), dar numai 38 cu
+    clipuri măsurate (34 cu peste 1.000 de urmăritori). La lotul B nu s-a măsurat niciun clip: ffmpeg a lipsit din
+    runner. Reparat: ffmpeg se caută primul, cu 3 încercări, iar fără el studiul se oprește înainte de orice cerere.
+  - Ce se vede până acum (dovezi moderate: 34 de conturi, vreo 15 factori încercați):
+    - saturația clipurilor: sfertul care crește cel mai mult peste mărimea contului are ~16, sfertul de jos ~34
+      (corelația −0,49); luminozitatea ~105 față de ~128 (−0,27, slabă);
+    - lungimea clipului: ~38 s sus, ~20 s jos (+0,30, slabă); mișcarea și ritmul tăieturilor nu fac diferența;
+    - textul (121 de conturi): puține hashtaguri (−0,31) și puține întrebări (−0,32) merg cu rezultate mai bune.
+    - Cu ochii: sus sunt personajele drăguțe filmate de aproape, cu lumină moale și un fundal simplu; jos, canalele de
+      cântece și învățat cu desene plate, foarte saturate și mult text pe ecran.
+  - Clipurile noastre plate: luminozitate 174–178, saturație 41–44, culori reci: profilul care rămâne în urmă.
+  - Cifrele noastre, recitite de la zero (26 de postări pe Instagram): aproape fiecare clip primește 105–170 de
+    vizualizări, orice format ar avea, și e văzut în medie ~10 s din ~48 („Cine se ascunde?”) sau ~7 s din ~35 („Găsește
+    umbra”). Oamenii pleacă după primul animal, deci contează începutul și lungimea, nu doar desenul.
+  - Schimbat: „Cine se ascunde?” trece în **3D**: o lume de jucărie randată cu three.js, desenată tot în cod (fără AI,
+    fără imagini gata făcute), cu lumină caldă de după-amiază, umbre moi și adâncime de câmp. Camera filmează ca într-un
+    film: apropiere de tufiș la sunet, prim-plan pe Blup când întreabă copilul, plan pe animal când iese. Prietenii găsiți
+    vin după Blup pe cărare (în loc de raftul cu căsuțe: mai puțin text pe ecran). Bucla rămâne perfectă.
+  - Rezultat (cadre RO): luminozitate ~155, saturație 24–28, culoare caldă (+9…+15), față de 164,8 / 38,8 / −7,7 la
+    varianta plată din aceeași lume.
+  - Cost: 0,63 s pe cadru pe 4 nuclee, fără placă video (WebGL prin SwiftShader, lumea la 3/4 din rezoluție, textul la
+    rezoluția întreagă): 16 minute pentru un clip de 50 s.

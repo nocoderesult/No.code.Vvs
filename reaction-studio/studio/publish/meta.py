@@ -21,15 +21,27 @@ def configured_fb(prefix: str) -> bool:
     return bool(os.environ.get(f"{prefix}_PAGE_ID") and os.environ.get(f"{prefix}_TOKEN"))
 
 
+def _fps(video: Path) -> str:
+    """Cadența clipului, dacă Instagram o acceptă (23–60), altfel 30."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", str(video)],
+                       capture_output=True, text=True).stdout.strip().strip(",")
+    try:
+        a, b = (r.split("/") + ["1"])[:2]
+        return r if 23 <= int(a) / int(b) <= 60 else "30"
+    except (ValueError, ZeroDivisionError):
+        return "30"
+
+
 def ig_ready(video: Path) -> Path:
     """Copia pentru Instagram, după specificația Reels a API-ului: H.264 fără B-frames și cu GOP închis, AAC 48 kHz
     128 kbps, moov la început și FĂRĂ edit lists. Fișierul randat are edit lists (B-frames + întârzierea AAC), iar
     serverul de încărcare Instagram îl respinge cu ProcessingFailedError; Facebook și YouTube îl primesc pe cel original."""
     out = video.with_name(video.stem + "-ig.mp4")
     if not out.exists() or out.stat().st_mtime < video.stat().st_mtime:
+        fps = _fps(video)  # Reels primește 23–60 cadre pe secundă: un film de 24 rămâne la 24 (la 30 ar repeta cadre și ar sacada)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                         "-bf", "0", "-g", "60", "-keyint_min", "30", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
-                        "-profile:v", "high", "-level:v", "4.1", "-r", "30", "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
+                        "-profile:v", "high", "-level:v", "4.1", "-r", fps, "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
                         "-ac", "2", "-movflags", "+faststart", "-use_editlist", "0", str(out)], check=True)
     return out
 
