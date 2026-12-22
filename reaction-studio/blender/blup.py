@@ -218,11 +218,13 @@ def jelly(name="jeleu"):
     L.new(cul.outputs[0], mixr.inputs[6]); L.new(ramp.outputs[0], mixr.inputs[7])
     L.new(mixr.outputs[2], lum.inputs["Color"]); mf = N.new("ShaderNodeMix"); mf.data_type = "RGBA"; L.new(lw.outputs["Facing"], mf.inputs[0]); L.new(mixr.outputs[2], mf.inputs[6]); L.new(lum.outputs[0], mf.inputs[7])
     ob = N.new("ShaderNodeAttribute"); ob.attribute_name = "obraz"; mb = N.new("ShaderNodeMix"); mb.data_type = "RGBA"; mul = N.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = .42; mul.name = "OBR"
-    L.new(ob.outputs["Fac"], mul.inputs[0]); L.new(mul.outputs[0], mb.inputs[0]); L.new(mf.outputs[2], mb.inputs[6]); mb.inputs[7].default_value = (1.0, .045, .10, 1)
+    L.new(ob.outputs["Fac"], mul.inputs[0]); L.new(mul.outputs[0], mb.inputs[0]); L.new(mf.outputs[2], mb.inputs[6]); mb.inputs[7].default_value = (1.0, .10, .17, 1)
     gu = N.new("ShaderNodeAttribute"); gu.attribute_name = "gura"; mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"
     mr.inputs["From Min"].default_value = .004; mr.inputs["From Max"].default_value = -.012; L.new(gu.outputs["Fac"], mr.inputs["Value"])
     mg = N.new("ShaderNodeMix"); mg.data_type = "RGBA"; L.new(mr.outputs[0], mg.inputs[0]); L.new(mb.outputs[2], mg.inputs[6]); mg.inputs[7].default_value = (.055, .004, .014, 1)
     L.new(mg.outputs[2], b.inputs["Base Color"])
+    # puțină lumină proprie, în culoarea lui: umbra de pe jeleu rămâne roz, nu gri-albăstruie (și obrajii nu se întunecă)
+    L.new(mg.outputs[2], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .17
     inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1; L.new(mr.outputs[0], inv.inputs[1])
     sss = N.new("ShaderNodeMath"); sss.operation = "MULTIPLY"; sss.inputs[1].default_value = .55; L.new(inv.outputs[0], sss.inputs[0]); L.new(sss.outputs[0], b.inputs["Subsurface Weight"])
     b.inputs["Subsurface Radius"].default_value = (1, .35, .40); b.inputs["Subsurface Scale"].default_value = .12; b.subsurface_method = "BURLEY"
