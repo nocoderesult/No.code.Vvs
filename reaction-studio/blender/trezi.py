@@ -36,6 +36,7 @@ ZBOR, PLEOSC, DEZL, ATER = 338, 348, 354, 361  # cel mic e aruncat în sus; cade
 HONC2 = 382  # cel mic își claxonează și el nasul
 SAY = (("ceculoare", "m", 25), ("blue", "m", 66), ("si", "m", 141), ("green", "m", 179), ("dar", "m", 250), ("red", "m", 283), ("oops", "m", 364))
 GALBEN = (1.0, .60, .008)
+GURA = .69  # cât de sus stă gura: sub mustață
 
 
 def roata(t): t = float(t) % FINAL; return t - FINAL if t >= SCHIMB else t
@@ -87,7 +88,8 @@ def mare(t):
         for n, c in enumerate(CADE):
             x, a = g - c, (.8, 1.35)[n]
             if 0 <= x < 20: sz *= 1 - .055 * a * math.exp(-x / 3.5) * math.cos(x * 1.0); ry += .042 * a * math.exp(-x / 7) * math.sin(x * .85); br += .50 * bump(x, 0, 9, 3); op += .10 * abs(math.sin((x - 4) * .52)) * bump(x, 3, 14, 2)
-        lucru = max(bump(g, 77, 111), bump(g, 187, 225), bump(g, 296, 307)); q.update(sz=sz * (1 - .05 * math.exp(-(g - NAS) / 2.0) if g >= NAS else 1), ry=ry, brow=br, open=min(op, .205) * (1 - .65 * lucru), round=.62, width=.60, smile=.8, lid=1.0, tilt=.15)
+        gad = bump(g, 72, 113, 4)  # pensula îl gâdilă: zâmbește cu gura închisă, ca pensula să nu pară băgată în gură
+        lucru = max(bump(g, 77, 111), bump(g, 187, 225), bump(g, 296, 307)); q.update(sz=sz * (1 - .05 * math.exp(-(g - NAS) / 2.0) if g >= NAS else 1), ry=ry, brow=br, open=min(op, .205) * (1 - .65 * lucru) * (1 - gad), round=.62 * (1 - gad), width=.60 + .22 * gad, smile=.8 + .4 * gad, lid=1.0, tilt=.15)
         k = bump(g, 236.5, 246.5, 2.5)  # aproape că se trezește: un ochi se întredeschide și se rotește
         if k > .01: q.update(doi=1.0, lidL=1 - .10 * k, lidR=1 - .56 * k, lx=float(_LX(g)), lz=float(_LZ(g)), pupil=.92)
         return q
@@ -150,7 +152,7 @@ def mic(t):
     u = float(np.clip((g - DEZL) / (ATER - DEZL), 0, 1)); p0 = SPLAT - np.array((0, 0, .055)); p = p0 + (PERNA_LOC - p0) * u; p[2] += 4 * .34 * u * (1 - u); q["x"], q["y"], q["z"] = p; q["rz"] = math.pi * (1 - ne(u * 1.1)) - .16 * ne((g - ATER + 1) / 3); q["air"] = math.sin(math.pi * u) if u < 1 else 0.0; x = g - ATER
     if x >= 0: q["sz"] *= P.turtire(x, 4, .20)
     if 0 <= g - HONC2 < 7: q["sz"] *= 1 - .07 * math.exp(-(g - HONC2) / 2.2) * math.cos((g - HONC2) * 1.1)
-    ras = bump(g, HONC2 + 2, 402, 3); q.update(open=.55 + .4 * ras, brow=.9 - .3 * ras, tilt=.5 * (1 - ras), wide=.55 * (1 - ras), pupil=.95, happy=ras, lid=clip * (1 - ras), armL=.75, armR=.75); q["sz"] *= 1 + .05 * ras * math.sin(g * 1.3); return q
+    ras = bump(g, HONC2 + 2, 402, 3); q.update(open=.55 + .4 * ras, brow=.9 - .3 * ras, tilt=.5 * (1 - ras), wide=.55 * (1 - ras), pupil=.95, happy=ras, lid=clip * (1 - ras), armL=.95 - .90 * ne((g - DEZL) / 6), armR=.95 - .20 * ne((g - DEZL) / 6)); q["sz"] *= 1 + .05 * ras * math.sin(g * 1.3); return q
 
 
 # ---------------------------------------------------------------- uneltele: pensula albastră, cea verde, nasul
@@ -218,7 +220,7 @@ class Scene(P.Scene):
         import lume as L
         import pictura as Q
         from mathutils import Matrix, Vector
-        bpy.ops.wm.read_factory_settings(use_empty=True); B.MOUTH_Z = .69; s.B, s.L, s.T, s.Q, s.bpy, s.M, s.V = B, L, T, Q, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22
+        bpy.ops.wm.read_factory_settings(use_empty=True); B.MOUTH_Z = GURA; s.B, s.L, s.T, s.Q, s.bpy, s.M, s.V = B, L, T, Q, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22
         s.b = B.Blup(c); s.b.colour("roz"); s.m1 = B.Blup(c, "micul"); s.m1.colour(GALBEN); s.maini(); s.pic, s.pic2 = Q.Pictura(s.b.mat, B), Q.Pictura(s.m1.mat, B, True, .35)
         s.eye2 = s.b.eye.copy(); o = s.b.eyes[1]; o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = s.eye2  # al doilea ochi are privirea lui: se poate uita cruciș
         s.un = [Q.pensula(L, B, c, col, nume=n)[0] for n, col in (("pens_a", Q.ALBASTRU), ("pens_v", Q.VERDE))] + [Q.nas(L, c)]; s.ber = T.bereta(c); s.ber.parent = s.m1.root; s.bur = T.burete(c)
@@ -254,8 +256,8 @@ class Scene(P.Scene):
     def ciupit(s, p, k, st):
         """Mâna care își claxonează nasul: două degete deasupra, degetul mare dedesubt. st = cât strânge."""
         a, h0 = s.B.arm_pts(-1, p.armL, 0.0); h = h0 + (np.array((-.46 + .03 * st, -1.24, .99)) - h0) * k; d = np.linalg.norm(h - a); D = lambda x, y, z: h + np.array((x, y, z))  # noqa: E731
-        t0, t1 = _n(_n(h0 - a) * (1 - k) + np.array((-.70, -.75, .12)) * k), _n(_n(h0 - a) * (1 - k) + np.array((.95, .02, .02)) * k); u, j, e = .235 - .055 * st, -.215 + .055 * st, .45 + .55 * k
-        return -1, hermite(a, t0 * d * 1.25, h, t1 * d * 1.0, 22), np.linspace(.125, .155, 22), [(D(.05, -.04, .08), D(.40 * e, .02, u * e), .088, .080), (D(.02, .06, .10), D(.34 * e, .13, (u + .03) * e), .086, .078), (D(.04, -.02, -.08), D(.38 * e, .03, j * e), .092, .084)]
+        t0, t1 = _n(_n(h0 - a) * (1 - k) + np.array((-.70, -.75, .12)) * k), _n(_n(h0 - a) * (1 - k) + np.array((.95, .02, .02)) * k); u, j, e = .235 - .055 * st, -.180 + .045 * st, .45 + .55 * k
+        return -1, hermite(a, t0 * d * 1.25, h, t1 * d * 1.0, 22), np.linspace(.125, .155, 22), [(D(.05, -.04, .08), D(.40 * e, .02, u * e), .088, .080), (D(.02, .06, .10), D(.34 * e, .13, (u + .03) * e), .086, .078), (D(.04, -.02, -.07), D(.35 * e, .03, j * e), .090, .074)]
 
     # ------------------------------------------------ unealta din mână
     def pe_fata(s, t, x, z, off=0.0):
@@ -316,7 +318,7 @@ class Scene(P.Scene):
         # mâna lui Blup care își claxonează nasul
         kh = ne((g - 314) / 7) * (1 - ne((g - 334) / 3.5)) if g >= TREAZ else 0.0; st = max(math.exp(-((g - e - .6) / 1.3) ** 2) for e in HONC)
         if kh > .03: p.brat = [s.ciupit(p, kh, st)]; p.lipire = .03; p.brat_fata = True
-        s.b.aseaza_ochii(); s.pune(s.b, f, mare, p, h); s.m1.aseaza_ochii(); s.pune(s.m1, f, mic, pm, max(h * 1.4, .028)); s.coloreaza_maini(br); N, M2 = s.b.eye.node_tree.nodes, s.eye2.node_tree.nodes
+        B.MOUTH_Z = GURA - .07 * kh; s.b.aseaza_ochii(); s.pune(s.b, f, mare, p, h); B.MOUTH_Z = GURA - .07 * k2; s.m1.aseaza_ochii(); s.pune(s.m1, f, mic, pm, max(h * 1.4, .028)); B.MOUTH_Z = GURA; s.coloreaza_maini(br); N, M2 = s.b.eye.node_tree.nodes, s.eye2.node_tree.nodes
         for n in ("PUP", "IRI", "INEL"):
             for k in ("From Min", "From Max"): M2[n].inputs[k].default_value = N[n].inputs[k].default_value
         M2["PRIV"].inputs[0].default_value = q["lx"] * (1 - 2 * cr) if g < 350 and g >= TREAZ else q["lx"]; M2["PRIV"].inputs[2].default_value = q["lz"]

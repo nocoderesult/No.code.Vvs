@@ -121,9 +121,9 @@ def pensula(L, B, coll, culoare, lung=1.45, nume="pensula"):
 
     def strung(n, pr, m, k=40):
         a = np.linspace(0, 2 * math.pi, k, endpoint=False); V = np.array([(r * math.cos(q), r * math.sin(q), z) for r, z in pr for q in a]); me = bpy.data.meshes.new(n); B.set_mesh(me, V, B.grid_faces(len(pr), k, True)); me.materials.append(m); o = L.obj(coll, n, me); o.parent = e; return o
-    vop = bpy.data.materials.get(nume + "_vopsea") or L.mat(nume + "_vopsea", culoare, .16, .9, .12, .05); par = L.mat("par_pensula", (.93, .80, .58), .62, .1); inel = L.mat("inel_pensula", (.86, .87, .90), .22, .6); inel.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = .85; lemn = L.mat("coada_pensula", (.97, .93, .84), .28, .8)
+    vop = bpy.data.materials.get(nume + "_vopsea") or L.mat(nume + "_vopsea", culoare, .16, .9, .12, .05); par = L.mat("par_pensula", (.93, .80, .58), .62, .1); inel = L.mat("inel_pensula", (.86, .87, .90), .22, .6); inel.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = .85; lemn = L.mat("coada_pensula", (.66, .335, .105), .30, .8)
     t = np.linspace(0, 1, 26); r = .150 * np.sin(np.clip(t * 1.22 + .0, 0, 1) * math.pi / 2) ** .62 * (1 - .22 * np.clip((t - .55) / .45, 0, 1)); strung(nume + "_varf", [(max(1e-3, a), .30 * q - .02) for a, q in zip(r, t)], vop)
-    strung(nume + "_par", [(.118, .24), (.128, .30), (.118, .38), (.108, .43)], par); strung(nume + "_inel", [(.106, .40), (.122, .415), (.122, .47), (.114, .485), (.114, .535), (.122, .55), (.122, .60), (.10, .615)], inel)
+    strung(nume + "_par", [(.118, .24), (.128, .30), (.118, .38), (.108, .43)], par); strung(nume + "_inel", [(.106, .40), (.122, .415), (.122, .47), (.114, .485), (.114, .535), (.122, .55), (.122, .60), (.112, .618), (.092, .624), (.06, .626)], inel)
     z = np.linspace(0, 1, 30); r = .072 + .030 * np.exp(-((z - .16) / .15) ** 2) - .020 * np.clip((z - .35) / .5, 0, 1) + .016 * np.exp(-((z - .93) / .07) ** 2); r[-4:] *= np.array([.97, .84, .58, .02]); strung(nume + "_coada", [(a, .60 + (lung - .60) * q) for a, q in zip(r, z)], lemn); return e, vop
 
 

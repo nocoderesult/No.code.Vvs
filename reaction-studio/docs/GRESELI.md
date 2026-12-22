@@ -120,6 +120,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.50 | Degetul pus la buze („Șșșt!”) ieșea tăiat în două: gura se sapă prin tot ce e în fața ei, deci și prin mână. | Un braț care trece prin fața gurii (degetul la buze, mâna la nas) primește `brat_fata = True`: se adaugă după ce s-a săpat gura. | cu ochiul, mărit, la primul cadru în care mâna ajunge la gură |
 | 2.51 | Vopseaua de pe față apărea și pe mâna care trecea prin fața ei. | O pictură întinsă pe corp ține seama și de adâncime (`pictura.adancime`): colorează doar pielea feței. | cu ochiul, la cadrele în care o mână trece prin fața picturii |
 | 2.52 | O mână galbenă pe o față galbenă nu se vedea: în miniatură, degetul de la „Șșșt!” părea un rât. | Gestul important are altă culoare sau alt fundal decât ce e în spatele lui. Se judecă la mărimea unui timbru, nu mărit. | cu ochiul, în foaia cu cadre de 166 de puncte |
+| 2.53 | Pensula albă, sprijinită deasupra gurii deschise, părea o țigară; degetul mare care strânge nasul intra în gură. | Un obiect lung sau un deget lângă gură: gura e închisă ori mai jos, iar obiectul are culoarea lui adevărată (lemn), nu alb. | cu ochiul, mărit, la toate cadrele în care ceva ajunge la mai puțin de un deget de gură |
 
 ## 3. Randarea
 
