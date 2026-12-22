@@ -345,16 +345,17 @@ class Blup:
             for _, M in s.base: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
         set_mesh(s.parts["spr"].data, deform(np.vstack(V), p), np.vstack(Fc))
         # ochii + pleoapele
-        V, Fc, off = [], [], 0
+        V, Fc, off, G = [], [], 0, []
         for i, (c, M) in enumerate(s.base):
             e = 1e-3; c0 = deform(c[None], p)[0]; J = np.stack([(deform((c + np.eye(3)[k] * e)[None], p)[0] - c0) / e for k in range(3)], 1)
+            if p.post: U, S_, W_ = np.linalg.svd(J); J = U @ np.diag(np.clip(S_, .74, 1.10)) @ W_  # strâns într-o cutie, ochiul nu se umflă peste măsură
             A = Matrix.Identity(4)
             for r in range(3):
                 for k in range(3): A[r][k] = J[r, k]
                 A[r][3] = c0[r] - J[r] @ c
             s.eyes[i].matrix_local = A @ M
             for (P, f2) in (lid_patch(up, 125), lid_patch(lo, -125, False)):
-                Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W)
-        W = np.vstack(V); set_mesh(s.parts["ple"].data, deform(W, p), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
+                Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W); G.append(c0 + (W - c) @ J.T if p.post else None)
+        W = np.vstack(V); set_mesh(s.parts["ple"].data, np.vstack(G) if p.post else deform(W, p), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
         N = s.eye.node_tree.nodes; N["PRIV"].inputs[0].default_value = p.look[0]; N["PRIV"].inputs[2].default_value = p.look[1]
         N["PUP"].inputs["From Min"].default_value = .47 * p.pupil + .035; N["PUP"].inputs["From Max"].default_value = .47 * p.pupil - .035

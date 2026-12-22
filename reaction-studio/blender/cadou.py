@@ -27,7 +27,7 @@ VOCI = ("cadou",)
 SAY = {"maine": 14, "surpriza": 398}
 CU = np.array([.92, -1.05]); SEMI, HC = .78, 1.30  # cutia: centrul, jumătate de lățime, înălțimea
 SCAP, HCAP = .835, .285  # capacul: jumătate de lățime, înălțimea
-BLUP0 = (-1.02, -.72)  # unde stă Blup cât fluieră
+BLUP0 = (-.98, -.72)  # unde stă Blup cât fluieră
 DESCHIDE, SARE, INTRA, POC, INCHIS, LUMINA, POP = 144, 216, 246, 270, 288, 324, 396
 
 
@@ -57,7 +57,7 @@ def unghi(f):
     """Cât e deschis capacul, în grade (balamaua e în spate)."""
     if f < DESCHIDE: return 0.0
     if f < 161: return float(_ung(f))
-    if f < 279: t = f - 161; return 108 - 74 * math.exp(-.20 * t) * math.cos(.42 * t)
+    if f < 279: t = f - 161; return 108 - 74 * math.exp(-.30 * t) * math.cos(.42 * t)
     if f < 289: return 108 * (1 - ((f - 279) / 9.0) ** 2) if f < 288 else 0.0
     if f < LUMINA: return sum(9 * math.exp(-.45 * (f - t)) * math.sin(min(1.0, (f - t) / 2) * math.pi / 2) for t, _, _ in UMFL if f >= t)
     return 7.5 * (1 - float(net((f - 346) / 8)))
@@ -81,13 +81,13 @@ def bataie(t, a=.03): return a * math.sin((t % 12) / 12 * 2 * math.pi)
 def shots():
     S = []
     # 1. Lipit de cadou. „Mâine?!”
-    S.append(dict(n="vrea", a=0, b=48, cam=lambda t: ((.02, lin(t, 0, 48, -9.15, -8.85), 1.75), (.02, 0, 1.92), 46), foc=lambda t: (-.3, -1.6, 1.2), fst=2.4, tr=dict(
+    S.append(dict(n="vrea", a=0, b=48, cam=lambda t: ((-.04, lin(t, 0, 48, -9.2, -8.95), 1.75), (-.04, 0, 1.94), 45), foc=lambda t: (-.3, -1.6, 1.2), fst=2.4, tr=dict(
         x=pe((0, -.56), (10, -.56), (14, -.68), (48, -.74)), y=pe((0, -.80)), rz=pe((0, D(27)), (9, D(27)), (13, D(0)), (34, D(2)), (39, D(14)), (45, D(4))), ry=pe((0, D(7)), (9, D(7)), (13, D(-4)), (32, D(-3)), (40, D(4)), (48, D(0))),
         sz=pe((0, 1.0), (5, 1.03), (9, 1.0), (12, .88), (16, 1.09), (20, .98), (24, 1.0), (35, .96), (42, 1.02), (48, 1.0)), lx=pe((0, .50), (9, .50), (12, 0), (34, 0), (38, .72), (43, .72), (46, .05)), lz=pe((0, .34), (9, .34), (12, .05), (34, -.05), (38, .12), (46, .06)),
-        pupil=pe((0, 1.18), (9, 1.18), (13, .80), (30, .88), (38, 1.08)), open=pe((0, .50), (9, .42), (12, .15), (15, .7), (34, .10), (41, .08), (46, .22)), smile=pe((0, 1.1), (9, 1.0), (13, -.2), (34, -.9), (39, -.5), (45, 1.05)), brow=pe((0, .75), (9, .7), (13, 1.25), (31, 1.15), (38, .5), (45, -.15)),
-        tilt=pe((0, 0), (11, 0), (15, 1.3), (35, 1.5), (40, .3), (45, -1.0)), lid=pe((0, 0), (4, 0), (6, 1), (8, 0)), lidlow=pe((39, 0), (45, .42)), armL=pe((0, .42), (10, .42), (15, .92), (30, .84), (38, .25), (48, .18)), fL=pe((0, .75), (10, .75), (15, .25), (38, .1)), armR=pe((0, .35)), cheek=pe((0, .25), (10, .2), (14, 0)))))
+        pupil=pe((0, 1.18), (9, 1.18), (13, .72), (23, .76), (28, 1.22), (38, 1.20), (43, 1.0)), open=pe((0, .50), (9, .42), (12, .15), (15, .7), (34, .10), (41, .08), (46, .22)), smile=pe((0, 1.1), (9, 1.0), (13, -.9), (22, -1.2), (36, -1.5), (40, -.6), (45, 1.05)), brow=pe((0, .75), (9, .7), (13, 1.35), (24, 1.25), (30, .85), (38, .6), (45, -.15)),
+        tilt=pe((0, 0), (11, 0), (15, 1.2), (28, 2.0), (36, 2.0), (41, .3), (45, -1.0)), lid=pe((0, 0), (4, 0), (6, 1), (8, 0)), lidlow=pe((22, 0), (28, .22), (36, .22), (45, .42)), armL=pe((0, .42), (10, .42), (15, .92), (30, .84), (38, .25), (48, .18)), fL=pe((0, .75), (10, .75), (15, .25), (38, .1)), armR=pe((0, .35)), cheek=pe((0, .25), (10, .2), (14, 0)))))
     # 2. Fluieră și se uită în altă parte; mâna se strecoară singură. Capacul se deschide, iese lumină
-    S.append(dict(n="mana", a=48, b=SARE, cam=lambda t: ((lin(t, 48, 216, -.06, -.04), lin(t, 48, 216, -9.55, -9.0), 1.80), (-.06, 0, 1.96), 46), foc=lambda t: (-.6, -1.6, 1.3), fst=2.6, tr=dict(
+    S.append(dict(n="mana", a=48, b=SARE, cam=lambda t: ((-.12, lin(t, 48, 216, -9.6, -9.25), 1.80), (-.12, 0, 1.98), 44), foc=lambda t: (-.6, -1.6, 1.3), fst=2.6, tr=dict(
         x=pe((48, BLUP0[0]), (160, BLUP0[0]), (176, BLUP0[0] + .16), (190, BLUP0[0])), y=pe((48, BLUP0[1])), rz=lambda t: D(float(_r2(t))), ry=lambda t: D(3.2) * math.sin((t - 48) / 24 * math.pi) * float(net((160 - t) / 8)) + D(5) * float(net((t - 164) / 8) * net((190 - t) / 6)), bx=pe((160, 0), (176, .16), (190, 0), (208, 0), (214, -.10)),
         sz=lambda t: float(_s2(t)) + (bataie(t, .028) if t < 116 or 136 < t < 146 else 0), lx=pe((48, -.45), (116, -.50), (119, .78), (126, .78), (129, 0), (137, .0), (141, -.45), (148, -.45), (151, .80), (160, .80), (164, .35), (188, .35), (191, 0), (192, -.80), (196, -.80), (198, .80), (202, .80), (204, -.80), (208, -.80), (210, .75), (216, .75)),
         lz=pe((48, .55), (116, .50), (119, .22), (126, .22), (129, .02), (137, .02), (141, .5), (148, .5), (151, .15), (164, .12), (188, .10), (191, 0), (210, .05)), pupil=pe((48, .95), (118, .9), (128, .82), (150, .85), (164, .95), (168, 1.08), (174, 1.18), (180, 1.30), (190, 1.0)),
@@ -98,15 +98,15 @@ def shots():
     S.append(dict(n="sare", a=SARE, b=INTRA, cam=lambda t: ((lin(t, 216, 232, .0, .50), -9.9, 2.05), (lin(t, 216, 232, .0, .62), 0, 2.30), 45), foc=lambda t: (.2, -1.5, 1.6), fst=3.2, tr=dict(
         x=pe((216, BLUP0[0]), (220, -.62), (226, .30), (231, CU[0]), (246, CU[0])), y=pe((216, BLUP0[1]), (231, CU[1])), z=lambda t: (1.06 * (t - 216) / 15 + 4 * 1.30 * (t - 216) / 15 * (1 - (t - 216) / 15)) if t < 231 else float(_z3(t)), sz=pe((216, 1.25), (223, 1.04), (229, 1.12), (233, .70), (237, 1.12), (241, .95), (246, 1.0)),
         ry=pe((216, D(15)), (224, D(-4)), (231, 0)), open=pe((216, 1.2), (229, 1.25), (233, .25), (238, .35), (246, .16)), smile=pe((216, 1.2), (230, 1.2), (236, .1), (246, .0)), round=pe((229, 0), (233, .6), (240, .3), (246, .2)), brow=pe((216, 1.0), (233, 1.35), (246, .9)), pupil=pe((216, 1.1), (232, .72), (246, .85)), lz=pe((216, .2), (228, -.1), (236, -.45), (243, -.45), (246, 0)), lx=pe((216, .5), (230, 0)), happy=pe((218, 0), (220, 1), (227, 1), (229, 0)),
-        armL=pe((216, .8), (220, 1.15), (229, 1.15), (233, .45), (238, .70), (246, .58)), armR=pe((216, .8), (220, 1.15), (229, 1.15), (233, .45), (238, .70), (246, .58)), tilt=pe((232, 0), (240, .8)))))
+        armL=pe((216, .8), (220, 1.15), (229, 1.15), (233, .70), (238, 1.0), (246, .92)), armR=pe((216, .8), (220, 1.15), (229, 1.15), (233, .70), (238, 1.0), (246, .92)), tilt=pe((232, 0), (240, .8)))))
     # 4. Alunecă înăuntru, își trage capacul; cutia se zbate
-    S.append(dict(n="intra", a=INTRA, b=LUMINA, cam=lambda t: ((lin(t, 246, 324, .50, .60), lin(t, 246, 324, -8.6, -8.2), 1.95), (lin(t, 246, 324, .72, .78), 0, 2.10), 46), foc=lambda t: (CU[0], -1.8, 1.4), fst=2.4, tr=dict(
+    S.append(dict(n="intra", a=INTRA, b=LUMINA, cam=lambda t: ((lin(t, 246, 324, .70, .74), lin(t, 246, 324, -8.7, -8.3), 1.95), (lin(t, 246, 324, .88, .90), 0, 2.10), 45), foc=lambda t: (CU[0], -1.8, 1.4), fst=2.4, tr=dict(
         x=pe((246, CU[0])), y=pe((246, CU[1])), z=pe((246, .84), (249, .84), (252, .88), (255, .62), (258, .68), (261, .36), (263, .42), (266, .02), (270, -1.05)), sz=pe((246, 1.0), (249, .95), (252, 1.06), (255, .92), (258, 1.06), (261, .90), (263, 1.08), (267, 1.12), (270, 1.0)), ry=lambda t: D(8) * math.sin((t - 246) * .95) * float(net((t - 246) / 5) * net((270 - t) / 4)), bx=lambda t: .10 * math.sin((t - 246) * .95 + .6) * float(net((270 - t) / 4)),
         lx=pe((246, 0), (250, -.6), (254, .6), (258, 0)), lz=pe((246, 0), (250, -.4), (254, -.4), (258, .05), (268, .5)), open=pe((246, .16), (254, .12), (258, .30), (263, .55), (268, .7)), round=pe((246, .2), (254, .2), (258, .9)), smile=pe((246, 0), (256, -.2)), cheek=pe((246, .1), (254, .55), (262, .75)), brow=pe((246, .9), (254, .5), (260, 1.3)), tilt=pe((246, .8)), pupil=pe((246, .85), (262, .75)),
-        armL=pe((246, .58), (254, .75), (262, 1.05), (268, 1.22)), armR=pe((246, .58), (254, .75), (262, 1.05), (268, 1.22)))))
+        armL=pe((246, .92), (254, .98), (262, 1.10), (268, 1.25)), armR=pe((246, .92), (254, .98), (262, 1.10), (268, 1.25)))))
     # 5. Se aprinde lumina: nimeni nu mișcă. Capacul se ridică… doi ochi
     S.append(dict(n="ochi", a=LUMINA, b=POP, cam=lambda t: ((.60, lin(t, 324, 396, -7.6, -7.2), 1.75), (.84, 0, 1.92), 46), foc=lambda t: (CU[0], -1.85, 1.4), fst=2.4, tr=dict(
-        x=pe((324, CU[0])), y=pe((324, CU[1])), z=pe((324, -1.05), (359, -1.05), (364, -.42), (368, -.45), (373, .10), (376, .04), (390, .04), (395, -.30), (396, -.30)), sz=pe((324, 1.0), (390, 1.0), (395, .86)), lx=pe((366, 0), (376, 0), (378, -.85), (382, -.85), (384.5, .85), (388, .85), (390, 0)), lz=pe((366, .1), (376, 0)), pupil=pe((366, .8), (390, .85), (393, 1.1)), brow=pe((366, .7), (390, .5), (394, .9)), lid=pe((366, 0), (373, 0), (374.5, 1), (376, 0), (390, 0), (391.5, 1), (393, 0)), armL=pe((324, .1)), armR=pe((324, .1)))))
+        x=pe((324, CU[0])), y=pe((324, CU[1] + .24)), z=pe((324, -1.05), (359, -1.05), (364, -.30), (368, -.33), (373, .16), (376, .10), (390, .10), (395, -.30), (396, -.30)), sz=pe((324, 1.0), (390, 1.0), (395, .86)), lx=pe((366, 0), (376, 0), (378, -.85), (382, -.85), (384.5, .85), (388, .85), (390, 0)), lz=pe((366, .1), (376, 0)), pupil=pe((366, .8), (390, .85), (393, 1.1)), brow=pe((366, .7), (390, .5), (394, .9)), lid=pe((366, 0), (373, 0), (374.5, 1), (376, 0), (390, 0), (391.5, 1), (393, 0)), armL=pe((324, .1)), armR=pe((324, .1)))))
     # 6. „Surpriză!”
     S.append(dict(n="surpriza", a=POP, b=FINAL, cam=lambda t: ((.62, lin(t, 396, 402, -8.4, -9.4) + lin(t, 410, 456, 0, .35), 2.05), (.86, 0, 2.32), 46), foc=lambda t: (CU[0], -1.9, 1.9), fst=2.8, tr=dict(
         x=pe((396, CU[0])), y=pe((396, CU[1])), z=pe((396, -.20), (399, 1.16), (403, .74), (407, .92), (412, .84), (456, .84)), sz=lambda t: float(_s6(t)) + (bataie(t, .022) if t > 414 else 0), open=pe((396, .6), (399, 1.0), (424, .95), (456, .9)), smile=pe((396, 1.2)), brow=pe((396, 1.1), (402, 1.2), (426, .8)), pupil=pe((396, 1.1)), happy=pe((396, 0), (426, 0), (428, 1), (456, 1)), cheek=pe((396, .1), (426, .1), (430, .3)),
@@ -143,7 +143,7 @@ def talk(tracks):
 # ---------------------------------------------------------------- jeleul strâns
 def in_cutie(w, zr, k=1.0, a=.725, sus=.36):
     """Sub marginea cutiei (înălțimea zr) jeleul ia forma ei; deasupra se revarsă peste margine, ca o brioșă."""
-    dx, dy = w[:, 0] - CU[0], w[:, 1] - CU[1]; r = (np.abs(dx) ** 6 + np.abs(dy) ** 6) ** (1 / 6) + 1e-9; jos = 1 / (1 + (r / a) ** 9) ** (1 / 9); t = net((w[:, 2] - zr + .02) / sus); burta = 1 + .11 * np.exp(-((w[:, 2] - zr - .34) / .24) ** 2); c = 1 + (jos + (burta - jos) * t - 1) * k; o = w.copy(); o[:, 0] = CU[0] + dx * c; o[:, 1] = CU[1] + dy * c; return o
+    dx, dy = w[:, 0] - CU[0], w[:, 1] - CU[1]; r = (np.abs(dx) ** 6 + np.abs(dy) ** 6) ** (1 / 6) + 1e-9; jos = 1 / (1 + (r / a) ** 9) ** (1 / 9); t = net((w[:, 2] - zr + .02) / sus); burta = 1 + .11 * np.exp(-((w[:, 2] - zr - .34) / .24) ** 2) * (1 - net((r - 1.0) / .35)); c = 1 + (jos + (burta - jos) * t - 1) * k; o = w.copy(); o[:, 0] = CU[0] + dx * c; y = dy * c; f = np.where(y < -.36, -.36 - .15 * np.tanh((-.36 - y) / .15), y); o[:, 1] = CU[1] + f + (y - f) * net((w[:, 2] - zr - .02) / .26); return o
 
 
 def pe_perete(w, xp, zs, d=.34):
@@ -271,7 +271,10 @@ class Scene(R.Scene):
         for o, (x, y) in zip([o for o in bpy.data.objects if o.name.startswith("cadou")], ((3.25, -.55), (2.72, -1.25), (3.30, -.50), (2.30, -1.95))): o.location[:2] = x, y  # loc pentru cadoul cel mare
         s.brad = O.brad(c); s.bec, s.becuri, s.fir = O.luminite(c, s.brad); s.ninge = O.ninsoare(c); s.stea = O.stea(c); s.stea.parent = s.brad; s.stea.location = (0, 0, O.VARF + .27); rng = np.random.default_rng(8); K = [("rosu", "simplu"), ("auriu", "simplu"), ("turcoaz", "buline"), ("alb", "dungi"), ("mov", "simplu"), ("portocaliu", "buline"), ("roz", "simplu")]
         for i in range(38): t = (i + .5) / 38; z = .95 + (O.VARF - 1.6) * t ** .85; g = O.Glob(c, rng.uniform(.105, .155), *K[i % 7]); g.e.parent = s.brad; a = 2.39996 * i; g.e.location = (O.raza(z) * .98 * math.cos(a), O.raza(z) * .98 * math.sin(a), z)
-        s.cut = Cutie(c); me = bpy.data.meshes.new("brat"); me.materials.append(s.b.mat); s.brat = L.obj(c, "brat", me); s.key = L.key(sc, c, [*s.b.parts.values(), *s.b.eyes, s.brat, *s.cut.o])
+        s.cut = Cutie(c); me = bpy.data.meshes.new("brat"); me.materials.append(s.b.mat); s.brat = L.obj(c, "brat", me); s.key = L.key(sc, c, [*s.b.parts.values(), *s.b.eyes, s.brat, *(o for o in s.cut.o if "_int" not in o.name)])
+        fc = bpy.data.collections.new("fara_captuseala"); s.lum[2].light_linking.receiver_collection = fc  # lampa bradului stă chiar în fața capacului deschis: nu-l atinge
+        for o in s.cut.o:
+            if "_int" in o.name: fc.objects.link(o); fc.collection_objects[-1].light_linking.link_state = "EXCLUDE"
         s.aur = L.light(sc, c, "AREA", 0, (*CU, .55), (*CU, 3), 1.1, (1, .66, .24)); s.fata = L.light(sc, c, "AREA", 0, (CU[0] - .25, CU[1] - .35, 1.75), (BLUP0[0] + .3, BLUP0[1] - .6, 1.25), .8, (1, .64, .22)); s.fata.visible_glossy = False
         cul = [(1.0, .50, .05), (1.0, .16, .36), (.010, .42, .47), (.95, .93, .88), (.34, .05, .62), (1.0, .20, .012)]; rng = np.random.default_rng(3); s.conf = []
         for i in range(64): q = cul[i % 6]; o = L.obj(c, "confetti", bpy.data.meshes.get(f"conf{i % 6}") or L.rbox(.10, .010, .055, L.mat(f"conf{i % 6}", q, .35, .4), .004, f"conf{i % 6}", 1), (0, 0, -30)); a = rng.uniform(0, 2 * math.pi); s.conf.append((o, a, rng.uniform(.4, 2.6), rng.uniform(5.0, 11.5), rng.uniform(.55, 1.0), rng.uniform(0, 6.28), rng.uniform(4, 11), rng.uniform(-1.2, 1.2)))
@@ -336,9 +339,10 @@ class Scene(R.Scene):
         for d in (-.25, .25, 0):
             k = R.params(min(max(f + d, sh["a"]), sh["b"] - 1e-3), sh); r.location = (k["x"], k["y"], k["z"] + .035); r.rotation_euler = (k["rx"], k["ry"], k["rz"]); r.scale = (k["k"],) * 3
             if s.blur: [r.keyframe_insert(x, frame=f + d) for x in ("location", "rotation_euler", "scale")]
+        if POC <= f < 359: r.animation_data_clear(); r.location = (0, 0, -30)
         C = s.corp(f, sh); c = cutia(f)
         for me, V, F, at in s.cut.piese: s.B.set_mesh(me, s.cut.deforma(V, c), F, at)
-        lum = lumina(f); s.cut.inm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .06 + .62 * lum; s.aur.data.energy = 22 * lum; s.fata.data.energy = 80 * lum if n in ("mana", "sare") else 0
+        lum = lumina(f); s.cut.inm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .05 + .40 * lum; s.aur.data.energy = 4.5 * lum; s.fata.data.energy = 55 * lum if n in ("mana", "sare") else 0
 
         def cap(t): P, A = s.capac(t, sh, s.corp(t, sh)); return P, tuple(s.M(A.tolist()).to_euler("XYZ"))
         s.pune(s.cut.cap, f, sh, cap); P = s.brat_la(f, sh, C)
