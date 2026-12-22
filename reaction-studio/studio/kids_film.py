@@ -323,6 +323,43 @@ FILMS: dict[str, dict] = {
                          "opposites for toddlers", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
+    "apara-l-10-secunde": {
+        "sha256": {"ro": "", "en": ""},
+        "carlig": {"ro": "intrebare", "en": "cand"},
+        "objects": ["roșu", "galben", "albastru", "nor", "bile", "numere"],
+        "secunde": 20.0,
+        "cover_ms": 330,  # coperta: Blup speriat, norul cu bile și conturul degetului
+        "texte": {
+            "ro": dict(
+                title="Apără-l pe Blup 10 secunde! ☔ Ce se întâmplă când ridici degetul? #shorts",
+                yt=["Un nor îl plouă pe Blup cu bile colorate: roșu, galben, albastru, apoi toate deodată! Degetul tău e umbrela lui. "
+                    "Ține-l deasupra lui până la zero… și vezi ce se întâmplă când îl ridici.",
+                    "Cum vă jucați: cel mic ține degetul deasupra ecranului, fără să-l atingă, și spune culoarea înaintea lui Blup. "
+                    "Apoi numărați împreună, de la 10 la 1.",
+                    kids_texts.WHY["ro"]],
+                ig=["Ce se întâmplă când ridici degetul? ☔\nȚine-l până la zero și vezi.",
+                    "Cum vă jucați: cel mic ține degetul deasupra ecranului, fără să-l atingă, și spune culoarea înaintea lui Blup. Apoi numărați împreună, de la 10 la 1.",
+                    "Cât a rezistat cel mic fără să ridice degetul?"],
+                tags_ig=["#culori", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#culori", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["joc cu degetul pe ecran", "apără-l pe Blup", "culorile pentru copii", "învățăm culorile", "numărăm de la 10 la 1",
+                         "ploaie cu bile colorate", "jocuri pentru copii", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="Protect Blup for 10 Seconds! ☔ What Happens When You Lift Your Finger? #shorts",
+                yt=["A cloud is raining colorful balls on Blup: red, yellow, blue, then all of them at once! Your finger is his umbrella. "
+                    "Hold it above him until zero… and see what happens when you lift it.",
+                    "How to play: your little one holds a finger above the screen, without touching it, and says the color before Blup "
+                    "does. Then count down together from 10 to 1.",
+                    kids_texts.WHY["en"]],
+                ig=["When your finger is the only umbrella he's got. ☔\nHold on until zero.",
+                    "How to play: your little one holds a finger above the screen, without touching it, and says the color before Blup does. Then count down together from 10 to 1.",
+                    "Did your little one make it all the way to zero?"],
+                tags_ig=["#colors", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                tags_yt=["#colors", "#toddlerlearning", "#kidsanimation"],
+                yt_tags=["put your finger here", "protect him for 10 seconds", "learn colors", "colors for toddlers", "count down from 10",
+                         "raining balls", "interactive game for kids", "funny cartoon for kids", "preschool", "Blup"]),
+        },
+    },
 }
 
 
