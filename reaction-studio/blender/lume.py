@@ -5,7 +5,6 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from skimage.measure import marching_cubes
 
 try:
     import bpy  # primul: bmesh și mathutils există abia după el
@@ -260,6 +259,7 @@ def cloud(name, blobs, m, h=.06):
     B = np.array(blobs, F); lo = (B[:, :3] - B[:, 3:4]).min(0) - .25; hi = (B[:, :3] + B[:, 3:4]).max(0) + .25; ax = [np.arange(a, b, h, dtype=F) for a, b in zip(lo, hi)]; X, Y, Z = np.meshgrid(*ax, indexing="ij"); d = np.full(X.shape, 9.0, F); k = .30
     for x, y, z, r in B: e = np.sqrt((X - x) ** 2 + (Y - y) ** 2 + (Z - z) ** 2) - r; q = np.clip(.5 + .5 * (d - e) / k, 0, 1); d = d + (e - d) * q - k * q * (1 - q)
     q = np.clip(.5 + .5 * (d + (Z + .30)) / .35, 0, 1); d = d * q - (Z + .30) * (1 - q) + .35 * q * (1 - q)  # baza turtită, dar rotunjită
+    from skimage.measure import marching_cubes  # aici, nu sus: planul camerei (slide_curve) se citește și fără scikit-image
     v, f, _, _ = marching_cubes(d, 0); me = bpy.data.meshes.new(name); v = v * h + lo; me.vertices.add(len(v)); me.vertices.foreach_set("co", v.astype(F).ravel()); f = f[:, ::-1].astype(np.int32); me.loops.add(len(f) * 3); me.loops.foreach_set("vertex_index", f.ravel()); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(0, len(f) * 3, 3, dtype=np.int32)); me.update(calc_edges=True); me.shade_smooth(); me.materials.append(m); return me
 
 

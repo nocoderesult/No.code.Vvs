@@ -364,22 +364,29 @@ ca să intre în clipul lung, iar verticalul trebuie să rămână identic.
 
 ### Un film nou făcut în Blender
 
-Filmele („Toboganul culorilor” e primul) arată cel mai bine dintre toate formatele. Fiecare e o poveste scurtă, cu un joc
-simplu, făcută o singură dată și postată o singură dată pe fiecare cont. Faci unul nou doar după ce precedentul a fost
+Filmele („Toboganul culorilor”, apoi „Ce culoare iese?”) arată cel mai bine dintre toate formatele. Fiecare e o poveste
+scurtă, cu un joc simplu, făcută o singură dată și postată o singură dată pe fiecare cont. Faci unul nou doar după ce precedentul a fost
 postat și măsurat; unul bun e mai valoros decât trei grăbite.
 
 1. **Ideea**, din rețeta clipurilor scurte de top (`docs/KNOWHOW.md`, jurnalul din 22 dec.): un loc 3D adevărat, Blup
-   mare în cadru, emoție puternică, un joc pe care un copil de 2 ani îl înțelege fără cuvinte, 11–38 s, aproape fără text,
+   mare în cadru, emoție puternică, un joc pe care un copil de 2 ani îl înțelege fără cuvinte, 15–30 s, aproape fără text,
    aceeași imagine în ambele limbi. Primul cadru e fața lui Blup, de aproape.
-2. **Filmul**: `blender/` (`blup.py` personajul, `lume.py` decorul și lumina, un fișier pe film, după `tobogan.py`). Mișcarea
+2. **Filmul**: `blender/` (`blup.py` personajul, `lume.py` decorul și lumina, un fișier pe film, după `tobogan.py` sau
+   `amestec.py`, cel mai nou). Mișcarea
    merge pe ritmul muzicii (120 bpm = 12 cadre), camera se schimbă la 1–2 secunde.
    `pip install bpy==5.2.5 numpy scipy scikit-image`, apoi `python tobogan.py cadre bile.npz DIR 0:468:20+3 --w 270 --h 480 --spp 6`
    randează repede câteva cadre din fiecare plan, ca să le vezi.
+   Clipele rapide (o bilă care intră în gură, o ciocnire) le randezi cadru cu cadru: acolo se ascund greșelile.
 3. **Vocea**: `studio/kids_slide_voice.py` (replicile pe limbi). Fiecare replică trebuie să se termine înainte de ultimul cadru.
-4. **Randarea** pornește când `blender/randare.json` ajunge pe ramura `claude/…`: întâi 360×640 cu 8 mostre (~6 minute, vezi
-   mișcarea), apoi 1080×1920 cu 12 mostre. O schimbare nouă în fișier oprește randarea în curs.
-5. **Montajul**: descarci artefactele `film` și `plan`, apoi `python -m studio.kids_film_make DIR_FILM bile.npz OUT ro,en`.
-6. **Verificarea**: te uiți la foi cu cadre din tot clipul, compari ce s-a scris cu ce aude Whisper în montaj, tăria e −14 LUFS.
+   Unde nu vorbește, imaginea e aceeași în ambele limbi și se randează o singură dată.
+4. **Randarea** pornește când `blender/randare.json` ajunge pe ramura `claude/…` („film” = numele fișierului din `blender/`,
+   „cadre” = `0:N:1`): întâi 360×640 cu 8 mostre (~6 minute, vezi mișcarea), apoi 1080×1920 cu 12 mostre (~50 de minute pe 18
+   mașini pentru 20 s). O schimbare nouă în fișier oprește randarea în curs.
+5. **Montajul**: descarci artefactele `film` și `plan`, apoi `python -m studio.kids_film_make DIR_FILM bile.npz OUT ro,en`
+   (la „Ce culoare iese?”: `-` în loc de `bile.npz` și `amestec` la final). Un film nou are modulul lui de sunet și scris, după
+   `studio/kids_film_amestec.py`; ce e scris sus stă între 285 și 1635 px, altfel îl taie grila 3:4 de pe Instagram.
+6. **Verificarea**: `python -m studio.kids_film_check tobogan|amestec OUT ro,en --asculta` (date tehnice, sărituri, cadre
+   stricate, tăria −14 LUFS, ce aude Whisper peste muzică), apoi te uiți la foile din `OUT/ver`, toate patru, pe fiecare limbă.
 7. **Postarea**: fișierele intră în `filme/`, iar titlul, textele, coperta (`cover_ms`) și amprenta lor în `studio/kids_film.py`.
    `python -m studio.kids_film verifica`, `python -m studio.kids_check`, apoi pe `main`. Filmul iese primul, la următoarea oră
    bună. Cât timp îl randezi, `ASTEAPTA_PANA` ține formatele obișnuite pe loc, până la ora pe care o scrii acolo.
@@ -395,7 +402,7 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 | Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul „Cine se ascunde?” (primele cuvinte), în 3D | `studio/kids_words.py`, `remotion/src/kids/three/` |
-| Filmele făcute în Blender (film, montaj, postare) | `blender/`, `.github/workflows/blup-film.yml`, `studio/kids_film_make.py`, `studio/kids_film.py`, `filme/` |
+| Filmele făcute în Blender (film, montaj, verificare, postare) | `blender/`, `.github/workflows/blup-film.yml`, `studio/kids_film_make.py`, `studio/kids_film_check.py`, `studio/kids_film.py`, `filme/` |
 | Episodul „10 prieteni cu Blup” (parada) | `studio/kids_parade.py`, `remotion/src/kids/ParadeShow.tsx`, `remotion/src/kids/friends/` |
 | Clipul lung pentru televizor (doar YouTube) | `studio/kids_tv.py`, `remotion/src/kids/ParadeTV.tsx` |
 | Textele postărilor (titluri, descrieri, hashtag-uri, etichete) | `studio/kids_texts.py`, `kids_guard.caption_for` |

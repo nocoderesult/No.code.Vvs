@@ -535,5 +535,10 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     aduc și multe canale mici), deci temele de mai sus sunt exemple dovedite, nu un clasament.
   - **Aplicat**: „Toboganul culorilor”: 19,5 s, tobogan, piscină cu bile, o culoare o dată, numele culorii scris mare,
     fața lui Blup din primul cadru. Povestea și personajul sunt ale noastre: Blup se ascunde în bile și iese în altă culoare.
-  - **Următoarea idee de film**, tot din top: amestecul culorilor (un clip de 275 de milioane). Blup e din jeleu, deci poate
-    deveni chiar el portocaliu când sare din roșu în galben.
+  - **Al doilea film**, tot din top: amestecul culorilor (un clip de 275 de milioane) → „Ce culoare iese?”, 20 s. Blup înghite o
+    bilă roșie și una galbenă, culorile se învârt în burta lui ca o acadea, apare „🔴 + 🟡 = ?” și, după o secundă de gândit,
+    POC: portocaliu. La fel verde și mov; la final sughite prin toate culorile, scoate o bilă din gură și totul o ia de la capăt.
+  - **Cât se uită oamenii la noi pe Instagram** (mediana timpului de vizionare, 25 de postări): parada 10,5 s, „Cine se
+    ascunde?” 9,5 s, „Găsește umbra” 6,6 s, la vizualizări aproape egale (120–142). Până acum învățarea vedea doar
+    vizualizările, deci nu deosebea formatele. Acum scorul ține cont și de timpul mediu, și de câți trec mai departe în
+    primele 3 secunde (`reels_skip_rate`, [Meta](https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/insights/)).
