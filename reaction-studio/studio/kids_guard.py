@@ -91,6 +91,19 @@ def local_day(t: dt.datetime, lang: str) -> dt.date:
     return t.astimezone(ZoneInfo(rules().get("day_tz", {}).get(lang, "UTC"))).date()
 
 
+def _fereastra(b: dict, now: dt.datetime) -> bool:
+    """E deschisă acum fereastra cu postări în plus (rules: boost)? Una legată de un format (ex. „cuvinte”) se folosește doar de
+    rulările pornite cu acel format."""
+    return bool(b.get("from") and b.get("until") and _t(b["from"]) <= now < _t(b["until"]) and b.get("format") in (None, os.environ.get("FORMAT") or "umbre"))
+
+
+def la_rand(now: dt.datetime | None = None) -> int:
+    """Câte minute stau între postările aceluiași cont, când o singură rulare le face pe toate cele cerute („câte 3 pe fiecare cont, la
+    5 min distanță”; rules: boost.la_rand_min). 0 = ca de obicei, o postare pe cont la o rulare."""
+    b = rules().get("boost") or {}
+    return int(b.get("la_rand_min") or 0) if _fereastra(b, now or _now()) else 0
+
+
 def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, now: dt.datetime | None = None) -> tuple[bool, str]:
     """Are voie canalul (platformă + limbă) să posteze în rularea asta? Întoarce (da/nu, motivul)."""
     now = now or _now()
@@ -101,9 +114,7 @@ def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, n
         return False, f"în pauză până la {st['paused_until']} ({st.get('reason', '')})"
     mine = [p for p in posts if p.get("ok") and p.get("platform") == platform and p.get("lang") == lang and p.get("id") != "dry-run"]
     b = R.get("boost") or {}
-    # o fereastră legată de un format (ex. „cuvinte”) se folosește doar de rulările pornite cu acel format
-    fmt_ok = b.get("format") in (None, os.environ.get("FORMAT") or "umbre")
-    if fmt_ok and lang in b.get("extra", {}) and b.get("from") and b.get("until") and _t(b["from"]) <= now < _t(b["until"]):
+    if _fereastra(b, now) and lang in b.get("extra", {}):
         # o seară cu postări în plus, cerută anume (rules: boost): până la extra[lang] postări între from și until,
         # la cel puțin boost.min_gap_h una de alta, oricare ar fi ora; după ce le face, revin regulile obișnuite
         done = [p for p in mine if _t(p["time"]) >= _t(b["from"])]
