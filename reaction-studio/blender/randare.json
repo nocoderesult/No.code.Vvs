@@ -1,15 +1,1 @@
-{
-  "film": "contrarii",
-  "cadre": "0:528:1",
-  "w": 1080,
-  "h": 1920,
-  "spp": 12,
-  "fin": 0.02,
-  "parti": 18,
-  "limbi": [
-    "ro",
-    "en"
-  ],
-  "fps": 24,
-  "scop": "Filmul 8, „Care e contrariul?”, la calitatea finală"
-}
+{"film": "ploaie", "cadre": "0:480:1", "w": 1080, "h": 1920, "spp": 12, "fin": 0.02, "parti": 18, "limbi": ["ro", "en"], "fps": 24, "scop": "Filmul 9, „Apără-l pe Blup 10 secunde!”, la calitatea finală"}
