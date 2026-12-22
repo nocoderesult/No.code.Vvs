@@ -1,1 +1,15 @@
-{"film": "tobogan", "cadre": "0:468:1", "w": 360, "h": 640, "spp": 8, "fin": 0.025, "parti": 18, "limbi": ["en"], "fps": 24, "scop": "mișcarea, la rezoluție mică"}
+{
+ "film": "tobogan",
+ "cadre": "0:468:1",
+ "w": 1080,
+ "h": 1920,
+ "spp": 12,
+ "fin": 0.02,
+ "parti": 18,
+ "limbi": [
+  "ro",
+  "en"
+ ],
+ "fps": 24,
+ "scop": "Randarea finală: Toboganul culorilor, română și engleză"
+}

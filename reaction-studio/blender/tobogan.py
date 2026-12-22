@@ -69,8 +69,10 @@ def shots():
     S = []; Y = PIT[1]
     up = lambda a, zz=.10, hi=.78: tr((a - 3, -1.7), (a, -.75), (a + 4, hi), (a + 9, zz - .10), (a + 13, zz + .05), (a + 17, zz))  # ieșirea din bile
     st = lambda a: tr((a - 3, .92), (a, 1.22), (a + 4, 1.12), (a + 9, .78), (a + 13, 1.07), (a + 17, .97), (a + 21, 1.0))
-    # 1. Numărătoarea, sus pe tobogan
-    S.append(dict(n="numar", a=0, b=40, cam=lambda t: ((0, -7.15 + .035 * t, 2.95 + .010 * t), (0, 1.4, 3.42 + .020 * t), 33), foc=lambda t: (0, 2.2, 5.6), fst=1.6, col="roz", bile="rosu", tr=dict(
+    # 1. Numărătoarea, sus pe tobogan: pornim de pe fața lui, apoi camera se retrage și se vede cât de mare e toboganul
+    def pull(t):
+        k = float(np.clip((t - 7) / 25, 0, 1)); k = k * k * k * (k * (6 * k - 15) + 10); m = lambda a, b: a + (b - a) * k; return (m(.30, 0), m(-1.15, -7.0), m(5.05, 2.95)), (0, m(3.0, 1.4), m(5.12, 3.5)), m(33, 33)
+    S.append(dict(n="numar", a=0, b=40, cam=pull, foc=lambda t: (0, 2.2, 5.6), fst=2.0, col="roz", bile="rosu", tr=dict(
         y=tr((0, 3.05), (30, 3.05), (35, 3.16), (39, 2.70), (40, 2.55)), z=tr((0, TOP + .02), (2, TOP + .02), (5, TOP + .20), (9, TOP + .02), (13, TOP + .02), (17, TOP + .26), (21, TOP + .02), (25, TOP + .02), (29, TOP + .30), (33, TOP + .02), (36, TOP + .02), (39, TOP + .34), (40, TOP + .30)),
         sz=tr((0, 1.02), (2, .86), (5, 1.10), (9, .88), (12, 1.0), (14, .85), (17, 1.12), (21, .86), (24, 1.0), (26, .84), (29, 1.13), (33, .74), (35, .66), (38, 1.20), (40, 1.16)), rx=tr((0, D(5)), (33, D(5)), (40, D(22))),
         rz=tr((0, D(-3)), (6, D(-9)), (18, D(9)), (29, D(-5)), (35, 0)), armL=tr((0, .98), (3, .62), (6, 1.0), (13, .55), (18, .95), (25, .55), (30, 1.05), (35, .30), (39, 1.1)), armR=tr((0, 1.02), (3, .70), (6, .95), (13, .60), (18, 1.05), (25, .55), (30, 1.0), (35, .30), (39, 1.1)),
@@ -93,7 +95,7 @@ def shots():
         sz=tr((132, 1.05), (149, 1.12), (152, .95)), armL=tr((132, .85), (149, .9)), armR=tr((132, .85), (149, .9)), open=tr((132, .9), (149, 1.1)), brow=tr((132, .9)), lid=tr((132, 0)))))
     # 6. Doar ochii, la pândă
     S.append(dict(n="ochi", a=156, b=180, cam=lambda t: ((2.15, -6.6, 2.35), (.05, -1.3, .98), 44), foc=lambda t: (0, -2.1, .9), fst=1.1, col="galben", bile="galben", tr=dict(
-        y=tr((156, Y)), z=tr((156, -1.75), (161, -1.70), (165, -.62), (167, -.52), (173, -.52), (176, -.60), (178, -1.0), (180, -1.15)), sz=tr((160, 1), (165, 1.08), (168, 1.0)), rz=tr((156, D(20))), lx=tr((165, 0), (167, -.55), (169, -.55), (171, .60), (174, .60), (176, 0)), lz=tr((165, .05)), lid=tr((165, .2), (168, .05), (170, .05)), brow=tr((165, .3), (171, .9)), armL=tr((156, .1)), armR=tr((156, .1)))))
+        y=tr((156, Y)), z=tr((156, -1.75), (161, -1.70), (165, -.66), (167, -.56), (173, -.56), (176, -.66), (178, -1.0), (180, -1.15)), sz=tr((160, 1), (165, 1.08), (168, 1.0)), rz=tr((156, D(20))), lx=tr((165, 0), (167, -.55), (169, -.55), (171, .60), (174, .60), (176, 0)), lz=tr((165, .05)), lid=tr((165, .2), (168, .05), (170, .05)), brow=tr((165, .3), (171, .9)), armL=tr((156, .1)), armR=tr((156, .1)))))
     # 7. GALBEN
     a = 180
     S.append(dict(n="galben", a=180, b=228, cam=lambda t: ((2.15 - 1.5 * float(np.clip((t - 186) / 40, 0, 1)), -6.5 + 1.0 * float(np.clip((t - 186) / 40, 0, 1)), 2.35), (.03, -1.25, 1.36), 42), foc=lambda t: (0, -2.2, 1.3), fst=1.1, col="galben", bile="galben", vorba="yellow", vt=188, tr=dict(
@@ -197,6 +199,9 @@ def simulate():
     for f in range(468):
         if f == 0 or f in turn:
             t = turn.get(f, 0.0); c, s_ = math.cos(t), math.sin(t); d = p0 - [*PIT, 0]; p = np.stack([PIT[0] + d[:, 0] * c - d[:, 1] * s_, PIT[1] + d[:, 0] * s_ + d[:, 1] * c, d[:, 2]], 1); v = np.zeros_like(p)
+        if f == 156:  # la „doar ochii” tăietura sare 0,8 s: bilele s-au așezat, ca ochii să se vadă clar
+            q = params(f); b0 = (q["x"], q["y"], q["z"], q["rx"], q["rz"], q["sz"])
+            for _ in range(19 * sub): p, v = step(p, v, b0)
         out[f] = p; s = shot_at(f); vel[f] = v
         if f in (372,): v[:, 2] += 3.0 * np.exp(-((p[:, 0] - PIT[0]) ** 2 + (p[:, 1] - PIT[1]) ** 2) / 2.5) + rng.uniform(0, 1.6, N)
         for j in range(sub):

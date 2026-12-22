@@ -126,10 +126,10 @@ def draw(im: Image.Image, text: str, inks: list, cx: float, cy: float, size: int
 def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
     for i in range(3):  # 1, 2, 3 pe tobogan, pe bătaie
         a = i * 12
-        if a <= f < a + 12: im = im.convert("RGBA"); draw(im, str(i + 1), [(INK["red"], INK["yellow"], INK["blue"])[i]], 540, 1210, 330, (f - a + 1) / FPS, (a + 12 - f) / FPS)
+        if a <= f < a + 12: im = im.convert("RGBA"); draw(im, str(i + 1), [(INK["red"], INK["yellow"], INK["blue"])[i]], 540, 1420, 330, (f - a + 1) / FPS, (a + 12 - f) / FPS)
     for k, t in WORDS[lang].items():
         a, b = SAY[k] - 1, UNTIL[k]
-        if a <= f < b: im = im.convert("RGBA"); draw(im, t, RAIN if k == "rainbow" else [INK[k]], 540, 330, min(230, int(1500 / len(t))), (f - a + 1) / FPS, (b - f) / FPS)
+        if a <= f < b: im = im.convert("RGBA"); draw(im, t, RAIN if k == "rainbow" else [INK[k]], 540, 330, min(230, int(1420 / len(t))), (f - a + 1) / FPS, (b - f) / FPS)
     return im
 
 
