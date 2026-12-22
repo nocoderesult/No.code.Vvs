@@ -80,7 +80,7 @@ IG_RENUNTA = 3  # un set refuzat la atâtea postări la rând nu mai e cerut în
 def _instagram(prefix: str, ids: list[str]) -> dict[str, dict]:
     tok = os.environ[f"{prefix}_TOKEN"]
     out: dict[str, dict] = {}
-    refuz = dict.fromkeys(IG_METRICS, 0)
+    refuz, lipsa = dict.fromkeys(IG_METRICS, 0), ""
     cu_sondaj = {str(p.get("id")) for p in _load(POSTS, []) if p.get("sondaj") in ("da", "neverificat")}
     for mid in ids:
         for ms in IG_METRICS:
@@ -102,6 +102,9 @@ def _instagram(prefix: str, ids: list[str]) -> dict[str, dict]:
                     out[mid]["skip_rate"] = round(sk * 100 if 0 < sk <= 1 else sk, 1)  # mereu în procente
                 refuz[ms] = 0
                 break
+            if "does not exist" in r.text:  # postarea a fost ștearsă sau înlocuită de mână: doar ea rămâne fără cifre
+                lipsa = r.text[:300]
+                break
             refuz[ms] += 1
             if r.status_code in (401, 403) or "permission" in r.text.lower():
                 raise PermissionError(r.text[:300])
@@ -112,6 +115,8 @@ def _instagram(prefix: str, ids: list[str]) -> dict[str, dict]:
                 v = None
             if v:
                 out[mid]["votes"], out[mid]["poll"] = v["total"], v["parti"]
+    if lipsa and not out:  # Meta răspunde la fel și când token-ul nu mai are dreptul să vadă contul
+        raise PermissionError(lipsa)
     return out
 
 

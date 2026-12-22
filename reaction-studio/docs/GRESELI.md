@@ -220,6 +220,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.13 | Ștergerea unor postări slabe. | Nu se șterge nimic. | — |
 | 10.14 | Munca zilnică pierdută cinci zile: ramura ei era refuzată. | Rutina lucrează în sesiunea principală și urcă pe `main` în aceeași zi. | raportul zilei |
 | 10.15 | Ziua se numără după ora publicului, nu după UTC. | România începe la 22:00 UTC, New York la 05:00 UTC. | automat |
+| 10.16 | O postare înlocuită de mână pe Instagram („Hap-ciu!”) a oprit cifrele tuturor postărilor de pe contul RO: Meta spune „missing permissions” și când postarea nu mai există. | O postare lipsă rămâne doar ea fără cifre. | automat: test în `kids_check` |
 
 ## 11. Studiul și cifrele
 
