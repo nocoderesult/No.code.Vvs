@@ -145,20 +145,18 @@ def sforait(dur: float, seed: int) -> np.ndarray:
     t = np.arange(int(S.SR * dur)) / S.SR; u = t / dur; r = np.random.default_rng(seed); f = 25 + 9 * u; h = np.maximum(0, np.sin(2 * np.pi * np.cumsum(f) / S.SR)) ** 2; x = trece_banda(r.standard_normal(len(t)), 240, 900) * (.18 + .82 * h) + .30 * trece_banda(r.standard_normal(len(t)), 1200, 3600) * (.5 + .5 * h); return x * np.sin(np.pi * u ** .8) ** 1.2 * .8
 
 
-def cascat(dur=1.12) -> np.ndarray:
-    """Un căscat de copil: „aaa-uuu”, glas subțire care urcă puțin, apoi alunecă în jos. Sursă + formanți."""
-    t = np.arange(int(S.SR * dur)) / S.SR; u = t / dur; f = np.interp(u, [0, .22, .5, .8, 1], [300, 430, 455, 330, 235]) * (1 + .012 * np.sin(2 * np.pi * 5.2 * t)); ph = np.cumsum(f) / S.SR; r = np.random.default_rng(6); src = 2 * (ph % 1) - 1; src = src + .16 * r.standard_normal(len(t)); o = np.zeros(len(t)); bl = 512
-    F = lambda a: np.interp(u, [0, .2, .55, .85, 1], a)  # noqa: E731
-    from scipy.signal import iirpeak, lfilter
-    for fr, bw, g in ((F([420, 1020, 1080, 560, 420]), 150, 1.0), (F([1200, 1650, 1600, 1050, 900]), 200, .62), (F([3000, 3300, 3300, 3000, 2900]), 340, .20)):
-        z = np.zeros(2)
-        for i in range(0, len(t), bl): c = float(fr[i]); b, a = iirpeak(c, c / bw, S.SR); y, z = lfilter(b, a, src[i:i + bl], zi=z); o[i:i + bl] += y * g
-    return o * np.minimum(1, t / .10) * np.minimum(1, (dur - t) / .28) ** 1.3 * (.6 + .4 * np.sin(np.pi * u)) * .9
+def cascat(dur=1.18) -> np.ndarray:
+    """Căscatul lui Blup, cu glasul lui: „Uau!” întins de trei ori se aude „aaaaah”, același în ambele limbi („Wow!” ar rămâne „wow”)."""
+    x = S.load(K.PUB / "kids" / "v" / "ro" / "c_wow.mp3"); e = np.convolve(np.abs(x), np.ones(441) / 441, "same"); a = np.flatnonzero(e > .02 * e.max() + .004); x = x[a[0]:a[-1]]; T = len(x) / S.SR / (dur + .12)
+    y = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(S.SR), "-ac", "1", "-i", "-", "-af", f"rubberband=tempo={T:.4f}:pitch=0.90:formant=preserved:transients=smooth:smoothing=on:window=long,highpass=f=170,lowpass=f=5200", "-f", "f32le", "-ar", str(S.SR), "-"],
+                                     input=x.astype(np.float32).tobytes(), check=True, capture_output=True).stdout, np.float32).astype(float)[3400:-4600]  # fără pocnetele de la capetele filtrului
+    y = banda(np.stack([y, y], 1), (0, 1), (dur * .5, .97), (dur * .93, .80))[:, 0]; m = len(y); u = np.arange(m) / m; g = np.sqrt(np.convolve(y ** 2, np.ones(4410) / 4410, "same")) + .015; y = y / g ** .75  # nivel mai egal: nu „Uau!”, ci un oftat lung
+    y *= np.sin(np.pi * u) ** .7 * np.clip(np.minimum(u, 1 - u) * dur / .06, 0, 1) ** 2; r = np.random.default_rng(6); y = y / np.abs(y).max() + .05 * trece_banda(r.standard_normal(m), 900, 4200) * np.sin(np.pi * u) ** .8; return y * .62
 
 
 def tic(greu=1.0, jos=False) -> np.ndarray:
     """Pendula: „toc”, lemn plin."""
-    t = np.arange(int(S.SR * .14)) / S.SR; f = 520 if jos else 690; r = np.random.default_rng(3); return (np.sin(2 * np.pi * f * t) * np.exp(-t / .016) + .55 * np.sin(2 * np.pi * f * 2.71 * t) * np.exp(-t / .008) + .30 * r.standard_normal(len(t)) * np.exp(-t / .0022) + .6 * np.sin(2 * np.pi * 172 * t) * np.exp(-t / .030)) * .8 * greu
+    t = np.arange(int(S.SR * .14)) / S.SR; f = 520 if jos else 690; r = np.random.default_rng(3); return (np.sin(2 * np.pi * f * t) * np.exp(-t / .016) + .55 * np.sin(2 * np.pi * f * 2.71 * t) * np.exp(-t / .008) + .30 * r.standard_normal(len(t)) * np.exp(-t / .0022) + .6 * np.sin(2 * np.pi * 172 * t) * np.exp(-t / .030)) * np.minimum(1, t / .0008) * .52 * greu
 
 
 def dang(f=349.2, dur=2.6) -> np.ndarray:
@@ -198,7 +196,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i in range(17): u = i / 16; put(F, tic(1.0, i % 2), 74.2 + 18.4 * (u ** .78), .30 + .16 * np.sin(np.pi * u))
     put(F, S.swish(.95, 500, 4600, 7), 73, .26); put(F, S.whistle(380, 1250, .72, 9, .8), 74, .07); put(F, S.boing(240, .5, 2.4), 92.6, .20); put(F, dang(nota("C5"), 1.6), 96, .34, .62)
     # 3. cască, îi cade capul, tresare, se uită în jur
-    put(F, S.swish(.42, 260, 1500, 8), 103.5, .20); put(F, cascat(), 108.5, .62); put(F, S.swish(.4, 240, 1100, 9), 124, .13)
+    put(F, S.swish(.42, 260, 1500, 8), 103.5, .20); put(F, cascat(), 106.5, .62); put(F, S.swish(.4, 240, 1100, 9), 124, .13)
     for i, f in enumerate((98, 117)): put(F, C.scartiit(300 + 40 * i, 240 + 30 * i, .3, i), f, .05)
     put(F, S.whistle(760, 240, .46, 4, 1.5), 127.5, .15); put(F, S.thump(.2), 137, .46); put(F, S.boing(130, .3, .5), 137, .16)
     put(F, S.bloop(300, 1150, .12), 139, .42); put(F, S.boing(260, .45, 2.2), 139.3, .26); put(F, S.bloop(520, 640, .07), 143, .32, .3); put(F, S.bloop(640, 780, .07), 147, .32, .7)
@@ -210,7 +208,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(F, C.scartiit(430, 1250, .20, 5), 183.5, .24, .36); put(F, S.bloop(380, 1000, .10), 187.4, .42, .36)
     put(F, C.scartiit(1100, 420, .52, 6), 190, .15); put(F, S.whistle(820, 350, .52, 4, 1.3), 190, .08); put(F, S.bloop(330, 1250, .11), 204.6, .46); put(F, S.boing(280, .32, 1.4), 206, .22)
     # 5. „Trei!… Doi…”: secundarul bate; în loc de „unu”, adoarme
-    for i, f in enumerate((216, 240, 264)): put(F, tic(1.0, i % 2), f, (.80, .85, 1.0)[i], .66); put(F, tic(.6, i % 2), f + .7, .30, .7)
+    for i, f in enumerate((216, 240, 264)): put(F, tic(1.0, i % 2), f, (.86, .90, 1.05)[i], .66); put(F, tic(.6, i % 2), f + .7, .30, .7)
     for i, f in enumerate((228, 252, 276)): put(F, tic(.6, True), f, .34, .66)
     put(F, S.boing(200, .32, 1.2), 215, .20); put(F, S.thump(.14), 223, .36); put(F, S.bloop(520, 300, .12), 258, .30, .45); put(F, S.bloop(440, 230, .14), 263, .32, .45); put(F, S.swish(.42, 220, 1300, 12), 262, .16)
     put(F, S.whistle(700, 190, .46, 3, 1.4), 270, .14); put(F, S.thump(.42), 282, .70); put(F, S.boing(96, .7, 1.2), 282, .24); put(F, racheta(.50, 620, 2300, 1), 275.5, .20, .3)
