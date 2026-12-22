@@ -385,6 +385,14 @@ def check_film():
                     kids_film.fetch(film, lang)
                 except (OSError, RuntimeError) as e:
                     bad(f"film {film} {lang}: fișierul de postat lipsește sau e altul ({e})")
+            s = x.get("sondaj", {}).get(lang)
+            if s is not None:  # sondajul de sub Reel: întrebarea lui e textul postării, deci stă în primul paragraf, singură
+                if not 2 <= len(s) <= 4 or len(set(s)) != len(s) or not all(1 <= len(o) <= kids_film.SONDAJ_MAX for o in s):
+                    bad(f"film {film} {lang}: sondajul vrea 2–4 răspunsuri diferite, de cel mult {kids_film.SONDAJ_MAX} de caractere ({s})")
+                if t["body"].split("\n\n")[0].count("?") != 1 or t["body"].count("?") != 1:
+                    bad(f"film {film} {lang}: sondajul are nevoie de o singură întrebare în text, în primul paragraf")
+                for w in guard.lint(" ".join(s)):
+                    bad(f"film {film} {lang}: cuvânt de evitat în sondaj „{w}”")
         for k in ("de_la", "pana"):
             if x.get(k) and not re.fullmatch(r"20\d\d-\d\d-\d\d", x[k]):
                 bad(f"film {film}: data „{k}” e scrisă greșit ({x[k]})")
@@ -728,7 +736,8 @@ def check_films_report():
     snap = lambda **k: [{"age_h": 24.0, **k}]  # noqa: E731
     tmp, old = Path(tempfile.mkdtemp()), rep.STATE
     (tmp / "kids_metrics.json").write_text(json.dumps({
-        "instagram:1": {"platform": "instagram", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=1000, likes=5, shares=1, reposts=1, saves=2, skip_rate=19.4, avg_watch_ms=13700)},
+        "instagram:1": {"platform": "instagram", "lang": "ro", "episode": f"film-{f1}",
+                        "snaps": snap(views=1000, likes=5, shares=1, reposts=1, saves=2, skip_rate=19.4, avg_watch_ms=13700, votes=12, poll={"Da": 25, "Nu": 75})},
         "instagram:2": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=500, likes=10, shares=0)},
         "youtube:3": {"platform": "youtube", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=3, likes=0)},
         "instagram:4": {"platform": "instagram", "lang": "ro", "episode": "umbre-7", "snaps": snap(views=900, likes=9)}}))
@@ -741,8 +750,75 @@ def check_films_report():
     want = [f"| {f1} | instagram RO | {c1} | 24 | 1000 | 5.0 | 4.0 | 19% | 13.7 s |", f"| {f2} | instagram RO | {c2} | 24 | 500 | 20.0 | 0.0 | – | 0.0 s |"]
     if t[2:4] != want or any("youtube" in x or "umbre" in x for x in t):
         bad(f"bilanț: tabelul filmelor e greșit ({t[2:]})")
+    if f"- sondajul „{f1}” (instagram RO): 12 voturi, 12.0 la mia de vizualizări (Nu 75%, Da 25%)" not in t or sum("sondajul" in x for x in t) != 1:
+        bad(f"bilanț: voturile de la sondaj sunt greșite ({t[4:]})")
     if c1 != c2 and not any(f"„{c1}”" in x and "5.0 aprecieri" in x for x in t):
         bad(f"bilanț: aprecierile pe felul primului rând sunt greșite ({t[4:]})")
+
+
+def check_poll():
+    """Sondajul de sub Reel: ajunge în cerere așa cum îl vrea Instagram, iar dacă e refuzat clipul tot se postează."""
+    from .publish import meta as m
+
+    class R:
+        def __init__(self, code, body):
+            self.status_code, self.ok, self.body, self.text = code, code < 400, body, json.dumps(body)
+
+        def json(self):
+            return self.body
+
+        def raise_for_status(self):
+            if not self.ok:
+                raise RuntimeError(self.text)
+
+    cereri: list[tuple[str, dict]] = []
+    refuza, publicat, citit = False, {"id": "9"}, R(200, {"option_a": "Da", "option_b": "Nu", "option_a_votes_percentage": 0.25, "option_b_votes_percentage": 0.75, "total_votes": 8})
+
+    def post(url, data=None, **_):
+        cereri.append((url, data if isinstance(data, dict) else {}))
+        if url.endswith("/media_publish"):
+            return R(200, publicat)
+        if url.endswith("/media"):
+            return R(400, {"error": {"code": 100, "error_subcode": 2207103}}) if refuza and "poll_attachment" in data else R(200, {"id": "7", "uri": "https://rupload/x"})
+        return R(200, {})
+
+    def get(url, **_):
+        return citit if url.endswith("/poll_attachment") else R(200, {"status_code": "FINISHED"})
+
+    v = Path(tempfile.mkdtemp()) / "x.mp4"
+    v.write_bytes(b"0")
+    keep, env = (m.requests.post, m.requests.get, m.ig_ready), {k: os.environ.pop(k, None) for k in ("IG_T_USER_ID", "IG_T_TOKEN", "GITHUB_TOKEN")}
+    os.environ.update({"IG_T_USER_ID": "1", "IG_T_TOKEN": "t"})
+    m.requests.post, m.requests.get, m.ig_ready = post, get, lambda p: p
+    try:
+        a = m.instagram_reel("IG_T", v, "Da sau nu?", ("Da", "Nu, „mai”"))
+        c = next(d for u, d in cereri if u.endswith("/media"))
+        if a != {"id": "9", "sondaj": "da"} or json.loads(c.get("poll_attachment", "{}")) != {"option_a": "Da", "option_b": "Nu, „mai”"} or c.get("upload_type") != "resumable":
+            bad(f"sondaj: cererea către Instagram e greșită ({a}, {c})")
+        cereri.clear()
+        refuza = True
+        b = m.instagram_reel("IG_T", v, "Da sau nu?", ("Da", "Nu"))
+        c = [d for u, d in cereri if u.endswith("/media")]
+        if b != {"id": "9", "sondaj": "refuzat"} or len(c) != 2 or "poll_attachment" in c[1] or "is_poll_duration_extended" in c[1]:
+            bad(f"sondaj: la refuz, clipul nu se mai postează simplu, o singură dată ({b}, {len(c)} containere)")
+        cereri.clear()
+        refuza = False
+        if m.instagram_reel("IG_T", v, "x") != {"id": "9", "sondaj": None} or any("poll_attachment" in d for _, d in cereri):
+            bad("sondaj: o postare fără sondaj îl cere totuși")
+        publicat = {"id": "9", "caption_add_on_attachment_status": "POLL_CREATION_FAILURE"}
+        if m.instagram_reel("IG_T", v, "?", ("Da", "Nu"))["sondaj"] != "refuzat":
+            bad("sondaj: „POLL_CREATION_FAILURE” nu e recunoscut")
+        if m.voturi("9", "t") != {"total": 8, "parti": {"Da": 25, "Nu": 75}}:
+            bad(f"sondaj: voturile sunt citite greșit ({m.voturi('9', 't')})")
+        publicat, citit = {"id": "9"}, R(500, {})
+        if m.instagram_reel("IG_T", v, "?", ("Da", "Nu")) != {"id": "9", "sondaj": "neverificat"}:
+            bad("sondaj: o citire eșuată strică o postare deja publicată")
+    finally:
+        m.requests.post, m.requests.get, m.ig_ready = keep
+        for k, val in env.items():
+            os.environ.pop(k, None)
+            if val is not None:
+                os.environ[k] = val
 
 
 def check_safety():
@@ -802,7 +878,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

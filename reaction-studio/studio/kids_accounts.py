@@ -205,7 +205,7 @@ def recent_posts(hours: float = 48) -> list[tuple[str, str, str, str]]:
 
 
 LABELS = (("views", "vizualizări"), ("likes", "like-uri"), ("comments", "comentarii"), ("shares", "distribuiri"),
-          ("saves", "salvări"), ("reposts", "redistribuiri"), ("subs", "abonați noi"))
+          ("saves", "salvări"), ("reposts", "redistribuiri"), ("subs", "abonați noi"), ("votes", "voturi la sondaj"))
 
 
 def numbers(hours: float = 72) -> list[tuple[str, str, str, str]]:
@@ -273,6 +273,14 @@ def save_rotated(before: dict):
                 print(f"atenție: TikTok {L} a dat un token nou, dar fără GH_PAT nu-l pot salva în secrete")
 
 
+def poll_seen(lang: str) -> bool:
+    """A ieșit deja un clip cu sondaj pe contul de Instagram al limbii?"""
+    import json
+    from pathlib import Path
+    f = Path(__file__).resolve().parent.parent / "state" / "kids_posts.json"
+    return f.exists() and any(p.get("sondaj") == "da" and p.get("lang") == lang for p in json.loads(f.read_text()))
+
+
 def main() -> int:
     tt_before = {L: os.environ.get(f"TT_{L}_REFRESH_TOKEN") for L in LANGS}
     rows: list[tuple[str, str, str, str]] = []
@@ -317,6 +325,12 @@ def main() -> int:
             with open(summary, "a", encoding="utf-8") as f:
                 f.write("\n### Paginile Facebook\n\n| Limba | Pagina |\n|---|---|\n")
                 f.writelines(f"| {L} | {info.replace('|', '/')} |\n" for L, info in pages)
+    for L in LANGS:  # până la primul sondaj ieșit pe cont: îl primește API-ul? (fără să publice nimic)
+        if meta.configured_ig(f"IG_{L}") and not poll_seen(L.lower()):
+            try:
+                print(f"\nSondajul de sub Reel, {L}: {meta.proba_sondaj(f'IG_{L}')}")
+            except Exception as e:  # noqa: BLE001 — proba nu oprește verificarea conturilor
+                print(f"\nSondajul de sub Reel, {L}: proba n-a mers ({type(e).__name__})")
     fol = all_followers()
     if fol:
         txt = " · ".join(f"{k.replace(':', ' ')}: {n}" for k, n in fol.items())

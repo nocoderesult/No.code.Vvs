@@ -121,6 +121,22 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
   - 3–5 postări pe săptămână cresc urmăritorii cam de două ori mai repede decât 1–2, iar răspunsul la comentarii vine cu 21% mai
     multă implicare ([Buffer](https://buffer.com/resources/grow-on-instagram/), 52 de milioane de postări).
   - **Nedovedit**: „lungimea ideală”, „de 3–5 ori mai mult reach” și alte cifre fără sursă.
+- **Ghidul oficial Instagram pentru Reels** ([how to make Instagram Reels](https://about.instagram.com/blog/tips-and-tricks/how-to-make-instagram-reels),
+  citit pe 22 dec.):
+  - „un prim rând puternic, scris în primul cadru, poate fi la fel de bun ca o copertă grozavă”;
+  - pune **o întrebare în primul cadru și răspunsul câteva secunde mai târziu**;
+  - pentru cine e la început: „încearcă un Reel de 15 secunde”; cele scurte țin atenția până la capăt.
+  - La noi se potrivește: „Ce culoare iese?” (întrebare în primul cadru) are 1.628 de vizualizări la 5 ore, toboganul, fără întrebare,
+    140 la aproape 8 ore, pe același cont (câte un singur clip din fiecare, deci doar un semn). **Filmele noi au în jur de 15
+    secunde**, nu 20–22.
+- **Sondajul de sub Reel** (Instagram îl numește „caption add-on”; se poate pune prin API din 28 sept. 2026,
+  [documentația](https://developers.facebook.com/documentation/instagram-platform/content-publishing/caption-add-ons)):
+  - întrebarea e chiar textul postării; 2–4 răspunsuri de cel mult 25 de caractere; se pune la publicare și nu se mai poate schimba;
+  - e funcția lor oficială, deci nu e momeală pentru reacții; un vot e mai ușor de dat decât un comentariu, iar cine ghicește
+    răspunsul se uită până la final ca să afle dacă a avut dreptate;
+  - la noi: `sondaj` în `studio/kids_film.py`, pentru fiecare film nou și fiecare limbă. Întrebarea stă în primul paragraf și e
+    singura din text. Dacă Instagram refuză sondajul, clipul se postează fără el. Voturile intră în bilanț, la „Filmele”.
+  - **Nedovedit** că aduce mai multe vizualizări: comparăm filmele cu sondaj cu cele fără (primele trei au ieșit fără).
 - **Trial reels**:
   - se pot posta și prin API (`trial_params.graduation_strategy`: MANUAL / SS_PERFORMANCE), din ~dec. 2025;
   - întâi sunt arătate celor care nu te urmăresc;
@@ -668,3 +684,5 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     cuvinte. Clipurile lui următoare, cu titlu de două sau trei cuvinte pe copertă, au 525 și 146 de mii.
   - **Ce schimbăm**: titlul de pe copertă are cel mult 4 cuvinte în mijlocul sfertului de sus, iar primul cadru arată problema, nu
     personajul care stă. O poveste cu un pui mic și un prieten uriaș intră în lista de idei.
+  - **Aplicat tot azi**: sondaj sub fiecare film nepostat, cu răspunsuri care te fac să ghicești finalul („Ce se întâmplă când ridici
+    degetul?” Nimic / Fuge norul / Cad toate bilele). Instagram l-a primit la probă pe ambele conturi.

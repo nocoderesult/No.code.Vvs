@@ -2,6 +2,7 @@
 Același token de Pagină servește ambele. Încărcare resumabilă (nu e nevoie de link public la video)."""
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import time
@@ -11,6 +12,8 @@ import requests
 
 V = os.environ.get("GRAPH_VERSION") or "v23.0"  # GitHub dă variabila goală când nu e setată: fără „or”, adresele de încărcare ieșeau „…//id”
 G = f"https://graph.facebook.com/{V}"
+# Sondajul de sub Reel („caption add-on”) e documentat pentru v27.0; restul postării rămâne pe versiunea de mai sus.
+G_SONDAJ = f"https://graph.facebook.com/{max(V, 'v27.0', key=lambda v: float(v[1:]))}"
 
 
 def configured_ig(prefix: str) -> bool:
@@ -46,12 +49,57 @@ def ig_ready(video: Path) -> Path:
     return out
 
 
-def _ig_container(uid: str, tok: str, caption: str, **extra) -> dict:
-    r = requests.post(f"{G}/{uid}/media", data={"media_type": "REELS", "caption": caption[:2200],
-                                                "thumb_offset": os.environ.get("COVER_MS", "1000"), "access_token": tok, **extra},
-                      timeout=60)
+def _sondaj(raspunsuri) -> dict:
+    """Sondajul de sub Reel: 2–4 răspunsuri de cel mult 25 de caractere, deschis fără termen. Întrebarea e chiar textul postării.
+    developers.facebook.com/documentation/instagram-platform/content-publishing/caption-add-ons"""
+    a = dict(zip(("option_a", "option_b", "option_c", "option_d"), raspunsuri, strict=False))
+    return {"poll_attachment": json.dumps(a, ensure_ascii=False, separators=(",", ":")), "is_poll_duration_extended": "true"}
+
+
+def _ig_container(uid: str, tok: str, caption: str, sondaj=None, **extra) -> dict:
+    """Containerul clipului. Dacă Instagram nu primește sondajul, clipul merge mai departe fără el („sondaj”: „refuzat”)."""
+    d = {"media_type": "REELS", "caption": caption[:2200], "thumb_offset": os.environ.get("COVER_MS", "1000"), "access_token": tok, **extra}
+    if sondaj:
+        r = requests.post(f"{G_SONDAJ}/{uid}/media", data={**d, **_sondaj(sondaj)}, timeout=60)
+        if r.ok and r.json().get("id"):
+            return {**r.json(), "sondaj": "da"}
+        print(f"Instagram: sondajul n-a fost primit ({r.status_code}, cod {_subcod(r)}); clipul se postează fără el")
+    r = requests.post(f"{G}/{uid}/media", data=d, timeout=60)
     r.raise_for_status()
-    return r.json()
+    return {**r.json(), "sondaj": "refuzat" if sondaj else None}
+
+
+def _subcod(r) -> int | None:
+    """Codul exact al refuzului (2207101–2207107 la sondaje)."""
+    try:
+        e = r.json().get("error") or {}
+        return e.get("error_subcode") or e.get("code")
+    except (ValueError, AttributeError):
+        return None
+
+
+def voturi(media_id: str, tok: str) -> dict | None:
+    """Sondajul unei postări: {"total": voturi, "parti": {răspuns: procent}}; None dacă postarea n-are sondaj."""
+    r = requests.get(f"{G_SONDAJ}/{media_id}/poll_attachment", params={"access_token": tok}, timeout=60)
+    if not r.ok:  # fără adresă în mesaj: ea conține token-ul
+        raise RuntimeError(f"sondajul nu se poate citi ({r.status_code}, cod {_subcod(r)})")
+    j = r.json()
+    p = j["poll_attachment"] if "poll_attachment" in j else j  # documentația le arată sub „poll_attachment”; null = fără sondaj
+    if not isinstance(p, dict) or not p.get("option_a"):
+        return None
+    lit = [x for x in "abcd" if p.get(f"option_{x}")]
+    return {"total": int(p.get("total_votes") or 0), "parti": {p[f"option_{x}"]: round(100 * float(p.get(f"option_{x}_votes_percentage") or 0)) for x in lit}}
+
+
+def proba_sondaj(prefix: str) -> str:
+    """Primește contul sondaje? Cere un container bun și unul cu un răspuns prea lung. Containerele nu se publică și expiră în 24 h."""
+    uid, tok = os.environ[f"{prefix}_USER_ID"], os.environ[f"{prefix}_TOKEN"]
+    cere = lambda rasp: requests.post(f"{G_SONDAJ}/{uid}/media", timeout=60, data={  # noqa: E731
+        "media_type": "REELS", "upload_type": "resumable", "caption": "?", "access_token": tok, **_sondaj(rasp)})
+    bun, rau = cere(("Da", "Nu")), cere(("Da", "N" * 26))
+    if bun.ok and not rau.ok and _subcod(rau) == 2207103:
+        return "primit (containerul de probă nu se publică)"
+    return f"nesigur: cel bun → {bun.status_code}, cod {_subcod(bun)}; cel greșit → {rau.status_code}, cod {_subcod(rau)}"
 
 
 def _ig_wait(cid: str, tok: str):
@@ -66,9 +114,9 @@ def _ig_wait(cid: str, tok: str):
     raise RuntimeError("Instagram: procesarea clipului durează de peste 15 minute")
 
 
-def _ig_resumable(uid: str, tok: str, video: Path, caption: str) -> str:
+def _ig_resumable(uid: str, tok: str, video: Path, caption: str, sondaj=None) -> dict:
     """Încărcarea directă (resumable). Doar parametrii documentați pentru ea (share_to_feed nu e printre ei)."""
-    c = _ig_container(uid, tok, caption, upload_type="resumable")
+    c = _ig_container(uid, tok, caption, sondaj, upload_type="resumable")
     cid, size = c["id"], video.stat().st_size
     with open(video, "rb") as f:
         up = requests.post(c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{V}/{cid}",
@@ -78,7 +126,7 @@ def _ig_resumable(uid: str, tok: str, video: Path, caption: str) -> str:
         st = requests.get(f"{G}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60)
         raise RuntimeError(f"Instagram a refuzat încărcarea directă ({up.status_code}): {up.text[:300]} | container: {st.text[:200]}")
     _ig_wait(cid, tok)
-    return cid
+    return c
 
 
 def _public_copy(video: Path):
@@ -108,26 +156,34 @@ def _public_copy(video: Path):
     return loc or asset["browser_download_url"], cleanup
 
 
-def instagram_reel(prefix: str, video: Path, caption: str) -> str:
+def instagram_reel(prefix: str, video: Path, caption: str, sondaj=None) -> dict:
     """Întâi încărcarea directă; dacă serverul de încărcare Instagram o refuză, clipul e luat de Instagram de la o
-    adresă publică temporară (video_url), metoda clasică a API-ului."""
+    adresă publică temporară (video_url), metoda clasică a API-ului. `sondaj` = răspunsurile sondajului de sub clip.
+    Întoarce {"id", "sondaj"}: „da” (se vede sub clip), „refuzat” sau None (n-am cerut)."""
     uid, tok = os.environ[f"{prefix}_USER_ID"], os.environ[f"{prefix}_TOKEN"]
     video = ig_ready(video)
     try:
-        cid = _ig_resumable(uid, tok, video, caption)
+        c = _ig_resumable(uid, tok, video, caption, sondaj)
     except Exception as e:  # noqa: BLE001
         if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
             raise
         print(f"Instagram: încărcarea directă n-a mers ({str(e)[:160]}); încerc prin video_url")
         url, cleanup = _public_copy(video)
         try:
-            cid = _ig_container(uid, tok, caption, video_url=url)["id"]
-            _ig_wait(cid, tok)
+            c = _ig_container(uid, tok, caption, sondaj, video_url=url)
+            _ig_wait(c["id"], tok)
         finally:
             cleanup()
-    pub = requests.post(f"{G}/{uid}/media_publish", data={"creation_id": cid, "access_token": tok}, timeout=60)
+    stare = c.get("sondaj")
+    pub = requests.post(f"{G_SONDAJ if stare == 'da' else G}/{uid}/media_publish", data={"creation_id": c["id"], "access_token": tok}, timeout=60)
     pub.raise_for_status()
-    return pub.json()["id"]
+    mid = pub.json()["id"]
+    if stare == "da":  # clipul e deja postat: verificarea sondajului nu are voie să strice nimic
+        try:
+            stare = "refuzat" if "FAILURE" in str(pub.json().get("caption_add_on_attachment_status")) or not voturi(mid, tok) else "da"
+        except Exception:  # noqa: BLE001
+            stare = "neverificat"
+    return {"id": mid, "sondaj": stare}
 
 
 def facebook_reel(prefix: str, video: Path, description: str) -> str:

@@ -81,6 +81,7 @@ def _instagram(prefix: str, ids: list[str]) -> dict[str, dict]:
     tok = os.environ[f"{prefix}_TOKEN"]
     out: dict[str, dict] = {}
     refuz = dict.fromkeys(IG_METRICS, 0)
+    cu_sondaj = {str(p.get("id")) for p in _load(POSTS, []) if p.get("sondaj") in ("da", "neverificat")}
     for mid in ids:
         for ms in IG_METRICS:
             if refuz[ms] >= IG_RENUNTA:
@@ -104,6 +105,13 @@ def _instagram(prefix: str, ids: list[str]) -> dict[str, dict]:
             refuz[ms] += 1
             if r.status_code in (401, 403) or "permission" in r.text.lower():
                 raise PermissionError(r.text[:300])
+        if mid in cu_sondaj and mid in out:  # sondajul de sub clip: câți au votat și ce
+            try:
+                v = meta_pub.voturi(mid, tok)
+            except (RuntimeError, requests.RequestException):  # fără voturi, celelalte cifre rămân bune
+                v = None
+            if v:
+                out[mid]["votes"], out[mid]["poll"] = v["total"], v["parti"]
     return out
 
 
