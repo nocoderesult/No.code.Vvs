@@ -104,7 +104,7 @@ class Pose:
         s.sz = 1.0; s.bend = (0.0, 0.0); s.wob = 0.0; s.wph = 0.0; s.bulge = 0.0; s.air = 0.0  # air: în aer, baza se rotunjește ca o picătură
         s.cheek = 0.0; s.lump = None  # obrajii umflați (gura plină); înghițitura care coboară: (înălțime, rază)
         s.gat = 0.0  # se lungește ca un gât: burta devine coloană, capul rămâne întreg
-        s.brat = None  # un braț lung cât trebuie: (partea, puncte pe corpul în repaus, raze, degete); îl înlocuiește pe cel scurt
+        s.brat = None  # un braț lung cât trebuie: (partea, puncte pe corpul în repaus, raze, degete) sau o listă; îl înlocuiește pe cel scurt
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
         s.__dict__.update(k)
 
@@ -154,7 +154,8 @@ def polygonise(d, org, h, it=3):
 
 def build_body(p: Pose, h=.02):
     lim = [(-1.76, 1.76), (-1.35, 1.12), (-.08, 2.16)]  # până la 1,76: brațul întins drept în lateral nu se mai taie
-    if p.brat: q = np.asarray(p.brat[1], F); lim = [(min(a, float(q[:, k].min()) - .45), max(b, float(q[:, k].max()) + .45)) for k, (a, b) in enumerate(lim)]  # loc și pentru brațul lung
+    lungi = [] if not p.brat else (p.brat if isinstance(p.brat, list) else [p.brat])
+    for w in lungi: q = np.asarray(w[1], F); lim = [(min(a, float(q[:, k].min()) - .45), max(b, float(q[:, k].max()) + .45)) for k, (a, b) in enumerate(lim)]  # loc și pentru brațul lung
     ax = [np.arange(a, b, h, dtype=F) for a, b in lim]
     X, Y, Z = np.meshgrid(*ax, indexing="ij", sparse=False)
     d = sd_body(X, Y, Z)
@@ -163,8 +164,9 @@ def build_body(p: Pose, h=.02):
         c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70, Z - (.93 - .10 * c), (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c)), .16)
     if p.lump: d = smin(d, sd_ell(X, Y + .84, Z - p.lump[0], (p.lump[1] * 1.15, p.lump[1] * .95, p.lump[1])), .22)
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
-        if p.brat and p.brat[0] == s:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
-            P = np.asarray(p.brat[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *p.brat[1:]), .13); continue
+        lung = next((w for w in lungi if w[0] == s), None)
+        if lung:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
+            P = np.asarray(lung[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *lung[1:]), .13); continue
         a, b = arm_pts(s, l, ff); d = smin(d, sd_caps(X, Y, Z, a, b, .125, .175), .13)
     for s in (-1, 1):  # orbitele, ca ochii să stea în jeleu
         q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 for v in EYE["r"]]
