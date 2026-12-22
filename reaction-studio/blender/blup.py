@@ -267,6 +267,8 @@ def build_body(p: Pose, h=.02):
     for w in lungi if p.brat_fata else (): pe_brat |= sd_brat(v[:, 0], v[:, 1], v[:, 2], *w[1:]) < .012
     mm = np.where(pe_brat, 1.0, mm)  # pe mână nu se desenează gura
     inside = sd_body(v[:, 0], v[:, 1], v[:, 2])
+    # pereții gurii: după adâncime, nu după conturul văzut din față. Altfel, la capul întors, peretele rămâne de culoarea pielii și se rupe zimțat
+    per = (v[:, 1] < -.30) & (mm < .03) & (inside < 0) & ~pe_brat; mm = np.where(per, np.minimum(mm, .006 - .022 * np.clip((-inside - .030) / .035, 0, 1)), mm)
     bl = sum(np.exp(-(((v[:, 0] - s * .60) / .17) ** 2 + ((v[:, 2] - .93) / .115) ** 2)) for s in (-1, 1)) * (v[:, 1] < 0) * ~pe_brat
     return v, f, mm.astype(F), (bl * p.blush).astype(F), inside.astype(F)
 
@@ -306,6 +308,7 @@ def deform(v, p: Pose):
 def set_mesh(me, v, f, attrs=None, normals=None):
     me.clear_geometry(); n, m = len(v), len(f)
     if n == 0: return
+    f = np.asarray(f, np.int32); assert f.ndim == 2 and f.shape[1] == 3, "set_mesh primește triunghiuri: un patrulater se sparge și jumătate din formă lipsește (docs/GRESELI.md, 2.54)"
     me.vertices.add(n); me.vertices.foreach_set("co", np.asarray(v, F).ravel()); me.loops.add(m * 3); me.loops.foreach_set("vertex_index", f.ravel())
     me.polygons.add(m); me.polygons.foreach_set("loop_start", np.arange(0, m * 3, 3, dtype=np.int32)); me.update(calc_edges=True)
     me.shade_smooth()

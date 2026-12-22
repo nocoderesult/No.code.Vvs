@@ -159,20 +159,22 @@ def mic(t):
         for i, (a, b, h) in enumerate(SARI):
             if a - 7 <= g < a: q["sz"] *= 1 - .20 * bump(g, a - 6, a - .5, 2.5); q["armL"] = q["armR"] = .32 - .25 * bump(g, a - 6, a, 2.5)
             if a <= g < b:
-                u = (g - a) / (b - a); q["z"] = HF + 4 * h * u * (1 - u); q["air"] = math.sin(math.pi * u); q["sz"] *= 1 + (.12 + .03 * i) * math.sin(math.pi * u); q["armL"] = q["armR"] = .5 + .55 * math.sin(math.pi * min(1, u * 1.3))
-                if i == 3: q["rz"] += 2 * math.pi * ne((u - .10) / .80); q["open"] = .9; q["x"] -= .10 * math.sin(math.pi * u)
+                u = (g - a) / (b - a); q["z"] = HF + 4 * h * u * (1 - u); q["air"] = math.sin(math.pi * u); q["sz"] *= 1 + (.12 + .01 * i) * math.sin(math.pi * u); q["armL"] = q["armR"] = .5 + .55 * math.sin(math.pi * min(1, u * 1.3))
+                if i == 3: q["ry"] += .16 * math.sin(2 * math.pi * u); q["open"] = .9; q["x"] -= .10 * math.sin(math.pi * u); q["armL"] = q["armR"] = .5 + .5 * math.sin(math.pi * min(1, u * 1.2))
             if 0 <= g - b < 14: q["sz"] *= P.turtire(g - b, 4, .26 + .02 * i); q["armL"] = q["armR"] = .32 + .35 * math.exp(-(g - b) / 4)
         st = bump(g, 124, 141, 3)  # se strâmbă: obrajii umflați, ochii cruciș, dă din cap
         if st > .01: q["rz"] += .20 * st * math.sin((g - 124) * 1.35); b_ = ne((g - 129) / 2) * (1 - ne((g - 139) / 3)); q["cheek"] = 1.0 * st * (1 - b_); q["cr"] = st; q["open"] = (.30 * (1 - st) + .14 * st) * (1 - b_) + (1.05 + .12 * math.sin(g * 1.35)) * b_; q["round"] = .8 * st * (1 - b_); q["width"] = 1 + .22 * b_; q["smile"] = 1 + .25 * b_; q["brow"] += .35 * st; q["tilt"] = .35 * st; q["wide"] *= 1 - .6 * st; q["armL"], q["armR"] = .32 + st * (.68 + .22 * math.sin(g * 1.35)), .32 + st * (.68 - .22 * math.sin(g * 1.35))
         um = bump(g, 174, SUFLA - .5, 2.5); su = bump(g, SUFLA, SUFLA + 6, 1.2)  # trage aer în piept, suflă
         q["cheek"] = max(q["cheek"], .9 * um); q["open"] = q["open"] * (1 - max(um, su)) + .10 * um + .30 * su; q["round"] = max(q["round"], um, su); q["width"] = 1 - .4 * max(um, su); q["sz"] *= 1 + .05 * um - .06 * su
+        ch = ne((g - 204) / 46) * (1 - max(bump(g, a, b + 1, 2) for a, b, _ in SARI) * .7)  # se chinuie să nu clipească: tremură tot, gura i se strâmbă
+        if ch > .01: q["x"] += .010 * ch * math.sin(g * 2.7); q["rz"] += .022 * ch * math.sin(g * 2.3 + 1); q["smile"] = 1 - 1.75 * ch; q["width"] = q.get("width", 1.0) * (1 + .22 * ch); q["open"] = q["open"] * (1 - .55 * ch); q["blush"] = 1 + .9 * ch; q["pupil"] = 1.1 - .28 * ch
         for e in NUM:
             if 0 <= g - e < 7 and g < 190: q["z"] += .10 * math.sin(math.pi * (g - e) / 7); q["sz"] *= 1 + .05 * math.sin(math.pi * (g - e) / 7)
         return q
     c = max(float(np.clip(1.25 - abs(g - e) / 1.6, 0, 1)) for e in CLIPM); x = g - POC; sp = bump(g, POC - .5, POC + 4, 1.0)  # balonul s-a spart: strânge tare ochii
     q["z"] += .16 * math.sin(math.pi * float(np.clip(x / 8, 0, 1))); q["sz"] *= 1 + .10 * math.exp(-x / 3) * math.cos(x * 1.1); q["lid"] = max(c, sp); q["lidlow"] = .5 * sp
     tr_ = bump(g, 288, 312, 4); q["armL"] = q["armR"] = .32 + .55 * math.exp(-x / 9) + .45 * tr_; q["rz"] += .16 * bump(g, 294, 311, 3) * math.sin((g - 294) * .72); q["brow"] = .55 - .5 * sp + .45 * tr_; q["tilt"] = -.4 * sp + .85 * tr_; q["open"] = .30 - .16 * sp + .15 * tr_; q["smile"] = 1 - 1.1 * tr_
-    au = bump(g, 320, 334, 3); q["wide"] = .55 * au; q["brow"] += .35 * au; q["tilt"] += .35 * au; q["open"] = q["open"] * (1 - au) + .12 * au; q["round"] = .6 * au; q["smile"] -= .7 * au  # „ce se aude?”
+    au = bump(g, 320, 338, 3); q["wide"] = .55 * au; q["brow"] += .35 * au; q["tilt"] += .35 * au; q["open"] = q["open"] * (1 - au) + .12 * au; q["round"] = .6 * au; q["smile"] -= .7 * au  # „ce se aude?”
     for e, a in zip(OCHI, (1.0, .6)):  # s-a ridicat o pleoapă
         y = g - e
         if 0 <= y < 13: q["z"] += .12 * a * math.sin(math.pi * min(1, y / 7)); q["sz"] *= 1 + .12 * a * math.exp(-y / 3) * math.cos(y * 1.1)
@@ -206,26 +208,36 @@ def _ecran(p, t):
     a, b, _ = cam(t); a = np.array(a); n = _n(np.array(b) - a); r = _n(np.cross(n, (0, 0, 1))); d = np.asarray(p, float) - a; z = max(float(d @ n), .05); return np.array((d @ r, d @ np.cross(r, n))) / z
 
 
-def peste_gura(d):
-    """Trece hârtiuța asta prin fața gurii lui Blup? Lipită de gură, ar părea ceva băgat în ea."""
-    for f in range(POC + 8, SCHIMB, 2):
+def _fete():
+    """La fiecare al doilea cadru de după „poc”: unde se văd, pe ecran, gura și fața fiecăruia, și cât de mari sunt."""
+    o = []
+    for f in range(POC + 6, SCHIMB, 2):
+        for q in (mare(f), mic(f)):
+            if q["z"] < -1: continue
+            R, a, k = rot(q), np.array((q["x"], q["y"], q["z"])), q["k"]; g, c = (a + k * (R @ np.array((0, -1.0, z))) for z in (.80, 1.03)); e = k / np.linalg.norm(g - np.array(cam(f)[0])); o.append((f, _ecran(g, f), (.40 * e, .24 * e), _ecran(c, f), (.68 * e, .56 * e)))
+    return o
+
+
+def peste_fata(d, L):
+    """Trece hârtiuța prin fața unei guri (ar părea ceva băgat în ea) sau, dacă e crem, peste o față (ar părea un dinte)?"""
+    for f, g, mg, c, mc in L:
         x = hartie(d, f)
         if x is None or x[0][2] < .05: continue
-        u = np.abs(_ecran(x[0], f) - _ecran((mare(f)["x"], -1.0, .80), f))
-        if u[0] < .095 and u[1] < .055: return True
+        u = _ecran(x[0], f)
+        if all(np.abs(u - g) < mg) or (d[5] == 3 and all(np.abs(u - c) < mc)): return True
     return False
 
 
 def _confetti():
     """[(cadrul, p0, v, frâna, cât de repede cade, culoarea, unghiurile, rotirile, mărimea)]"""
-    g = np.random.default_rng(23); o = []; c, r = balon(POC - .2)
+    g = np.random.default_rng(23); o = []; c, r = balon(POC - .2); L = _fete()
     while len(o) < 118:
         d = _n(g.normal(size=3) + np.array((.55, -.42, .35))); p0 = c + d * r * g.uniform(.2, .85); v = d * g.uniform(4.0, 13.5); vt = g.uniform(1.0, 1.55); j = _zbor(p0, v, 3.0, vt, 4.7)
         jos = next((_zbor(p0, v, 3.0, vt, s) for s in np.linspace(.3, 4.7, 60) if _zbor(p0, v, 3.0, vt, s)[2] < 0), j)
         if j[2] > -.36 or aproape(jos): continue
         e = (POC, p0, v, 3.0, vt, len(o) % 6, g.uniform(0, 6.28, 3), g.uniform(-13, 13, 3), g.uniform(.8, 1.25))
-        if not peste_gura(e): o.append(e)
-    for i in range(44): d = _n(np.array((g.normal(-.16, .20), -1.0, g.normal(.32, .16)))); o.append((SUFLA + g.uniform(0, 5), np.array((.17 + g.normal(0, .07), -2.13 + g.normal(0, .05), .64 + g.uniform(0, .05))), d * g.uniform(5.0, 10.5), 1.7, g.uniform(.9, 1.3), i % 6, g.uniform(0, 6.28, 3), g.uniform(-15, 15, 3), g.uniform(.55, .95)))
+        if not peste_fata(e, L): o.append(e)
+    for i in range(44): d = _n(np.array((g.normal(-.16, .20), -1.0, g.normal(.32, .16)))); o.append((SUFLA + g.uniform(0, 5), np.array((.17 + g.normal(0, .07), -2.13 + g.normal(0, .05), .64 + g.uniform(0, .05))), d * g.uniform(5.0, 10.5), 1.7, g.uniform(.9, 1.3), (0, 1, 2, 4, 5)[i % 5], g.uniform(0, 6.28, 3), g.uniform(-15, 15, 3), g.uniform(.55, .95)))
     return o
 
 
@@ -268,8 +280,8 @@ class Scene(Z.Scene):
         from mathutils import Matrix, Vector
         bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.T, s.O, s.bpy, s.M, s.V = B, L, T, O, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22; s.scantei = []
         s.b = B.Blup(c); s.b.colour("roz"); Q.OchiPictati(s.b); s.m1 = B.Blup(c, "micul"); s.m1.colour(GALBEN); s.maini(); s.eye2 = s.m1.eye.copy(); o = s.m1.eyes[1]; o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = s.eye2  # al doilea ochi al celui mic are privirea lui: se poate uita cruciș
-        s.pompa(c); s.balonul(c); s.hartiile(c)
-        s.ai = [o for b in (s.b, s.m1) for o in (*b.parts.values(), *b.eyes)] + [s.pana, s.bal, s.bur, s.sus, s.jos, s.furtun, *(o for o, _ in s.petice)]; s.key = L.key(sc, c, s.ai, 205); s.key.data.size = 3.2; s.rama = []
+        s.pompa(c); s.balonul(c); s.hartiile(c); s.m1.parts["corp"].visible_glossy = False  # galbenul lui s-ar oglindi verzui în ochii lui Blup
+        s.ai = [o for b in (s.b, s.m1) for o in (*b.parts.values(), *b.eyes)] + [s.pana, s.cotor, s.bal, s.bur, s.sus, s.jos, s.furtun, *(o for o, _ in s.petice)]; s.key = L.key(sc, c, s.ai, 205); s.key.data.size = 3.2; s.rama = []
         for loc, col, e in (((-3.6, 2.0, 3.4), (.35, .55, 1.0), 210), ((3.6, 1.9, 3.2), (1.0, .42, .30), 190)): k = L.key(sc, c, s.ai, e, loc); L.aim(k, loc, (0, 0, 1.1)); k.data.size = 1.6; k.data.color = col  # conturul luminat din spate
 
     def pompa(s, c):
@@ -306,7 +318,7 @@ class Scene(Z.Scene):
         s.palma_c = []
         for i in range(16): o = L.obj(c, "confetti_p", me[i % 6], (0, 0, -60), (g.uniform(0, 6), g.uniform(0, 6), g.uniform(0, 6)), g.uniform(.55, .85)); s.palma_c.append((o, np.array((g.normal(0, .055), g.normal(0, .045), .045 + g.uniform(0, .05)))))
         s.cap_c = [(L.obj(c, "confetti_cap", me[i], (0, 0, -60), r, .85), v) for i, v, r in ((0, (-.30, -.42, 1.86), (1.3, .2, .6)), (3, (.34, -.30, 1.87), (1.5, -.3, 2.0)), (1, (-.62, -.10, 1.66), (1.2, -.6, .3)))]  # câteva îi rămân pe cap
-        m = L.mat("pana_s", (.10, .50, 1.0), .62, .1, .25, .05); b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (.10, .50, 1.0, 1); b.inputs["Emission Strength"].default_value = .12; import dormitor; s.pana = L.obj(c, "pana", dormitor.pana_moale(m), (0, 0, -60)); s.pana.rotation_mode = "QUATERNION"
+        s.pana, cot = (L.obj(c, n, me, (0, 0, -60)) for n, me in zip(("pana", "pana_cotor"), s.T.pana())); s.pana.rotation_mode = "QUATERNION"; cot.parent = s.pana; cot.location = (0, 0, 0); s.cotor = cot
 
     # ------------------------------------------------ mâinile celui mic
     def deget(s, l, h, p, k, ax, lung=.46):
@@ -332,7 +344,7 @@ class Scene(Z.Scene):
             if k > .03: x = math.cos((g - 100) * 2 * math.pi / 8.5); br.append(s.brat(-1, np.array((.04 + .44 * x, -1.66, 1.20 + .05 * x * x)), qm, pm, k, 1.0, 1.6, T=_n((-.30 + .45 * x, .0, 1.0))))
             k = ne((g - 143) / 4) * (1 - ne((g - 166) / 4))  # pana
             if k > .03:
-                w = math.sin((g - 149) * 2.1) * bump(g, 149, 166, 3); W = np.array((.40 + .02 * w, -1.70, .44)); br.append(s.brat(-1, W, qm, pm, k, .22, 1.2, T=_n((-.9, .15, .35)))); hh = s.in_lume(br[-1][1][-1], qm, pm); d = _n((-.86 + .10 * w, .62, .06 + .30 * w)); pan = (hh + d * .30, d)
+                w = math.sin((g - 149) * 2.1) * bump(g, 149, 166, 3); W = np.array((.46 + .02 * w, -1.56, .33)); br.append(s.brat(-1, W, qm, pm, k, .22, 1.2, T=_n((-.9, .15, .35)))); hh = s.in_lume(br[-1][1][-1], qm, pm); d = _n((-.93, .22, .08 + .24 * w)); pan = (hh + d * .42, d)
             k = ne((g - 170) / 4) * (1 - ne((g - 188) / 4))  # confetti în palmă
             if k > .03: br.append(s.brat(-1, np.array((.22, -2.05, .52)), qm, pm, k, .85, 1.6, T=_n((-.85, -.70, .05)))); pal = s.in_lume(br[-1][1][-1], qm, pm), k
             k = ne((g - 324) / 5) * (1 - ne((g - 335) / 4))  # îl împunge cu degetul
@@ -377,8 +389,8 @@ class Scene(Z.Scene):
         for o, x in s.cap_c:
             viz = vm and g >= 290; o.hide_render = not viz
             if viz: o.location = tuple(s.in_lume(np.array(x) + np.array((0, 0, .012)), qm, pm))
-        s.pana.hide_render = pan is None or g < 144
-        if pan: s.pana.location = tuple(pan[0]); s.pana.rotation_quaternion = V(tuple(pan[1])).to_track_quat("Y", "Z"); s.pana.scale = (1.25,) * 3
+        s.pana.hide_render = s.cotor.hide_render = pan is None or g < 144
+        if pan: s.pana.location = tuple(pan[0]); nf = _n(np.array((0, -1.0, .35)) - pan[1] * float(np.dot((0, -1.0, .35), pan[1]))); s.pana.rotation_quaternion = s.M(np.stack([np.cross(pan[1], nf), pan[1], nf], 1).tolist()).to_quaternion(); s.pana.scale = (.92,) * 3
         # tabela, becurile, decorul care se leagănă
         n = sum(g >= e for e in NUM); jo = ne((g - 39) / 7) - .16 * math.exp(-max(g - 46, 0) / 4) * math.sin(max(g - 46, 0) * .8) if g < 60 else 1.0; jo *= 1 - ne((g - 303) / 9); ce = "" if n == 0 or g > 314 else str(n); x = g - NUM[n - 1] if n else 99; k = 1 + .32 * math.exp(-x / 2.6) * math.cos(x * .7) if n else 1.0; G = s.r["tabela"].pune(jo, ce, k, .035 * math.exp(-max(g - 46, 0) / 14) * math.sin(max(g - 46, 0) * .42) + .03 * (math.exp(-(g - POC) / 12) * math.sin((g - POC) * .5) if g > POC else 0))
         bc = s.r["becuri"]; s.scantei = [(bc[:, :3], bc[:, 3], np.array(s.T.CALD)), *(G if jo > .02 else [])]; s.bpy.data.materials["bec"].node_tree.nodes["EM"].inputs[1].default_value = 2.6 * (1 + .07 * math.sin(2 * math.pi * g / FINAL * 8)); w = 2 * math.pi * g / FINAL

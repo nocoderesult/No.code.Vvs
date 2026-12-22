@@ -121,6 +121,13 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.51 | Vopseaua de pe față apărea și pe mâna care trecea prin fața ei. | O pictură întinsă pe corp ține seama și de adâncime (`pictura.adancime`): colorează doar pielea feței. | cu ochiul, la cadrele în care o mână trece prin fața picturii |
 | 2.52 | O mână galbenă pe o față galbenă nu se vedea: în miniatură, degetul de la „Șșșt!” părea un rât. | Gestul important are altă culoare sau alt fundal decât ce e în spatele lui. Se judecă la mărimea unui timbru, nu mărit. | cu ochiul, în foaia cu cadre de 166 de puncte |
 | 2.53 | Pensula albă, sprijinită deasupra gurii deschise, părea o țigară; degetul mare care strânge nasul intra în gură. | Un obiect lung sau un deget lângă gură: gura e închisă ori mai jos, iar obiectul are culoarea lui adevărată (lemn), nu alb. | cu ochiul, mărit, la toate cadrele în care ceva ajunge la mai puțin de un deget de gură |
+| 2.54 | Pana celui mic avea jumătate din fire lipsă: forma fusese dată ca patrulatere, iar `set_mesh` citește triunghiuri. | Orice formă ajunge la `set_mesh` tăiată în triunghiuri. | automat: `set_mesh` se oprește cu mesaj |
+| 2.55 | Când capul e întors, peretele gurii rămânea galben, cu margini zimțate, ca o gaură ruptă. | Interiorul gurii se colorează după adâncime, nu după conturul văzut din față. | în cod, la toate personajele (`blup.build_body`) |
+| 2.56 | Cel mic se oglindea în ochiul lucios al lui Blup, iar pupila părea verde-măsliniu. | Un personaj galben care stă lipit de o față nu se oglindește (`visible_glossy = False`). | cu ochiul, ochii la mărimea adevărată |
+| 2.57 | Confetti-ul de lângă cameră ieșea aproape negru: lampa principală luminează doar personajele. | Ce zboară în fața camerei primește puțină lumină proprie, în culoarea lui. | cu ochiul, la primul cadru cu hârtiuțe aproape |
+| 2.58 | Pana văzută din muchie părea o așchie albastră, iar întoarsă, o frunză. | Recuzita se recunoaște după ce are numai ea (cotor, fire, despicături) și stă cu fața spre cameră. Întâi se randează singură, pe fundalul personajului. | cu ochiul, obiectul singur |
+| 2.59 | La „Zece!” cel mic făcea o piruetă și vorbea cu spatele. | Cât se aude o vorbă, gura celui care vorbește se vede. | cu ochiul, cadrele cu voce (la fel ca 2.34) |
+| 2.60 | O hârtiuță albă trecea peste fața celui mic (a doua oară, după 1.7). | Hârtiuțele se aleg înainte de randare: nimic peste guri, nimic alb peste fețe. | automat în scenă: `clipit.peste_fata`, de refolosit la orice confetti, fulg sau puf |
 
 ## 3. Randarea
 
@@ -167,6 +174,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.19 | Ultima replică se suprapunea peste lovitura de la final, întâi în engleză, apoi și în română. | Replica se termină înaintea poantei. Filmul spune în `PANA` până la ce cadru are voie să țină fiecare replică de dinaintea unei poante. | automat: `kids_check`, pe lungimile vocii din ambele limbi |
 | 4.20 | „Și… eu?!” avea o pauză de jumătate de secundă în mijloc, iar „Inimă!” începea cu un oftat. Între variantele auzite la fel de bine, programul o lua pe ultima, oricum era spusă. | La scor egal câștigă varianta spusă dintr-o bucată: fără oftat la început, fără pauză în mijloc. | automat: `kids_slide_voice` alege, `kids_check` verifică |
 | 4.21 | „Cerc!” se auzea „cer”: ultima consoană era mult mai slabă decât vocala, iar glasul subțire al celui mic o acoperea. | La cuvântul pe care îl învață copilul, consoana de la sfârșit se ridică (`consoana`, în `kids_film_zid.py`). | Whisper, pe mixul întreg și pe fiecare răspuns în parte |
+| 4.22 | „Am clipit!” se auzea „Am clipi!”: glasul celui mic e urcat, iar „t”-ul de la sfârșit, urcat și el, se pierdea. Greierii și o notă de trompetă îl acopereau de tot. | La o vorbă care se termină în „t”, „c” sau „p”, ultima consoană rămâne cum a fost rostită (`cu_final`, în `kids_film_clipit.py`), iar efectele încep după ea. | Whisper, pe mixul întreg și pe bucata cu replica |
 
 ## 5. Sunetul și muzica
 

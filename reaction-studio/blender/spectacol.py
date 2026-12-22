@@ -123,6 +123,23 @@ def baloane(c):
     return o
 
 
+def pana(col=(.03, .30, .95), varf=(.30, .75, 1.0)):
+    """O pană mare, de recuzită: cotor crem, zeci de fire care se apleacă spre vârf, două despicături și puf la bază. Stă în planul xy, cu
+    vârful spre +y și fața spre +z; are lungimea 1."""
+    g = np.random.default_rng(8); V, F, at = [], [], []; n = 46
+    cot = lambda u: np.array((.10 * u * u, -.5 + u, .05 * math.sin(math.pi * u)))  # noqa: E731  cotorul, ușor îndoit
+    for l in (-1, 1):
+        for i in range(n):
+            u = .13 + .85 * i / (n - 1); lg = .20 * math.sin(math.pi * min(1, .12 + .92 * u) ** .8) ** .75 * (1 if l > 0 else .82) + .015
+            if (l, i) in ((1, 15), (1, 16), (-1, 27), (-1, 28)): lg *= .70  # despicăturile
+            puf = u < .24; a = math.radians((62 if puf else 44) + g.normal(0, 9 if puf else 2.2)); lg *= g.uniform(.8, 1.15) if puf else g.uniform(.94, 1.04); d = np.array((l * math.sin(a), math.cos(a), 0)); e = np.array((0, 1.0, 0)); b0 = cot(u); m = 7; q = len(V)
+            for j in range(m):
+                s = j / (m - 1); c = b0 + d * lg * s + e * lg * .42 * s * s + np.array((0, 0, .035 * math.sin(math.pi * s * .8) + (.03 * g.normal() * s if puf else 0))); w = .0135 * (1 - s ** 3) + .0018; t_ = np.array((-d[1], d[0], 0)); V += [c - t_ * w, c + t_ * w]; at += [s, s]
+                if j: k = q + 2 * j; F += [(k - 2, k - 1, k + 1), (k - 2, k + 1, k)]
+    m = L.mat("pana_mare", col, .55, .1, .25, .05); N, K = m.node_tree.nodes, m.node_tree.links; b = N["Principled BSDF"]; a = N.new("ShaderNodeAttribute"); a.attribute_name = "v"; x = N.new("ShaderNodeMix"); x.data_type = "RGBA"; K.new(a.outputs["Fac"], x.inputs[0]); x.inputs[6].default_value = (*col, 1); x.inputs[7].default_value = (*varf, 1); K.new(x.outputs[2], b.inputs["Base Color"]); K.new(x.outputs[2], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .16
+    return O.retea("pana_mare", np.array(V), F, m, np.array(at)), L.tube([tuple(cot(u) + np.array((0, 0, .008))) for u in np.linspace(-.10, .92, 16)], .0135, L.mat("pana_cotor", (.92, .84, .66), .4, .3), "pana_cotor", 8)
+
+
 def lumini(sc, c):
     """Seară: cer de sală întunecat, o lumină mare de sus pe podium, câte una colorată din fiecare parte pe perete și pe cortină."""
     w = bpy.data.worlds.new("sala"); sc.world = w; w.use_nodes = True; g = w.node_tree.nodes["Background"]; g.inputs[0].default_value = (.20, .13, .42, 1); g.inputs[1].default_value = .42

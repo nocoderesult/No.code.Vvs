@@ -40,6 +40,7 @@ FILM = {
     "nu-vreau-la-baie": {"modul": "cada", "n": 408, "y": 480, "pana": 44, "yv": 1410, "capat": 0},
     "zidul-cu-forme": {"modul": "zid", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 364},
     "nu-l-trezi-pe-blup": {"modul": "trezi", "n": 408, "y": 1470, "pana": 43, "yv": 1530, "capat": 388},
+    "nu-clipi": {"modul": "clipit", "n": 408, "y": 470, "pana": 43, "yv": 1590, "capat": 388},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -77,6 +78,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "nu-l-trezi-pe-blup": {
         "ro": {"avertisment": ("NU-L TREZI", "PE BLUP!"), "rezultat": ("L-A PICTAT", "ÎN SOMN!"), "curiozitate": ("CE PĂȚEȘTI", "CÂND DORMI?")},
         "en": {"avertisment": ("DON'T WAKE", "HIM UP!"), "rezultat": ("HE GOT PAINTED", "IN HIS SLEEP!"), "curiozitate": ("WHAT IF YOU", "FALL ASLEEP?")}},
+    "nu-clipi": {
+        "ro": {"avertisment": ("NU CLIPI", "PÂNĂ LA 10!"), "rezultat": ("N-A CLIPIT", "DELOC!"), "curiozitate": ("DE CE NU", "CLIPEȘTE?")},
+        "en": {"avertisment": ("DON'T BLINK", "UNTIL 10!"), "rezultat": ("HE NEVER", "BLINKED!"), "curiozitate": ("WHY WON'T", "HE BLINK?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -146,6 +150,9 @@ VORBE: dict[str, dict[str, tuple]] = {
                (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
         "en": ((44, 65, "WHAT COLOR IS IT?", "alb"), ("vocea", "culori", "blue", 66, "BLUE!", ("albastru",)), (121, 136, "SHHH!", "alb"), (141, 178, "AND THIS?", "alb"), ("vocea", "amestec", "green", 179, "GREEN!", ("verde",)),
                (235, 248, "DON'T WAKE UP…", "galben"), (250, 282, "THIS ONE?", "alb"), ("vocea", "culori", "red", 283, "RED!", ("rosu",)), (306, 322, "HONK!", "galben"), (348, 361, "SPLAT!", "alb"), ("vocea", "amestec", "oops", 364, "OOPS!", ("galben",)))},
+    "nu-clipi": {  # cifra e pe tablă, în 3D; vorbele cheamă copilul să numere și să nu clipească
+        "ro": ((50, 94, "NUMĂRĂ ȘI TU!", "alb"), (218, 262, "NU CLIPI…", "galben"), (282, 290, "POC!", "galben"), ("vocea", "clipit", "amclipit", 290, "AM CLIPIT!", ("alb",)), (318, 334, "SFORRR…", "azur"), ("vocea", "clipit", "castigat", 353, "AM CÂȘTIGAT?", ("galben",))),
+        "en": ((50, 94, "COUNT WITH HIM!", "alb"), (218, 262, "DON'T BLINK…", "galben"), (282, 290, "POP!", "galben"), ("vocea", "clipit", "amclipit", 290, "I BLINKED!", ("alb",)), (318, 334, "ZZZZZ…", "azur"), ("vocea", "clipit", "castigat", 353, "DID I WIN?", ("galben",)))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
