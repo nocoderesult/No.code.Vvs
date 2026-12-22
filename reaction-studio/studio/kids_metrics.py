@@ -69,15 +69,21 @@ def _youtube(prefix: str, ids: list[str]) -> dict[str, dict]:
     return out
 
 
-# —— Instagram: metricile Reels (views a înlocuit plays / video_views) ——
-IG_METRICS = ["views,reach,likes,comments,shares,saved,ig_reels_avg_watch_time", "views,likes,comments,shares,saved", "reach,likes,comments,shares,saved"]
+# —— Instagram: metricile Reels (views a înlocuit plays / video_views). Primul set aduce și cât la sută trec mai departe în
+# primele 3 secunde (reels_skip_rate) și redistribuirile (reposts): cele mai bune semne despre cârlig și despre clip ——
+IG_METRICS = ["views,reach,likes,comments,shares,saved,ig_reels_avg_watch_time,reels_skip_rate,reposts",
+              "views,reach,likes,comments,shares,saved,ig_reels_avg_watch_time", "views,likes,comments,shares,saved", "reach,likes,comments,shares,saved"]
+IG_RENUNTA = 3  # un set refuzat la atâtea postări la rând nu mai e cerut în rularea asta (limita Meta de apeluri pe oră)
 
 
 def _instagram(prefix: str, ids: list[str]) -> dict[str, dict]:
     tok = os.environ[f"{prefix}_TOKEN"]
     out: dict[str, dict] = {}
+    refuz = dict.fromkeys(IG_METRICS, 0)
     for mid in ids:
         for ms in IG_METRICS:
+            if refuz[ms] >= IG_RENUNTA:
+                continue
             r = requests.get(f"{G}/{mid}/insights", params={"metric": ms, "access_token": tok}, timeout=60)
             if r.ok:
                 d = {x["name"]: (x.get("values") or [{}])[0].get("value", x.get("total_value", {}).get("value", 0)) for x in r.json().get("data", [])}
@@ -85,7 +91,16 @@ def _instagram(prefix: str, ids: list[str]) -> dict[str, dict]:
                             "shares": int(d.get("shares") or 0), "saves": int(d.get("saved") or 0)}
                 if d.get("ig_reels_avg_watch_time"):
                     out[mid]["avg_watch_ms"] = float(d["ig_reels_avg_watch_time"])
+                if d.get("reach"):
+                    out[mid]["reach"] = int(d["reach"])
+                if d.get("reposts"):
+                    out[mid]["reposts"] = int(d["reposts"])
+                if d.get("reels_skip_rate") is not None and out[mid]["views"]:  # la 0 vizualizări, 0% nu spune nimic
+                    sk = float(d["reels_skip_rate"])
+                    out[mid]["skip_rate"] = round(sk * 100 if 0 < sk <= 1 else sk, 1)  # mereu în procente
+                refuz[ms] = 0
                 break
+            refuz[ms] += 1
             if r.status_code in (401, 403) or "permission" in r.text.lower():
                 raise PermissionError(r.text[:300])
     return out

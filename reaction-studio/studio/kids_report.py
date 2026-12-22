@@ -68,6 +68,8 @@ def best_worst(n: int = 2) -> list[str]:
             for r in sel:
                 m, ep = r["at48"], hist.get(r.get("episode"), {})
                 pct = f", vizionat {m['avg_pct']:.0f}%" if m.get("avg_pct") is not None else ""
+                pct += f", {m['avg_watch_ms'] / 1000:.1f} s în medie" if m.get("avg_watch_ms") else ""
+                pct += f", {m['skip_rate']:.0f}% trec mai departe în 3 s" if m.get("skip_rate") is not None else ""
                 eng = kids_learn._eng(m)
                 out.append(f"- {tag}: {m.get('views', 0)} vizualizări{pct}, implicare {eng:.3f} | {r.get('posted', '')[:16]} | "
                            f"alegeri {json.dumps(ep.get('choices', {}), ensure_ascii=False)} | obiecte {', '.join(ep.get('objects', []))}")
