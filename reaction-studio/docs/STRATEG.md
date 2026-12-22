@@ -34,6 +34,10 @@ Toate căile de mai jos sunt relative la `reaction-studio/`. Cum merge postarea,
 - **Workflow-ul** `.github/workflows/blup-autopost.yml` se schimbă doar când postarea nu poate merge altfel. După
   schimbare faci proba pe GitHub (pasul 6). Dacă push-ul e refuzat, descrii schimbarea în raport.
 
+- **Greșelile făcute** sunt toate în `docs/GRESELI.md`, cu regula care le oprește. Se citește înainte de orice clip nou și de orice
+  schimbare la postare. O greșeală nouă se scrie acolo în aceeași zi, la sfârșitul secțiunii ei. Dacă apare a doua oară, primește o
+  verificare automată în `kids_check` (`check_greseli`) sau în `kids_film_check`.
+
 ## Pașii, în ordine
 
 Fiecare pas are un „gata când”. Treci la următorul doar după ce e îndeplinit.
@@ -48,8 +52,10 @@ command -v ffmpeg || (apt-get update -qq && apt-get install -y -qq ffmpeg)
 python -m studio.kids_check
 ```
 
-Gata când: ești pe `main`, actualizat, cu uneltele instalate, și știi rezultatul verificării de dinainte de schimbările
-tale.
+Citești `docs/GRESELI.md`, cel puțin lista scurtă și secțiunea la care lucrezi azi.
+
+Gata când: ești pe `main`, actualizat, cu uneltele instalate, știi rezultatul verificării de dinainte de schimbările
+tale și greșelile de evitat azi.
 
 ### 1. Sănătatea postării
 
@@ -405,6 +411,7 @@ Filmele („Toboganul culorilor”, apoi „Ce culoare iese?”) arată cel mai 
 scurtă, cu un joc simplu, făcută o singură dată și postată o singură dată pe fiecare cont. Faci unul nou doar după ce precedentul a fost
 postat și măsurat; unul bun e mai valoros decât trei grăbite.
 
+0. **Greșelile**: citești secțiunile 1–6 din `docs/GRESELI.md` și bifezi lista scurtă de acolo, pe parcurs.
 1. **Ideea**, din rețeta clipurilor scurte de top (`docs/KNOWHOW.md`, jurnalul din 22 dec.): un loc 3D adevărat, Blup
    mare în cadru, emoție puternică, un joc pe care un copil de 2 ani îl înțelege fără cuvinte, 15–30 s, aproape fără text,
    aceeași imagine în ambele limbi. Primul cadru e fața lui Blup, de aproape.
@@ -414,6 +421,8 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    `pip install bpy==5.2.5 numpy scipy scikit-image`, apoi `python tobogan.py cadre bile.npz DIR 0:468:20+3 --w 270 --h 480 --spp 6`
    randează repede câteva cadre din fiecare plan, ca să le vezi.
    Clipele rapide (o bilă care intră în gură, o ciocnire) le randezi cadru cu cadru: acolo se ascund greșelile.
+   Previzualizarea întreagă (`0:N:2 --w 216 --h 384 --spp 3 --fin .05`) se păstrează: cu ea se compară filmul la pasul 6. Apoi
+   `python fete.py NUME` scrie unde e fiecare față pe ecran; după ea se verifică singur scrisul (pasul 7).
 3. **Vocea**: `studio/kids_slide_voice.py` (replicile pe limbi). Fiecare replică trebuie să se termine înainte de ultimul cadru.
    Unde nu vorbește, imaginea e aceeași în ambele limbi și se randează o singură dată.
 4. **Randarea** pornește când `blender/randare.json` ajunge pe ramura `claude/…` („film” = numele fișierului din `blender/`,
@@ -422,11 +431,12 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 5. **Montajul**: descarci artefactele `film` și `plan`, apoi `python -m studio.kids_film_make DIR_FILM bile.npz OUT ro,en`
    (la „Ce culoare iese?”: `-` în loc de `bile.npz` și `amestec` la final). Un film nou are modulul lui de sunet și scris, după
    `studio/kids_film_amestec.py`; ce e scris sus stă între 285 și 1635 px, altfel îl taie grila 3:4 de pe Instagram.
-6. **Verificarea**: `python -m studio.kids_film_check tobogan|amestec OUT ro,en --asculta` (date tehnice, sărituri, cadre
-   stricate, tăria −14 LUFS, ce aude Whisper peste muzică), apoi te uiți la foile din `OUT/ver`, toate patru, pe fiecare limbă.
+6. **Verificarea**: `python -m studio.kids_film_check NUME OUT ro,en --proba PREVIZUALIZARE --asculta` (date tehnice, sărituri, cadre
+   altfel decât în previzualizare, tăria −14 LUFS, ce aude Whisper peste muzică), apoi te uiți la foile din `OUT/ver`, toate patru, pe fiecare limbă.
 7. **Scrisul de pe ecran** (`studio/kids_carlige.py`): vorbele, pe cadre, în `VORBE`, și trei titluri mari pe limbă în `ECRAN` (avertisment,
    rezultat, curiozitate), fiecare adevărat în clip. În `filme/` stă filmul cu vorbe și sunet, fără titlu; titlul se pune la postare.
-   `python -m studio.kids_carlige foaie OUT.jpg FILM.mp4 film ro avertisment` arată clipul cu un titlu: nimic nu trece peste fața lui Blup.
+   `python -m studio.kids_carlige fete film` spune ce vorbă sau ce titlu ar acoperi o față, iar
+   `python -m studio.kids_carlige foaie OUT.jpg FILM.mp4 film ro avertisment` arată clipul cu un titlu.
 8. **Postarea**: fișierele intră în `filme/`, iar titlul, textele și amprenta lor în `studio/kids_film.py`: trei prime rânduri, de același fel
    cu titlurile, și răspunsurile sondajului de sub Reel (`sondaj`). Textul are o singură întrebare, în primul paragraf, iar răspunsurile te
    fac să ghicești finalul. Felul titlului se alege singur la postare (`kids_film.alege_tip`), altul în română decât în engleză.

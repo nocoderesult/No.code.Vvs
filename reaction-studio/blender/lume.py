@@ -312,6 +312,16 @@ def key(sc, coll, only, energy=260, off=(-2.6, -4.6, 2.6)):
 def aim(o, loc, tgt): o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
 
+def altfel(sc):
+    """De chemat înainte de fiecare cadru. Cu „persistent data”, dacă un obiect care se mișcă are exact aceeași poză ca în cadrul randat
+    înainte pe aceeași mașină, Cycles crede că nu s-a schimbat nimic, dar îi caută mișcarea în alt loc: obiectul iese întunecat sau
+    negru („Numără oițele”, cadrele 199–206, 22 dec. 2026). O deplasare sub o sutime de pixel, când da, când nu, e destul ca două
+    cadre la rând să nu fie niciodată identice."""
+    sc["altfel"] = 1 - sc.get("altfel", 0)
+    for o in sc.objects:
+        if o.animation_data: o.delta_location.x = 1e-5 * sc["altfel"]
+
+
 LAT = None  # (cât se apropie, cât se mută în sus): același film, pe lat (1920×1080), pentru televizor; vezi randare.py și studio/kids_film_lat.py
 
 

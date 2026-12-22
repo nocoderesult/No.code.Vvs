@@ -331,7 +331,7 @@ class Scene:
             o.location = pos(t)
         loc, tgt, lens = sh["cam"](f); L.camera(s.sc, loc, tgt, lens, sh["foc"](f), sh["fst"]); c = s.rot(q) @ s.V((0, -.6, 1.1)); L.aim(s.key, c + s.V((-1.8, -4.5, 2.2)), c); s.sc.frame_set(f)
 
-    def render(s, path): s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True)
+    def render(s, path): s.L.altfel(s.sc); s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":

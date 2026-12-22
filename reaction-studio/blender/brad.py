@@ -395,7 +395,7 @@ class Scene:
         s.halo = (S1, S2) if gata else (S1, S2); s.vizibile = s.bb if gata else s.becuri
 
     def render(s, path):
-        s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True); aureola(s, path)
+        s.L.altfel(s.sc); s.sc.render.filepath = str(path); s.bpy.ops.render.render(write_still=True); aureola(s, path)
 
 
 VARF_ = 4.42

@@ -36,7 +36,7 @@ FILM = {
     "impodobim-bradul": {"modul": "brad", "n": 444, "y": 560, "pana": 48, "yv": 545, "capat": 428},
     "cadourile-abia-maine": {"modul": "cadou", "n": 456, "y": 540, "pana": 48, "yv": 525, "capat": 436},
     "trei-oite": {"modul": "trei", "n": 240, "y": 1395, "pana": 44, "yv": 1452, "capat": 222},
-    "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 1452, "capat": 364},
+    "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 560, "capat": 364},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -113,10 +113,10 @@ VORBE: dict[str, dict[str, tuple]] = {
         "ro": ((69, 98, "DOI…", "portocaliu"), (106, 138, "TREI…", "verde"), (146, 168, "A ADORMIT…", "alb"), (168, 194, "PRIMUL!", "galben"), (200, 222, "ÎNCĂ O DATĂ!", "galben")),
         "en": ((69, 98, "TWO…", "portocaliu"), (106, 138, "THREE…", "verde"), (146, 168, "HE FELL ASLEEP…", "alb"), (168, 194, "FIRST!", "galben"), (200, 222, "AGAIN!", "galben"))},
     "numara-oile": {
-        "ro": ((60, 86, "DOI…", "portocaliu"), (110, 138, "TREI…", "verde"), (158, 178, "PAATRU…", "albastru"), (182, 196, "A ADORMIT…", "alb"), (196, 214, "PRIMUL!", "galben"), (218, 239, "CÂTE SUNT?", "alb"), ("vocea", "oite", "5", 241, "CINCI!", ("mov",)),
-               (258, 277, "TOȚI DORM…", "alb"), (277, 302, "AFARĂ DE UNUL", "galben"), ("vocea", "oite", "iar", 325, "ÎNCĂ O DATĂ!", ("galben",))),
-        "en": ((60, 86, "TWO…", "portocaliu"), (110, 138, "THREE…", "verde"), (158, 178, "FOUUUR…", "albastru"), (182, 196, "HE FELL ASLEEP…", "alb"), (196, 214, "FIRST!", "galben"), (218, 239, "HOW MANY?", "alb"), ("vocea", "oite", "5", 241, "FIVE!", ("mov",)),
-               (258, 277, "ALL ASLEEP…", "alb"), (277, 302, "EXCEPT ONE", "galben"), ("vocea", "oite", "iar", 325, "AGAIN!", ("galben",)))},
+        "ro": ((60, 86, "DOI…", "portocaliu"), (110, 138, "TREI…", "verde"), (158, 178, "PAATRU…", "azur"), (182, 196, "A ADORMIT…", "alb"), (196, 214, "PRIMUL!", "galben"), (218, 239, "CÂTE SUNT?", "alb"), ("vocea", "oite", "5", 241, "CINCI!", ("lila",)),
+               (258, 277, "TOȚI DORM…", "alb"), (277, 302, "AFARĂ DE UNUL", "galben"), ("vocea", "oite", "iar", 325, "ÎNCĂ O DATĂ!", ("galben",), 1060)),
+        "en": ((60, 86, "TWO…", "portocaliu"), (110, 138, "THREE…", "verde"), (158, 178, "FOUUUR…", "azur"), (182, 196, "HE FELL ASLEEP…", "alb"), (196, 214, "FIRST!", "galben"), (218, 239, "HOW MANY?", "alb"), ("vocea", "oite", "5", 241, "FIVE!", ("lila",)),
+               (258, 277, "ALL ASLEEP…", "alb"), (277, 302, "EXCEPT ONE", "galben"), ("vocea", "oite", "iar", 325, "AGAIN!", ("galben",), 1060))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
@@ -188,6 +188,39 @@ def deasupra(film: str, lang: str, tip: str, f: int, im: Image.Image) -> Image.I
     return im
 
 
+# ---------------------------------------------------------------- nimic peste fețe
+FETE_MAX = 4      # o față care trece în zbor prin spatele unei vorbe, atâtea cadre, nu deranjează
+FETE_LIPSA = .12  # cât din față (ochii și gura) poate acoperi scrisul
+SCENA = {"make": "tobogan"}  # montajul primului film are alt nume decât scena lui din blender/
+FETE_VOIT: dict[tuple[str, str], str] = {}  # (film, vorba) → de ce e în regulă, după ce a fost privită
+
+
+@lru_cache(None)
+def fete(modul: str) -> dict:
+    """Locul fiecărei fețe, pe cadre (blender/fete.py), sau {} dacă filmul nu are încă lista."""
+    p = ROOT / "blender" / "fete" / f"{SCENA.get(modul, modul)}.json"; return json.loads(p.read_text()) if p.exists() else {}
+
+
+def peste_fete(film: str, lang: str) -> list[str]:
+    """Vorbele și titlurile care ar acoperi o față: „PRIMUL!” 200–210 (72%)."""
+    p = FILM[film]; J = fete(p["modul"]); o = []
+    if not J: s = SCENA.get(p["modul"], p["modul"]); return [f"lipsește blender/fete/{s}.json (din blender/: python fete.py {s})"]
+    C = [(a, b, t, *T.masuri_vorba(t, fel)[1:], y) for a, b, t, fel, y in vorbe(film, lang)]
+    for tip in TIPURI: s, j = ECRAN[film][lang][tip][:2]; _, _, _, h, w = T.masuri(s, j); C.append((0, p["pana"], f"{s} / {j}", w, h, p["y"]))
+    if p["capat"]: C += [(p["capat"], p["n"], LEGA[lang][tip], *T.masuri_vorba(LEGA[lang][tip])[1:], p["y"]) for tip in TIPURI]
+    for a, b, t, w, h, y in C:
+        x0, x1, y0, y1 = W / 2 - w / 2, W / 2 + w / 2, y - h / 2, y + h / 2; L = []
+        for f in range(-(-a // J["pas"]) * J["pas"], b, J["pas"]):
+            q = max((max(0, min(x1, c[2]) - max(x0, c[0])) * max(0, min(y1, c[3]) - max(y0, c[1])) / ((c[2] - c[0]) * (c[3] - c[1])) for c in J["fete"].get(str(f), [])), default=0)
+            if q > FETE_LIPSA: L.append((f, q))
+        S = []  # bucățile fără pauză: o față care doar trece în zbor nu se numără
+        for f, q in L:
+            if S and f - S[-1][-1][0] == J["pas"]: S[-1].append((f, q))
+            else: S.append([(f, q)])
+        o += [f"„{t}” {s[0][0]}–{s[-1][0]} ({max(q for _, q in s):.0%})" for s in S if len(s) * J["pas"] > FETE_MAX and (film, t) not in FETE_VOIT]
+    return o
+
+
 def _cit(src: Path, extra: str = ""):
     return subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"{extra}scale={W}:{H}:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
 
@@ -218,6 +251,7 @@ def gata(film: str, lang: str, curat: Path, sunet: Path, out: Path) -> Path:
 
     def pune(f, im):
         q = peste / f"{lang}_{f:04d}.png"; return scris(film, lang, f, Image.open(q).convert("RGB") if q.exists() else im)
+    for x in peste_fete(film, lang): print(f"ATENȚIE, {film} {lang}: scrisul trece peste o față: {x}", flush=True)
     d = _treci(curat, sunet, out / f"{film}-{lang}.mp4", FILM[film]["n"], pune, 20, "slow"); print(f"{d.name}: {d.stat().st_size / 1e6:.1f} MB", flush=True); return d
 
 
@@ -236,5 +270,6 @@ if __name__ == "__main__":
         src = json.loads(Path(sys.argv[2]).read_text()); out_ = Path(sys.argv[3]); out_.mkdir(parents=True, exist_ok=True)
         sunet_ = lambda k, q: v if (v := ROOT / "filme" / f"{k}-{q}.mp4").exists() else Path(src[k].format(q))  # un film nou își are sunetul în sursă  # noqa: E731
         for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else ("ro", "en"))]
+    elif c == "fete": [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for k_ in sys.argv[2:] or list(FILM) for q in ("ro", "en")]
     elif c == "foaie": foaie(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:7])
     elif c == "compune": print(compune(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], Path(sys.argv[6])))

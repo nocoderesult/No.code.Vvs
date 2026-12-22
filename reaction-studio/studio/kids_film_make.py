@@ -150,7 +150,9 @@ def egal(wav: Path) -> str:
 def make(film: Path, npz: Path, out: Path, lang: str, M=None) -> Path:
     M = M or sys.modules[__name__]; out.mkdir(parents=True, exist_ok=True); tr = {k: v for n in M.SETURI for k, v in json.loads((PUB / "kids" / "v" / lang / f"{n}.json").read_text()).items()}; mu = out / f"muzica_{lang}.wav"
     if not mu.exists(): M.music(mu)
-    wav = out / f"mix_{lang}.wav"; M.mix(tr, lang, npz, mu, wav); src = film / f"film_{lang}.mp4"; dst = out / f"{M.NUME}-{lang}.mp4"
+    wav = out / f"mix_{lang}.wav"; parti = M.mix(tr, lang, npz, mu, wav); slabe = {k: v for k, v in M.clear(parti, tr).items() if v < 12} if parti and hasattr(M, "clear") else {}
+    if slabe: print(f"ATENȚIE, {lang}: voce prea aproape de muzică și efecte (dB, vrem cel puțin 12): {slabe}", flush=True)  # docs/GRESELI.md, 5.2
+    src = film / f"film_{lang}.mp4"; dst = out / f"{M.NUME}-{lang}.mp4"
     ln = egal(wav)
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"scale={W}:{H}:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(wav), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "12M", "-bufsize", "18M", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",

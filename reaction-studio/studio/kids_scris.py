@@ -32,6 +32,9 @@ FEL = {
     "mov": ((160, 70, 255), (196, 116, 255), (232, 208, 255), (160, 70, 255), .95),
     "roz": ((255, 48, 132), (255, 96, 168), (255, 206, 226), (255, 40, 130), .95),
     "turcoaz": ((0, 200, 214), (60, 232, 232), (200, 255, 255), (0, 206, 220), .85),
+    # pe cer de noapte, albastrul și movul obișnuite se pierd: aceleași culori, mult mai deschise
+    "azur": ((84, 196, 255), (150, 226, 255), (238, 251, 255), (40, 150, 255), .95),
+    "lila": ((206, 150, 255), (230, 190, 255), (250, 238, 255), (150, 70, 255), .95),
 }
 CURCUBEU = ("rosu", "portocaliu", "galben", "verde", "albastru", "mov")
 
@@ -105,13 +108,23 @@ def lipeste(im: Image.Image, z: Image.Image, x: float, y: float):
     if q.width > 0 and q.height > 0: im.alpha_composite(q, (a + u, b + v))
 
 
+def masuri(sus: str, jos: str, aprins: int = 1, latime: int = 948) -> tuple:
+    """Titlul în cifre: mărimea literelor pe cele două rânduri, înălțimea lor, golul dintre rânduri, înălțimea și lățimea totală."""
+    t = (sus, jos); mare = incape(t[aprins], latime, 188); mic = min(incape(t[1 - aprins], latime * .86, 150), max(72, int(mare * .80))); M = [0, 0]; M[aprins], M[1 - aprins] = mare, mic
+    c = [int(m * CAP) for m in M]; gol = int(max(M) * (.13 + .17 * any(x in "ĂÂÎȘȚ" for x in jos) * any(x in "ĂÂÎ" for x in jos))); return M, c, gol, c[0] + gol + c[1], max(lat(t[i], M[i]) for i in (0, 1))
+
+
+def masuri_vorba(t: str, fel: str = "alb", latime: int = 900) -> tuple[int, float, float]:
+    """Mărimea literelor unei vorbe, lățimea și înălțimea ei, în pixeli."""
+    m = incape(t, latime, 100 if fel == "alb" else 124); return m, lat(t, m), m * CAP
+
+
 @lru_cache(None)
 def titlu(sus: str, jos: str, aprins: int = 1, cul: str = "rosu", umbra: float = .64, latime: int = 948) -> Image.Image:
     """Cele două rânduri lipite: cel aprins pe toată lățimea, cel alb mai mic. „aprins” = care rând e colorat (0 sau 1);
     „umbra” = cât de întunecat e fondul din spate (mai mult unde sunt lucruri roșii)."""
-    t = (sus, jos); mare = incape(t[aprins], latime, 188); mic = min(incape(t[1 - aprins], latime * .86, 150), max(72, int(mare * .80))); M = [0, 0]; M[aprins], M[1 - aprins] = mare, mic
-    Z = [linie(t[i], M[i], cul if i == aprins else "alb") for i in (0, 1)]; c = [int(m * CAP) for m in M]; gol = int(max(M) * (.13 + .17 * any(x in "ĂÂÎȘȚ" for x in jos) * any(x in "ĂÂÎ" for x in jos))); T = c[0] + gol + c[1]
-    u = ceata(int(max(lat(t[i], M[i]) for i in (0, 1))) + 40, T + 84, umbra)  # umbra încape toată: tăiată, se vedea ca o dungă pe cer
+    t = (sus, jos); M, c, gol, T, lung = masuri(sus, jos, aprins, latime); Z = [linie(t[i], M[i], cul if i == aprins else "alb") for i in (0, 1)]
+    u = ceata(int(lung) + 40, T + 84, umbra)  # umbra încape toată: tăiată, se vedea ca o dungă pe cer
     im = Image.new("RGBA", (max(u.width, *(z.width + 40 for z in Z)), max(u.height, T + 2 * max(M) + 40)), (0, 0, 0, 0)); lipeste(im, u, im.width / 2, im.height / 2)
     y = im.height / 2 - T / 2
     for i in (aprins, 1 - aprins): lipeste(im, Z[i], im.width / 2, y + (c[0] / 2 if i == 0 else c[0] + gol + c[1] / 2))
@@ -128,7 +141,7 @@ def pune_titlu(im: Image.Image, z: Image.Image, f: int, y: float, pana: int = 48
 @lru_cache(None)
 def vorba(t: str, fel: str = "alb", latime: int = 900) -> Image.Image:
     """O vorbă (una până la trei cuvinte): albă și mai mică sau, dacă e cuvântul care contează, mai mare și colorată."""
-    m = incape(t, latime, 100 if fel == "alb" else 124); z = linie(t, m, fel); u = ceata(int(lat(t, m)) + 20, int(m * CAP) + 36, .46)
+    m = masuri_vorba(t, fel, latime)[0]; z = linie(t, m, fel); u = ceata(int(lat(t, m)) + 20, int(m * CAP) + 36, .46)
     im = Image.new("RGBA", (max(z.width + 40, u.width), max(z.height + 40, u.height)), (0, 0, 0, 0)); lipeste(im, u, im.width / 2, im.height / 2); lipeste(im, z, im.width / 2, im.height / 2); return im
 
 

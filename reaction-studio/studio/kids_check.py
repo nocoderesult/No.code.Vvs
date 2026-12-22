@@ -461,6 +461,42 @@ def check_film():
         kids_film.FILMS[film]["sha256"] = keep
 
 
+def check_greseli():
+    """Greșelile din docs/GRESELI.md pe care le poate opri un program (numerele sunt cele de acolo)."""
+    from . import kids_carlige as C, kids_film_check
+
+    for film in kids_film_check.MONTAJ:
+        M = kids_film_check.montaj(film)
+        for lang in ("ro", "en"):
+            seturi = [json.loads((PUB / "kids" / "v" / lang / f"{q}.json").read_text()) for q in M.SETURI]
+            if duble := sorted({k for a, b in itertools.combinations(seturi, 2) for k in a.keys() & b.keys()}):
+                bad(f"greșeli 4.11: {film} {lang}: aceeași cheie în două seturi de voci ({duble})")
+            voce = {k: v for q in seturi for k, v in q.items()}
+            for k, f in dict(M.SAY).items():
+                if k not in voce or M.N / M.FPS - f / M.FPS - voce[k]["duration"] < -.08:  # la „Toboganul”, ultimele sutimi ale înregistrării sunt liniște
+                    bad(f"greșeli 4.6: {film} {lang}: replica „{k}” lipsește sau trece de sfârșitul clipului")
+    for p in sorted((ROOT / "blender").glob("*.py")):  # 3.1: două cadre la rând cu aceeași poză = personaj negru
+        for corp in re.findall(r"    def render\(s, path\):.*?(?=\n    def |\n\S|\Z)", p.read_text(), re.S):
+            if "render.render(" in corp and "altfel(" not in corp:
+                bad(f"greșeli 3.1: blender/{p.name} randează fără lume.altfel")
+    for film, x in C.FILM.items():
+        if not 370 <= x["y"] <= 1550 or not all(285 <= v[4] <= 1635 for lang in ("ro", "en") for v in C.vorbe(film, lang)):  # grila 3:4 de pe Instagram
+            bad(f"greșeli 6.4: {film}: un titlu sau o vorbă iese din partea care se vede în grilă")
+        for lang in ("ro", "en"):
+            for a, b, t, *_ in C.vorbe(film, lang):
+                if b - a < 10:
+                    bad(f"greșeli 6.9: {film} {lang}: „{t}” stă doar {b - a} cadre")
+            if x["modul"] != "trei":  # clipul făcut în afara Blenderului nu are lista fețelor
+                for q in C.peste_fete(film, lang):
+                    bad(f"greșeli 6.1: {film} {lang}: scrisul trece peste o față: {q}")
+    doc = (ROOT / "docs" / "GRESELI.md").read_text()
+    nr = re.findall(r"^\| (\d+\.\d+) \|", doc, re.M)
+    if len(set(nr)) != len(nr) or any(int(b.split(".")[1]) != int(a.split(".")[1]) + 1 for a, b in zip(nr, nr[1:]) if a.split(".")[0] == b.split(".")[0]):
+        bad("docs/GRESELI.md: numerele trebuie să fie unice și în ordine")
+    if "GRESELI.md" not in (ROOT / "docs" / "STRATEG.md").read_text():
+        bad("docs/STRATEG.md nu mai trimite la GRESELI.md")
+
+
 def check_tv():
     """„Marea paradă a lui Blup” (clipul lung pentru YouTube): toate paradele intră, durata e de clip lung, capitolele
     sunt valide pentru YouTube (primul la 0:00, cel puțin 3, fiecare de cel puțin 10 s), textele sunt curate, iar
@@ -1118,7 +1154,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("film", check_film), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()
