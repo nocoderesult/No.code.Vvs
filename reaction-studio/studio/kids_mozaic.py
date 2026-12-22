@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUCATI = 6
 DE_MANA = True
 INTREG = [6, 5, 4, 3, 2, 1]  # bucățile de pe profil, citite de la stânga sus
+LOCURI = 15  # câte locuri ale profilului se citesc: trei postări noi deodată (un rând plin) coboară imaginea, dar o lasă întreagă
 COPERTA = "https://raw.githubusercontent.com/nocoderesult/No.code.Vvs/main/reaction-studio/brand/mozaic/{}.jpg"
 STARE = ROOT / "state" / "kids_mozaic.json"
 # când bucățile le pune postarea automată: postări de probă dinaintea primei bucăți, ieșite doar în Reels (vedem pe viu că
@@ -65,8 +66,13 @@ def recunoaste(jpg: bytes) -> int | None:
     return n if d[n] < 14 else None
 
 
+def rand(locuri: list[int | None]) -> int | None:
+    """Câte rânduri de postări sunt deasupra lui Blup cel mare; None dacă imaginea nu e întreagă."""
+    return next((i // 3 for i in range(0, len(locuri), 3) if locuri[i:i + BUCATI] == INTREG), None)
+
+
 def pe_profil(lang: str) -> list[int | None]:
-    """Ce bucată e acum pe fiecare dintre primele șase locuri ale profilului, de la stânga sus (doar citește)."""
+    """Ce bucată e acum pe fiecare dintre primele locuri ale profilului, de la stânga sus (doar citește)."""
     import requests
 
     from .publish import meta
@@ -74,7 +80,7 @@ def pe_profil(lang: str) -> list[int | None]:
     r = requests.get(f"{meta.G}/{os.environ[f'IG_{L}_USER_ID']}/media", timeout=60, params={
         "fields": "id,is_shared_to_feed,thumbnail_url,media_url", "limit": 40, "access_token": os.environ[f"IG_{L}_TOKEN"]})
     r.raise_for_status()
-    grila = [m for m in r.json().get("data", []) if m.get("is_shared_to_feed") is not False][:BUCATI]
+    grila = [m for m in r.json().get("data", []) if m.get("is_shared_to_feed") is not False][:LOCURI]
     return [recunoaste(requests.get(m.get("thumbnail_url") or m["media_url"], timeout=60).content) for m in grila]
 
 
@@ -89,10 +95,13 @@ def verifica() -> dict:
         except Exception as e:  # noqa: BLE001
             print(f"[{lang}] Blup cel mare: profilul nu s-a putut citi ({type(e).__name__})")
             continue
-        fost, e = (st.get(lang) or {}).get("intreg"), x == INTREG
-        st[lang] = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "locuri": x, "intreg": e, "a_fost": bool(fost or e or (st.get(lang) or {}).get("a_fost"))}
-        print(f"[{lang}] Blup cel mare pe profil: " + ("întreg" if e else f"{sum(n is not None for n in x)} din {BUCATI} bucăți, pe locuri {x}")
-              + (" ← ERA ÎNTREG, ceva l-a mișcat" if st[lang]["a_fost"] and not e else ""))
+        k, e = rand(x), rand(x) is not None
+        st[lang] = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "locuri": x, "intreg": e, "randuri_deasupra": k,
+                    "a_fost": bool(e or (st.get(lang) or {}).get("intreg") or (st.get(lang) or {}).get("a_fost"))}
+        pas = next((i for i, n in enumerate(x) if n == INTREG[0]), None)
+        print(f"[{lang}] Blup cel mare pe profil: " + (("întreg" + (f", cu {k} rând{'uri' if k > 1 else ''} de postări deasupra" if k else "")) if e else
+              f"{sum(n is not None for n in x)} din {BUCATI} bucăți, pe locuri {x}") + (" ← ERA ÎNTREG, ceva l-a mișcat" if st[lang]["a_fost"] and not e else "")
+              + (f"; mai trebuie {'o postare' if -pas % 3 == 1 else '2 postări'} în grilă ca să fie iar întreg" if not e and pas and pas % 3 and x[pas:pas + BUCATI] == INTREG else ""))
     if st:
         STARE.parent.mkdir(parents=True, exist_ok=True)
         STARE.write_text(json.dumps(st, ensure_ascii=False, indent=1))

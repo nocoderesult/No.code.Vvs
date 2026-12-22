@@ -39,7 +39,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.6 | Forme care pot fi înțelese greșit: Blup întins ca o coloană, un braț drept cu o minge la capăt, o gaură rotundă în ceva roz, o pată maro. | Blup rămâne rotund în fiecare cadru; brațul lung are degete răsfirate; nimic subțire nu iese din gură; trecerile se fac printr-o stea aurie. | cu ochiul, toate cadrele previzualizării |
 | 1.7 | Un puf alb peste gura lui Blup arăta ca un colț de dinte. | Nimic alb nu trece peste o față: pufurile, penele și licuricii ocolesc fețele. | cu ochiul, toate cadrele |
 | 1.8 | Clipuri prea lungi pentru ce arată (45–60 s). | 15–20 de secunde la filme; la jocurile zilnice, limita din `kids_check`. | automat: `kids_check` |
-| 1.9 | Secunde fără mișcare: 10–13 în „Numără oițele”, primele două la „Găsește umbra”. | Camera, poza sau sunetul se schimbă la fiecare 1–2 secunde, și în prima secundă. | automat: „cea mai liniștită secundă” în `kids_film_check`, cel puțin 6% din imagine în mișcare |
+| 1.9 | Secunde fără mișcare: 10–13 în „Numără oițele”, primele două la „Găsește umbra”, cinci la rând în clipul de probă făcut cu AI. | Camera, poza sau sunetul se schimbă la fiecare 1–2 secunde, și în prima secundă. | automat: „cea mai liniștită secundă” în `kids_film_check`, cel puțin 6% din imagine în mișcare |
 | 1.10 | Finalul nu se lega de început (confetti în aer, animal în săritură). | Ultimul cadru seamănă cu primul: clipul se reia fără să se vadă. | automat: „final → început” în `kids_film_check` |
 | 1.11 | Titlul promitea ceva ce nu era în clip („ATENȚIE LA ULTIMA”). | Fiecare titlu e adevărat în clip. | cu ochiul, la scrierea titlurilor |
 | 1.12 | La „Îl găsești pe Blup?” timpul de căutat era prea scurt pentru un copil mic. | Căutarea ține cel puțin două secunde, cu același ritm la fiecare rundă. | cu ochiul, la viteză normală |
@@ -110,6 +110,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.10 | Cadre refăcute doar într-o limbă. | Cadrele refăcute se pun în `peste/`, pentru fiecare limbă în care apar. | automat: `kids_film_check --proba` |
 | 3.11 | Disc plin: 57 de pachete temporare Remotion, fiecare de 627 MB. | Fiecare script își șterge pachetul temporar. | la „no space left” |
 | 3.12 | Cadre vechi amestecate cu cele noi în același dosar: randarea sare peste ce există. | Dosar nou la fiecare probă. | — |
+| 3.13 | „Surface level must be within volume data range”: la o plasă prea rară (`fin` .2), un braț subțire nu mai încape între puncte. | `fin` cel mult .12, chiar și la probe. | se oprește singur |
 
 ## 4. Vocea
 
@@ -158,7 +159,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 6.6 | Umbra titlului, tăiată, se vedea ca o linie pe cer. | Imaginea textului e mai mare decât umbra ei. | cu ochiul |
 | 6.7 | Text prea mare sau prea mic: lățimea era măsurată cu alt font. | Se măsoară cu `lat()` și se încadrează cu `incape()`. | cu ochiul, foaia cu titluri |
 | 6.8 | O literă ieșită din ecran oprea montajul la jumătate. | Totul se lipește cu `lipeste()`. | automat: `kids_film_check … --texte` |
-| 6.9 | Vorbe de două cadre, imposibil de citit. | O vorbă stă cel puțin 10 cadre. | automat: `kids_check` |
+| 6.9 | Vorbe de două cadre, imposibil de citit. | O vorbă stă cât se aude, dar niciodată sub 5 cadre. | automat: `kids_check` |
 | 6.10 | Literele apărute pe rând păreau despărțite. | Cuvântul apare întreg. | cu ochiul |
 | 6.11 | „?” peste urechile animalului, săgeți peste cuvinte. | Semnele se așază după lățimile măsurate. | cu ochiul |
 | 6.12 | Scrisul nu semăna cu ce prinde la alții. | Titlu lat, un rând alb și unul colorat, în primele două secunde; apoi 1–3 cuvinte la fiecare replică. | cu ochiul |
@@ -185,6 +186,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 8.6 | Clipiri sau cadre goale voite, luate drept greșeli. | Se scriu în `CLIPIRI` și `GOALE`, cu motivul, după ce au fost privite. | automat |
 | 8.7 | Cadre vechi rămase în dosarul montajului. | Dosar nou la fiecare montaj. | — |
 | 8.8 | `ebur128` nu scrie nimic cu `-v error`. | Măsurarea tăriei rulează fără el. | — |
+| 8.9 | Harta fețelor făcută din 32 în 32 de cadre spunea „nimic peste fețe”; din 2 în 2 a găsit o vorbă peste cel mic. | O verificare se face pe toate cadrele, nu pe câteva. | automat: `kids_check` cere harta din 2 în 2 cadre |
+| 8.10 | Trei detectoare de pete negre făcute doar din imagine dădeau zeci de alarme false. | Un detector intră în verificare numai dacă prinde greșeala cunoscută și tace la filmele bune. | proba pe un film stricat și pe unul bun |
+| 8.11 | „Blup cel mare” era dat ca stricat când coborâse întreg, cu un rând. | O verificare știe și variantele bune, nu doar una. | automat: test în `kids_check` |
 
 ## 9. Descrierile și sondajele
 

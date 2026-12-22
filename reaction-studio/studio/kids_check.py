@@ -412,6 +412,8 @@ def check_film():
         for k in ("de_la", "pana"):
             if x.get(k) and not re.fullmatch(r"20\d\d-\d\d-\d\d", x[k]):
                 bad(f"film {film}: data „{k}” e scrisă greșit ({x[k]})")
+        if not 8 <= x.get("coperta_ms", kids_film.COPERTA_MS) * .024 < kids_carlige.FILM[film]["pana"] - 4:
+            bad(f"film {film}: coperta nu e luată cât timp titlul e întreg pe ecran")
         if x.get("cover_ms") and not 0 <= x["cover_ms"] / 1000 <= x["secunde"]:
             bad(f"film {film}: coperta e în afara clipului")
     film = next(iter(kids_film.FILMS))
@@ -482,9 +484,11 @@ def check_greseli():
     for film, x in C.FILM.items():
         if not 370 <= x["y"] <= 1550 or not all(285 <= v[4] <= 1635 for lang in ("ro", "en") for v in C.vorbe(film, lang)):  # grila 3:4 de pe Instagram
             bad(f"greșeli 6.4: {film}: un titlu sau o vorbă iese din partea care se vede în grilă")
+        if x["modul"] != "trei" and C.fete(x["modul"]).get("pas", 2) > 2:
+            bad(f"greșeli 8.9: {film}: lista fețelor e prea rară, se face din 2 în 2 cadre")
         for lang in ("ro", "en"):
             for a, b, t, *_ in C.vorbe(film, lang):
-                if b - a < 10:
+                if b - a < 5:  # cea mai scurtă vorbă rostită are 5 cadre
                     bad(f"greșeli 6.9: {film} {lang}: „{t}” stă doar {b - a} cadre")
             if x["modul"] != "trei":  # clipul făcut în afara Blenderului nu are lista fețelor
                 for q in C.peste_fete(film, lang):
@@ -1019,15 +1023,16 @@ def check_mozaic_profil(M):
             os.environ.pop(k, None)
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()) as o:
             M.STARE = Path(d) / "s.json"
-            for locuri, intreg, a_fost in ((([None] * 6), False, False), (M.INTREG, True, True), ([None, *M.INTREG[:5]], False, True)):
+            for locuri, sus, a_fost in ((([None] * 6), None, False), (M.INTREG, 0, True), ([None, None, *M.INTREG], None, True), ([None] * 3 + M.INTREG + [None], 1, True),
+                                        ([None] * 6 + M.INTREG, 2, True), ([None, *M.INTREG[:5]], None, True)):
                 M.pe_profil = lambda lang, x=locuri: list(x)
                 s = M.verifica()["ro"]
-                if (s["intreg"], s["a_fost"]) != (intreg, a_fost):
+                if (s["intreg"], s["randuri_deasupra"], s["a_fost"]) != (sus is not None, sus, a_fost):
                     bad(f"mozaic: starea profilului e greșită pentru {locuri}")
             M.pe_profil = lambda lang: 1 / 0
             M.verifica()  # o eroare nu oprește nimic
-        if "ERA ÎNTREG" not in o.getvalue():
-            bad("mozaic: nu spune când imaginea s-a mișcat")
+        if "ERA ÎNTREG" not in o.getvalue() or "mai trebuie o postare" not in o.getvalue() or "întreg, cu 2 rânduri" not in o.getvalue():
+            bad("mozaic: nu spune când imaginea s-a mișcat și ce o face iar întreagă")
     finally:
         M.STARE, M.pe_profil = vechi[:2]
         for k, v in vechi[2].items():
