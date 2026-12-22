@@ -35,9 +35,9 @@ def smooth_poly(p, n=14):
     out.append(q[-2]); return np.array(out, F)
 
 
-def _table():
+def _table(prof=PROF):
     """Distanța cu semn în planul (rază, înălțime), pe o grilă fină."""
-    p = smooth_poly(PROF); full = np.vstack([p, p[::-1][1:-1] * [-1, 1]])
+    p = smooth_poly(prof); full = np.vstack([p, p[::-1][1:-1] * [-1, 1]])
     r = np.arange(0, 1.9, .02, dtype=F); z = np.arange(-.5, 2.6, .02, dtype=F)
     R, Z = np.meshgrid(r, z, indexing="ij"); P = np.stack([R, Z], -1).reshape(-1, 2); a = full; b = np.roll(full, -1, 0)
     best = np.full(len(P), 1e9, F); ins = np.zeros(len(P), bool)
@@ -53,6 +53,16 @@ def _table():
 
 
 TAB = _table()
+ALT = 0.0  # cât de mult e corpul altă siluetă decât a lui (vezi „silueta”)
+
+
+def silueta(prof=None, k=1.0):
+    """Schimbă silueta corpului cu totul (Blup-bol): „prof” are tot atâtea puncte ca PROF, k = cât din drum. Fața rămâne la locul
+    ei și se așază pe noua siluetă, nedeformată. Fără argumente: iar el. După ea, ochii se reașază cu Blup.aseaza_ochii()."""
+    global TAB, ALT
+    k = 0.0 if prof is None else float(k)
+    if k != ALT or k: TAB = _table(PROF + (np.asarray(prof, F) - PROF) * k) if k else _table()
+    ALT = k
 
 
 def sd_body(x, y, z):
@@ -81,6 +91,10 @@ def sd_caps(x, y, z, a, b, ra, rb):
 def front(x, z):
     """Punctul de pe fața corpului (spre −Y) la lățimea x și înălțimea z, cu normala."""
     lo, hi = 0.0, 1.3
+    if ALT:  # o siluetă scobită (bolul) se caută dinspre cameră, nu din mijloc
+        hi = 1.5
+        while hi > .06 and float(sd_body(np.array([x], F), np.array([.03 - hi], F), np.array([z], F))[0]) > 0: hi -= .03
+        lo = hi - .03
     for _ in range(26):
         m = (lo + hi) / 2
         if float(sd_body(np.array([x], F), np.array([-m], F), np.array([z], F))[0]) < 0: lo = m
@@ -109,6 +123,7 @@ class Pose:
         s.iris = 1.0  # mărimea irisului: sub 1 = ochi holbați
         s.lipire = None  # cât de moale se topește brațul lung în corp, departe de umăr (None = la fel peste tot): mic = degetele se văd clar pe față
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
+        s.fata = (1.0, 1.0, 1.0)  # cât se vede din față: (ochiul stâng, ochiul drept, gura). 0 = neted, ca un fruct; 1 = întreagă
         s.__dict__.update(k)
 
 
@@ -127,6 +142,14 @@ def mouth2d(x, z, p: Pose):
         rx, rz = .10 + .07 * o, .10 + .13 * o; k = np.sqrt((x / rx) ** 2 + ((z - MOUTH_Z + .02) / rz) ** 2); e = (k - 1) * min(rx, rz)
         m = m * (1 - p.round) + e * p.round
     return m.astype(F)
+
+
+def gura2d(x, z, p: Pose):
+    """Gura, crescută din mijlocul ei cât spune „fata”. La 0 nu mai e nimic de scobit."""
+    e = p.fata[2]
+    if e == 1: return mouth2d(x, z, p)
+    if e < .02: return np.full(np.shape(x), 9.0, F)
+    return mouth2d(x / e, MOUTH_Z - .03 + (z - MOUTH_Z + .03) / e, p) * F(e)
 
 
 def arm_pts(side, lift, fwd):
@@ -156,7 +179,7 @@ def polygonise(d, org, h, it=3):
 
 
 def build_body(p: Pose, h=.02):
-    lim = [(-1.76, 1.76), (-1.35, 1.12), (-.08, 2.16)]  # până la 1,76: brațul întins drept în lateral nu se mai taie
+    lim = [(-1.76, 1.76), (-1.35, 1.12 if not ALT else 1.35), (-.08, 2.16)]  # până la 1,76: brațul întins drept în lateral nu se mai taie
     lungi = [] if not p.brat else (p.brat if isinstance(p.brat, list) else [p.brat])
     for w in lungi: q = np.asarray(w[1], F); lim = [(min(a, float(q[:, k].min()) - .45), max(b, float(q[:, k].max()) + .45)) for k, (a, b) in enumerate(lim)]  # loc și pentru brațul lung
     ax = [np.arange(a, b, h, dtype=F) for a, b in lim]
@@ -164,21 +187,23 @@ def build_body(p: Pose, h=.02):
     d = sd_body(X, Y, Z)
     # obrajii: două umflături moi, mai mari când zâmbește
     for s in (-1, 1):
-        c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70, Z - (.93 - .10 * c), (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c)), .16)
+        if p.fata[2] < .02: continue
+        c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70, Z - (.93 - .10 * c), tuple(q * p.fata[2] for q in (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c))), .16)
     if p.lump: d = smin(d, sd_ell(X, Y + .84, Z - p.lump[0], (p.lump[1] * 1.15, p.lump[1] * .95, p.lump[1])), .22)
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
         lung = next((w for w in lungi if w[0] == s), None)
         if lung:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
             P = np.asarray(lung[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); k = .13 if p.lipire is None else p.lipire + (.13 - p.lipire) * np.clip(1 - (np.sqrt((X[q] - P[0, 0]) ** 2 + (Y[q] - P[0, 1]) ** 2 + (Z[q] - P[0, 2]) ** 2) - .30) / .25, 0, 1); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *lung[1:]), k); continue
         a, b = arm_pts(s, l, ff); d = smin(d, sd_caps(X, Y, Z, a, b, .125, .175), .13)
-    for s in (-1, 1):  # orbitele, ca ochii să stea în jeleu
-        q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 for v in EYE["r"]]
-        d = smax(d, -sd_ell(X - q[0], Y - (q[1] + .10), Z - q[2], r), .05)
-    m = mouth2d(X, Z, p); base = d
+    for s, e in zip((-1, 1), p.fata):  # orbitele, ca ochii să stea în jeleu
+        if e < .02: continue
+        q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 * e for v in EYE["r"]]
+        d = smax(d, -sd_ell(X - q[0], Y - (q[1] + .10 * e), Z - q[2], r), .05 * max(e, .2))
+    m = gura2d(X, Z, p); base = d
     carve = np.maximum(np.maximum(m, -base - .24), Y + .30)
     d = smax(base, -carve, .028)
     v, f = polygonise(d, np.array([a[0] for a in ax], F), h)
-    mm = np.where(v[:, 1] < -.30, mouth2d(v[:, 0], v[:, 2], p), 1.0)
+    mm = np.where(v[:, 1] < -.30, gura2d(v[:, 0], v[:, 2], p), 1.0)
     inside = sd_body(v[:, 0], v[:, 1], v[:, 2])
     bl = sum(np.exp(-(((v[:, 0] - s * .60) / .17) ** 2 + ((v[:, 2] - .93) / .115) ** 2)) for s in (-1, 1)) * (v[:, 1] < 0)
     return v, f, mm.astype(F), (bl * p.blush).astype(F), inside.astype(F)
@@ -186,12 +211,12 @@ def build_body(p: Pose, h=.02):
 
 def build_teeth(p: Pose, h=.012):
     ax = [np.arange(a, b, h, dtype=F) for a, b in ((-.36, .36), (-1.12, -.55), (.38, 1.05))]; X, Y, Z = np.meshgrid(*ax, indexing="ij")
-    b = sd_body(X, Y, Z); m = mouth2d(X, Z, p); org = np.array([a[0] for a in ax], F); out = []
+    b = sd_body(X, Y, Z); m = mouth2d(X, Z, p); org = np.array([a[0] for a in ax], F); out = []; are = p.fata[2] > .7
     top = buze(X, p)[0]
-    if p.open > .22 and p.round < .5:  # dinții de sus: o bandă albă rotunjită
+    if are and p.open > .22 and p.round < .5:  # dinții de sus: o bandă albă rotunjită
         t = smax(np.maximum(m + .012, (top - .075) - Z), np.maximum(b + .035, -(b + .10)), .025); out.append(("dinti", t))
     else: out.append(("dinti", None))
-    if p.open > .16:
+    if are and p.open > .16:
         w = .285 * p.width; zb = float(buze(np.zeros(1, F), p)[1][0])
         if p.round > .5: zb = MOUTH_Z - .02 - (.10 + .13 * p.open)
         t = smax(sd_ell(X, Y + .80, Z - (zb + .01), (w * .66, .20, .10 + .05 * p.open)), np.maximum(m + .010, b + .055), .02); out.append(("limba", t))
@@ -339,6 +364,10 @@ class Blup:
         em = sphere_mesh("glob"); em.materials.append(s.eye); s.eyes = []
         for i in range(2):
             o = bpy.data.objects.new(f"{name}ochi{i}", em); o.parent = s.root; coll.objects.link(o); s.eyes.append(o)
+        s.aseaza_ochii()
+
+    def aseaza_ochii(s):
+        """Unde stau ochii pe corp (se cheamă din nou după „silueta”)."""
         s.base = []
         for sg in (-1, 1):
             q, n = front(sg * EYE["x"], EYE["z"]); c = q + np.array([0, .085, 0]); ang = math.atan2(n[0], -n[1])
@@ -350,25 +379,29 @@ class Blup:
     def pose(s, p: Pose, h=.02):
         v, f, mm, bl, _ = build_body(p, h); set_mesh(s.parts["corp"].data, deform(v, p), f, {"gura": mm, "obraz": bl, "rz": np.clip(v[:, 2] / H, 0, 1).astype(F), "rp": v})
         for k, (tv, tf) in build_teeth(p).items(): set_mesh(s.parts[k].data, deform(tv, p) if len(tv) else tv, tf)
+        baza = [(c, M) if e == 1 else (c - np.array([0, .085 * (1 - e), 0]), Matrix.Translation(Vector(c - np.array([0, .085, 0]))) @ Matrix.Scale(max(e, .001), 4) @ Matrix.Translation(-Vector(c - np.array([0, .085, 0]))) @ M) for (c, M), e in zip(s.base, p.fata)]
         # sprâncenele: două arcuri rotunjite, chiar pe suprafață
-        V, Fc, off = [], [], 0
-        for sg in (-1, 1):
+        V, Fc, off = [np.zeros((0, 3))], [np.zeros((0, 3), np.int32)], 0
+        for sg, e in zip((-1, 1), p.fata):
+            if e < .02: continue
             nu, nv = 26, 12; ts = np.linspace(-1, 1, nu); pts = []
             for t in ts:
                 x = sg * (.335 + t * .125); z = 1.645 + p.brow * .10 + .045 * (1 - t * t) - p.tilt * .055 * t * 1.0; q, n = front(x, min(z, 1.86)); pts.append((q + n * .018, n))
             C = np.array([a for a, _ in pts]); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; NN = np.array([b for _, b in pts]); B = np.cross(T, NN)
-            rad = .036 * np.sqrt(np.clip(1 - np.abs(ts) ** 5, .0004, 1)); a = np.linspace(0, 2 * math.pi, nv, endpoint=False)
+            rad = .036 * e * np.sqrt(np.clip(1 - np.abs(ts) ** 5, .0004, 1)); a = np.linspace(0, 2 * math.pi, nv, endpoint=False)
             P = C[:, None] + rad[:, None, None] * (np.cos(a)[None, :, None] * NN[:, None] * .75 + np.sin(a)[None, :, None] * B[:, None]); V.append(P.reshape(-1, 3)); Fc.append(grid_faces(nu, nv, True) + off); off += nu * nv
         UL = []
         for _, l in zip(s.base, (p.lidL, p.lidR)):
             l = p.lid if l is None else l; up = 62 - 100 * l; lo = -78 + 42 * max(p.lidlow, l * .95); UL.append((up + (24 - up) * p.happy, lo + (27 - lo) * p.happy))  # happy: ochi închiși de bucurie, ca două arcuri
-        for (_, M), (up, lo) in zip(s.base, UL):
+        for (_, M), (up, lo), e in zip(baza, UL, p.fata):
             shut = float(np.clip(1 - (up - lo - 6) / 26, 0, 1))
-            if shut > 0: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
+            if shut > 0 and e > .02: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
         set_mesh(s.parts["spr"].data, deform(np.vstack(V), p), np.vstack(Fc))
         # ochii + pleoapele
-        V, Fc, off, G = [], [], 0, []; lin_ = p.post is not None or p.lidL is not None  # turtit tare, pleoapa merge exact după ochi (altfel ochiul iese prin ea)
-        for i, (c, M) in enumerate(s.base):
+        V, Fc, off, G = [np.zeros((0, 3))], [np.zeros((0, 3), np.int32)], 0, [np.zeros((0, 3))]; lin_ = p.post is not None or p.lidL is not None  # turtit tare, pleoapa merge exact după ochi (altfel ochiul iese prin ea)
+        for i, (c, M) in enumerate(baza):
+            s.eyes[i].hide_render = p.fata[i] < .02
+            if p.fata[i] < .02: continue
             e = 1e-3; c0 = deform(c[None], p)[0]; J = np.stack([(deform((c + np.eye(3)[k] * e)[None], p)[0] - c0) / e for k in range(3)], 1)
             if p.post: U, S_, W_ = np.linalg.svd(J); J = U @ np.diag(np.clip(S_, .74, 1.10)) @ W_  # strâns într-o cutie, ochiul nu se umflă peste măsură
             A = Matrix.Identity(4)

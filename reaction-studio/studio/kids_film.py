@@ -361,6 +361,42 @@ FILMS: dict[str, dict] = {
                          "raining balls", "interactive game for kids", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
+    "il-gasesti-pe-blup": {
+        "sha256": {"ro": "", "en": ""},
+        "carlig": {"ro": "cand", "en": "intrebare"},
+        "sondaj": {"ro": ("La căpșuni", "La portocale", "La pepeni", "La ultima"), "en": ("Strawberries", "Oranges", "Watermelons", "The last one")},
+        "objects": ["căpșună", "portocală", "pepene", "bol", "fructe"],
+        "secunde": 18.0,
+        "cover_ms": 2667,  # coperta: lada cu căpșuni, una trage cu ochiul, și „Îl găsești pe Blup?”
+        "texte": {
+            "ro": dict(
+                title="Îl găsești pe Blup? 🍓 S-a ascuns printre fructe! #shorts",
+                yt=["Blup se joacă de-a v-ați ascunselea la piață: e căpșună printre căpșuni, portocală printre portocale și pepene printre "
+                    "pepeni. De fiecare dată îl dă de gol chicotitul… iar ultima ascunzătoare îi păcălește și pe cei mari.",
+                    "Cum vă jucați: puneți pauză după ce se ascunde. Cel mic îl arată cu degetul și spune fructul: căpșună, portocală, "
+                    "pepene. Apoi dați mai departe și vedeți dacă a ghicit.",
+                    kids_texts.WHY["ro"]],
+                ig=["Când se joacă de-a v-ați ascunselea, dar nu se poate abține din chicotit. 🍓\nUnde l-ai găsit cel mai greu?",
+                    "Cum vă jucați: puneți pauză după ce se ascunde. Cel mic îl arată cu degetul și spune fructul: căpșună, portocală, pepene. Apoi vedeți dacă a ghicit."],
+                tags_ig=["#fructe", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#fructe", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["de-a v-ați ascunselea", "găsește-l pe Blup", "fructe pentru copii", "învățăm fructele", "joc de atenție pentru copii",
+                         "jocuri pentru copii", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="Can You Find Blup? 🍓 He's Hiding in the Fruit! #shorts",
+                yt=["Blup is playing hide-and-seek at the market: a strawberry among strawberries, an orange among oranges, a watermelon among "
+                    "watermelons. His giggle gives him away every time… and the last hiding spot fools the grown-ups too.",
+                    "How to play: pause right after he hides. Your little one points at him and names the fruit: strawberry, orange, "
+                    "watermelon. Then press play and see if the guess was right.",
+                    kids_texts.WHY["en"]],
+                ig=["Which hiding spot fooled you the longest? 🍓\nHe giggles in every single one.",
+                    "How to play: pause right after he hides. Your little one points at him and names the fruit: strawberry, orange, watermelon. Then press play and see if the guess was right."],
+                tags_ig=["#hideandseek", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                tags_yt=["#hideandseek", "#toddlerlearning", "#kidsanimation"],
+                yt_tags=["hide and seek", "can you find him", "find the hidden character", "fruits for toddlers", "learn fruits",
+                         "hidden object game for kids", "funny cartoon for kids", "preschool", "Blup"]),
+        },
+    },
 }
 
 
