@@ -51,6 +51,27 @@ def salt(t, t0, T, Q, M, H, e=1.55):
     Q, M, H = (np.asarray(q, float) for q in (Q, M, H)); s = float(np.clip(2 * (t - t0) / T - 1, -1, 1)); u = .5 + .5 * (.42 * s + .58 * math.copysign(abs(s) ** e, s)); C = 2 * M - .5 * (Q + H); return (1 - u) ** 2 * Q + 2 * u * (1 - u) * C + u * u * H, u
 
 
+def arc(x, a=.44, p=4.2, t=6.5, q=0.0):
+    """O aterizare moale, cu greutate: se turtește, se întinde, se mai leagănă de două ori. x = cadre de la atingere, q = cât era
+    întinsă în cădere."""
+    return 1.0 if x < 0 else 1 - a * math.exp(-x / t) * math.sin(math.pi * x / p) + q * math.exp(-x / .9)
+
+
+CADERE = .20  # cât se lungește în ultimele cadre de cădere
+
+
+def ureche(i, t):
+    """Cât se ridică urechile (radiani): rămân în urma corpului când sare, când cade și când aterizează."""
+    t = roata(float(t)) if i == 0 else float(t); e, f0 = LA[i], PLEC[i]
+    if e - SALT <= t < e: return D(-24 * ne((t - e + SALT) / 6) + 66 * ne((t - e + SALT * .62) / (SALT * .5)))
+    if e <= t < f0:
+        o = D(42) * math.exp(-(t - e) / 5.5) * math.cos(math.pi * (t - e) / 4.2)
+        for n in range(i + 1, 5): y = t - LA[n] - 1.5; o += D(26) * math.exp(-y / 6.0) * math.sin(math.pi * y / 5.0) if y > 0 else 0.0
+        y = t - TRES; return o - D(9) * somn_oaie(i, t) * (t < TRES) + (D(30) * ne(y / 2) if y > 0 else 0.0)
+    if f0 <= t < f0 + 28: u = (t - f0) / 28; return D(30) * (1 - ne(u / .18)) - D(26) * math.sin(math.pi * min(1.0, u / .5)) + D(40) * ne((u - .5) / .4)
+    b = ((t + 8 * i) % 24) / 24; return D(15) * math.sin(2 * math.pi * (b - .55))
+
+
 def roata(t): return t - FINAL if t >= LA[0] - SALT + FINAL else t  # ultimul salt al primei oițe e începutul filmului
 
 
@@ -69,18 +90,21 @@ def oaia(i, t):
     """Oița i la cadrul t."""
     m = OITE[i]; t = roata(float(t)) if i == 0 else float(t); e = LA[i]; s0 = e - SALT; q = dict(NOU); q.update(k=m["k"], open=.45, brow=.5, armL=.55, armR=.55, pupil=1.12, smile=1.0, blush=.5, rz=0.0); w = 1.7 * i; f0 = PLEC[i]; H = np.array([*m["H"], ZP]); sg = (-1, 1)[i % 2]
     if s0 <= t < e:  # în zbor, prin fața lunii
-        p, u = salt(t, s0, SALT, RAND[0], m["M"], H); q["x"], q["y"], q["z"] = p; a = math.sin(math.pi * u); q["ry"] = D((-9, 14, -12, 10, -14)[i]) * a; q["armL"] = q["armR"] = .75 + .25 * a; q["open"] = .30 + .45 * a; q["happy"] = ne((a - .80) / .15) * (i in (1, 2)); q["sz"] = 1 + .07 * a; q["air"] = .55 * a; q["k"] *= 1 + .36 * a; q["z"] -= .20 * a
+        p, u = salt(t, s0, SALT, RAND[0], m["M"], H); q["x"], q["y"], q["z"] = p; a = math.sin(math.pi * u); q["ry"] = D((-9, 14, -12, 10, -14)[i]) * a; q["armL"] = q["armR"] = .75 + .25 * a; q["open"] = .30 + .45 * a; q["happy"] = ne((a - .80) / .15) * (i in (1, 2)); q["sz"] = 1 + .07 * a + CADERE * ne((t - e + 9) / 8); q["air"] = .55 * a; q["k"] *= 1 + .36 * a; q["z"] -= .20 * a
         if i == 2: roteste(q, 2 * math.pi * ne((t - s0 - 4) / 21))
         return q
     if e <= t < f0:  # pe pilotă
-        x = t - e; q["x"], q["y"], q["z"] = H; q["sz"] = turtire(x, 5, .30); q["z"] -= .10 * math.sin(math.pi * min(x, 5) / 5); q["armL"] = q["armR"] = .85 - .45 * ne((x - 5) / 6); q["open"] = .62 - .25 * ne((x - 6) / 8)
+        x = t - e; q["x"], q["y"], q["z"] = H; q["sz"] = arc(x, q=CADERE); q["z"] -= .13 * math.exp(-x / 6.0) * math.sin(math.pi * x / 4.2) + .07 * ne(x / 4) * ne((f0 - t) / 3); q["armL"] = q["armR"] = .85 - .45 * ne((x - 5) / 6); q["open"] = .62 - .25 * ne((x - 6) / 8)
         for n in range(i + 1, 5):  # sare puțin când aterizează alta
             y = t - LA[n] - 1.5
-            if 0 <= y < 11: h = .34 * math.exp(-.35 * float(np.hypot(m["H"][0] - OITE[n]["H"][0], m["H"][1] - OITE[n]["H"][1]))); u = y / 11; q["z"] += 4 * h * u * (1 - u); q["armL"] = q["armR"] = q["armL"] + .4 * math.sin(math.pi * u)
-            elif 11 <= y < 30: q["sz"] *= turtire(y - 11, 4, .10)
+            dx = m["H"][0] - OITE[n]["H"][0]; g = math.exp(-.35 * float(np.hypot(dx, m["H"][1] - OITE[n]["H"][1]))); s_ = float(np.clip(dx / .8, -1, 1))
+            if y > 0: q["ry"] += D(17) * g * s_ * math.exp(-y / 9.0) * math.sin(math.pi * y / 11); q["x"] += .10 * g * s_ * math.sin(math.pi * min(1.0, y / 22)) * math.exp(-max(0.0, y - 11) / 7.0)  # valul o împinge și o apleacă în partea cealaltă
+            if 0 <= y < 11: h = .40 * g; u = y / 11; q["z"] += 4 * h * u * (1 - u); q["sz"] += .10 * math.sin(math.pi * u); q["armL"] = q["armR"] = q["armL"] + .4 * math.sin(math.pi * u)
+            elif 11 <= y < 34: q["sz"] *= arc(y - 11, .24)
         if x > 14: q["sz"] += .018 * math.sin((t - e) * math.pi / 12); q["ry"] = D(3.0) * math.sin((t - e) * math.pi / 24 + w)
         c = cascat(t, (103, 111, 122, 0, 0)[i]) if i < 3 else 0.0  # căscatul lui Blup se ia
-        q["open"] += (1.05 - q["open"]) * c; q["round"] = .9 * c; q["lid"] = max(c, .30 * ne((t - 125) / 10) * (i < 3)); q["sz"] += .07 * c; q["brow"] += .5 * c
+        q["open"] += (1.05 - q["open"]) * c; q["round"] = .9 * c; q["lid"] = max(c, .30 * ne((t - 125) / 10) * (i < 3), ne((x + .4) / 1.2) * (1 - ne((x - 4) / 2.5))); q["sz"] += .07 * c; q["brow"] += .5 * c
+        if x < 9: q["doi"] = True; q["lidL"] = q["lidR"] = q["lid"]  # turtită tare: pleoapa merge exact după ochi, să nu iasă ochiul prin ea
         s = somn_oaie(i, t); ex = expir(t)
         if s > 0: q["lid"] = max(q["lid"], s); q["open"] += (.10 + .16 * ex - q["open"]) * s; q["round"] = max(q["round"], s); q["smile"] = 1 - .4 * s; q["brow"] += (.1 - q["brow"]) * s; q["ry"] += (sg * D(13) - q["ry"]) * s; q["armL"] = q["armR"] = q["armL"] + (.18 - q["armL"]) * s; q["sz"] += (-.10 + .03 * (1 - 2 * ex)) * s
         a = ne((t - TRES + .5) / 1.5)  # tresare
@@ -304,7 +328,7 @@ class Scene(P.Scene):
         import dormitor as M
         import lume as L
         from mathutils import Matrix, Vector
-        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.G, s.bpy, s.M, s.V, s.W = B, L, G, bpy, Matrix, Vector, M; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = G.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22
+        bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.G, s.bpy, s.M, s.V, s.W = B, L, G, bpy, Matrix, Vector, M; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = G.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .34
         SCUFIE = _scufie() if SCUFIE is None else SCUFIE
         s.b = B.Blup(c); s.b.colour("roz"); s.m1 = B.Blup(c, "micul"); s.m1.colour(MICUL); s.o = []; s.haine = []; lv, lf = lana(); uv, uf = urechi(); cv, cf = copite(); s.lv, s.uv, s.cv = lv.astype(float), uv.astype(float), cv.astype(float)
         ml = L.mat("lana", (.94, .90, .84), .95, 0, .22, .07); b = ml.node_tree.nodes["Principled BSDF"]; b.inputs["Sheen Weight"].default_value = .55; b.inputs["Sheen Roughness"].default_value = .4; b.inputs["Emission Color"].default_value = (1.0, .93, .86, 1); b.inputs["Emission Strength"].default_value = .13; N, K = ml.node_tree.nodes, ml.node_tree.links; at = N.new("ShaderNodeAttribute"); at.attribute_name = "rp"; no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 26; no.inputs["Detail"].default_value = 3; bu = N.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = .55; bu.inputs["Distance"].default_value = .03; K.new(at.outputs["Vector"], no.inputs["Vector"]); K.new(no.outputs["Fac"], bu.inputs["Height"]); K.new(bu.outputs[0], b.inputs["Normal"])
@@ -333,7 +357,8 @@ class Scene(P.Scene):
         s.pune(s.b, f, mare, p, h); s.pune(s.m1, f, mic, pm, max(h * 1.6, .032)); Q = []
         for i, b in enumerate(s.o):
             qi = oaia(i, f); Q.append(qi); qi["lx"], qi["lz"] = ochi_oaie(i, f); po = s.poza_mica(qi); po.spr = 0.0; s.pune(b, f, lambda x, i=i: oaia(i, x), po, max(h * 1.8, .036))  # sprâncenele ar ieși prin lână
-            for o, V in zip(s.haine[i], (s.lv, s.uv, s.cv)): o.data.vertices.foreach_set("co", B.deform(V, po).astype(np.float32).ravel()); o.data.update()
+            ur = ureche(i, f); sx = np.sign(s.uv[:, 0]); a_, b_ = np.abs(s.uv[:, 0]) - 1.0, s.uv[:, 2] - 1.44; uv = np.stack([sx * (1.0 + a_ * math.cos(ur) - b_ * math.sin(ur)), s.uv[:, 1], 1.44 + a_ * math.sin(ur) + b_ * math.cos(ur)], -1)
+            for o, V in zip(s.haine[i], (s.lv, uv, s.cv)): o.data.vertices.foreach_set("co", B.deform(V, po).astype(np.float32).ravel()); o.data.update()
         # scufia: stă pe creștet, vârful se leagănă
         e = s.cap; e.rotation_mode = "ZYX"; e.animation_data_clear(); V, vf = scufia(lant(f)); s.con.data.vertices.foreach_set("co", V.astype(np.float32).ravel()); s.con.data.update(); s.mot.location = vf
         for d in ((-.25, .25, 0) if s.blur else (0,)):
@@ -342,12 +367,14 @@ class Scene(P.Scene):
         # cel din sertar respiră rar
         S = P.SOMN; z = math.sin(2 * math.pi * f / 48); s.s11.pose(B.Pose(open=.10, round=1.0, lid=1.0, smile=.2, brow=.05, armL=.15, armR=.15, sz=.93 + .03 * z, blush=1.0), .045); ro = s.s11.root; ro.location = (S["x"], S["y"], S["z"]); ro.rotation_euler = (D(-14), D(7), D(14)); ro.scale = (S["k"],) * 3; s.pt.scale = (1.22, .95, .95 * (1 + .05 * z))
         # patul: pilota se lasă sub fiecare oiță; cocoașele de peste picioarele celor doi
-        G_ = []
+        G_, U_, T_ = [], [], []  # adâncitura de sub oiță, valul rotund care pleacă de la ea, pânza trasă spre ea
         for i, qi in enumerate(Q):
-            x = t - LA[i]
-            if 0 <= x and t < PLEC[i]: G_.append((*OITE[i]["H"], min(0.0, qi["z"] - ZP) - .10 * ne(x / 3), .34))
-            elif 0 <= t - PLEC[i] < 24: y = t - PLEC[i]; G_.append((*OITE[i]["H"], .06 * math.exp(-y / 4.0) * math.sin(y * 1.0) - .10 * (1 - ne(y / 3)), .34))
-        ex = expir(t); ad = ne((t - DORM) / 8) * (1 - ne((t - TRES) / 2)); sus = max(0.0, q["z"] - MARE[2]); C = [(q["x"], 1.02, (.66 + .035 * (1 - 2 * ex) * ad) * (1 + .15 * sus), .84), (qm["x"], .98, .40, .50), (.5 * (q["x"] + qm["x"]) - .06, .98, .36, .56)]; V, U = W.pilota(P.margine(0), C, G_, f, 0.0); B.set_mesh(r["pilota"].data, V, W.FATA, {"uvp": U}); B.set_mesh(r["saltea"].data, W.saltea(G_), W.FATA_S)
+            x, H = t - LA[i], OITE[i]["H"]; k_ = OITE[i]["k"] / .46
+            if 0 <= x and t < PLEC[i]:
+                lov = math.exp(-x / 5.0) * math.sin(math.pi * min(x, 12.6) / 4.2) * ne(x / 1.5); jos = .17 * ne(x / 3) + .34 * lov; G_.append((*H, -.55 * jos * k_, .74)); G_.append((*H, -.45 * jos * k_ - .03, .36)); T_.append((*H, k_ * (.17 * ne(x / 3) + .46 * max(0.0, lov)), .78))
+                if x < 24: U_.append((*H, .15 * k_ * ne(x / 3) * math.exp(-x / 7.5), .64 + .115 * x, .30 + .012 * x))
+            elif 0 <= t - PLEC[i] < 24: y = t - PLEC[i]; G_.append((*H, .10 * math.exp(-y / 4.5) * math.sin(y * .75) - .16 * (1 - ne(y / 4)), .50)); T_.append((*H, .17 * k_ * (1 - ne(y / 5)), .78))
+        ex = expir(t); ad = ne((t - DORM) / 8) * (1 - ne((t - TRES) / 2)); sus = max(0.0, q["z"] - MARE[2]); C = [(q["x"], 1.02, (.66 + .035 * (1 - 2 * ex) * ad) * (1 + .15 * sus), .84), (qm["x"], .98, .40, .50), (.5 * (q["x"] + qm["x"]) - .06, .98, .36, .56)]; V, U = W.pilota(P.margine(0), C, G_, f, 0.0, U_, T_); B.set_mesh(r["pilota"].data, V, W.FATA, {"uvp": U}); B.set_mesh(r["saltea"].data, W.saltea(G_), W.FATA_S)
         for (o, sg) in r["perne"]: o.location = (sg * 1.02, 2.30, 1.62); o.rotation_euler = (1.02, 0, sg * -.10)
         a, b = r["pernute"]; ap = max(0.0, MARE[2] - q["z"]); a.location = (MARE[0], MARE[1] - .02, ZM + .27 - ap / 2); a.rotation_euler = (.05, 0, .03); a.scale = (1, 1, max(.3, .92 - ap / .58)); b.location = (MIC[0], MIC[1] - .02, ZM + .20); b.rotation_euler = (.04, 0, -.05); b.scale = (.98, .98, .66)
         for o, d in s.sm:
