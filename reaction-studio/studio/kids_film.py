@@ -399,7 +399,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "cati-sunt-in-pat": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "6f55459bfabcbebed12f073ad5590e2de5b7dd3596fee32bb852bf17d02d1cc1", "en": "cb6f621f0de21e3cf5bd33f5e145e14a79769bd2f08818476708eb33d89d1b93"},
         "carlig": {"ro": "cand", "en": "intrebare"},
         "sondaj": {"ro": ("10", "11", "Am pierdut șirul"), "en": ("10", "11", "I lost count")},
         "objects": ["numere", "numărat", "pat", "noapte"],
