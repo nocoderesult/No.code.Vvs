@@ -2247,5 +2247,101 @@
   },
   "id": "2729348734153704",
   "ok": true
+ },
+ {
+  "time": "2026-12-22T02:19:28+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "toboganul-culorilor-en.mp4",
+  "episode": "film-toboganul-culorilor",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "toboganul-culorilor"
+  },
+  "id": "17898875976439915",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T02:21:27+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "toboganul-culorilor-en.mp4",
+  "episode": "film-toboganul-culorilor",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "toboganul-culorilor"
+  },
+  "id": "1704270141480819",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T02:21:35+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "toboganul-culorilor-ro.mp4",
+  "episode": "film-toboganul-culorilor",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "toboganul-culorilor"
+  },
+  "id": "2ckZ7DlUf7g",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T02:21:37+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "toboganul-culorilor-ro.mp4",
+  "episode": "film-toboganul-culorilor",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "toboganul-culorilor"
+  },
+  "id": "18157569307552945",
+  "ok": true
+ },
+ {
+  "time": "2026-12-22T02:22:48+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "toboganul-culorilor-ro.mp4",
+  "episode": "film-toboganul-culorilor",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "toboganul-culorilor"
+  },
+  "id": "1204482592030643",
+  "ok": true
  }
 ]
