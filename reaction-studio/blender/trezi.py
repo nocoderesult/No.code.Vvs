@@ -71,7 +71,7 @@ def cam(t):
 
 # ---------------------------------------------------------------- Blup
 _K = dict(
-    open=tr((308, .85), (313, .60), (322, .38), (324.5, .85), (328, .5), (330.5, .95), (336, 1.15), (346, 1.0), (349, .45), (355, .5), (360, 1.0), (398, 1.0)), round=tr((308, .95), (321, .95), (326, .45), (331, .05), (398, 0)), smile=tr((308, .1), (322, .25), (328, .8), (333, 1.0), (398, 1)),
+    open=tr((308, .85), (313, .60), (322, .38), (324.5, .85), (328, .5), (330.5, .95), (336, 1.05), (346, .95), (349, .45), (355, .5), (360, .95), (398, .95)), round=tr((308, .95), (321, .95), (326, .45), (331, .05), (398, 0)), smile=tr((308, .1), (322, .25), (328, .8), (333, 1.0), (398, 1)),
     brow=tr((308, 1.25), (320, 1.05), (330, .7), (336, .5), (398, .5)), tilt=tr((308, .75), (322, .6), (332, .1), (398, 0)), wide=tr((306.5, 0), (309, 1.0), (313, 1.0), (324, .6), (331, .25), (336, 0), (398, 0)), pupil=tr((308, .52), (313, .62), (322, .80), (334, 1.0), (398, 1.06)),
     armL=tr((306, .06), (309, .95), (313.5, .90), (320, .55), (335, .5), (339, .95), (348, .8), (356, .5), (362, .85), (398, .8)), armR=tr((306, .06), (309, .95), (313, .92), (317, .14), (333, .12), (339, .95), (348, .8), (356, .5), (362, .85), (398, .8)))
 _PORNIRE = tr((333.5, 1), (337, .84), (340, 1.13), (343, .97), (346, 1.03), (348, 1))  # se strânge și îl aruncă pe cel mic
@@ -87,7 +87,7 @@ def mare(t):
         for n, c in enumerate(CADE):
             x, a = g - c, (.8, 1.35)[n]
             if 0 <= x < 20: sz *= 1 - .055 * a * math.exp(-x / 3.5) * math.cos(x * 1.0); ry += .042 * a * math.exp(-x / 7) * math.sin(x * .85); br += .50 * bump(x, 0, 9, 3); op += .10 * abs(math.sin((x - 4) * .52)) * bump(x, 3, 14, 2)
-        lucru = max(bump(g, 77, 111), bump(g, 187, 225), bump(g, 296, 307)); q.update(sz=sz * (1 - .05 * math.exp(-(g - NAS) / 2.0) if g >= NAS else 1), ry=ry, brow=br, open=min(op, .205) * (1 - .65 * lucru), round=.25, width=.62, smile=.8, lid=1.0, tilt=.15)
+        lucru = max(bump(g, 77, 111), bump(g, 187, 225), bump(g, 296, 307)); q.update(sz=sz * (1 - .05 * math.exp(-(g - NAS) / 2.0) if g >= NAS else 1), ry=ry, brow=br, open=min(op, .205) * (1 - .65 * lucru), round=.62, width=.60, smile=.8, lid=1.0, tilt=.15)
         k = bump(g, 236.5, 246.5, 2.5)  # aproape că se trezește: un ochi se întredeschide și se rotește
         if k > .01: q.update(doi=1.0, lidL=1 - .10 * k, lidR=1 - .56 * k, lx=float(_LX(g)), lz=float(_LZ(g)), pupil=.92)
         return q
@@ -218,7 +218,7 @@ class Scene(P.Scene):
         import lume as L
         import pictura as Q
         from mathutils import Matrix, Vector
-        bpy.ops.wm.read_factory_settings(use_empty=True); B.MOUTH_Z = .72; s.B, s.L, s.T, s.Q, s.bpy, s.M, s.V = B, L, T, Q, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22
+        bpy.ops.wm.read_factory_settings(use_empty=True); B.MOUTH_Z = .69; s.B, s.L, s.T, s.Q, s.bpy, s.M, s.V = B, L, T, Q, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22
         s.b = B.Blup(c); s.b.colour("roz"); s.m1 = B.Blup(c, "micul"); s.m1.colour(GALBEN); s.maini(); s.pic, s.pic2 = Q.Pictura(s.b.mat, B), Q.Pictura(s.m1.mat, B, True, .35)
         s.eye2 = s.b.eye.copy(); o = s.b.eyes[1]; o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = s.eye2  # al doilea ochi are privirea lui: se poate uita cruciș
         s.un = [Q.pensula(L, B, c, col, nume=n)[0] for n, col in (("pens_a", Q.ALBASTRU), ("pens_v", Q.VERDE))] + [Q.nas(L, c)]; s.ber = T.bereta(c); s.ber.parent = s.m1.root; s.bur = T.burete(c)

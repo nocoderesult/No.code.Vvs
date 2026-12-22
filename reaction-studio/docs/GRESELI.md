@@ -45,6 +45,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.12 | La „Îl găsești pe Blup?” timpul de căutat era prea scurt pentru un copil mic. | Căutarea ține cel puțin două secunde, cu același ritm la fiecare rundă. | cu ochiul, la viteză normală |
 | 1.13 | Mereu același prieten primul (girafa), aceleași categorii la rând. | Alegerea la întâmplare ține cont de ce s-a postat și se probează pe 200 de semințe când se schimbă regula. | automat: fără prieten repetat în episod (`kids_check`); proba, cu mâna |
 | 1.14 | Întrebarea ținea 1,27 secunde, iar răspunsul venea imediat: copilul nu avea când să ghicească. | Întrebarea ține cel mult o secundă, apoi rămâne cel puțin o jumătate de secundă până la răspuns. Cât se gândește copilul, întrebarea stă scrisă. | înainte de randare, pe lungimile vocii din ambele limbi |
+| 1.15 | Poanta de la sfârșit (cel mic rămâne cu desenul pe față) se vedea o treime de secundă, apoi o acoperea trecerea spre început. | Ce e amuzant se vede întreg, cu fața spre cameră, cel puțin o secundă înainte de orice trecere. Dacă nu încape, filmul se lungește cu o jumătate de măsură. | cu ochiul, în previzualizarea mică: se numără cadrele în care se vede poanta |
 
 ## 2. Scena în Blender
 
@@ -116,6 +117,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.47 | Covorul-puzzle avea găuri negre la îmbinări. | Sub plăci stă o podea de culoarea umbrei lor. | cu ochiul, mărit |
 | 2.48 | Cel mic intra în cadru peste Blup. | Când intră cineva, cel din cadru se dă la o parte înainte. | previzualizare |
 | 2.49 | La fiecare placă a covorului-puzzle rămânea o pană neagră în colț (doi dinți prea aproape de colț: conturul rotunjit se tăia singur). | O placă rotunjită își ține colțurile la mai mult de două rotunjiri unul de altul. | automat (`arena.placa` se oprește) |
+| 2.50 | Degetul pus la buze („Șșșt!”) ieșea tăiat în două: gura se sapă prin tot ce e în fața ei, deci și prin mână. | Un braț care trece prin fața gurii (degetul la buze, mâna la nas) primește `brat_fata = True`: se adaugă după ce s-a săpat gura. | cu ochiul, mărit, la primul cadru în care mâna ajunge la gură |
+| 2.51 | Vopseaua de pe față apărea și pe mâna care trecea prin fața ei. | O pictură întinsă pe corp ține seama și de adâncime (`pictura.adancime`): colorează doar pielea feței. | cu ochiul, la cadrele în care o mână trece prin fața picturii |
+| 2.52 | O mână galbenă pe o față galbenă nu se vedea: în miniatură, degetul de la „Șșșt!” părea un rât. | Gestul important are altă culoare sau alt fundal decât ce e în spatele lui. Se judecă la mărimea unui timbru, nu mărit. | cu ochiul, în foaia cu cadre de 166 de puncte |
 
 ## 3. Randarea
 
@@ -178,6 +182,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 5.9 | Un sunet prea scurt lăsa o gaură de liniște. | Efectul ține cât mișcarea. | ascultat |
 | 5.10 | Muzica prea încet între replici. | Baza la .55, coborâtă la .16 sub voce. | automat: tăria |
 | 5.11 | Primele 14 cadre erau aproape mute, tocmai când omul hotărăște dacă rămâne. | Muzica, un râs sau un efect pornesc din primul cadru, aproape la fel de tare ca restul. | automat: `kids_film_check` compară prima jumătate de secundă cu restul filmului |
+| 5.12 | În șoaptă, silabele slabe se pierdeau sub efecte: programul de transcriere auzea „Alba!” în loc de „Albastru!”. | Șoapta păstrează o treime din glas, silabele slabe se ridică, iar efectul de după replică începe când cuvântul s-a terminat. | automat: `kids_film_check --asculta` |
 
 ## 6. Scrisul de pe ecran
 

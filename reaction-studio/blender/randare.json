@@ -1,15 +1,14 @@
 {
-  "film": "zid",
-  "cadre": "0:384:1",
-  "w": 1080,
-  "h": 1920,
-  "spp": 12,
-  "fin": 0.02,
-  "parti": 18,
+  "film": "trezi",
+  "cadre": "0:408:1",
+  "w": 360,
+  "h": 640,
+  "spp": 4,
+  "fin": 0.04,
+  "parti": 12,
   "limbi": [
-    "ro",
-    "en"
+    "ro"
   ],
   "fps": 24,
-  "scop": "Filmul 14, „Zidul cu forme”, calitatea finală, ambele limbi"
+  "scop": "Filmul 15, „Nu-l trezi pe Blup!”, previzualizarea mică"
 }
