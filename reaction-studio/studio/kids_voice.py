@@ -228,6 +228,8 @@ def _judge(wav: Path, text: str, sound: bool) -> float:
     """Cât de bună e o variantă: la nume, cât de clar o aude Whisper; la sunete, cât timp chiar se aude."""
     import numpy as np
     y = voice._trim(voice._read_mono(wav))
+    if len(y) < voice.SR * 0.1:  # modelul mai scoate și câte o variantă goală
+        return -1.0
     active = float((np.abs(y) > 0.05).mean() * len(y) / voice.SR)
     y = np.concatenate([np.zeros(int(voice.SR * 0.04), np.float32), (y / (np.max(np.abs(y)) or 1) * 0.89).astype(np.float32),
                         np.zeros(int(voice.SR * 0.12), np.float32)])

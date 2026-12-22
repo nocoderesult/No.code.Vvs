@@ -8,7 +8,10 @@ O variantă clar slabă (destule date, scor sigur sub medie) e „retrasă”: n
 
 Scorul unei postări, față de postările vecine în timp ale aceluiași canal (aceeași platformă și limbă):
   log(vizualizări la 48 h) − mediana canalului  +  10 × (implicare − mediana)  +  (procent vizionat − mediana) / 50
-unde implicarea = (aprecieri + 2 comentarii + 3 distribuiri + 2 salvări + 10 abonați noi) / vizualizări.
+  +  0,7 × (log(timpul mediu de vizionare) − mediana)  −  (cât la sută trec mai departe în 3 s − mediana) / 40
+unde implicarea = (aprecieri + 2 comentarii + 3 distribuiri și redistribuiri + 2 salvări + 10 abonați noi) / vizualizări.
+Ultimele două (Instagram; pe Facebook doar timpul) au fiecare cel mult ±0,5: la conturi mici, unde toate clipurile au
+100–200 de vizualizări, cât se uită oamenii spune mai devreme decât vizualizările dacă un clip e bun.
 Scorul episodului = media scorurilor postărilor lui. Totul se recalculează din istoric la fiecare rulare (nimic ascuns).
 
   python -m studio.kids_learn          # raportul: ce merge și ce nu, pe fiecare dimensiune
@@ -42,6 +45,7 @@ DIMS: dict[str, list] = {
     "hook": ["h0", "h1", "h2"],
     "teaser": ["nu", "da"],
 }
+WATCH_MIN_VIEWS = 20  # sub atâtea vizualizări, timpul mediu și „trec mai departe” sunt întâmplare
 EXPLORE = 0.12  # cât de des încearcă o variantă la întâmplare, indiferent de scoruri
 RETIRE_MIN_N = 6  # o variantă e retrasă doar după destule episoade...
 RETIRE_BELOW = -0.35  # ...și doar dacă e sigur sub medie (media + 2 erori standard sub prag)
@@ -81,6 +85,9 @@ def _scores(key: str) -> dict[str, list[float]]:
         v = [math.log1p(m.get("views", 0)) for _, _, m in rows]
         e = [_eng(m) for _, _, m in rows]
         pct = [m.get("avg_pct") for _, _, m in rows]
+        ok = [m.get("views", 0) >= WATCH_MIN_VIEWS for _, _, m in rows]
+        sec = [math.log(m["avg_watch_ms"] / 1000) if o and m.get("avg_watch_ms", 0) > 200 else None for o, (_, _, m) in zip(ok, rows)]
+        skip = [m.get("skip_rate") if o else None for o, (_, _, m) in zip(ok, rows)]
         for i, (_, ep, m) in enumerate(rows):
             nb = [j for j in range(max(0, i - 7), min(len(rows), i + 8)) if j != i]
             mv = statistics.median(v[j] for j in nb)
@@ -89,6 +96,10 @@ def _scores(key: str) -> dict[str, list[float]]:
             pn = [pct[j] for j in nb if pct[j] is not None]
             if pct[i] is not None and pn:
                 s += (pct[i] - statistics.median(pn)) / 50
+            for q, k in ((sec, 0.7), (skip, -1 / 40)):
+                qn = [q[j] for j in nb if q[j] is not None]
+                if q[i] is not None and len(qn) >= 2:
+                    s += max(-0.5, min(0.5, k * (q[i] - statistics.median(qn))))
             out.setdefault(ep, []).append(s)
     return out
 
@@ -97,8 +108,26 @@ def _eng(m: dict) -> float:
     """Implicarea pe vizualizare. Un abonat nou (YouTube: subscribersGained) e scopul (10k urmăritori), deci cântărește
     cât 10 aprecieri; distribuirile și salvările arată că videoclipul e util părinților."""
     views = max(1, m.get("views", 0))
-    return (m.get("likes", 0) + 2 * m.get("comments", 0) + 3 * m.get("shares", 0) + 2 * m.get("saves", 0)
+    return (m.get("likes", 0) + 2 * m.get("comments", 0) + 3 * (m.get("shares", 0) + m.get("reposts", 0)) + 2 * m.get("saves", 0)
             + 10 * m.get("subs", 0)) / views
+
+
+def attention() -> dict[str, dict]:
+    """Cât se uită oamenii la fiecare format, pe Instagram: mediana timpului de vizionare și cât la sută trec mai departe
+    în primele 3 secunde (la 48 h, altfel la 6 h). Aici se vede dacă un cârlig sau un format nou chiar ține privirea."""
+    fmt = {e["id"]: (e.get("choices") or {}).get("format") or e.get("format") or "?" for e in _load(HIST, {"episodes": []}).get("episodes", [])}
+    raw: dict[str, dict[str, list[float]]] = {}
+    for rec in _load(METRICS, {}).values():
+        m = rec.get("at48") or rec.get("at6")
+        if rec.get("platform") != "instagram" or not m or m.get("views", 0) < WATCH_MIN_VIEWS:
+            continue
+        r = raw.setdefault({"match": "umbre"}.get(f := fmt.get(rec.get("episode"), "?"), f), {"views": [], "sec": [], "skip": []})
+        r["views"].append(m["views"])
+        if m.get("avg_watch_ms"):
+            r["sec"].append(m["avg_watch_ms"] / 1000)
+        if m.get("skip_rate") is not None:
+            r["skip"].append(m["skip_rate"])
+    return {f: {"n": len(r["views"]), **{k: round(statistics.median(v), 1) for k, v in r.items() if v}} for f, r in raw.items()}
 
 
 def arm_stats() -> dict[str, dict[str, dict]]:
@@ -167,6 +196,10 @@ def report() -> str:
         for a, st in sorted(arms.items(), key=lambda kv: -kv[1]["mean"]):
             flag = "  ← RETRASĂ (slabă)" if st["retired"] else ""
             lines.append(f"  {a:34s} n={st['n']:3d}  scor={st['mean']:+.3f} ± {st['se']:.3f}{flag}")
+    lines.append("\nCât se uită oamenii pe Instagram, pe format (mediane):")
+    for f, r in sorted(attention().items(), key=lambda kv: -kv[1].get("sec", 0)):
+        lines.append(f"  {f:12s} n={r['n']:3d}  {r['views']:.0f} vizualizări, {r.get('sec', 0):.1f} s în medie"
+                     + (f", {r['skip']:.0f}% trec mai departe în 3 s" if "skip" in r else ""))
     return "\n".join(lines)
 
 

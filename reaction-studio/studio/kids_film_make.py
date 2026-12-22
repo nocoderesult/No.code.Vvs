@@ -2,7 +2,7 @@
 (pentru cine se uită fără sunet). Aici stă „Toboganul culorilor” și montajul comun; „Ce culoare iese?” are sunetul și
 scrisul lui în kids_film_amestec.py.
 
-  python -m studio.kids_film_make DIR_FILM bile.npz OUT [ro,en] [tobogan|amestec]   # DIR_FILM: film_ro.mp4, film_en.mp4"""
+  python -m studio.kids_film_make DIR_FILM bile.npz OUT [ro,en] [tobogan|amestec|brad]   # DIR_FILM: film_ro.mp4, film_en.mp4"""
 from __future__ import annotations
 
 import importlib
@@ -157,5 +157,5 @@ def make(film: Path, npz: Path, out: Path, lang: str, M=None) -> Path:
 
 
 if __name__ == "__main__":
-    M_ = importlib.import_module("studio.kids_film_amestec") if len(sys.argv) > 5 and sys.argv[5] == "amestec" else None
+    M_ = importlib.import_module(f"studio.kids_film_{sys.argv[5]}") if len(sys.argv) > 5 and sys.argv[5] != "tobogan" else None
     for lg in (sys.argv[4] if len(sys.argv) > 4 else "ro,en").split(","): make(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), lg, M_)

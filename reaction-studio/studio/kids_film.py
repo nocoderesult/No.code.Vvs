@@ -57,6 +57,76 @@ FILMS: dict[str, dict] = {
                          "toddler learning", "preschool", "Blup"]),
         },
     },
+    "ce-culoare-iese": {
+        "sha256": {"ro": "8fa01b780b190d68221ce9f7d8d0e1029fa97f95ba1642404bd7d76ad73a3a50",
+                   "en": "4cbc2932097f65a833d7fa4f515ac71264629b38d2df5161b229075af15f6405"},
+        "objects": ["roșu", "galben", "albastru", "portocaliu", "verde", "mov"],
+        "secunde": 20.0,
+        "cover_ms": 5185,  # coperta: vârtejul din burtă și „roșu + galben = ?”
+        "texte": {
+            "ro": dict(
+                title="Ce culoare iese? 🎨 Roșu + galben = ? Amestecăm culorile cu Blup #shorts",
+                yt=["Blup înghite o bilă roșie, apoi una galbenă… și culorile se învârt în burta lui ca o acadea! Ce culoare iese?",
+                    "Cum vă jucați: la semnul întrebării, întreabă-l pe cel mic ce culoare crede că iese. Roșu cu galben face portocaliu, "
+                    "galben cu albastru face verde, iar albastru cu roșu face mov. Apoi încercați și acasă, cu acuarele.",
+                    kids_texts.WHY["ro"]],
+                ig=["Roșu + galben = ? Blup le amestecă direct în burtă! 🎨",
+                    "Cum vă jucați: la semnul întrebării, cel mic spune ce culoare crede că iese. Apoi încercați și acasă, cu acuarele.",
+                    "Care amestec l-a mirat cel mai tare pe cel mic?"],
+                tags_ig=["#culori", "#invatamculorile", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#culori", "#invatamculorile", "#deseneanimate"],
+                yt_tags=["amestecul culorilor", "ce culoare iese", "învățăm culorile", "invatam culorile", "culori pentru copii",
+                         "roșu și galben", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="What Color Does It Make? 🎨 Red + Yellow = ? Mixing Colors with Blup #shorts",
+                yt=["Blup gulps down a red ball, then a yellow one… and the colors swirl around like a lollipop! What color does it make?",
+                    "How to play: when you see the question mark, ask your little one to guess. Red and yellow make orange, yellow and "
+                    "blue make green, and blue and red make purple. Then try it together at home with paint.",
+                    kids_texts.WHY["en"]],
+                ig=["Red + yellow = ? Blup mixes them right in the belly! 🎨",
+                    "How to play: at the question mark, your little one guesses the color. Then try it together at home with paint.",
+                    "Which mix surprised your little one the most?"],
+                tags_ig=["#learncolors", "#colormixing", "#toddlerlearning", "#kidslearning", "#blup"],
+                tags_yt=["#learncolors", "#colormixing", "#toddlerlearning"],
+                yt_tags=["mixing colors", "color mixing for kids", "what color does it make", "learn colors", "learn colors for toddlers",
+                         "red and yellow make orange", "toddler learning", "preschool", "Blup"]),
+        },
+    },
+    "impodobim-bradul": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["brad", "globuri", "stea", "beculețe"],
+        "secunde": 18.5,
+        "cover_ms": 17500,  # coperta: Blup împodobit, cu luminițele aprinse și steaua pe cap
+        "texte": {
+            "ro": dict(
+                title="Când îl lași pe cel mic să împodobească bradul 🎄 Desene animate de Crăciun cu Blup #shorts",
+                yt=["Blup pune toate globurile pe aceeași creangă, așază steaua în vârf și anunță: „Gata!”. Creanga are altă părere.",
+                    "Un joc pentru când împodobiți: cel mic alege globul, îi spune culoarea și îi caută o creangă liberă. "
+                    "La sfârșit le numărați împreună.",
+                    kids_texts.WHY["ro"]],
+                ig=["Toate globurile pe aceeași creangă. Ce poate merge prost? 🎄",
+                    "Un joc pentru când împodobiți: cel mic alege globul, îi spune culoarea și îi caută o creangă liberă.",
+                    "La voi în casă cine pune steaua în vârf?"],
+                tags_ig=["#craciun", "#braduldecraciun", "#deseneanimate", "#viatadeparinte", "#blup"],
+                tags_yt=["#craciun", "#deseneanimate", "#bradul"],
+                yt_tags=["desene animate de crăciun", "desene animate de craciun", "împodobim bradul", "impodobim bradul", "bradul de crăciun",
+                         "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
+            "en": dict(
+                title="When You Let the Little One Decorate the Christmas Tree 🎄 Funny Cartoon with Blup #shorts",
+                yt=["Blup hangs every single ornament on the same branch, puts the star on top and announces: “All done!” The branch has "
+                    "other plans.",
+                    "A little game for tree time: your little one picks an ornament, names its color and finds it an empty branch. "
+                    "When you're finished, count them together.",
+                    kids_texts.WHY["en"]],
+                ig=["Every ornament on the same branch. What could go wrong? 🎄",
+                    "A little game for tree time: your little one picks an ornament, names its color and finds it an empty branch.",
+                    "Who puts the star on top at your house?"],
+                tags_ig=["#christmastree", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                tags_yt=["#christmas", "#christmastree", "#kidsanimation"],
+                yt_tags=["christmas cartoon for kids", "decorating the christmas tree", "funny christmas cartoon", "christmas for toddlers",
+                         "christmas tree", "kids animation", "Blup"]),
+        },
+    },
 }
 
 

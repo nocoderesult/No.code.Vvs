@@ -567,6 +567,61 @@ def check_logic():
         kids_learn.HIST, kids_learn.METRICS = old
 
 
+def check_learning():
+    """Cifrele Instagram (cu și fără metricile noi) și scorul: la vizualizări egale, câștigă clipul la care se uită mai mult."""
+    import os
+
+    from . import kids_metrics as km
+    calls: list[str] = []
+
+    class R:
+        def __init__(self, ok: bool, d: dict):
+            self.ok, self.status_code, self.text, self._d = ok, 200 if ok else 400, "" if ok else "invalid metric", d
+
+        def json(self):
+            return {"data": [{"name": k, "values": [{"value": v}]} for k, v in self._d.items()]}
+
+    val = {"views": 120, "reach": 90, "likes": 3, "saved": 1, "ig_reels_avg_watch_time": 9000, "reels_skip_rate": 0.42, "reposts": 2}
+    old_req, old_tok = km.requests, os.environ.get("IG_XX_TOKEN")
+    os.environ["IG_XX_TOKEN"] = "x"
+    try:
+        for merge in (True, False):
+            def get(url, params, timeout, merge=merge):  # noqa: ARG001
+                calls.append(params["metric"])
+                return R(merge or "reels_skip_rate" not in params["metric"], {k: v for k, v in val.items() if k in params["metric"].split(",")})
+            km.requests = type("Q", (), {"get": staticmethod(get)})
+            calls.clear()
+            got = km._instagram("IG_XX", [str(i) for i in range(10)])
+            x = got["9"]
+            if x["views"] != 120 or x["saves"] != 1 or x["avg_watch_ms"] != 9000 or x["reach"] != 90:
+                bad(f"Instagram: cifre citite greșit ({x})")
+            if merge and (x.get("skip_rate") != 42.0 or x.get("reposts") != 2 or len(calls) != 10):
+                bad(f"Instagram: „trec mai departe” / redistribuirile nu se citesc bine ({x}, {len(calls)} apeluri)")
+            if not merge and ("skip_rate" in x or len(calls) != 10 + km.IG_RENUNTA):
+                bad(f"Instagram: un set refuzat e cerut mereu ({len(calls)} apeluri pentru 10 postări)")
+    finally:
+        km.requests = old_req
+        os.environ.pop("IG_XX_TOKEN", None) if old_tok is None else os.environ.update(IG_XX_TOKEN=old_tok)
+    tmp = Path(tempfile.mkdtemp())
+    old = kids_learn.HIST, kids_learn.METRICS
+    kids_learn.HIST, kids_learn.METRICS = tmp / "h.json", tmp / "m.json"
+    try:
+        mk = lambda ep, sec, skip, views=120: {"platform": "instagram", "lang": "ro", "episode": ep, "posted": f"2026-12-20T{len(ep):02d}:00:00+00:00",  # noqa: E731
+                                               "at48": {"views": views, "likes": 1, "avg_watch_ms": sec * 1000, **({} if skip is None else {"skip_rate": skip})}}
+        rows = [mk("a", 8, 50), mk("bb", 8, 50), mk("ccc", 16, 50), mk("dddd", 8, 30), mk("eeeee", 8, None), mk("ffffff", 90, 50), mk("ggggggg", 1, 95, views=5)]
+        kids_learn.METRICS.write_text(json.dumps({r["episode"]: r for r in rows}))
+        kids_learn.HIST.write_text(json.dumps({"episodes": [{"id": r["episode"], "format": "match"} for r in rows]}))
+        sc = {k: v[0] for k, v in kids_learn.post_scores().items()}
+        if not (sc["ccc"] > sc["a"] + 0.3 and sc["dddd"] > sc["a"] + 0.3):
+            bad(f"învățarea: timpul de vizionare sau „trec mai departe” nu contează în scor ({sc})")
+        if sc["ffffff"] > sc["a"] + 0.51 or abs(sc["eeeee"] - sc["a"]) > 0.01:
+            bad(f"învățarea: timpul de vizionare cântărește prea mult sau lipsa lui strică scorul ({sc})")
+        if "umbre" not in kids_learn.attention() or "umbre" not in kids_learn.report():
+            bad("învățarea: raportul nu arată cât se uită oamenii la fiecare format")
+    finally:
+        kids_learn.HIST, kids_learn.METRICS = old
+
+
 def check_safety():
     """Token-urile nu ajung în istoricul public, iar paza de identitate oprește conturile care nu sunt Blup."""
     import os
@@ -624,7 +679,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

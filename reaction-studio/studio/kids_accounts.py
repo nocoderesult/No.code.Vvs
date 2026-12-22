@@ -171,7 +171,7 @@ def recent_posts(hours: float = 48) -> list[tuple[str, str, str, str]]:
 
 
 LABELS = (("views", "vizualizări"), ("likes", "like-uri"), ("comments", "comentarii"), ("shares", "distribuiri"),
-          ("saves", "salvări"), ("subs", "abonați noi"))
+          ("saves", "salvări"), ("reposts", "redistribuiri"), ("subs", "abonați noi"))
 
 
 def numbers(hours: float = 72) -> list[tuple[str, str, str, str]]:
@@ -213,6 +213,8 @@ def numbers(hours: float = 72) -> list[tuple[str, str, str, str]]:
                 parts = [f"{m[k]} {name}" for k, name in LABELS if k in m]
                 if m.get("avg_watch_ms"):
                     parts.append(f"vizionare medie {m['avg_watch_ms'] / 1000:.1f} s")
+                if m.get("skip_rate") is not None:
+                    parts.append(f"trec mai departe în primele 3 s: {m['skip_rate']:.0f}%")
                 if m.get("avg_pct"):
                     parts.append(f"văzut în medie {m['avg_pct']:.0f}%")
                 if m.get("public") is False:
