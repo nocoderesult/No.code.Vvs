@@ -326,7 +326,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "apara-l-10-secunde": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "892069a2e3e02fd063d51b105906f9606640946be9a9d4c544b5b39fea35cdc3", "en": "c3b757894f038950cb71049976b2faa1b500f67872a76a50deef5b436199784a"},
         "carlig": {"ro": "intrebare", "en": "cand"},
         "sondaj": {"ro": ("Nimic", "Fuge norul", "Cad toate bilele"), "en": ("Nothing", "The cloud floats away", "All the balls fall")},
         "objects": ["roșu", "galben", "albastru", "nor", "bile", "numere"],
