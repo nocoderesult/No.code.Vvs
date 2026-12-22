@@ -149,7 +149,8 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for k, f in SAY.items(): put(V, fade(clip(k)), f)
     act = np.abs(V) > .02; V *= 10 ** (-15.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
-    M *= 1 - .50 * e; F *= 1 - .50 * e; X = M + F + np.stack([V, V], 1); k = int(.03 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
+    e = np.minimum(.72, .50 * e * np.where(np.arange(L) > 404 / FPS * S.SR, 1.4, 1.0)[:, None])  # la „Ta-daa!” cântă toată formația, deci se lasă mai jos
+    M *= 1 - e; F *= 1 - e; X = M + F + np.stack([V, V], 1); k = int(.03 * S.SR); X[-k:] *= np.linspace(1, 0, k)[:, None]; X = np.tanh(X * 1.05) / 1.05; S.save(out, X); return {"muzica": M.mean(1), "efecte": F.mean(1), "voce": V}
 
 
 def clear(parts: dict, tracks: dict) -> dict:

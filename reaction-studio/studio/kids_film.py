@@ -96,6 +96,7 @@ FILMS: dict[str, dict] = {
         "sha256": {"ro": "", "en": ""},
         "objects": ["brad", "globuri", "stea", "beculețe"],
         "secunde": 18.5,
+        "pana": "2026-12-25",  # după Crăciun nu se mai postează
         "cover_ms": 17500,  # coperta: Blup împodobit, cu luminițele aprinse și steaua pe cap
         "texte": {
             "ro": dict(
@@ -152,14 +153,20 @@ def ready(film: str, lang: str) -> bool:
     return bool(FILMS[film]["sha256"].get(lang))
 
 
-def pending(plan: dict[str, list[str]], posts: list[dict]) -> dict[str, tuple[str, list[str]]]:
-    """Pentru fiecare limbă care postează acum: primul film încă nepostat și canalele pe care lipsește."""
+def in_season(film: str, now: dt.datetime | None = None) -> bool:
+    """Un film de sărbătoare se postează doar până la data lui („pana”, ziua inclusă); celelalte, oricând."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    return now.date().isoformat() <= FILMS[film].get("pana", "9999-12-31")
+
+
+def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | None = None) -> dict[str, tuple[str, list[str]]]:
+    """Pentru fiecare limbă care postează acum: primul film încă nepostat (și încă de sezon) și canalele pe care lipsește."""
     done = {(p.get("lang"), p.get("platform"), (p.get("choices") or {}).get("film")) for p in posts if p.get("ok") and p.get("id") != "dry-run"}
     out: dict[str, tuple[str, list[str]]] = {}
     for lang, plats in plan.items():
         for film in FILMS:
             miss = [pl for pl in plats if (lang, pl, film) not in done]
-            if ready(film, lang) and miss:
+            if ready(film, lang) and miss and in_season(film, now):
                 out[lang] = (film, miss)
                 break
     return out

@@ -104,6 +104,8 @@ class Pose:
         s.sz = 1.0; s.bend = (0.0, 0.0); s.wob = 0.0; s.wph = 0.0; s.bulge = 0.0; s.air = 0.0  # air: în aer, baza se rotunjește ca o picătură
         s.cheek = 0.0; s.lump = None  # obrajii umflați (gura plină); înghițitura care coboară: (înălțime, rază)
         s.gat = 0.0  # se lungește ca un gât: burta devine coloană, capul rămâne întreg
+        s.brat = None  # un braț lung cât trebuie: (partea, puncte pe corpul în repaus, raze); îl înlocuiește pe cel scurt
+        s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
         s.__dict__.update(k)
 
 
@@ -144,6 +146,10 @@ def build_body(p: Pose, h=.02):
         c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70, Z - (.93 - .10 * c), (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c)), .16)
     if p.lump: d = smin(d, sd_ell(X, Y + .84, Z - p.lump[0], (p.lump[1] * 1.15, p.lump[1] * .95, p.lump[1])), .22)
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
+        if p.brat and p.brat[0] == s:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
+            P, r = np.asarray(p.brat[1], F), np.asarray(p.brat[2], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); e = np.full(X[q].shape, 9.0, F)
+            for i in range(len(P) - 1): e = np.minimum(e, sd_caps(X[q], Y[q], Z[q], P[i], P[i + 1], r[i], r[i + 1]))
+            d[q] = smin(d[q], e, .13); continue
         a, b = arm_pts(s, l, ff); d = smin(d, sd_caps(X, Y, Z, a, b, .125, .175), .13)
     for s in (-1, 1):  # orbitele, ca ochii să stea în jeleu
         q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 for v in EYE["r"]]
@@ -185,8 +191,8 @@ def deform(v, p: Pose):
     x = v[:, 0] * k; y = v[:, 1] * k; zz = v[:, 2] * p.sz; q = np.clip(z, 0, 1.3) ** 1.6
     if p.gat:
         u = np.clip((v[:, 2] - .05) / .38, 0, 1); u = u * u * (3 - 2 * u); b = np.clip(np.minimum(u, 1 - u) / .30, 0, 1); w = 1 - .32 * min(1.0, p.gat / .9) * b * b * (3 - 2 * b); x = x * w; y = y * w; zz = zz + p.gat * u
-    x = x + p.bend[0] * q + p.wob * np.sin(p.wph + z * 5.0) * np.clip(z, 0, 1); y = y + p.bend[1] * q
-    return np.stack([x, y, zz], 1)
+    x = x + p.bend[0] * q + p.wob * np.sin(p.wph + z * 5.0) * np.clip(z, 0, 1); y = y + p.bend[1] * q; v = np.stack([x, y, zz], 1)
+    return p.post(v) if p.post else v
 
 
 def set_mesh(me, v, f, attrs=None, normals=None):
