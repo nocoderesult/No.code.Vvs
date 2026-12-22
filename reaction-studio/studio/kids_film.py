@@ -362,7 +362,8 @@ FILMS: dict[str, dict] = {
         },
     },
     "il-gasesti-pe-blup": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "a6f3f47f02f2f6a1ff524b4ba0133e2916dba9afbe62b321bee0e21c6c792cf9",
+                   "en": "9b68af9f60f632141cf6a8f667a9f51d95e3c24ba008202bf20edf8326fb8f80"},
         "carlig": {"ro": "cand", "en": "intrebare"},
         "sondaj": {"ro": ("La căpșuni", "La portocale", "La pepeni", "La ultima"), "en": ("Strawberries", "Oranges", "Watermelons", "The last one")},
         "objects": ["căpșună", "portocală", "pepene", "bol", "fructe"],

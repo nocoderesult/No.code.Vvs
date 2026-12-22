@@ -250,6 +250,8 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-22 | Suplimentul [Lip Sync](https://extensions.blender.org/add-ons/iocgpoly-lip-sync/) pentru Blender: ascultă replica și pune singur cadrele cheie ale gurii | GPL, gratuit | gura după sunetul real | nefolosit: buzele lui Blup urmează deja timpii fiecărui sunet din voce |
 | 2026-12-22 | [Higgsfield Anime Studio](https://higgsfield.ai/anime-studio-intro): clipuri 2D în stil anime, 3–45 s | cu credite: ~1 credit pe secundă la 480p, 2,5 la 1080p; pornit prin Claude consumă mereu credite, nu e gratuit | animație rapidă, dar desenul se schimbă de la un clip la altul | nefolosit în producție (cere bani) |
 | 2026-12-22 | Paginile publice de statistici [vidIQ](https://vidiq.com/youtube-stats/) (listele pe țări și categorii) + cadrele publice ale fiecărui Short (`i.ytimg.com`) | gratuit | vezi topul mondial și cum arată clipurile lui, cadru cu cadru, fără să descarci videoclipuri; rar (o cerere la ~2 s), altfel te oprește | **adoptat** pentru studiu |
+| 2026-12-22 | Costumul care păstrează fața: profilul corpului se înlocuiește (`blup.silueta`), iar ochii și gura se reașază singure pe forma nouă | al nostru, gratuit | Blup se face căpșună, portocală, pepene sau bol fără să-și piardă privirea și râsul; filmele vechi ies identic (diferență măsurată 0,0) | **adoptat** (`blender/blup.py`, `blender/ascuns.py`) |
+| 2026-12-22 | Reluare fără cusătură cu camera în mers: lumea se repetă la distanță fixă, iar ultimul cadru cade exact peste primul | metodă | clipul se reia și ochiul nu vede unde; cine caută mai rămâne o tură | **adoptat** (`blender/piata.py`, `blender/ascuns.py`) |
 
 ## 6. Jurnal de studiu
 
