@@ -176,7 +176,7 @@ FILMS: dict[str, dict] = {
             "ro": dict(
                 title="Când îi iei cea mai tare jucărie 📦 Desene animate de Crăciun cu Blup #shorts",
                 yt=["Un robot care face cu mâna, are antenă și se aprinde tot! Blup spune „Uau!”… și se îndrăgostește de cutie.",
-                    "Un joc pentru dimineața de Crăciun: păstrați cutia cea mai mare și întreabă-l pe cel mic ce poate fi. O mașină? O casă? "
+                    "Un joc pentru dimineața de Crăciun: păstrează cutia cea mai mare și întreabă-l pe cel mic ce poate fi. O mașină? O casă? "
                     "O barcă? Apoi faceți împreună sunetul: vrum, vrum!",
                     kids_texts.WHY["ro"]],
                 ig=["Un robot cu luminițe și antenă. Blup a ales… cutia. 📦",

@@ -64,6 +64,11 @@ def cutia(f):
     return dict(sz=sz, tilt=D(ti), hop=hop, umf=U)
 
 
+def lipit(w, xp, zs, d=.40, moale=.62):
+    """Ca pe_perete, dar peste marginea cutiei capul se revarsă rotund, nu cu colț."""
+    o = w[:, 0] - (xp - d); x = np.where(o > 0, xp - d + d * (1 - np.exp(-np.maximum(o, 0) / d)), w[:, 0]); q = w.copy(); q[:, 0] += (x - w[:, 0]) * (1 - net((w[:, 2] - zs) / moale)); return q
+
+
 def lumina(f):
     """Lumina aurie din cutie, când sare capacul."""
     if f < BUM: return .35
@@ -106,7 +111,7 @@ def robotul(f):
         return dict(x=CU0[0], y=CU0[1] + .05, z=float(_z1(f)), hz=float(_h1(f)), ty=.09 * d, hy=-.10 * d, aL=brat_r(-1, k1, .16 * d), aR=brat_r(1, k2, -.16 * d), lid=float(tr((12, 1), (18, 1), (21, 0))(f)), pupil=float(tr((59, 1), (62, 1.25), (70, 1.1))(f)), lz=.10, b0=w[0], b1=w[1], b2=w[2], gura=2.0 if f >= 60 and (f // 6) % 2 == 0 else .2, ant=3.0 if f >= 60 else .3, anty=.25 * math.sin(f * 1.1) * math.exp(-.06 * (f - 14)))
     if f < IMB:
         w = misca(f, f < 131)
-        if f < 132: u = float(net((f - 118) / 3)); s_ = float(net((f - 129) / 2)); return dict(x=CU0[0], y=CU0[1] + .05, z=1.15 - .05 * sum(math.exp(-((f - t) / 1.0) ** 2) for t in (120.5, 124.5, 128.5)), sz=1 + .02 * b, ty=.07 * b * (1 - u), hy=-.08 * b * (1 - u), hx=-.16 * u, aL=brat_r(-1, .52 - .3 * u, .10 * b), aR=brat_r(1, .95 - .5 * u, .12 * b), lid=.22 * (1 - u) + (0 if f < 129 else 0), lz=.2 + .7 * u, pupil=1.05 - .35 * s_, b0=w[0], b1=w[1], b2=w[2], gura=1.6 if (f // 6) % 2 == 0 and u < .5 else .2, ant=3.0 - 1.8 * u)
+        if f < 132: u = float(net((f - 118) / 3)); s_ = float(net((f - 129) / 2)); return dict(x=CU0[0], y=CU0[1] + .05, z=1.15 - .05 * sum(math.exp(-((f - t) / 1.0) ** 2) for t in (120.5, 124.5, 128.5)), sz=1 + .02 * b, ty=.07 * b * (1 - u), hy=-.08 * b * (1 - u), hx=-.16 * u, aL=brat_r(-1, .52 - .3 * u, .10 * b), aR=brat_r(1, .95 - .5 * u, .12 * b), lid=0.0, lidlow=.55 * (1 - u), lz=.2 + .7 * u, pupil=1.05 - .35 * s_, b0=w[0], b1=w[1], b2=w[2], gura=1.6 if (f // 6) % 2 == 0 and u < .5 else .2, ant=3.0 - 1.8 * u)
         h = mana(f); a = .30 * math.sin((f - 133) * .52) * float(net((f - 134) / 5) * net((157 - f) / 6)); L_ = 1.875; w = math.sin(f * 1.5); return dict(x=h[0] - L_ * math.sin(a), y=h[1], z=h[2] - .16 - L_ * math.cos(a), ry=a, lid=0.0, pupil=.62, lz=.55, lx=.3 * math.sin(f * .5), aL=(-.88, -.12, .50 + .34 * w), aR=(.88, -.12, .50 - .34 * w), clL=1.0, clR=1.0, ant=1.2, gura=1.4 if (f // 3) % 2 else .2)
     if f < START:
         t = f - IMB; e = math.exp(-.20 * t); return dict(x=JOS[0], y=JOS[1], z=0.0, sz=1 - .24 * math.exp(-.33 * t) * math.cos(.85 * t), ry=.07 * e * math.sin(.8 * t), rz=D(-6), hz=float(_h2(f)), lx=float(tr((160, 0), (164, -.85), (177, -.85), (180, 0))(f)), lz=0.0, lid=float(_l2(f)), pupil=float(tr((156, .7), (166, 1.0))(f)), aL=brat_r(-1, 0, .16 * e * math.sin(.9 * t)), aR=brat_r(1, 0, -.16 * e * math.sin(.9 * t)), anty=.55 * e * math.sin(1.1 * t), ant=.25)
@@ -134,7 +139,7 @@ def shots():
         open=pe((84, .95), (90, .9), (102, .55), (108, .25), (118, .30), (156, .34)), smile=pe((84, .9), (106, 1.0), (116, 1.3), (156, 1.35)), round=pe((84, .3), (96, .2), (106, .55), (114, .05), (156, 0)), brow=pe((84, 1.3), (103, 1.0), (108, 1.25), (156, .95)), lid=pe((98, 0), (100, 0), (102, 1), (104, 0), (134, 0), (136, 1), (138, 0)), armL=pe((84, .72), (106, .5), (114, .45), (156, .45)), armR=pe((84, .72), (106, .55), (110, .75), (156, .75)), fL=pe((84, .5), (156, .7)), fR=pe((84, .5), (156, .5)), cheek=pe((108, 0), (118, .30)))))
     # 3. „O cutie!” O îmbrățișează. Robotul se uită la ei, apoi la cameră
     S.append(dict(n="imbr", a=IMB, b=START, cam=lambda t: ((.74, lin(t, 156, 204, -10.35, -10.0), 1.85), (.74, 0, 2.14), 45), foc=lambda t: (.7, -1.9, 1.3), fst=3.4, tr=dict(
-        x=lambda t: -.42 + .035 * math.sin((t - 176) / 12 * 2 * math.pi) * float(net((t - 176) / 6)), y=pe((156, -1.0)), rz=pe((156, D(13)), (178, D(13)), (184, D(16)), (204, D(16))), ry=pe((156, D(7)), (162, D(11)), (178, D(11)), (184, D(15)), (204, D(15))), sz=lambda t: float(pe((156, .97), (160, 1.05), (166, 1.0), (180, 1.0), (184, .96), (190, 1.0))(t)) + bataie(t, .018),
+        x=lambda t: -.42 + .035 * math.sin((t - 176) / 12 * 2 * math.pi) * float(net((t - 176) / 6)), y=pe((156, -1.0)), rz=pe((156, D(13)), (178, D(13)), (184, D(16)), (204, D(16))), ry=pe((156, D(4)), (162, D(6)), (178, D(6)), (184, D(9)), (204, D(9))), sz=lambda t: float(pe((156, .97), (160, 1.05), (166, 1.0), (180, 1.0), (184, .96), (190, 1.0))(t)) + bataie(t, .018),
         lx=pe((156, .45), (178, .45)), lz=pe((156, .06), (178, .10)), pupil=pe((156, 1.45)), open=pe((156, .5), (178, .5), (184, .16), (204, .16)), smile=pe((156, 1.3), (204, 1.4)), brow=pe((156, 1.2), (180, .8), (186, .35)), happy=pe((180, 0), (183, 1), (204, 1)), armL=pe((156, .5)), armR=pe((156, .6)), fL=pe((156, .7)), cheek=pe((156, .2), (182, .35)))))
     # 4. „Vrum, vrum!”: turează cutia… și pleacă
     S.append(dict(n="start", a=START, b=CURSA, cam=lambda t: ((lin(t, 230, 250, -1.55, -.95), -9.1, 1.85), (lin(t, 230, 250, -1.45, -.55), 0, 2.10), 45), foc=lambda t: (-1.6, -2.0, 1.7), fst=3.0, tr=dict(
@@ -145,7 +150,7 @@ def shots():
         x=lambda t: float(cu(t)[0]), y=lambda t: float(cu(t)[1]), z=lambda t: .84 + cutia(t)["hop"], rz=lambda t: D(38 + 5 * math.sin((t - 252) / 24 * math.pi)), ry=lambda t: D(-7 + 7 * math.sin((t - 252) / 24 * math.pi + .1)), sz=lambda t: 1.0 + .05 * math.cos((t % 12) / 12 * 2 * math.pi + 2.6), lx=pe((252, .50), (276, .50), (280, -.10), (288, -.10), (292, .5)), lz=pe((252, .05)), pupil=pe((252, 1.12)), open=pe((252, 1.05), (276, 1.15), (300, 1.05)), smile=pe((252, 1.3)),
         brow=pe((252, .9)), happy=pe((264, 0), (266, 1), (276, 1), (278, 0)), armL=lambda t: .86 + .26 * math.sin((t - 252) / 12 * math.pi), armR=lambda t: .86 - .26 * math.sin((t - 252) / 12 * math.pi), fL=pe((252, .35)), fR=pe((252, .35)))))
     # 6. Robotul, singur: trec pe lângă el, o dată încolo, o dată încoace. Clipește… și îi vine o idee
-    S.append(dict(n="robot", a=ROB, b=AMAN, cam=lambda t: ((RX, lin(t, 344, 384, -7.1, -6.8), 1.45), (RX, 0, 1.98), 45), foc=lambda t: (RX, RY - .3, 1.3), fst=3.0, tr=dict(
+    S.append(dict(n="robot", a=ROB, b=AMAN, cam=lambda t: ((RX, lin(t, 344, 384, -7.2, -6.9), 1.45), (RX, 0, 1.70), 45), foc=lambda t: (RX, RY - .3, 1.3), fst=3.0, tr=dict(
         x=lambda t: float(cu(t)[0]), y=lambda t: float(cu(t)[1]), z=lambda t: .84 + cutia(t)["hop"], rz=lambda t: D(46) if t < 323 else D(-46), ry=lambda t: D(-9) if t < 323 else D(9), sz=pe((300, 1.0)), lx=lambda t: .5 if t < 323 else -.5, open=pe((300, 1.05)), smile=pe((300, 1.3)), brow=pe((300, .9)), armL=pe((300, .95)), armR=pe((300, .95)), fL=pe((300, .3)), fR=pe((300, .3)))))
     # 7. Amândoi în cutie
     S.append(dict(n="amandoi", a=AMAN, b=FINAL, urm=True, cam=lambda t: ((float(_c7(t)) + .02, lin(t, 396, 410, -8.9, -9.2), 1.95), (float(_c7(t)) + .10, 0, 2.20), 45), foc=lambda t: (float(cu(t)[0]), -2.1, 1.8), fst=3.0, tr=dict(
@@ -194,7 +199,7 @@ class Scene(C.Scene):
 
         def post(v):
             w = v @ M[:3, :3].T + M[:3, 3]
-            if n == "imbr" or (n == "bum" and f < 14): e = 1 - net((np.hypot(v[:, 0], v[:, 1]) - 1.0) / .22)[:, None]; w = w + (pe_perete(w, CU[0] - SEMI - .012, 1.52) - w) * e  # doar trupul se turtește de cutie, nu și brațele
+            if n == "imbr" or (n == "bum" and f < 14): e = 1 - net((np.hypot(v[:, 0], v[:, 1]) - 1.0) / .22)[:, None]; w = w + (lipit(w, CU[0] - SEMI - .012, 1.50) - w) * e  # doar trupul se turtește de cutie, nu și brațele
             elif n in ("start", "cursa", "robot"): w = in_cutie(w, zr)
             elif n == "amandoi": w = pe_perete(in_cutie(w, zr), CU[0] - .02, 9.0, .30)
             else: return v

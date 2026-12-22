@@ -89,7 +89,7 @@ def fereastra(coll):
     alb = L.mat("tamplarie_alba", (.93, .91, .86), .35, .6); c, w, z0, z1 = FER; h = z1 - z0; zc = (z0 + z1) / 2
     for x in (c - w, c + w): L.obj(coll, "toc", L.rbox(.20, .46, h + .30, alb, .05), (x, YW + .02, zc))
     for z in (z0, z1): L.obj(coll, "toc", L.rbox(2 * w + .30, .46, .20, alb, .05), (c, YW + .02, z))
-    L.obj(coll, "cercevea", L.rbox(.10, .12, h, alb, .03), (c, YW + .06, zc)); L.obj(coll, "cercevea", L.rbox(2 * w, .12, .10, alb, .03), (c, YW + .06, z0 + h * .60)); L.obj(coll, "pervaz", L.rbox(2 * w + .75, .62, .14, alb, .05), (c, YW - .20, z0 - .14))
+    L.obj(coll, "cercevea", L.rbox(.10, .12, h, alb, .03), (c, YW + .06, zc)); L.obj(coll, "cercevea", L.rbox(2 * w, .135, .10, alb, .03), (c, YW + .06, z0 + h * .60)); L.obj(coll, "pervaz", L.rbox(2 * w + .75, .62, .14, alb, .05), (c, YW - .20, z0 - .14))
     # zăpada strânsă pe pervazul de afară
     zp = L.cloud("troian", [(x, 0, 0, .16 + .05 * math.sin(x * 5)) for x in np.linspace(-w + .1, w - .1, 13)], lumina_proprie("zapada_geam", (.78, .87, 1.0), .82), .035); L.obj(coll, "troian", zp, (c, YW + .30, z0 + .17), (0, 0, 0), (1, 1, .9))
     # perdele cu falduri, prinse la mijloc, și draperia de sus
