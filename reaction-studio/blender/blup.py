@@ -170,6 +170,7 @@ class Pose:
         s.cheek = 0.0; s.lump = None  # obrajii umflați (gura plină); înghițitura care coboară: (înălțime, rază)
         s.gat = 0.0  # se lungește ca un gât: burta devine coloană, capul rămâne întreg
         s.brat = None  # un braț lung cât trebuie: (partea, puncte pe corpul în repaus, raze, degete) sau o listă; îl înlocuiește pe cel scurt
+        s.brat_fata = False  # True: brațul lung trece prin fața gurii („Șșșt!”, mâna la nas) și nu mai e tăiat de ea
         s.iris = 1.0  # mărimea irisului: sub 1 = ochi holbați
         s.lipire = None  # cât de moale se topește brațul lung în corp, departe de umăr (None = la fel peste tot): mic = degetele se văd clar pe față
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
@@ -245,6 +246,7 @@ def build_body(p: Pose, h=.02):
     if p.lump: d = smin(d, sd_ell(X, Y + .84, Z - p.lump[0], (p.lump[1] * 1.15, p.lump[1] * .95, p.lump[1])), .22)
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
         lung = next((w for w in lungi if w[0] == s), None)
+        if lung and p.brat_fata: continue
         if lung:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
             P = np.asarray(lung[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); k = .13 if p.lipire is None else p.lipire + (.13 - p.lipire) * np.clip(1 - (np.sqrt((X[q] - P[0, 0]) ** 2 + (Y[q] - P[0, 1]) ** 2 + (Z[q] - P[0, 2]) ** 2) - .30) / .25, 0, 1); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *lung[1:]), k); continue
         if p.brate < .06: continue
@@ -256,10 +258,15 @@ def build_body(p: Pose, h=.02):
     m = gura2d(X, Z, p); base = d
     carve = np.maximum(np.maximum(m, -base - .24), Y + .30)
     d = smax(base, -carve, .028)
+    for w in lungi if p.brat_fata else ():  # brațul care trece prin fața gurii: se adaugă după ce s-a săpat gura, altfel îl taie și pe el
+        P = np.asarray(w[1], F); q = tuple(slice(int(np.clip((P[:, k].min() - .75 - ax[k][0]) / h, 0, len(ax[k]) - 2)), int(np.clip((P[:, k].max() + .75 - ax[k][0]) / h, 2, len(ax[k])))) for k in range(3)); k = .13 if p.lipire is None else p.lipire + (.13 - p.lipire) * np.clip(1 - (np.sqrt((X[q] - P[0, 0]) ** 2 + (Y[q] - P[0, 1]) ** 2 + (Z[q] - P[0, 2]) ** 2) - .30) / .25, 0, 1); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *w[1:]), k)
     v, f = polygonise(d, np.array([a[0] for a in ax], F), h)
     mm = np.where(v[:, 1] < -.30, gura2d(v[:, 0], v[:, 2], p), 1.0)
+    pe_brat = np.zeros(len(v), bool)
+    for w in lungi if p.brat_fata else (): pe_brat |= sd_brat(v[:, 0], v[:, 1], v[:, 2], *w[1:]) < .012
+    mm = np.where(pe_brat, 1.0, mm)  # pe mână nu se desenează gura
     inside = sd_body(v[:, 0], v[:, 1], v[:, 2])
-    bl = sum(np.exp(-(((v[:, 0] - s * .60) / .17) ** 2 + ((v[:, 2] - .93) / .115) ** 2)) for s in (-1, 1)) * (v[:, 1] < 0)
+    bl = sum(np.exp(-(((v[:, 0] - s * .60) / .17) ** 2 + ((v[:, 2] - .93) / .115) ** 2)) for s in (-1, 1)) * (v[:, 1] < 0) * ~pe_brat
     return v, f, mm.astype(F), (bl * p.blush).astype(F), inside.astype(F)
 
 

@@ -1,6 +1,6 @@
 """Pictura de pe fața lui Blup („Nu-l trezi pe Blup!”): desenul e o hartă întinsă peste corpul în repaus (atributul „rp”), deci se
 mișcă odată cu jeleul. Fiecare punct al hărții știe când a trecut pensula pe la el, așa că vopseaua apare exact sub ea.
-Mustața e albastră, ochelarii sunt galbeni; nasul roșu e o bilă adevărată (nu e pictat)."""
+Mustața e albastră, ochelarii sunt verzi; nasul roșu e o bilă adevărată (nu e pictat)."""
 from __future__ import annotations
 
 import math
@@ -17,8 +17,8 @@ except ImportError:  # drumul pensulei se poate citi și fără Blender
 
 F = np.float32
 X0, X1, Z0, Z1, PX = -1.16, 1.16, .30, 1.98, 520  # cât din corp acoperă harta; puncte pe unitate
-ALBASTRU, GALBEN, ROSU = (.004, .11, .86), (1.0, .60, .006), (.86, .008, .012)
-_M = ((.00, .872, .052), (.15, .842, .068), (.35, .820, .076), (.55, .843, .065), (.72, .925, .048), (.815, 1.035, .034), (.79, 1.12, .027), (.72, 1.115, .023))
+ALBASTRU, VERDE, ROSU = (.004, .11, .86), (.012, .46, .055), (.86, .008, .012)
+_M = ((.00, .868, .058), (.13, .842, .080), (.30, .826, .092), (.48, .842, .082), (.64, .905, .062), (.745, 1.00, .044), (.755, 1.09, .034), (.69, 1.125, .028), (.635, 1.085, .024))
 _C, _R = (.345, 1.245), (.315, .375)  # ramele ochelarilor: în jurul ochilor, unite la mijloc
 
 
@@ -29,7 +29,7 @@ def _rama(s, a0, a1, n=26): a = np.linspace(a0, a1, n); return [(s * (_C[0] + _R
 LINII = {"mustata": ([(-x, z, w) for x, z, w in _M], 0.0, .46), "mustata2": (list(_M), .54, 1.0),
          "ochelari": (_rama(-1, 0, 2 * math.pi), 0.0, .38), "ochelari2": (_rama(1, math.pi, -math.pi), .42, .80),
          "brat": ([(-.655, 1.29, .036), (-.80, 1.315, .034), (-.96, 1.335, .030)], .83, .90), "brat2": ([(.655, 1.29, .036), (.80, 1.315, .034), (.96, 1.335, .030)], .93, 1.0)}
-DESEN = {"mustata": (ALBASTRU, ("mustata", "mustata2")), "ochelari": (GALBEN, ("ochelari", "ochelari2", "brat", "brat2"))}
+DESEN = {"mustata": (ALBASTRU, ("mustata", "mustata2")), "ochelari": (VERDE, ("ochelari", "ochelari2", "brat", "brat2"))}
 
 
 def _curba(p, n=500):
@@ -66,6 +66,13 @@ def harti(seed=5):
     return cul.reshape(h, w, 4), np.stack([T, A, .5 + .5 * S, np.ones_like(T)], 1).reshape(h, w, 4).astype(F)
 
 
+def adancime(B):
+    """Cât de în față e pielea feței (−y) în fiecare loc al hărții: vopseaua nu apare pe mâna care trece prin fața ei."""
+    n, m = 233, 169; X, Z = np.meshgrid(np.linspace(X0, X1, n, dtype=F), np.linspace(Z0, Z1, m, dtype=F)); lo, hi = np.zeros_like(X), np.full_like(X, 1.3)
+    for _ in range(18): y = (lo + hi) / 2; ins = B.sd_body(X, -y, Z) < 0; lo = np.where(ins, y, lo); hi = np.where(ins, hi, y)
+    return np.stack([lo, lo, lo, np.ones_like(lo)], 2).astype(F)
+
+
 _IMG: dict = {}
 
 
@@ -80,7 +87,7 @@ class Pictura:
     """Vopseaua de pe un Blup. `pune(mustata, ochelari)` spune cât din fiecare desen e făcut (0–1). oglinda=True: urma lăsată de o
     îmbrățișare, ca într-o oglindă și puțin ștearsă."""
 
-    def __init__(s, mat, oglinda=False, sters=0.0):
+    def __init__(s, mat, B, oglinda=False, sters=0.0):
         N, L = mat.node_tree.nodes, mat.node_tree.links; b = N["Principled BSDF"]; c, t = harti()
 
         def M(op, *a):
@@ -93,11 +100,11 @@ class Pictura:
         def pas(x, a, e): q = N.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; q.inputs["From Min"].default_value = a; q.inputs["From Max"].default_value = e; L.new(x, q.inputs["Value"]); return q.outputs[0]
         at = N.new("ShaderNodeAttribute"); at.attribute_name = "rp"; sp = N.new("ShaderNodeSeparateXYZ"); L.new(at.outputs["Vector"], sp.inputs[0]); x = M("MULTIPLY", sp.outputs[0], -1.0) if oglinda else sp.outputs[0]
         uv = N.new("ShaderNodeCombineXYZ"); L.new(M("DIVIDE", M("SUBTRACT", x, X0), X1 - X0), uv.inputs[0]); L.new(M("DIVIDE", M("SUBTRACT", sp.outputs[2], Z0), Z1 - Z0), uv.inputs[1]); ti = []
-        for nume, a in (("pictura_culoare", c), ("pictura_timp", t)): q = N.new("ShaderNodeTexImage"); q.image = _imagine(nume, a); q.interpolation = "Linear"; q.extension = "CLIP"; L.new(uv.outputs[0], q.inputs[0]); ti.append(q)
+        for nume, a in (("pictura_culoare", c), ("pictura_timp", t), ("pictura_fata", adancime(B))): q = N.new("ShaderNodeTexImage"); q.image = _imagine(nume, a); q.interpolation = "Linear"; q.extension = "CLIP"; L.new(uv.outputs[0], q.inputs[0]); ti.append(q)
         se = N.new("ShaderNodeSeparateColor"); L.new(ti[1].outputs["Color"], se.inputs[0]); tm, ac, fi = se.outputs; s.v = []; vaz = None
         for i in range(2):  # cât e făcut din fiecare desen
             v = N.new("ShaderNodeValue"); v.outputs[0].default_value = -.1; s.v.append(v); e = M("MULTIPLY", M("GREATER_THAN", tm, i - .0005 if i else -1.0), M("LESS_THAN", tm, i + 1.0005)); e = M("MULTIPLY", e, pas(M("SUBTRACT", M("ADD", v.outputs[0], float(i)), tm), -.004, .012)); vaz = e if vaz is None else M("MAXIMUM", vaz, e)
-        fata = pas(sp.outputs[1], -.02, -.20); m = M("MULTIPLY", M("MULTIPLY", ac, vaz), fata)
+        fata = M("MULTIPLY", pas(sp.outputs[1], -.02, -.20), pas(M("ADD", sp.outputs[1], ti[2].outputs["Color"]), -.19, -.13)); m = M("MULTIPLY", M("MULTIPLY", ac, vaz), fata)
         if sters: no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 6.5; no.inputs["Detail"].default_value = 3; L.new(at.outputs["Vector"], no.inputs["Vector"]); m = M("MULTIPLY", m, M("SUBTRACT", 1.0, M("MULTIPLY", pas(no.outputs["Fac"], .46, .62), sters)))
         mg = b.inputs["Base Color"].links[0].from_node; piele = mg.inputs[6].links[0].from_socket; mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; L.new(m, mx.inputs[0]); L.new(piele, mx.inputs[6]); L.new(ti[0].outputs["Color"], mx.inputs[7]); L.new(mx.outputs[2], mg.inputs[6])  # sub gură: gura deschisă taie vopseaua
         ss = b.inputs["Subsurface Weight"].links[0].from_socket; L.new(M("MULTIPLY", ss, M("SUBTRACT", 1.0, M("MULTIPLY", m, .85))), b.inputs["Subsurface Weight"])  # vopseaua nu e jeleu

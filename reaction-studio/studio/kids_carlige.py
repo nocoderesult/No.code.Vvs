@@ -39,6 +39,7 @@ FILM = {
     "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 560, "capat": 364},
     "nu-vreau-la-baie": {"modul": "cada", "n": 408, "y": 480, "pana": 44, "yv": 1410, "capat": 0},
     "zidul-cu-forme": {"modul": "zid", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 364},
+    "nu-l-trezi-pe-blup": {"modul": "trezi", "n": 408, "y": 1470, "pana": 43, "yv": 1530, "capat": 388},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -73,6 +74,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "zidul-cu-forme": {
         "ro": {"avertisment": ("NU SPUNE", "CERC!"), "rezultat": ("3 FORME,", "APOI BUF!"), "curiozitate": ("TRECE PRIN", "TOATE?")},
         "en": {"avertisment": ("DON'T SAY", "CIRCLE!"), "rezultat": ("3 SHAPES,", "THEN SPLAT!"), "curiozitate": ("CAN HE FIT", "THEM ALL?")}},
+    "nu-l-trezi-pe-blup": {
+        "ro": {"avertisment": ("NU-L TREZI", "PE BLUP!"), "rezultat": ("L-A PICTAT", "ÎN SOMN!"), "curiozitate": ("CE PĂȚEȘTI", "CÂND DORMI?")},
+        "en": {"avertisment": ("DON'T WAKE", "HIM UP!"), "rezultat": ("HE GOT PAINTED", "IN HIS SLEEP!"), "curiozitate": ("WHAT IF YOU", "FALL ASLEEP?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -137,6 +141,11 @@ VORBE: dict[str, dict[str, tuple]] = {
                (185, 222, "ȘI ASTA?", "alb"), ("vocea", "forme", "inima", 223, "INIMĂ!", ("galben",)), ("vocea", "forme", "cerc", 284, "CERC!", ("galben",)), ("vocea", "forme", "sieu", 302, "ȘI EU?!", ("alb",)), (336, 354, "BUF!", "rosu", 330)),
         "en": ((44, 78, "WHAT SHAPE?", "alb"), ("vocea", "forme", "patrat", 79, "SQUARE!", ("galben",)), (113, 150, "THIS ONE?", "alb"), ("vocea", "forme", "triunghi", 151, "TRIANGLE!", ("galben",)),
                (185, 222, "AND THIS?", "alb"), ("vocea", "forme", "inima", 223, "HEART!", ("galben",)), ("vocea", "forme", "cerc", 284, "CIRCLE!", ("galben",)), ("vocea", "forme", "sieu", 302, "AND ME?!", ("alb",)), (336, 354, "SPLAT!", "rosu", 330))},
+    "nu-l-trezi-pe-blup": {
+        "ro": ((44, 65, "CE CULOARE E?", "alb"), ("vocea", "culori", "blue", 66, "ALBASTRU!", ("albastru",)), (121, 136, "ȘȘȘT!", "alb"), (141, 178, "ȘI ASTA?", "alb"), ("vocea", "amestec", "green", 179, "VERDE!", ("verde",)),
+               (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
+        "en": ((44, 65, "WHAT COLOR IS IT?", "alb"), ("vocea", "culori", "blue", 66, "BLUE!", ("albastru",)), (121, 136, "SHHH!", "alb"), (141, 178, "AND THIS?", "alb"), ("vocea", "amestec", "green", 179, "GREEN!", ("verde",)),
+               (235, 248, "DON'T WAKE UP…", "galben"), (250, 282, "THIS ONE?", "alb"), ("vocea", "culori", "red", 283, "RED!", ("rosu",)), (306, 322, "HONK!", "galben"), (348, 361, "SPLAT!", "alb"), ("vocea", "amestec", "oops", 364, "OOPS!", ("galben",)))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),

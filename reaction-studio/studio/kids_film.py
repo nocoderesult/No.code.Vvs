@@ -385,6 +385,48 @@ FILMS: dict[str, dict] = {
                          "kids animation", "Blup"]),
         },
     },
+    "nu-l-trezi-pe-blup": {
+        "sha256": {"ro": "", "en": ""},
+        "sondaj": {"ro": ("Mustață", "Ochelari", "Nas roșu"), "en": ("A mustache", "Glasses", "A red nose")},
+        "objects": ["albastru", "verde", "roșu"],
+        "secunde": 17.0,
+        "cover_ms": 15500,  # coperta: amândoi cu mustață și ochelari, cel mic cu nasul roșu
+        "texte": {
+            "ro": dict(
+                title="Ce culoare e? 🎨 Șșșt, nu-l trezi pe Blup: albastru, verde și roșu #shorts",
+                yt=["Blup doarme, iar cel mic are trei culori și un plan: mustață albastră, ochelari verzi, nas roșu. Totul se face în șoaptă… "
+                    "până când nasul face „honc!”.",
+                    "Un joc pentru azi: vorbiți o vreme doar în șoaptă și spuneți ce culoare are fiecare lucru din cameră. Cine râde primul?",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Cine adoarme primul se trezește cu mustață. Blup a adormit primul.",
+                        rezultat="Trei culori pe fața lui Blup, iar el tot doarme.",
+                        curiozitate="Cel mic pictează în șoaptă, până face nasul „honc!”.",
+                        intreb="Tu ce i-ai picta lui Blup? 🎨",
+                        joc="Un joc pentru azi: vorbiți doar în șoaptă și spuneți ce culoare are fiecare lucru din cameră.",
+                        cheie="Desen animat scurt în care cei mici învață culorile, pentru copii de 1–5 ani.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#invatamculorile", "#invatamprinjoaca", "#deseneanimate"],
+                tags_yt=["#culori", "#deseneanimate", "#copii"],
+                yt_tags=["culori pentru copii", "învață culorile", "albastru verde roșu", "ce culoare e", "jocuri educative copii", "grădiniță",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="What Color Is It? 🎨 Shh, Don't Wake Blup: Blue, Green and Red #shorts",
+                yt=["Blup is asleep, and the little one has three colors and a plan: a blue mustache, green glasses, a red nose. It all happens in a "
+                    "whisper… until the nose goes HONK!",
+                    "A game for today: talk only in whispers for a while and name the color of everything in the room. Who laughs first?",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="Whoever falls asleep first wakes up with a mustache. Blup fell asleep first.",
+                        rezultat="Three colors on his face, and Blup is still fast asleep.",
+                        curiozitate="The little one paints in a whisper, until the nose goes honk.",
+                        intreb="What would you paint on Blup? 🎨",
+                        joc="A game for today: talk only in whispers and name the color of everything in the room.",
+                        cheie="A short cartoon where little ones learn their colors, for kids aged 1–5.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#learncolors", "#toddlerlearning", "#kidscartoon"],
+                tags_yt=["#learncolors", "#kidscartoon", "#toddlers"],
+                yt_tags=["learn colors", "colors for kids", "blue green red", "what color is it", "toddler learning", "preschool learning",
+                         "cartoon for kids", "Blup"])},
+    },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},

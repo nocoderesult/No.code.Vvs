@@ -19,10 +19,10 @@ except ImportError:
 
 F = np.float32
 FER = (-2.28, .92, 2.75, 5.85)  # fereastra: centrul x, jumătate de lățime, jos, sus
-PERNA = (-.32, .06, 1.44, .46)  # perna: x, y, raza, înălțimea
+PERNA = (0.0, .06, 1.44, .46)  # perna: x, y, raza, înălțimea
 ZB = .30  # cât de sus stă Blup pe pernă
-SCAUN = (1.50, -.42, .80)  # scăunelul celui mic: x, y, înălțimea
-GALETI = {"albastru": (.62, -2.02, .40), "galben": (1.62, -2.34, .40), "verde": (-1.62, -2.10, .36)}  # x, y, raza
+SCAUN = (1.86, .95, .80)  # scăunelul: x, y, înălțimea
+GALETI = {"albastru": (-1.34, -1.92, .40), "verde": (1.40, -1.86, .40)}  # x, y, raza
 CUL = {"albastru": (.004, .11, .86), "galben": (1.0, .60, .006), "rosu": (.86, .010, .014), "verde": (.03, .52, .10), "portocaliu": (1.0, .24, .02), "mov": (.36, .08, .78), "turcoaz": (.01, .50, .52)}
 
 
@@ -40,7 +40,7 @@ def panza(c, seed=8):
         if math.hypot(px - PERNA[0], py - PERNA[1]) < PERNA[2] + .10 + r or any(math.hypot(px - a, py - b) < 1.7 * (r + q) + .05 for a, b, q in P): continue
         if any(math.hypot(px - a, py - b) < q + r * .3 for a, b, q in GALETI.values()): continue
         P.append((px, py, r)); a = np.linspace(0, 2 * math.pi, 72, endpoint=False); k = 1 + .10 * np.sin(3 * a + rng.uniform(0, 6)) + .06 * np.sin(5 * a + rng.uniform(0, 6))
-        for _ in range(int(rng.integers(3, 7))): a0 = rng.uniform(0, 6.28); k = k + rng.uniform(.15, .55) * np.exp(-((np.angle(np.exp(1j * (a - a0)))) / rng.uniform(.10, .20)) ** 2)
+        for a0 in rng.uniform(0, 6.28, int(rng.integers(2, 5))): k = k + rng.uniform(.10, .32) * np.exp(-((np.angle(np.exp(1j * (a - a0)))) / rng.uniform(.20, .32)) ** 2)
         rr = [0, .45, .80, .94, 1.0]; zz = [.020, .019, .015, .008, 0]; W = [(0, 0, zz[0])] + [(q * r * kk * math.cos(b), q * r * kk * math.sin(b), z) for q, z in zip(rr[1:], zz[1:]) for b, kk in zip(a, k)]; n = 72
         Fc = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)] + [(1 + j * n + i, 1 + (j + 1) * n + i, 1 + (j + 1) * n + (i + 1) % n, 1 + j * n + (i + 1) % n) for j in range(3) for i in range(n)]
         L.obj(c, "strop", L.mesh("strop", W, Fc, vopsea(("albastru", "galben", "rosu", "verde", "portocaliu", "mov", "turcoaz")[int(rng.integers(7))])), (px, py, .024))
@@ -60,8 +60,11 @@ def galeata(c, n, x, y, r):
     """Găleată de vopsea, deschisă: tablă, etichetă crem cu o pată de culoare (fără litere), vopsea lucioasă până aproape de buză."""
     h = r * 1.42; tb = L.mat("tabla", (.80, .82, .86), .26, .5); tb.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = .80; P = [(0, .01), (r * .96, .01), (r, .03), (r, h - .05), (r * 1.05, h - .03), (r * 1.05, h + .015), (r * .97, h + .02), (r * .93, h - .02), (r * .92, h - .16)]
     L.obj(c, "galeata", A.strung(P, tb, "galeata", 64), (x, y, .02)); L.obj(c, "eticheta", A.strung([(r * 1.006, h * .20), (r * 1.012, h * .22), (r * 1.012, h * .76), (r * 1.006, h * .78)], L.mat("eticheta", (.93, .90, .80), .6, .2), "eticheta", 64), (x, y, .02))
-    a = np.linspace(0, 1, 9); V = [(q * r * .93 * math.cos(b), q * r * .93 * math.sin(b), .012 * math.cos(3 * b + q * 5) * q * (1 - q)) for q in a for b in np.linspace(0, 2 * math.pi, 48, endpoint=False)]; L.obj(c, "vopsea_g", O.retea("vopsea_g", V, B.grid_faces(9, 48, True), vopsea(n)), (x, y, h - .06))
-    b = np.linspace(0, 2 * math.pi, 40, endpoint=False); q = 1 + .08 * np.sin(3 * b) + .05 * np.sin(5 * b + 1); pt = [(r * 1.02 * math.sin(.62 * h * .52 * k * math.cos(t) / r), -r * 1.02 * math.cos(.62 * h * .52 * k * math.cos(t) / r), h * .49 + h * .20 * k * math.sin(t)) for t, k in zip(b, q)]; L.obj(c, "pata", L.mesh("pata", [(0, -r * 1.022, h * .49)] + pt, [(0, 1 + i, 1 + (i + 1) % 40) for i in range(40)], vopsea(n)), (x, y, .02))
+    a = np.linspace(.004, 1, 9); V = [(q * r * .93 * math.cos(b), q * r * .93 * math.sin(b), .012 * math.cos(3 * b + q * 5) * q * (1 - q)) for q in a for b in np.linspace(0, 2 * math.pi, 48, endpoint=False)]; L.obj(c, "vopsea_g", O.retea("vopsea_g", V, B.grid_faces(9, 48, True), vopsea(n)), (x, y, h - .06))
+    b = np.linspace(0, 2 * math.pi, 48, endpoint=False); q = 1 + .10 * np.sin(3 * b + .4) + .07 * np.sin(5 * b + 1); V = []
+    for u in np.linspace(.01, 1, 9):  # inele pe tablă, nu un evantai: altfel pata ar intra în găleată la mijloc
+        l = .30 * h * u * q * np.cos(b); V += list(np.stack([r * 1.018 * np.sin(l / r), -r * 1.018 * np.cos(l / r), h * .48 + h * .19 * u * q * np.sin(b)], 1))
+    L.obj(c, "pata", O.retea("pata", V, B.grid_faces(9, 48, True)[:, ::-1], vopsea(n)), (x, y, .02))
     for s, d in ((-.55, .30), (.35, .42), (.05, .20)): L.obj(c, "picur", L.tube([(r * 1.055 * math.sin(s), -r * 1.055 * math.cos(s), h + .01), (r * 1.06 * math.sin(s), -r * 1.06 * math.cos(s), h - d * h * .5), (r * 1.05 * math.sin(s), -r * 1.05 * math.cos(s), h - d * h)], .032, vopsea(n), "picur", 10), (x, y, .02))
 
 
@@ -82,6 +85,27 @@ def scaun(c):
         L.obj(c, "stinghie", L.rbox(.07, .72, .08, lemn, .025), (x + sx * .49, y, .30))
     L.obj(c, "stinghie", L.rbox(.98, .07, .08, lemn, .025), (x, y - .38, .36))
     for px, py, r, n in ((-.36, -.30, .07, "albastru"), (.40, -.26, .055, "galben"), (.30, .28, .08, "turcoaz")): L.obj(c, "strop", L.ball_mesh("strop_s", 1, vopsea(n), 24), (x + px, y + py, h), (0, 0, 0), (r, r * .8, .016))
+
+
+def bereta(c, cul="mov"):
+    """Bereta de pictor a celui mic: turtă moale, bordură, codiță. Întoarce goala de care e prinsă (originea e pe creștet)."""
+    e = bpy.data.objects.new("bereta", None); c.objects.link(e); fetru = L.mat("fetru", CUL[cul], .85, .05, .08, .06); n, k = 72, 26; V = []
+    for j in range(k):
+        u = -math.pi / 2 + math.pi * j / (k - 1); r = .61 * max(0.0, math.cos(u)) ** .55; z = .16 + (.17 if u > 0 else .12) * math.copysign(abs(math.sin(u)) ** .85, math.sin(u))
+        for i in range(n): a = 2 * math.pi * i / n; V.append((r * math.cos(a) * (1 + .03 * math.sin(3 * a + 1)) + .07, r * math.sin(a) * .95, z - .16 * max(0.0, math.cos(a)) * (r / .61) ** 2 + .012 * math.sin(5 * a) * (r / .61)))
+    o = [L.obj(c, "bereta_t", O.retea("bereta_t", V, B.grid_faces(k, n, True), fetru)), L.obj(c, "bereta_b", L.torus(.44, .060, fetru, "bereta_b", 56, 12), (0, 0, .035)), L.obj(c, "bereta_c", L.tube([(.03, 0, .30), (.05, 0, .38), (.09, 0, .45)], .045, fetru, "bereta_c", 12))]
+    for q in o: q.parent = e
+    return e
+
+
+def burete(c):
+    """Buretele uriaș care șterge ecranul: turcoaz, cu pori. Stă în planul camerei (x = dreapta, z = sus)."""
+    m = L.mat("burete_mare", (.02, .50, .52), .85, .05, .10, .08); N, K = m.node_tree.nodes, m.node_tree.links; b = N["Principled BSDF"]; tc = N.new("ShaderNodeTexCoord"); vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 7.5; vo.inputs["Randomness"].default_value = 1.0; K.new(tc.outputs["Object"], vo.inputs["Vector"]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 3.2; K.new(tc.outputs["Object"], no.inputs["Vector"])
+    ad = N.new("ShaderNodeMath"); ad.operation = "MULTIPLY_ADD"; ad.inputs[1].default_value = -.34; ad.inputs[2].default_value = .40; K.new(no.outputs["Fac"], ad.inputs[0]); df = N.new("ShaderNodeMath"); df.operation = "SUBTRACT"; K.new(vo.outputs["Distance"], df.inputs[0]); K.new(ad.outputs[0], df.inputs[1]); mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs["From Min"].default_value = -.03; mr.inputs["From Max"].default_value = .05; K.new(df.outputs[0], mr.inputs["Value"])
+    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; K.new(mr.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = (.003, .17, .20, 1); v = b.inputs["Base Color"]
+    if v.links: K.new(v.links[0].from_socket, mx.inputs[7])
+    else: mx.inputs[7].default_value = v.default_value
+    K.new(mx.outputs[2], v); bu = N.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = .9; bu.inputs["Distance"].default_value = .05; K.new(mr.outputs[0], bu.inputs["Height"]); K.new(bu.outputs[0], b.inputs["Normal"]); return L.obj(c, "burete", L.rbox(1.92, .50, 2.75, m, .20, "burete", 8), (0, 0, -60))
 
 
 # ---------------------------------------------------------------- desene de copil (făcute în cod, ca în creioane cerate)
@@ -146,7 +170,7 @@ def desen(nr):
             for d, l in ((-.95, 62), (-.45, 84), (0.05, 90), (.55, 80), (1.35, 62)): q = a + d - math.pi / 2; p.linie([(x + 26 * math.cos(q), y + 26 * math.sin(q)), (x + l * math.cos(q), y + l * math.sin(q))], PL[k], 25)
     if nr == 5:  # planul celui mic: Blup cu mustață, ochelari și nas roșu
         p = Plansa(460, 520, seed=31); p.blob(230, 356, 158, PL["roz"])
-        for d in (-1, 1): p.linie(p.cerc(230 + d * 54, 272, 50, 58)[list(range(40)) + [0]], PL["galben"], 15); p.linie([(230 + d * 104, 266), (230 + d * 142, 258)], PL["galben"], 13); p.linie([(230 + d * a, b) for a, b in ((4, 344), (34, 352), (74, 350), (110, 330), (126, 304), (112, 294))], PL["albastru"], 22)
+        for d in (-1, 1): p.linie(p.cerc(230 + d * 54, 272, 50, 58)[list(range(40)) + [0]], PL["verde"], 15); p.linie([(230 + d * 104, 266), (230 + d * 142, 258)], PL["verde"], 13); p.linie([(230 + d * a, b) for a, b in ((4, 344), (34, 352), (74, 350), (110, 330), (126, 304), (112, 294))], PL["albastru"], 22)
         p.plin(p.cerc(230, 322, 23), PL["rosu"], 6)
     return p
 
@@ -178,7 +202,7 @@ def planse(c):
 
 def sevalet(c):
     """Șevaletul din dreapta, cu planul pe el."""
-    x, y = 2.52, 2.25; e = bpy.data.objects.new("sevalet", None); c.objects.link(e); lemn = L.mat("lemn_scaun", (.82, .58, .33), .42, .4); o = []
+    x, y = 2.06, 2.30; e = bpy.data.objects.new("sevalet", None); c.objects.link(e); lemn = L.mat("lemn_scaun", (.82, .58, .33), .42, .4); o = []
     for s in (-1, 1): o.append(L.obj(c, "sev", L.tube([(s * .72, -.06, .02), (s * .10, .06, 4.25)], .055, lemn, "sev", 12)))
     o.append(L.obj(c, "sev", L.tube([(0, 1.0, .02), (0, .10, 4.05)], .055, lemn, "sev", 12))); o.append(L.obj(c, "sev", L.rbox(1.62, .16, .09, lemn, .025), (0, -.10, 1.72))); o.append(L.obj(c, "sev", L.rbox(1.50, .07, 1.72, L.mat("rama_panza", (.94, .92, .86), .7, .1), .02), (0, -.02, 2.64), (-.03, 0, 0))); o.append(foaie(c, 5, 1.42, 1.62, (0, -.075, 3.45), (-.03, 0, 0), .004))
     for q in o: q.parent = e
@@ -217,12 +241,31 @@ def afara(c):
     return fl
 
 
+def raza(sc, c, de, spre, tarie, U=.105, V=.150, bara=.0085):
+    """Soarele care intră printr-un geam din spatele camerei: un reflector cu desen de cercevea (2 pe 3 ochiuri). Desenul stă în
+    lumină, nu pe perete, așa că trece firesc peste planșe, raft și șevalet, cu umbrele lor."""
+    l = bpy.data.lights.new("raza", "SPOT"); l.energy = tarie; l.color = (1, .85, .60); l.spot_size = math.radians(26); l.spot_blend = .05; l.shadow_soft_size = .035; l.use_nodes = True; N, K = l.node_tree.nodes, l.node_tree.links; e = N["Emission"]
+    tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); K.new(tc.outputs["Normal"], sp.inputs[0])
+
+    def M(op, a, b=0.0):
+        q = N.new("ShaderNodeMath"); q.operation = op
+        for i, x in enumerate((a, b)):
+            if hasattr(x, "node"): K.new(x, q.inputs[i])
+            else: q.inputs[i].default_value = x
+        return q.outputs[0]
+
+    def treapta(x, a, b): q = N.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; q.inputs["From Min"].default_value = a; q.inputs["From Max"].default_value = b; K.new(x, q.inputs["Value"]); return q.outputs[0]
+    u, v = M("ABSOLUTE", M("DIVIDE", sp.outputs[0], sp.outputs[2])), M("ABSOLUTE", M("DIVIDE", sp.outputs[1], sp.outputs[2])); m = M("MULTIPLY", treapta(u, U, U - .002), treapta(v, V, V - .002)); m = M("MULTIPLY", m, treapta(u, bara - .001, bara + .001)); m = M("MULTIPLY", m, treapta(M("ABSOLUTE", M("SUBTRACT", v, V / 3)), bara - .001, bara + .001)); K.new(m, e.inputs["Strength"])
+    from mathutils import Vector
+    o = bpy.data.objects.new("raza", l); c.objects.link(o); o.location = de; o.rotation_euler = (Vector(spre) - Vector(de)).to_track_quat("-Z", "Y").to_euler(); o.visible_camera = False; return o
+
+
 def lumini(sc, c):
-    """Zi cu soare: cer deschis în toată camera, soarele intră pe geam din stânga-spate, lumină mare și moale din față."""
+    """Zi cu soare: cer deschis în toată camera, lumină mare și moale din față, iar pe perete desenul geamului din spatele camerei."""
     w = bpy.data.worlds.new("atelier"); sc.world = w; w.use_nodes = True; N, K = w.node_tree.nodes, w.node_tree.links; bg = N["Background"]; tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); K.new(tc.outputs["Generated"], sp.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = -.6; K.new(sp.outputs["Z"], mr.inputs["Value"]); r = N.new("ShaderNodeValToRGB"); K.new(mr.outputs[0], r.inputs[0]); e = r.color_ramp.elements
-    e[0].position = 0; e[0].color = (1.0, .84, .68, 1); e[1].position = 1; e[1].color = (.90, .95, 1.0, 1); K.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .72
+    e[0].position = 0; e[0].color = (1.0, .84, .68, 1); e[1].position = 1; e[1].color = (.90, .95, 1.0, 1); K.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .60
     a = L.light(sc, c, "AREA", 700, (-3.6, -7.4, 7.4), (0, 0, 1.2), 4.2, (1, .95, .86)); a.data.shape = "DISK"
-    s = L.light(sc, c, "SUN", 5.0, (-5.2, 7.2, 7.4), (.3, -1.6, 0), col=(1, .88, .66), angle=.02)
+    s = raza(sc, c, (-9.5, -9.5, 9.6), (1.32, O.YW, 3.62), 15000, .060, .080, .0080)
     d = L.light(sc, c, "AREA", 150, (4.6, -3.4, 5.0), (.4, .6, 1.4), 2.6, (1, .82, .62)); d.data.shape = "DISK"; d.visible_glossy = False; return dict(fata=a, soare=s, dreapta=d, cer=bg)
 
 
@@ -230,7 +273,7 @@ def construieste(sc):
     """Tot colțul de pictură, fără personaje și pensulă. Întoarce ce se mișcă."""
     c = sc.collection; r = {}; O.podea(c); br = next(n for n in bpy.data.materials["scanduri"].node_tree.nodes if n.type == "TEX_BRICK")
     for k, v in (("Color1", (.72, .47, .25, 1)), ("Color2", (.62, .385, .19, 1)), ("Mortar", (.32, .17, .07, 1))): br.inputs[k].default_value = v
-    r["fulgi"] = afara(c); O.perete(c, (.33, .66, .60), (.46, .77, .71)); panza(c); perna(c); scaun(c)
+    r["fulgi"] = afara(c); O.perete(c, (.20, .52, .49), (.36, .68, .64)); panza(c); perna(c); scaun(c)
     for n, (x, y, q) in GALETI.items(): galeata(c, n, x, y, q)
     for n, x, y, rz in (("portocaliu", -2.15, -1.05, .9), ("mov", 2.62, -1.40, -.5), ("rosu", -.75, -3.05, 1.25)): creion(c, n, x, y, rz)
     r["planse"] = planse(c); sevalet(c); raft(c); r["lum"] = lumini(sc, c); return r
