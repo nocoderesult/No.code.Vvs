@@ -399,7 +399,7 @@ class Blup:
             if shut > 0 and e > .02: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
         set_mesh(s.parts["spr"].data, deform(np.vstack(V), p), np.vstack(Fc))
         # ochii + pleoapele
-        V, Fc, off, G = [np.zeros((0, 3))], [np.zeros((0, 3), np.int32)], 0, [np.zeros((0, 3))]; lin_ = p.post is not None or p.lidL is not None  # turtit tare, pleoapa merge exact după ochi (altfel ochiul iese prin ea)
+        V, Fc, off, G = [np.zeros((0, 3))], [np.zeros((0, 3), np.int32)], 0, [np.zeros((0, 3))]  # pleoapa merge mereu exact după ochi: altfel, la o turtire sau o aplecare, ochiul iese prin ea (docs/GRESELI.md, 2.5)
         for i, (c, M) in enumerate(baza):
             s.eyes[i].hide_render = p.fata[i] < .02
             if p.fata[i] < .02: continue
@@ -409,11 +409,10 @@ class Blup:
             for r in range(3):
                 for k in range(3): A[r][k] = J[r, k]
                 A[r][3] = c0[r] - J[r] @ c
-            if p.lidL is None: s.eyes[i].matrix_parent_inverse = Matrix.Identity(4); s.eyes[i].matrix_local = A @ M
-            else: s.eyes[i].matrix_parent_inverse = A; s.eyes[i].matrix_basis = M  # exact, cu tot cu înclinare: matrix_local ar pierde-o, iar ochiul ar ieși prin pleoapă
+            s.eyes[i].matrix_parent_inverse = A; s.eyes[i].matrix_basis = M  # exact, cu tot cu înclinare: matrix_local ar pierde-o, iar ochiul ar ieși prin pleoapă
             for (P, f2) in (lid_patch(UL[i][0], 125), lid_patch(UL[i][1], -125, False)):
-                Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W); G.append(c0 + (W - c) @ J.T if lin_ else None)
-        W = np.vstack(V); set_mesh(s.parts["ple"].data, np.vstack(G) if lin_ else deform(W, p), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
+                Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W); G.append(c0 + (W - c) @ J.T)
+        W = np.vstack(V); set_mesh(s.parts["ple"].data, np.vstack(G), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
         N = s.eye.node_tree.nodes; N["PRIV"].inputs[0].default_value = p.look[0]; N["PRIV"].inputs[2].default_value = p.look[1]
         N["PUP"].inputs["From Min"].default_value = .47 * p.pupil + .035; N["PUP"].inputs["From Max"].default_value = .47 * p.pupil - .035
         for k, r, w in (("IRI", .80, .018), ("INEL", .70, .05)): N[k].inputs["From Min"].default_value = r * p.iris + w; N[k].inputs["From Max"].default_value = r * p.iris - w

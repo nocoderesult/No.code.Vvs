@@ -195,7 +195,7 @@ def raft(c, aur):
 
 def prosop(c, aur, x0=1.18, x1=2.42, z0=1.78, z1=3.18, y=None):
     """Prosop pufos pe o bară aurie."""
-    y = YW - .24 if y is None else y; L.obj(c, "bara", L.tube([(x0 - .22, y, z1), (x1 + .22, y, z1)], .035, aur, "bara", 12)); m = L.mat("prosop_mare", (1.0, .17, .13), .95, 0, .15, .05); m.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = .55; d = L.mat("prosop_dunga", (.97, .88, .70), .95, 0)
+    y = YW - .24 if y is None else y; L.obj(c, "bara", L.tube([(x0 - .22, y, z1), (x1 + .22, y, z1)], .035, aur, "bara", 12)); m = L.mat("prosop_mare", (1.0, .50, .045), .95, 0, .15, .05); m.node_tree.nodes["Principled BSDF"].inputs["Sheen Weight"].default_value = .55; d = L.mat("prosop_dunga", (.97, .88, .70), .95, 0)
     for s in (-1, 1): L.obj(c, "bara_b", L.ball_mesh("bara_b", .065, aur, 20), ((x0 if s < 0 else x1) + s * .22, y, z1))
     nu, nv = 70, 46; V = []
     for i in range(nu):

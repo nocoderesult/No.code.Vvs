@@ -67,8 +67,8 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
         "ro": {"avertisment": ("NU ADORMI", "ÎNAINTEA LUI!"), "rezultat": ("ADORMIT ÎN", "4 OIȚE"), "curiozitate": ("CINE ADOARME", "PRIMUL?")},
         "en": {"avertisment": ("DON'T DOZE OFF", "BEFORE HIM!"), "rezultat": ("ASLEEP IN", "4 SHEEP"), "curiozitate": ("WHO FALLS", "ASLEEP FIRST?")}},
     "nu-vreau-la-baie": {
-        "ro": {"avertisment": ("NU-I SPUNE", "„GATA BAIA”!"), "rezultat": ("A CRESCUT", "CÂT CADA!"), "curiozitate": ("CUM ÎL BAGI", "LA BAIE?")},
-        "en": {"avertisment": ("DON'T SAY", "“BATH'S OVER”!"), "rezultat": ("HE GREW AS BIG", "AS THE TUB!"), "curiozitate": ("HOW TO GET HIM", "IN THE BATH?")}},
+        "ro": {"avertisment": ("NU-I SPUNE", "GATA BAIA!"), "rezultat": ("A CRESCUT", "CÂT CADA!"), "curiozitate": ("CUM ÎL BAGI", "LA BAIE?")},
+        "en": {"avertisment": ("DON'T END", "BATH TIME!"), "rezultat": ("HE GREW AS BIG", "AS THE TUB!"), "curiozitate": ("HOW TO GET HIM", "IN THE BATH")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -123,11 +123,11 @@ VORBE: dict[str, dict[str, tuple]] = {
                (258, 277, "ALL ASLEEP…", "alb"), (277, 302, "EXCEPT ONE", "galben"), ("vocea", "oite", "iar", 325, "AGAIN!", ("galben",), 1060))},
     "nu-vreau-la-baie": {
         "ro": ((47, 66, "O IDEE!", "galben"), (96, 109, "POC!", "azur"), (120, 134, "PLEOSC!", "azur"), ("vocea", "cada", "place", 146, "ÎMI PLACE!", ("galben",)), ("vocea", "cada", "maivreau", 168, "MAI VREAU!", ("galben",)),
-               (192, 203, "MAI!", "alb", 380), (204, 215, "MAI!", "galben", 380), (216, 227, "MAI!", "portocaliu", 380), (228, 250, "MAAAI!", "verde", 380), ("vocea", "cada", "iesi", 254, "GATA!|IEȘI!", ("alb", "galben"), 380), ("vocea", "cada", "nuies", 276, "NU VREAU|SĂ IES!", ("alb", "verde"), 380),
-               (336, 350, "POC!", "azur", 380), ("vocea", "cada", "vii", 374, "INTRI|ȘI TU?", ("alb", "galben"))),
+               (192, 203, "MAI!", "alb", 330), (204, 215, "MAI!", "galben", 330), (216, 227, "MAI!", "portocaliu", 330), (228, 250, "MAAAI!", "verde", 330), ("vocea", "cada", "iesi", 254, "GATA!|IEȘI!", ("alb", "galben"), 330), ("vocea", "cada", "nuies", 276, "NU VREAU|SĂ IES!", ("alb", "verde"), 330),
+               (336, 350, "POC!", "azur", 330), ("vocea", "cada", "vii", 374, "INTRI|ȘI TU?", ("alb", "galben"))),
         "en": ((47, 66, "AN IDEA!", "galben"), (96, 109, "POP!", "azur"), (120, 134, "SPLASH!", "azur"), ("vocea", "cada", "place", 146, "I LOVE IT!", ("galben",)), ("vocea", "cada", "maivreau", 168, "I WANT MORE!", ("galben",)),
-               (192, 203, "MORE!", "alb", 380), (204, 215, "MORE!", "galben", 380), (216, 227, "MORE!", "portocaliu", 380), (228, 250, "MOOORE!", "verde", 380), ("vocea", "cada", "iesi", 254, "TIME|TO GET OUT!", ("alb", "galben"), 380), ("vocea", "cada", "nuies", 276, "I DON'T WANT|TO GET OUT!", ("alb", "verde"), 380),
-               (336, 350, "POP!", "azur", 380), ("vocea", "cada", "vii", 374, "ARE YOU|COMING IN?", ("alb", "galben")))},
+               (192, 203, "MORE!", "alb", 330), (204, 215, "MORE!", "galben", 330), (216, 227, "MORE!", "portocaliu", 330), (228, 250, "MOOORE!", "verde", 330), ("vocea", "cada", "iesi", 254, "TIME|TO GET OUT!", ("alb", "galben"), 330), ("vocea", "cada", "nuies", 276, "I DON'T WANT|TO GET OUT!", ("alb", "verde"), 330),
+               (336, 350, "POP!", "azur", 330), ("vocea", "cada", "vii", 374, "ARE YOU|COMING IN?", ("alb", "galben")))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
@@ -232,6 +232,20 @@ def peste_fete(film: str, lang: str) -> list[str]:
     return o
 
 
+TAIATA_LAT, TAIATA, TAIATA_MAX = 170, .15, 6  # o față lată de cel puțin 170 px, tăiată mai mult de 15%, cel mult 6 cadre la rând
+
+
+def fete_taiate(film: str) -> list[str]:
+    """Fețele mari pe care le taie marginea ecranului mai mult de o clipă: „68–84 (44%)”."""
+    J = fete(FILM[film]["modul"]); S = []
+    for f, L in sorted((int(k), v) for k, v in J.get("fete", {}).items()):
+        q = max((1 - max(0, min(c[2], W) - max(c[0], 0)) * max(0, min(c[3], H) - max(c[1], 0)) / ((c[2] - c[0]) * (c[3] - c[1])) for c in L if c[2] - c[0] >= TAIATA_LAT), default=0)
+        if q <= TAIATA: continue
+        if S and f - S[-1][-1][0] == J["pas"]: S[-1].append((f, q))
+        else: S.append([(f, q)])
+    return [f"{s[0][0]}–{s[-1][0]} ({max(q for _, q in s):.0%})" for s in S if len(s) * J["pas"] > TAIATA_MAX]
+
+
 def _cit(src: Path, extra: str = ""):
     return subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"{extra}scale={W}:{H}:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
 
@@ -281,6 +295,7 @@ if __name__ == "__main__":
         src = json.loads(Path(sys.argv[2]).read_text()); out_ = Path(sys.argv[3]); out_.mkdir(parents=True, exist_ok=True)
         sunet_ = lambda k, q: v if (v := ROOT / "filme" / f"{k}-{q}.mp4").exists() else Path(src[k].format(q))  # un film nou își are sunetul în sursă  # noqa: E731
         for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else ("ro", "en"))]
-    elif c == "fete": [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for k_ in sys.argv[2:] or list(FILM) for q in ("ro", "en")]
+    elif c == "fete":
+        for k_ in sys.argv[2:] or list(FILM): [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for q in ("ro", "en")]; print(k_, "fețe tăiate de marginea ecranului:", *(fete_taiate(k_) or ["niciuna"]))
     elif c == "foaie": foaie(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:7])
     elif c == "compune": print(compune(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], Path(sys.argv[6])))

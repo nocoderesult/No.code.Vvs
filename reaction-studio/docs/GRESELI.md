@@ -55,7 +55,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.2 | Bolul făcut prin turtirea corpului arăta ca un disc cu urechi. | O formă nouă are silueta ei (`blup.silueta`), nu o deformare extremă. | cu ochiul |
 | 2.3 | Brațul lung era tăiat de marginea volumului de calcul. | Volumul crește odată cu brațul. | cu ochiul, la brațul întins |
 | 2.4 | Îmbrățișarea unei cutii întindea și brațele pe ea. | Se turtește numai trunchiul. | cu ochiul |
-| 2.5 | La turtire, ochii ieșeau prin pleoape. | `lidL` și `lidR` se dau la orice turtire tare, ca pleoapa să meargă după ochi. | cadru cu cadru |
+| 2.5 | La turtire sau la aplecare, ochii ieșeau prin pleoape: un punct negru sau alb pe ochiul închis. A venit înapoi la opt filme, pentru că se repara în fiecare scenă. | Pleoapa merge mereu exact după ochi, direct în `blup.pose`; în scenă nu se mai pune nimic. | în cod, la toate personajele |
 | 2.6 | Ochii se umflau uriaș când Blup era strâns în cutie. | Deformarea ochiului are limite (`post`). | cu ochiul |
 | 2.7 | Vârfurile sprâncenelor ieșeau prin lâna oițelor. | La un personaj cu blană, `Pose.spr` = 0. | cu ochiul, mărit |
 | 2.8 | Pupile invizibile sau ochi care se uită în părți diferite. | Pupila stă pe suprafața ochiului, îndreptată spre cameră. | cu ochiul |
@@ -93,6 +93,21 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.30 | Lucrurile cădeau ca niște baloane. | O cădere grea are contact, turtire, val în ce e dedesubt și părți care întârzie (urechi, moț). | cadru cu cadru |
 | 2.31 | Bilele ieșeau din cadru, avalanșa împroșca în lateral. | Viteza are limită, marginile au pereți nevăzuți. | previzualizare |
 | 2.32 | Personaj privit prea departe sau acoperit de obiecte la aterizare. | Fața lui Blup e liberă și mare în fiecare plan. | cu ochiul |
+| 2.33 | Fețe tăiate de marginea ecranului în patru locuri la „Nu vreau la baie!” (a doua oară, după 2.27). | O față mare încape întreagă în cadru sau trece prin margine cel mult 6 cadre. | automat: `kids_check`, din lista fețelor |
+| 2.34 | Marginea căzii acoperea gura celui mic tocmai când vorbea. | La fiecare replică, gura e liberă. | cu ochiul, cadrele cu voce |
+| 2.35 | Palma cu spumă a lui Blup era ascunsă după cel mic și spuma părea pusă pe capul lui. | Gestul care duce povestea se face în față, cu brațul lung și degetele răsfirate. | previzualizare |
+| 2.36 | Blup trecea prin uriaș când sărea din cadă, iar rățușca prin sticlele de pe raft. | Drumul ocolește: întâi spre cameră, apoi pe deasupra. | cu ochiul, fiecare cadru al săriturii |
+| 2.37 | O dâră la aterizare: după tumbă, unghiul trecea de la −360° la 0 în timpul expunerii. | După o rotire completă, unghiul rămâne la −360°. | cadru cu cadru |
+| 2.38 | Ochii rămâneau pe jumătate închiși două cadre, între clipit și râs, și privirea părea rea. | Râsul începe cât ochii sunt încă închiși. | cadru cu cadru |
+
+### Apă, spumă și baloane
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 2.39 | Cada albă ascundea apa, deci nu se vedea că cel mic o bea pe toată. | Lucrul de care depinde povestea se vede: cada e de sticlă, cu apă albastră. Ce fusese ascuns după peretele vechi se face din nou vizibil. | previzualizare |
+| 2.40 | Stropii arătau ca niște cioburi, iar coroana de apă ieșea prin peretele căzii. | Stropii sunt rotunzi, apa se oprește la perete și nu zboară peste fețe. | cu ochiul |
+| 2.41 | Balonul se spărgea fără să se vadă, apoi părea o ploaie de mărgele pe față. | Balonul spart = dungi scurte în jurul locului, cinci cadre. | cadru cu cadru |
+| 2.42 | Valul care schimbă scena semăna cu o pânză, cu o creastă de hârtie ruptă, gri. | Ondulații lungi, spumă care luminează puțin, bule care urcă, un obiect care plutește pe val. | cu ochiul |
 
 ## 3. Randarea
 
@@ -131,6 +146,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.13 | Gura stătea prea mult pe consoane și părea moartă. | Vocalele primesc mai mult timp. | cu ochiul |
 | 4.14 | Oprirea unui proces îl lăsa pe copilul lui să lucreze în paralel. | Se opresc și procesele pornite de el. | `ps` |
 | 4.15 | Strigătul „Yaaay!” și „Uh-oh!” se auzeau rău în engleză. | Se alege altă expresie („Hooray!”, „Oh no!”), nu se repetă la nesfârșit. | automat: `--asculta` |
+| 4.16 | „More! More! More!” tăiat după timpii cuvintelor auzite dădea o bucată de 0,04 secunde. | Strigătele repetate se taie la cele mai liniștite clipe dintre ele. | automat: `voci` ascultă fiecare bucată |
+| 4.17 | Sfârșitul lui „Ieși!” dispărea când se tăia liniștea de la capete. | Pragul de tăiere e cel mult .008 la cuvintele care se sting încet. | automat: `voci` ascultă fiecare replică |
+| 4.18 | „Vii și tu?” se auzea ca altceva. | O întrebare scurtă începe cu un verb clar („Intri și tu?”). | automat: `--asculta` |
 
 ## 5. Sunetul și muzica
 
