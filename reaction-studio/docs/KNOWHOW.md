@@ -201,6 +201,12 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-21 | Pauza ca la Ms Rachel: cine întreabă se uită la copil și așteaptă, cu mâna la ureche ([Mary Barbera](https://marybarbera.com/miss-rachel-songs-for-littles-speech-delay/)); un indiciu la vedere (urechile ies din tufiș cât timp Blup întreabă) | metodă | pauza în care copilul răspunde nu mai e nemișcată și e mai ușor de ghicit | **adoptat** la „Cine se ascunde?” |
 | 2026-12-21 | Foșnetul tufișului, sintetizat din cod (`kids_sfx.rustle`) | al nostru, gratuit | fiecare săritură în tufiș și fiecare ieșire are sunetul ei | **adoptat** |
 | 2026-12-21 | Lume în straturi cu paralaxă (`remotion/src/kids/World.tsx`), ca în animația clasică: prim-plan, plan mijlociu, fundal; ce e departe e mai șters și se mișcă mai încet ([Binus](https://binus.ac.id/bandung/dkv/2025/11/04/backgrounds-that-breathe-creating-depth-in-flat-worlds/), [Fiveable](https://library.fiveable.me/2d-animation/unit-22), [Godot, paralaxă](https://docs.godotengine.org/en/4.8/tutorials/2d/2d_parallax.html)) | metodă, desenată de noi în cod | fundalul nu mai e un studio colorat gol: fermă, moară, căsuța lui Blup, cărare, flori, nori, păsări, fluturi; camera merge cu Blup de la un tufiș la altul; tot ce se mișcă face un număr întreg de ture pe clip, deci bucla rămâne perfectă | **adoptat**: mișcare 92% → 97%, ultimul cadru față de primul 3,8 |
+| 2026-12-22 | [Blender](https://www.blender.org/download/releases/) ca modul Python ([`bpy`](https://pypi.org/project/bpy/), 5.2.5), condus doar din cod: personajul, lumea, camera și lumina sunt scripturi (`blender/`) | GPL, gratuit, merge pe procesor; clipurile făcute cu el sunt ale noastre | imagine de film de animație: lumină reală, umbre moi, jeleu prin care trece lumina, adâncime de câmp, mișcare neclară | **adoptat** pentru filme (primul: „Toboganul culorilor”) |
+| 2026-12-22 | Randare în paralel pe GitHub Actions (`.github/workflows/blup-film.yml`): fiecare mașină face o parte din cadre, la final se lipesc | gratuit pentru un repo public | un film care cere ~11 ore de calcul (18 mașini a câte 29–46 de minute) e gata în ~50 de minute | **adoptat** |
+| 2026-12-22 | Setările Cycles măsurate pe mașinile GitHub, același cadru: jeleu cu Burley în loc de Random Walk, fără „light tree”, o singură reflexie difuză, denoiser OpenImageDenoise cu prefiltru rapid | setări | de ~3 ori mai repede, fără diferență vizibilă; „fast GI” a fost respins: înnegrește umbrele | **adoptat** |
+| 2026-12-22 | Fizica bilelor scrisă în numpy (440 de bile, ciocniri rezolvate pe poziții), iar sunetul fiecărei ciocniri scos din aceeași simulare | al nostru, gratuit | bilele sar când cade Blup, iar pocnetul lor se aude exact când se ating | **adoptat** (`blender/tobogan.py`, `studio/kids_film_sound.py`) |
+| 2026-12-22 | [Higgsfield Anime Studio](https://higgsfield.ai/anime-studio-intro): clipuri 2D în stil anime, 3–45 s | cu credite: ~1 credit pe secundă la 480p, 2,5 la 1080p; pornit prin Claude consumă mereu credite, nu e gratuit | animație rapidă, dar desenul se schimbă de la un clip la altul | nefolosit în producție (cere bani) |
+| 2026-12-22 | Paginile publice de statistici [vidIQ](https://vidiq.com/youtube-stats/) (listele pe țări și categorii) + cadrele publice ale fiecărui Short (`i.ytimg.com`) | gratuit | vezi topul mondial și cum arată clipurile lui, cadru cu cadru, fără să descarci videoclipuri; rar (o cerere la ~2 s), altfel te oprește | **adoptat** pentru studiu |
 
 ## 6. Jurnal de studiu
 
@@ -510,3 +516,24 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     varianta plată din aceeași lume.
   - Cost: 0,63 s pe cadru pe 4 nuclee, fără placă video (WebGL prin SwiftShader, lumea la 3/4 din rezoluție, textul la
     rezoluția întreagă): 16 minute pentru un clip de 50 s.
+
+- **2026-12-22 (noaptea): topul mondial, doar animație pentru copii** (proprietarul: „caută pe conturile concurenței,
+  adică în top 1000 global”, „noi facem animații pentru copii”). Ținta de cel puțin 300 de conturi e atinsă.
+  - **Cum**: întâi listele publice cu cele mai mari canale din lume (380 de canale alese, cu Shorts-urile lor), apoi 26 de
+    căutări în ~20 de limbi prin API-ul oficial YouTube (cele mai văzute clipuri din ultimul an: 1.170 de clipuri, 691 de
+    canale). Din fiecare canal s-a văzut cel puțin clipul lui de top, prin cadrele publice; un clasificator de imagini
+    (CLIP, local, MIT) a separat animația de oamenii filmați, iar primele ~120 de clipuri au fost privite cu ochiul.
+  - **Rezultat: 542 de canale de animație pentru copii.** 63 dintre ele sunt chiar în primele 1.000 din lume.
+  - **Cel mai văzut Short animat din studiu: 1 miliard de vizualizări, 21 de secunde.** Copii care alunecă pe un tobogan
+    într-o piscină cu bile de o singură culoare, cu numele culorii scris mare sus. Aceeași idee are încă un clip de 96 de
+    milioane. Tot cu bile și culori: 565, 183 și 145 de milioane; „unu, doi, trei” pe tobogan: 189 de milioane.
+  - **Lungimea** (594 de Shorts animate, 319 canale): mediana e 38 de milioane la 15–20 s și 27 de milioane la 20–30 s,
+    față de 11 milioane la 30–45 s, 2 milioane la 45–60 s și sub un milion la clipurile sub 15 s.
+  - **Imaginea** celor de sus: 3D, un singur personaj mare în cadru, ochi mari și emoție limpede (uimit, speriat, vesel),
+    un loc adevărat în spate (parc, baie, bucătărie), culori vii, cel mult un cuvânt pe ecran.
+  - **Ce NU se poate spune**: care temă e „cea mai bună”. Cifrele pe teme depind de căutările folosite (căutările în engleză
+    aduc și multe canale mici), deci temele de mai sus sunt exemple dovedite, nu un clasament.
+  - **Aplicat**: „Toboganul culorilor”: 19,5 s, tobogan, piscină cu bile, o culoare o dată, numele culorii scris mare,
+    fața lui Blup din primul cadru. Povestea și personajul sunt ale noastre: Blup se ascunde în bile și iese în altă culoare.
+  - **Următoarea idee de film**, tot din top: amestecul culorilor (un clip de 275 de milioane). Blup e din jeleu, deci poate
+    deveni chiar el portocaliu când sare din roșu în galben.

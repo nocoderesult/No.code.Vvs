@@ -489,7 +489,7 @@ def _video_rows(api: str, h: dict, ids: list[str]) -> dict:
     return out
 
 
-def yt_study(queries: list[str], per_query: int = 25, top_channels: int = 10) -> dict:
+def yt_study(queries: list[str], per_query: int = 50, top_channels: int = 10) -> dict:
     """Pentru fiecare căutare: Shorts-urile cu cele mai multe vizualizări (ultimul an), cu statistici; apoi canalele
     lor și ultimele 50 de clipuri ale celor mai mari (ritmul și orele de postare)."""
     h = {"Authorization": f"Bearer {_yt_token()}"}

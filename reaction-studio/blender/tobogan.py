@@ -214,24 +214,30 @@ def simulate():
 VIS = {"X": (.10, .92, 0), "MBP": (.02, .95, 0), "AI": (.92, 1.0, 0), "E": (.55, 1.12, 0), "O": (.80, .9, .85), "U": (.42, .8, 1.0), "L": (.42, 1.0, 0), "FV": (.14, 1.0, 0), "CDGKNRSTXYZ": (.32, 1.02, 0), "WQ": (.35, .8, 1.0)}
 
 
+def spune(out, tk, f0, t0=0.0, t1=9e9):
+    """Pune în „out” formele gurii pentru o replică pornită la cadrul f0: (deschidere, lățime, rotunjire, cât de tare)."""
+    vs = [x for x in tk["visemes"]]
+    for f in range(int(f0) - 1, int(f0 + (min(t1, tk["duration"]) - t0) * FPS) + 2):
+        t = t0 + (f - f0) / FPS; acc = np.zeros(3); w = 0
+        for o, k in ((-.035, .25), (0, .5), (.035, .25)):
+            cur = "X"
+            for x in vs:
+                if x["t"] <= t + o: cur = x["v"]
+            acc += k * np.array(VIS.get(cur, (.35, 1, 0))); w += k
+        i = int(np.clip(t * 30, 0, len(tk["amp"]) - 1)); am = tk["amp"][i] if 0 <= t < tk["duration"] else 0; o, wd, rd = acc / w; k = float(np.clip(min(t - t0 + 1.5 / FPS, min(t1, tk["duration"]) - t + 1.5 / FPS) * FPS / 2.5, 0, 1)); out[f] = (float(o * (.45 + .65 * am) + .02), float(wd), float(rd), k)
+
+
+VOCI = ("culori",)  # seturile de replici ale filmului (remotion/public/kids/v/{lang}/*.json)
+
+
 def talk(tracks):
     """Pentru fiecare cadru în care Blup spune ceva: (deschidere, lățime, rotunjire), din formele gurii ale vocii."""
     out = {}
-    def put(tk, f0, t0=0.0, t1=9e9):
-        vs = [x for x in tk["visemes"]]
-        for f in range(int(f0) - 1, int(f0 + (min(t1, tk["duration"]) - t0) * FPS) + 2):
-            t = t0 + (f - f0) / FPS; acc = np.zeros(3); w = 0
-            for o, k in ((-.035, .25), (0, .5), (.035, .25)):
-                cur = "X"
-                for x in vs:
-                    if x["t"] <= t + o: cur = x["v"]
-                acc += k * np.array(VIS.get(cur, (.35, 1, 0))); w += k
-            i = int(np.clip(t * 30, 0, len(tk["amp"]) - 1)); am = tk["amp"][i] if 0 <= t < tk["duration"] else 0; o, wd, rd = acc / w; k = float(np.clip(min(t - t0 + 1.5 / FPS, min(t1, tk["duration"]) - t + 1.5 / FPS) * FPS / 2.5, 0, 1)); out[f] = (float(o * (.45 + .65 * am) + .02), float(wd), float(rd), k)
     if "count" in tracks:
         c = tracks["count"]; W = c["words"]
-        for i, w in enumerate(W[:3]): put(c, i * 12 + 1, max(0, w["start"] - .04), (W[i + 1]["start"] - .02) if i < 2 else c["duration"])
+        for i, w in enumerate(W[:3]): spune(out, c, i * 12 + 1, max(0, w["start"] - .04), (W[i + 1]["start"] - .02) if i < 2 else c["duration"])
     for s in shots():
-        if s.get("vorba") in tracks: put(tracks[s["vorba"]], s["vt"])
+        if s.get("vorba") in tracks: spune(out, tracks[s["vorba"]], s["vt"])
     return out
 
 

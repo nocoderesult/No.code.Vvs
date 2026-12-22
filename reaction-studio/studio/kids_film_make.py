@@ -1,9 +1,11 @@
-"""Montajul clipului „Toboganul culorilor”: imaginea randată în Blender (fără sunet) + muzica, bilele, efectele și vocea
-+ cifrele numărătorii și numele culorii, scrise mare (pentru cine se uită fără sunet).
+"""Montajul filmelor din Blender: imaginea randată (fără sunet) + muzica, efectele și vocea + ce e scris mare pe ecran
+(pentru cine se uită fără sunet). Aici stă „Toboganul culorilor” și montajul comun; „Ce culoare iese?” are sunetul și
+scrisul lui în kids_film_amestec.py.
 
-  python -m studio.kids_film_make DIR_FILM bile.npz OUT [ro,en]      # DIR_FILM: film_ro.mp4, film_en.mp4"""
+  python -m studio.kids_film_make DIR_FILM bile.npz OUT [ro,en] [tobogan|amestec]   # DIR_FILM: film_ro.mp4, film_en.mp4"""
 from __future__ import annotations
 
+import importlib
 import json
 import subprocess
 import sys
@@ -19,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "remotion" / "public"
 FPS, N = 24, 468
 W, H = 1080, 1920
+NUME, SETURI, music = "toboganul-culorilor", ("culori",), S.music  # numele fișierului, seturile de replici, muzica
 
 SAY = {"red": 92, "yellow": 188, "blue": 300, "rainbow": 388, "again": 446}  # cadrul în care începe fiecare cuvânt (blender/tobogan.py, „vt”)
 WORDS = {"ro": {"red": "ROȘU", "yellow": "GALBEN", "blue": "ALBASTRU", "rainbow": "CURCUBEU"},
@@ -127,29 +130,32 @@ def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
     for i in range(3):  # 1, 2, 3 pe tobogan, pe bătaie
         a = i * 12
         if a <= f < a + 12: im = im.convert("RGBA"); draw(im, str(i + 1), [(INK["red"], INK["yellow"], INK["blue"])[i]], 540, 1420, 330, (f - a + 1) / FPS, (a + 12 - f) / FPS)
-    for k, t in WORDS[lang].items():
+    for k, t in WORDS[lang].items():  # la 385 px cuvântul încape întreg și în coperta 3:4 din grila Instagram
         a, b = SAY[k] - 1, UNTIL[k]
-        if a <= f < b: im = im.convert("RGBA"); draw(im, t, RAIN if k == "rainbow" else [INK[k]], 540, 330, min(230, int(1420 / len(t))), (f - a + 1) / FPS, (b - f) / FPS)
+        if a <= f < b: im = im.convert("RGBA"); draw(im, t, RAIN if k == "rainbow" else [INK[k]], 540, 385, min(230, int(1420 / len(t))), (f - a + 1) / FPS, (b - f) / FPS)
     return im
 
 
 # ---------------------------------------------------------------- totul
-def make(film: Path, npz: Path, out: Path, lang: str) -> Path:
-    out.mkdir(parents=True, exist_ok=True); tr = json.loads((PUB / "kids" / "v" / lang / "culori.json").read_text()); mu = out / "muzica.wav"
-    if not mu.exists(): S.music(mu)
-    wav = out / f"mix_{lang}.wav"; mix(tr, lang, npz, mu, wav); src = film / f"film_{lang}.mp4"; dst = out / f"toboganul-culorilor-{lang}.mp4"
+def make(film: Path, npz: Path, out: Path, lang: str, M=None) -> Path:
+    M = M or sys.modules[__name__]; out.mkdir(parents=True, exist_ok=True); tr = {k: v for n in M.SETURI for k, v in json.loads((PUB / "kids" / "v" / lang / f"{n}.json").read_text()).items()}; mu = out / f"muzica_{lang}.wav"
+    if not mu.exists(): M.music(mu)
+    wav = out / f"mix_{lang}.wav"; M.mix(tr, lang, npz, mu, wav); src = film / f"film_{lang}.mp4"; dst = out / f"{M.NUME}-{lang}.mp4"
     m = json.loads(subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("{", 1)[1].join(["{", ""]))
     ln = f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"scale={W}:{H}:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
-    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(wav), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-maxrate", "18M", "-bufsize", "24M", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(wav), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "12M", "-bufsize", "18M", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                             "-af", ln, "-ar", "44100", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(dst)], stdin=subprocess.PIPE)
     f = 0
     while True:
         b = dec.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
-        im = Image.frombytes("RGB", (W, H), b); o = overlay(im, f, lang); enc.stdin.write(o.convert("RGB").tobytes() if o is not im else b); f += 1
+        im = Image.frombytes("RGB", (W, H), b); p = film / "peste" / f"{lang}_{f:04d}.png"  # un cadru refăcut separat (altă replică) îl înlocuiește pe cel din film
+        if p.exists(): im = Image.open(p).convert("RGB"); b = im.tobytes()
+        o = M.overlay(im, f, lang); enc.stdin.write(o.convert("RGB").tobytes() if o is not im else b); f += 1
     enc.stdin.close(); enc.wait(); dec.wait(); print(lang, f, "cadre →", dst); return dst
 
 
 if __name__ == "__main__":
-    for lg in (sys.argv[4] if len(sys.argv) > 4 else "ro,en").split(","): make(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), lg)
+    M_ = importlib.import_module("studio.kids_film_amestec") if len(sys.argv) > 5 and sys.argv[5] == "amestec" else None
+    for lg in (sys.argv[4] if len(sys.argv) > 4 else "ro,en").split(","): make(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), lg, M_)

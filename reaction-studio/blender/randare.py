@@ -5,6 +5,7 @@
   python randare.py lipeste DIR_TOT OUT   # cadrele → un video fără sunet pentru fiecare limbă"""
 from __future__ import annotations
 
+import importlib
 import json
 import shutil
 import subprocess
@@ -15,14 +16,24 @@ AICI = Path(__file__).resolve().parent
 VOCI = AICI.parent / "remotion" / "public" / "kids" / "v"
 
 
+def film(c: dict):
+    """Modulul filmului din randare.json: tobogan.py, amestec.py…"""
+    return importlib.import_module(c.get("film", "tobogan"))
+
+
+def voci(T, lg: str) -> dict:
+    o = {}
+    for n in T.VOCI:
+        f = VOCI / lg / f"{n}.json"; o.update(json.loads(f.read_text()) if f.exists() else {})
+    return o
+
+
 def plan(d: Path):
     import numpy as np
-
-    import tobogan as T
-    c = json.loads((AICI / "randare.json").read_text()); d.mkdir(parents=True, exist_ok=True); np.savez_compressed(d / "bile.npz", **T.simulate()); F = T.frames(c["cadre"]); L = [("x", f) for f in F]
+    c = json.loads((AICI / "randare.json").read_text()); T = film(c); d.mkdir(parents=True, exist_ok=True); np.savez_compressed(d / "bile.npz", **T.simulate()); F = T.frames(c["cadre"]); L = [("x", f) for f in F]
     say = {}
     for lang in c.get("limbi", []):
-        f = VOCI / lang / "culori.json"; say[lang] = T.talk(json.loads(f.read_text())) if f.exists() else {}
+        say[lang] = T.talk(voci(T, lang))
     # cadrele cu gura care vorbește: câte unul pentru fiecare limbă; restul sunt comune
     vb = sorted({f for s in say.values() for f in s if f in set(F)}); L = [("x", f) for f in F if f not in vb] + [(lg, f) for f in vb for lg in say]; L.sort(key=lambda q: (q[1], q[0]))
     n = len(c["variante"]) if c.get("variante") else min(c["parti"], len(L)); (d / "plan.json").write_text(json.dumps({"c": c, "parti": [L[i::n] for i in range(n)], "vorba": vb})); (d / "parti.json").write_text(json.dumps(list(range(n)))); print(len(L), "cadre în", n, "părți;", len(vb), "cu vorbă")
@@ -32,11 +43,9 @@ def cadre(d: Path, out: Path, i: int):
     import time
 
     import numpy as np
-
-    import tobogan as T
-    P = json.loads((d / "plan.json").read_text()); c = P["c"]
+    P = json.loads((d / "plan.json").read_text()); c = P["c"]; T = film(c)
     if c.get("variante"): return proba(d, out, i)
-    B = dict(np.load(d / "bile.npz")); out.mkdir(parents=True, exist_ok=True); say = {lg: T.talk(json.loads((VOCI / lg / "culori.json").read_text())) for lg in c.get("limbi", []) if (VOCI / lg / "culori.json").exists()}; S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0))
+    B = dict(np.load(d / "bile.npz")); out.mkdir(parents=True, exist_ok=True); say = {lg: T.talk(voci(T, lg)) for lg in c.get("limbi", [])}; S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0))
     for lg, f in P["parti"][i]: t = time.time(); S.frame(f, B, say.get(lg), c.get("fin", .02)); S.render(out / f"{lg}_{f:04d}.png"); print(f"{lg} {f}: {time.time() - t:.1f} s", flush=True)
 
 
@@ -65,9 +74,7 @@ def proba(d: Path, out: Path, i: int):
     import time
 
     import numpy as np
-
-    import tobogan as T
-    c = json.loads((AICI / "randare.json").read_text()); B = dict(np.load(d / "bile.npz")); v = c["variante"][i]; out.mkdir(parents=True, exist_ok=True); S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0)); F = T.frames(c["cadre"]); S.frame(F[0], B, None, c.get("fin", .02)); varianta(S, v); S.render(out / "cald.png"); (out / "cald.png").unlink()
+    c = json.loads((AICI / "randare.json").read_text()); T = film(c); B = dict(np.load(d / "bile.npz")); v = c["variante"][i]; out.mkdir(parents=True, exist_ok=True); S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0)); F = T.frames(c["cadre"]); S.frame(F[0], B, None, c.get("fin", .02)); varianta(S, v); S.render(out / "cald.png"); (out / "cald.png").unlink()
     for f in F: S.frame(f, B, None, c.get("fin", .02)); varianta(S, v); t = time.time(); S.render(out / f"{v}_{f:04d}.png"); print(f"PROBA {v} {f}: {time.time() - t:.1f} s", flush=True)
 
 
