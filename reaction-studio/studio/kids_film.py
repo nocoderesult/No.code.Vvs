@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import kids_match, kids_texts
 
@@ -93,7 +94,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "impodobim-bradul": {
-        "sha256": {"ro": "68ca7f313a4ede5dc2453abaaed275194893d4e1c2857f54db2bf11fc5ce3705", "en": "4dd729f974f175c3c4316979f99893904a1efe0eaa2107e7fc0a112d8703132a"},
+        "sha256": {"ro": "d241893ca5abaf33c49037a8b4171ffce42fe62065bb4cddc60f7772adccb7aa", "en": "86c1837a7f948d1bddd06d2fb3f737e705a71cd3743b8978157032e7f709237c"},
         "objects": ["brad", "globuri", "stea", "beculețe"],
         "secunde": 18.5,
         "pana": "2026-12-25",  # după Crăciun nu se mai postează
@@ -128,12 +129,85 @@ FILMS: dict[str, dict] = {
                          "christmas tree", "kids animation", "Blup"]),
         },
     },
+    "cadourile-abia-maine": {
+        "sha256": {"ro": "99260e810d257f842b202601a329967db7a4c4b80f6291bab51adecc8d8d9733", "en": "fd99746dd2317620cf0777cda060f70068d4edb8c16b36c8fd83ef187c3ddfe7"},
+        "objects": ["cadou", "brad", "fundă", "confetti"],
+        "secunde": 19.0,
+        "pana": "2026-12-25",
+        "cover_ms": 15875,  # coperta: doi ochi care se uită din cutie, pe sub capac
+        "texte": {
+            "ro": dict(
+                title="Când îi spui că deschide cadourile abia mâine 🎁 Desene animate de Crăciun cu Blup #shorts",
+                yt=["Mai e o singură noapte până la cadouri. Blup fluieră și se uită în altă parte… dar mâna lui are alte planuri.",
+                    "Un joc pentru seara de Ajun: alegeți un cadou și ghiciți împreună ce e înăuntru. E mare sau mic? Ușor sau greu? "
+                    "Face zgomot când îl miști? Răspunsul îl aflați mâine.",
+                    kids_texts.WHY["ro"]],
+                ig=["Mai e o singură noapte până la cadouri. Blup are răbdare. Mâna lui, nu. 🎁",
+                    "Un joc pentru seara de Ajun: ghiciți împreună ce e în cadou. E mare sau mic? Ușor sau greu? Face zgomot când îl miști?",
+                    "La voi cadourile se deschid în Ajun sau dimineața?"],
+                tags_ig=["#craciun", "#cadouri", "#deseneanimate", "#viatadeparinte", "#blup"],
+                tags_yt=["#craciun", "#deseneanimate", "#cadouri"],
+                yt_tags=["desene animate de crăciun", "desene animate de craciun", "cadouri de crăciun", "cadouri de craciun", "seara de ajun",
+                         "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
+            "en": dict(
+                title="When You Say Presents Have to Wait Until Morning 🎁 Funny Christmas Cartoon with Blup #shorts",
+                yt=["One more night until presents. Blup whistles and looks the other way… but one hand has other plans.",
+                    "A little game for Christmas Eve: pick a present and guess together what's inside. Is it big or small? Light or heavy? "
+                    "Does it make a sound when you move it? You'll find out in the morning.",
+                    kids_texts.WHY["en"]],
+                ig=["One more night until presents. Blup can wait. That hand can't. 🎁",
+                    "A little game for Christmas Eve: guess together what's inside. Is it big or small? Light or heavy? Does it make a sound "
+                    "when you move it?",
+                    "Presents on Christmas Eve or Christmas morning at your house?"],
+                tags_ig=["#christmaseve", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                tags_yt=["#christmas", "#christmaseve", "#kidsanimation"],
+                yt_tags=["christmas cartoon for kids", "christmas presents", "funny christmas cartoon", "christmas for toddlers",
+                         "christmas eve", "kids animation", "Blup"]),
+        },
+    },
+    "cea-mai-tare-jucarie": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["robot", "cutie", "brad", "confetti"],
+        "secunde": 19.0,
+        "de_la": "2026-12-25",  # abia în dimineața de Crăciun, când se deschid cadourile
+        "pana": "2026-12-28",
+        "cover_ms": 8125,  # coperta: Blup îmbrățișează cutia, robotul se uită la noi
+        "texte": {
+            "ro": dict(
+                title="Când îi iei cea mai tare jucărie 📦 Desene animate de Crăciun cu Blup #shorts",
+                yt=["Un robot care face cu mâna, are antenă și se aprinde tot! Blup spune „Uau!”… și se îndrăgostește de cutie.",
+                    "Un joc pentru dimineața de Crăciun: păstrează cutia cea mai mare și întreabă-l pe cel mic ce poate fi. O mașină? O casă? "
+                    "O barcă? Apoi faceți împreună sunetul: vrum, vrum!",
+                    kids_texts.WHY["ro"]],
+                ig=["Un robot cu luminițe și antenă. Blup a ales… cutia. 📦",
+                    "Un joc pentru dimineața de Crăciun: întreabă-l pe cel mic ce poate fi cutia cea mare. O mașină? O casă? O barcă?",
+                    "La voi ce a câștigat: jucăria sau cutia?"],
+                tags_ig=["#craciun", "#cadouri", "#deseneanimate", "#viatadeparinte", "#blup"],
+                tags_yt=["#craciun", "#deseneanimate", "#cadouri"],
+                yt_tags=["desene animate de crăciun", "desene animate de craciun", "cadouri de crăciun", "jucării de crăciun", "robot pentru copii",
+                         "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
+            "en": dict(
+                title="When You Buy Them the Coolest Toy Ever 📦 Funny Christmas Cartoon with Blup #shorts",
+                yt=["A robot that waves, lights up and even has an antenna! Blup says “Wow!”… and falls in love with the box.",
+                    "A little game for Christmas morning: keep the biggest box and ask your little one what it could be. A car? A house? "
+                    "A boat? Then make the sound together: vroom, vroom!",
+                    kids_texts.WHY["en"]],
+                ig=["A robot with lights and an antenna. Blup picked… the box. 📦",
+                    "A little game for Christmas morning: ask your little one what the biggest box could be. A car? A house? A boat?",
+                    "Which one won at your house: the toy or the box?"],
+                tags_ig=["#christmasmorning", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                tags_yt=["#christmas", "#christmasmorning", "#kidsanimation"],
+                yt_tags=["christmas cartoon for kids", "christmas presents", "funny christmas cartoon", "christmas for toddlers",
+                         "robot for kids", "kids animation", "Blup"]),
+        },
+    },
 }
 
 
 # Un film nou e în lucru: până la ora asta rulările programate nu mai scot formatele obișnuite, ca filmul să iasă primul
 # (locul zilei și pauza dintre postări rămân libere pentru el). Dacă nu e gata până atunci, totul merge ca înainte.
 ASTEAPTA_PANA = "2026-12-22T04:00:00+00:00"
+FUS = {"ro": "Europe/Bucharest", "en": "America/New_York"}
 
 
 def hold(posts: list[dict], now: dt.datetime | None = None) -> bool:
@@ -153,10 +227,12 @@ def ready(film: str, lang: str) -> bool:
     return bool(FILMS[film]["sha256"].get(lang))
 
 
-def in_season(film: str, now: dt.datetime | None = None) -> bool:
-    """Un film de sărbătoare se postează doar până la data lui („pana”, ziua inclusă); celelalte, oricând."""
+def in_season(film: str, lang: str, now: dt.datetime | None = None) -> bool:
+    """Un film de sărbătoare se postează doar din ziua lui („de_la”) și până la data lui („pana”), ambele incluse, după
+    calendarul publicului (România, respectiv New York); celelalte, oricând."""
     now = now or dt.datetime.now(dt.timezone.utc)
-    return now.date().isoformat() <= FILMS[film].get("pana", "9999-12-31")
+    zi = now.astimezone(ZoneInfo(FUS[lang])).date().isoformat()
+    return FILMS[film].get("de_la", "") <= zi <= FILMS[film].get("pana", "9999-12-31")
 
 
 def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | None = None) -> dict[str, tuple[str, list[str]]]:
@@ -166,7 +242,7 @@ def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | No
     for lang, plats in plan.items():
         for film in FILMS:
             miss = [pl for pl in plats if (lang, pl, film) not in done]
-            if ready(film, lang) and miss and in_season(film, now):
+            if ready(film, lang) and miss and in_season(film, lang, now):
                 out[lang] = (film, miss)
                 break
     return out

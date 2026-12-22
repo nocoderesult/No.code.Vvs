@@ -170,6 +170,9 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
   Personajele și fundalurile noi se desenează de noi în cod (`remotion/src/kids/friends/`), în stilul lui Blup.
   „Încărcat” nu înseamnă „bogat”: o lume plină e bună dacă are adâncime (departe = șters, aproape = viu) și un loc
   liniștit în spatele personajelor (vezi jurnalul, 21 dec., „Lumea lui Blup”).
+- **Forme pe care un adult le poate înțelege greșit.** Blup rămâne rotund în orice cadru: se turtește, sare, se umflă, dar nu se
+  lungește niciodată ca o coloană cu cap rotund. Dacă trebuie să ajungă sus, sare sau întinde **mâna, cu degetele desfăcute**
+  (`palma(…, desf=1.6)`). Înainte de postare privește fiecare scenă și mică, fără sunet, ca un părinte care dă scroll.
 
 ## 4. Următoarele experimente
 
@@ -549,7 +552,7 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     câteva cadre: `amestec.py … --w 1920 --h 1080` merge aproape neschimbat (camera ține încadrarea pe verticală, decorul se
     vede mai larg); în stânga mai trebuie câțiva copaci, acolo iarba se termină drept.
   - **Idee pentru al treilea film**, tot din top: contrariile (301 de milioane, 17 s; „cald sau rece” 223 de milioane, 60 s).
-    Blup e din jeleu, deci el însuși se umflă MARE și se face mic, se lungește și se turtește, se topește și îngheață.
+    Blup e din jeleu, deci el însuși se umflă MARE și se face mic, se turtește, se topește și îngheață.
 
 - **2026-12-22 (dimineața): ce prinde pe Reels la animațiile pentru copii** (50 de conturi de Instagram găsite prin API-ul
   oficial, doar mărci de animație; ultimele 50 de postări ale fiecăruia; clipurile de top, privite cadru cu cadru).
@@ -564,7 +567,12 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - Ce NU ajută: tema de sărbători în sine. În decembrie, clipurile de Crăciun merg la fel ca restul (47 față de 165 de
     clipuri, ambele la 0,92 din mediana contului). Contează gluma, nu bradul.
   - **Aplicat**: al treilea film, „Când îl lași pe cel mic să împodobească bradul”: Blup pune toate globurile pe aceeași creangă.
-  - **Primele cifre ale primului film 3D** („Toboganul culorilor”, Instagram în engleză, la 1,3 ore de la postare): 217
-    vizualizări, 10,1 s în medie și doar **26%** trec mai departe în primele 3 secunde; la cele 14 clipuri mai vechi ale
-    noastre sunt 39–66% (mediana 56%). Începutul nou ține mai mulți oameni. E un singur clip: de verificat la următoarele.
+  - **Primele cifre ale primului film 3D** („Toboganul culorilor”, Instagram în engleză): la 2,1 ore de la postare, 301
+    vizualizări și 10,4 s în medie; clipul din mijloc dintre cele 14 mai vechi are 139 de vizualizări, adunate în zile. În primele
+    3 secunde trec mai departe **38,5%**; la cele vechi 32–66% (mediana 53%). La 1,3 ore părea 26%: cifra din prima oră vine
+    din prea puține vizualizări, deci nu trage concluzii din ea. E un singur clip: de verificat la următoarele.
   - **Clipurile de sărbători au o dată limită** (`pana` în `studio/kids_film.py`): după Crăciun nu se mai postează singure.
+  - **Greșeli prinse la ultima privire, înainte de postare**: în filmul cu bradul, Blup se lungea până la stea și devenea o
+    coloană roz (refăcut: sare tot mai sus, plutește o clipă și dă din mâini); la crucea ferestrei clipea un pătrățel negru
+    (două piese exact în același plan: una trebuie să fie puțin mai groasă); steaua din vârf ieșea pe jumătate de sub text
+    (bradul e acum la scara 0,80 în toate planurile cu text sus).

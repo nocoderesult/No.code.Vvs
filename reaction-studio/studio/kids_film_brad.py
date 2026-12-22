@@ -28,7 +28,7 @@ SCRIS = {"ro": ("Când îl lași pe cel mic", "să împodobească bradul"), "en"
 
 # ---------------------------------------------------------------- muzica
 def music(path: Path):
-    """120 BPM. „Jingle Bells” ține bătaia glumei: câte un glob pe fiecare notă, câte o întindere pe „jingle all the way”;
+    """120 BPM. „Jingle Bells” ține bătaia glumei: câte un glob pe fiecare notă, câte o săritură pe „jingle all the way”;
     la scârțâit rămâne un singur ciupit de contrabas, iar globurile cad pe „oh, what fun it is to ride”."""
     E = []; GL, GT, TU, PZ, XY, BR, CL, FG, HP, CB = 0, 1, 2, 3, 4, 5, 6, 7, 8, 10
     add = lambda t, ch, note, vel, d: E.append((max(0, t), ch, note, vel, d))
@@ -48,7 +48,7 @@ def music(path: Path):
     for t in (5, 6, 7): mel(t, "E5", .9 if t < 7 else 1.3)
     for t, c, lo in ((1, "C", "C2"), (2, "C", "G2"), (3, "C", "C2"), (4, "C", "G2"), (5, "C", "C2"), (6, "C", "G2"), (7, "C", "C2"), (8, "C", "G2")): acomp(t, c, lo)
     for i, x in enumerate(("G5", "E5")): add(4 + i * .5, XY, n(x) + 12, 66, .2); add(8 + i * .5, XY, n(x) + 12, 66, .2)
-    # „jingle all the way”: la fiecare notă se mai lungește puțin
+    # „jingle all the way”: la fiecare notă sare mai sus
     for t, x, c, lo in ((9, "E5", "C", "C2"), (10, "G5", "C", "E2"), (11, "C5", "C", "G2"), (12, "D5", "G", "G2")):
         mel(t, x, .85); acomp(t, c, lo); [add(t + j * .11, PZ, n(q) + (t - 9) * 2, 50 + 6 * j, .16) for j, q in enumerate(("C4", "E4", "G4", "C5"))]
     mel(13, "E5", 2.2, 112); drum(13, 49, 84, 1.4)
@@ -120,8 +120,10 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i, a in enumerate(AGAT):
         if i: put(F, S.bloop(520, 700, .05), a - 7, .16, .28); put(F, S.swish(.20, 700, 4800, a), a - 5, .20, .45)
         put(F, clinchet(2500 - 110 * i), a, .34, .66); put(F, clinchet(3100 - 90 * i, .2), a + 2.5, .12, .7); put(F, S.boing(265 - 17 * i, .34, .7), a + .5, .20 + .02 * i, .62)
-    # se întinde pe fiecare notă, pune steaua, cade la loc
-    for i, a in enumerate((108, 120, 132, 144)): put(F, S.whistle(260 + 90 * i, 420 + 170 * i, .30, 22, .8), a - 1, .20); put(F, S.boing(150 + 35 * i, .25, .5), a, .12)
+    # sare pe fiecare notă, tot mai sus; rămâne în aer, dă din mâini, pune steaua, cade la loc
+    for i, a in enumerate((108, 120, 132, 144)): put(F, S.whistle(260 + 90 * i, 420 + 170 * i, .30, 22, .8), a - 1, .20); put(F, S.boing(150 + 35 * i, .28, .7), a, .20)
+    for i, a in enumerate((116, 128.5, 141)): put(F, S.thump(.22), a, .30 + .07 * i); put(F, S.boing(118 - 8 * i, .22, .8), a + .4, .12)
+    for i in range(4): put(F, S.swish(.09, 700, 3400, 40 + i), 149.6 + 3.3 * i, .20 - .02 * i, .46 if i % 2 else .54)
     put(F, S.swish(.25, 900, 6000, 3), 151, .22, .6); put(F, fx["sparkle"], STEA, .42, .6); put(F, clinchet(1980, .6), STEA, .30, .6); put(F, fx["magic"], STEA, .14)
     put(F, S.whistle(1250, 260, .26, 9, 1.2), 160, .20); put(F, S.thump(.3), 166, .80); put(F, S.boing(150, .5, 1.4), 166.5, .34); put(F, fx["pop"], 174, .30); put(F, S.swish(.2, 700, 4200, 6), 171, .24)
     # scârțâitul, alunecarea globurilor, clinchete mărunte

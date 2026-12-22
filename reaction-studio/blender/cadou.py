@@ -57,8 +57,8 @@ def unghi(f):
     """Cât e deschis capacul, în grade (balamaua e în spate)."""
     if f < DESCHIDE: return 0.0
     if f < 161: return float(_ung(f))
-    if f < 279: t = f - 161; return 108 - 74 * math.exp(-.30 * t) * math.cos(.42 * t)
-    if f < 289: return 108 * (1 - ((f - 279) / 9.0) ** 2) if f < 288 else 0.0
+    if f < 279: t = f - 161; return 102 - 68 * math.exp(-.30 * t) * math.cos(.42 * t)
+    if f < 289: return 102 * (1 - ((f - 279) / 9.0) ** 2) if f < 288 else 0.0
     if f < LUMINA: return sum(9 * math.exp(-.45 * (f - t)) * math.sin(min(1.0, (f - t) / 2) * math.pi / 2) for t, _, _ in UMFL if f >= t)
     return 7.5 * (1 - float(net((f - 346) / 8)))
 
@@ -84,11 +84,11 @@ def shots():
     S.append(dict(n="vrea", a=0, b=48, cam=lambda t: ((-.04, lin(t, 0, 48, -9.2, -8.95), 1.75), (-.04, 0, 1.94), 45), foc=lambda t: (-.3, -1.6, 1.2), fst=2.4, tr=dict(
         x=pe((0, -.56), (10, -.56), (14, -.68), (48, -.74)), y=pe((0, -.80)), rz=pe((0, D(27)), (9, D(27)), (13, D(0)), (34, D(2)), (39, D(14)), (45, D(4))), ry=pe((0, D(7)), (9, D(7)), (13, D(-4)), (32, D(-3)), (40, D(4)), (48, D(0))),
         sz=pe((0, 1.0), (5, 1.03), (9, 1.0), (12, .88), (16, 1.09), (20, .98), (24, 1.0), (35, .96), (42, 1.02), (48, 1.0)), lx=pe((0, .50), (9, .50), (12, 0), (34, 0), (38, .72), (43, .72), (46, .05)), lz=pe((0, .34), (9, .34), (12, .05), (34, -.05), (38, .12), (46, .06)),
-        pupil=pe((0, 1.18), (9, 1.18), (13, .72), (23, .76), (28, 1.22), (38, 1.20), (43, 1.0)), open=pe((0, .50), (9, .42), (12, .15), (15, .7), (34, .10), (41, .08), (46, .22)), smile=pe((0, 1.1), (9, 1.0), (13, -.9), (22, -1.2), (36, -1.5), (40, -.6), (45, 1.05)), brow=pe((0, .75), (9, .7), (13, 1.35), (24, 1.25), (30, .85), (38, .6), (45, -.15)),
+        pupil=pe((0, 1.18), (9, 1.18), (13, .72), (23, .76), (28, 1.22), (38, 1.20), (43, 1.0)), open=pe((0, .50), (9, .42), (12, .15), (15, .7), (34, .10), (41, .08), (46, .22)), smile=pe((0, 1.1), (9, 1.0), (13, -.9), (22, -1.0), (36, -1.0), (40, -.4), (45, 1.05)), brow=pe((0, .75), (9, .7), (13, 1.35), (24, 1.25), (30, .85), (38, .6), (45, -.15)),
         tilt=pe((0, 0), (11, 0), (15, 1.2), (28, 2.0), (36, 2.0), (41, .3), (45, -1.0)), lid=pe((0, 0), (4, 0), (6, 1), (8, 0)), lidlow=pe((22, 0), (28, .22), (36, .22), (45, .42)), armL=pe((0, .42), (10, .42), (15, .92), (30, .84), (38, .25), (48, .18)), fL=pe((0, .75), (10, .75), (15, .25), (38, .1)), armR=pe((0, .35)), cheek=pe((0, .25), (10, .2), (14, 0)))))
     # 2. Fluieră și se uită în altă parte; mâna se strecoară singură. Capacul se deschide, iese lumină
     S.append(dict(n="mana", a=48, b=SARE, cam=lambda t: ((-.12, lin(t, 48, 216, -9.6, -9.25), 1.80), (-.12, 0, 1.98), 44), foc=lambda t: (-.6, -1.6, 1.3), fst=2.6, tr=dict(
-        x=pe((48, BLUP0[0]), (160, BLUP0[0]), (176, BLUP0[0] + .16), (190, BLUP0[0])), y=pe((48, BLUP0[1])), rz=lambda t: D(float(_r2(t))), ry=lambda t: D(3.2) * math.sin((t - 48) / 24 * math.pi) * float(net((160 - t) / 8)) + D(5) * float(net((t - 164) / 8) * net((190 - t) / 6)), bx=pe((160, 0), (176, .16), (190, 0), (208, 0), (214, -.10)),
+        x=pe((48, BLUP0[0]), (160, BLUP0[0]), (176, BLUP0[0] + .07), (190, BLUP0[0])), y=pe((48, BLUP0[1])), rz=lambda t: D(float(_r2(t))), ry=lambda t: D(3.2) * math.sin((t - 48) / 24 * math.pi) * float(net((160 - t) / 8)) + D(5) * float(net((t - 164) / 8) * net((190 - t) / 6)), bx=pe((160, 0), (176, .16), (190, 0), (208, 0), (214, -.10)),
         sz=lambda t: float(_s2(t)) + (bataie(t, .028) if t < 116 or 136 < t < 146 else 0), lx=pe((48, -.45), (116, -.50), (119, .78), (126, .78), (129, 0), (137, .0), (141, -.45), (148, -.45), (151, .80), (160, .80), (164, .35), (188, .35), (191, 0), (192, -.80), (196, -.80), (198, .80), (202, .80), (204, -.80), (208, -.80), (210, .75), (216, .75)),
         lz=pe((48, .55), (116, .50), (119, .22), (126, .22), (129, .02), (137, .02), (141, .5), (148, .5), (151, .15), (164, .12), (188, .10), (191, 0), (210, .05)), pupil=pe((48, .95), (118, .9), (128, .82), (150, .85), (164, .95), (168, 1.08), (174, 1.18), (180, 1.30), (190, 1.0)),
         open=lambda t: float(_o2(t)) + (.07 * math.sin((t % 6) / 6 * 2 * math.pi) if t < 116 or 139 < t < 149 else 0), round=pe((48, 1), (116, 1), (119, .1), (137, .1), (141, 1), (149, 1), (153, .4), (163, .3), (168, .35), (186, .2), (190, 0)), width=pe((48, .9), (118, .9), (128, 1.2), (137, 1.2), (141, .9), (164, 1.0)), smile=pe((48, .4), (118, .5), (128, 1.2), (137, 1.2), (150, .3), (168, .7), (190, 1.15)),
@@ -105,7 +105,7 @@ def shots():
         lx=pe((246, 0), (250, -.6), (254, .6), (258, 0)), lz=pe((246, 0), (250, -.4), (254, -.4), (258, .05), (268, .5)), open=pe((246, .16), (254, .12), (258, .30), (263, .55), (268, .7)), round=pe((246, .2), (254, .2), (258, .9)), smile=pe((246, 0), (256, -.2)), cheek=pe((246, .1), (254, .55), (262, .75)), brow=pe((246, .9), (254, .5), (260, 1.3)), tilt=pe((246, .8)), pupil=pe((246, .85), (262, .75)),
         armL=pe((246, .92), (254, .98), (262, 1.10), (268, 1.25)), armR=pe((246, .92), (254, .98), (262, 1.10), (268, 1.25)))))
     # 5. Se aprinde lumina: nimeni nu mișcă. Capacul se ridică… doi ochi
-    S.append(dict(n="ochi", a=LUMINA, b=POP, cam=lambda t: ((.60, lin(t, 324, 396, -7.6, -7.2), 1.75), (.84, 0, 1.92), 46), foc=lambda t: (CU[0], -1.85, 1.4), fst=2.4, tr=dict(
+    S.append(dict(n="ochi", a=LUMINA, b=POP, cam=lambda t: ((.60, lin(t, 324, 396, -7.6, -7.2), 1.75), (.84, 0, lin(t, 324, 396, 1.672, 1.712)), 46), foc=lambda t: (CU[0], -1.85, 1.4), fst=2.4, tr=dict(
         x=pe((324, CU[0])), y=pe((324, CU[1] + .24)), z=pe((324, -1.05), (359, -1.05), (364, -.30), (368, -.33), (373, .16), (376, .10), (390, .10), (395, -.30), (396, -.30)), sz=pe((324, 1.0), (390, 1.0), (395, .86)), lx=pe((366, 0), (376, 0), (378, -.85), (382, -.85), (384.5, .85), (388, .85), (390, 0)), lz=pe((366, .1), (376, 0)), pupil=pe((366, .8), (390, .85), (393, 1.1)), brow=pe((366, .7), (390, .5), (394, .9)), lid=pe((366, 0), (373, 0), (374.5, 1), (376, 0), (390, 0), (391.5, 1), (393, 0)), armL=pe((324, .1)), armR=pe((324, .1)))))
     # 6. „Surpriză!”
     S.append(dict(n="surpriza", a=POP, b=FINAL, cam=lambda t: ((.62, lin(t, 396, 402, -8.4, -9.4) + lin(t, 410, 456, 0, .35), 2.05), (.86, 0, 2.32), 46), foc=lambda t: (CU[0], -1.9, 1.9), fst=2.8, tr=dict(
@@ -114,7 +114,7 @@ def shots():
     return S
 
 
-_r2 = tr((48, -14), (60, -9), (72, -14), (84, -9), (96, -14), (108, -9), (116, -10), (120, 6), (127, 6), (131, -3), (139, -4), (142, -13), (148, -13), (152, 4), (160, 6), (166, 36), (184, 36), (190, 0), (212, 2), (216, 14))
+_r2 = tr((48, -14), (60, -9), (72, -14), (84, -9), (96, -14), (108, -9), (116, -10), (120, 6), (127, 6), (131, -3), (139, -4), (142, -13), (148, -13), (152, 4), (160, 6), (166, 27), (184, 27), (190, 0), (212, 2), (216, 14))
 _s2 = tr((48, 1.0), (117, 1.0), (120, .95), (124, 1.03), (130, 1.0), (149, 1.0), (152, .94), (157, 1.03), (163, .98), (168, 1.03), (174, 1.06), (180, 1.12), (187, .95), (191, 1.0), (207, 1.0), (213, .72), (216, .80))
 _o2 = tr((48, .20), (116, .20), (119, .10), (127, .24), (137, .24), (141, .20), (149, .20), (153, .15), (163, .30), (168, .55), (174, .80), (180, 1.15), (187, .6), (191, .25), (210, .30), (216, .9))
 _z3 = tr((231, 1.06), (233.5, .74), (237, .92), (241, .82), (246, .84))
@@ -151,12 +151,11 @@ def pe_perete(w, xp, zs, d=.34):
     o = w[:, 0] - (xp - d); x = np.where(o > 0, xp - d + d * (1 - np.exp(-np.maximum(o, 0) / d)), w[:, 0]); k = (1 - net((w[:, 2] - zs) / .22)) * (1 - net((np.abs(w[:, 1] - CU[1]) - SEMI) / .20)); q = w.copy(); q[:, 0] += (x - w[:, 0]) * k; return q
 
 
-def furtun(P, r, n=22):
-    """Un braț de jeleu lung cât trebuie: tub cu raza r[i] pe drumul P, cu capătul rotund (mâna)."""
-    P = np.asarray(P, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-9; a = np.linspace(0, 2 * math.pi, n, endpoint=False); N0 = np.cross(T[0], [0, 1.0, .13]); N0 /= np.linalg.norm(N0); V = []
-    for i in range(len(P)): N0 = N0 - T[i] * (N0 @ T[i]); N0 /= np.linalg.norm(N0) + 1e-9; B = np.cross(T[i], N0); V.append(P[i] + r[i] * (np.cos(a)[:, None] * N0 + np.sin(a)[:, None] * B))
-    for q in np.linspace(0, math.pi / 2, 9)[1:]: V.append(P[-1] + T[-1] * r[-1] * math.sin(q) + max(math.cos(q), .02) * r[-1] * (np.cos(a)[:, None] * N0 + np.sin(a)[:, None] * B))
-    return np.vstack(V), len(V)
+def palma(h, T, ax=(0, 1.0, 0), k=1.0, parte=1, desf=1.0):
+    """Degetele de la capătul unui braț: trei în evantai și unul mare, în planul imaginii (ax = direcția privirii). k: 0 = pumn, 1 = întinse."""
+    T = np.asarray(T, float) / np.linalg.norm(T); N = np.cross(T, np.asarray(ax, float)); N /= np.linalg.norm(N) + 1e-9; o = []
+    for a, l, r in ((-.66 * desf, .285, .066), (0.0, .325, .070), (.66 * desf, .285, .066), (parte * 1.72, .235, .066)): d = T * math.cos(a) + N * math.sin(a); o.append((h + d * .05, h + d * (.08 + (l - .08) * k), r * 1.15, r))
+    return o
 
 
 def hermite(p0, t0, p1, t1, n=44): u = np.linspace(0, 1, n)[:, None]; return (2 * u ** 3 - 3 * u ** 2 + 1) * p0 + (u ** 3 - 2 * u ** 2 + u) * t0 + (-2 * u ** 3 + 3 * u ** 2) * p1 + (u ** 3 - u ** 2) * t1
@@ -216,14 +215,14 @@ class Cutie:
             V, F, U = inele(rows); me = bpy.data.meshes.new(nume); me.materials.append(m); o = L.obj(c, nume, me); s.piese.append((me, V, F, {"rp": U})); s.o.append(o)
         VV, FF, off = [], [], 0
         for k in range(4):  # panglica de pe fiecare latură
-            a = k * math.pi / 2; n = np.array([math.cos(a), math.sin(a), 0]); z = np.linspace(.012, HC - .03, 26); V, F = banda(np.outer(np.ones(len(z)), n * (SEMI + .006)) + np.c_[z * 0, z * 0, z], .30, np.cross([0, 0, 1.0], n)); VV.append(V); FF.append(F + off); off += len(V)
+            a = k * math.pi / 2; n = np.array([math.cos(a), math.sin(a), 0]); z = np.linspace(.012, HC - .03, 26); V, F = banda(np.outer(np.ones(len(z)), n * (SEMI + .006)) + np.c_[z * 0, z * 0, z], .30, np.cross(n, [0, 0, 1.0])); VV.append(V); FF.append(F + off); off += len(V)
         me = bpy.data.meshes.new("cutie_panglica"); me.materials.append(pm); s.o.append(L.obj(c, "cutie_panglica", me)); s.piese.append((me, np.vstack(VV), np.vstack(FF), None))
         # capacul: cutiuță întoarsă, panglici în cruce, fundă mare
         s.cap = bpy.data.objects.new("capac_mare", None); c.objects.link(s.cap); s.cap.rotation_mode = "XYZ"
 
         def pune(nume, V, F, m, attr=None): me = bpy.data.meshes.new(nume); B.set_mesh(me, V, F, attr); me.materials.append(m); o = L.obj(c, nume, me); o.parent = s.cap; s.o.append(o); return o
         q = SCAP - .035; V, F, U = inele([(SCAP - .004, 0), (SCAP, .012)] + [(SCAP, z) for z in np.linspace(.03, HCAP - .03, 6)] + [(SCAP - .008, HCAP - .008), (SCAP - .03, HCAP), (.55, HCAP + .004), (.28, HCAP + .006), (.02, HCAP + .006)]); pune("capac_ext", V, F, hm, {"rp": U}); V, F, U = inele([(SCAP - .004, 0), (q, .0), (q, .02), (q, HCAP - .05), (.4, HCAP - .05), (.02, HCAP - .05)]); pune("capac_int", V, F, s.inm)
-        e = SCAP + .006; h = HCAP + .008; drum = np.array([(-e, 0, .01), (-e, 0, h * .5), (-e, 0, h - .03), (-e + .03, 0, h), (-.5, 0, h + .006), (0, 0, h + .010), (.5, 0, h + .006), (e - .03, 0, h), (e, 0, h - .03), (e, 0, h * .5), (e, 0, .01)]); V, F = banda(drum, .31, (0, 1.0, 0)); pune("capac_p1", V, F, pm); V, F = banda(drum[:, [1, 0, 2]], .31, (1.0, 0, 0)); pune("capac_p2", V, F, pm)
+        e = SCAP + .006; h = HCAP + .008; drum = np.array([(-e, 0, .01), (-e, 0, h * .5), (-e, 0, h - .03), (-e + .03, 0, h), (-.5, 0, h + .006), (0, 0, h + .010), (.5, 0, h + .006), (e - .03, 0, h), (e, 0, h - .03), (e, 0, h * .5), (e, 0, .01)]); V, F = banda(drum, .31, (0, 1.0, 0)); pune("capac_p1", V, F, pm); V, F = banda(drum[:, [1, 0, 2]], .31, (-1.0, 0, 0)); pune("capac_p2", V, F, pm)
         s.funda = bpy.data.objects.new("funda", None); c.objects.link(s.funda); s.funda.parent = s.cap; s.funda.location = (0, 0, HCAP + .01)
 
         def fp(nume, V, F): o = pune(nume, V, F, pm); o.parent = s.funda; md = o.modifiers.new("g", "SOLIDIFY"); md.thickness = .022; md.offset = 0; md = o.modifiers.new("n", "SUBSURF"); md.levels = md.render_levels = 1; return o
@@ -269,12 +268,11 @@ class Scene(R.Scene):
         from mathutils import Matrix, Vector
         bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.O, s.bpy, s.M, s.V = B, L, O, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; O.BRAD = (1.95, 1.72); O.build(sc); s.lum = O.lumini_; s.b = B.Blup(c); L.setup(sc, w, h, spp, look); s.jig = {}; s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .18
         for o, (x, y) in zip([o for o in bpy.data.objects if o.name.startswith("cadou")], ((3.25, -.55), (2.72, -1.25), (3.30, -.50), (2.30, -1.95))): o.location[:2] = x, y  # loc pentru cadoul cel mare
-        s.brad = O.brad(c); s.bec, s.becuri, s.fir = O.luminite(c, s.brad); s.ninge = O.ninsoare(c); s.stea = O.stea(c); s.stea.parent = s.brad; s.stea.location = (0, 0, O.VARF + .27); rng = np.random.default_rng(8); K = [("rosu", "simplu"), ("auriu", "simplu"), ("turcoaz", "buline"), ("alb", "dungi"), ("mov", "simplu"), ("portocaliu", "buline"), ("roz", "simplu")]
+        s.brad = O.brad(c); s.brad.scale = (.80,) * 3; s.bec, s.becuri, s.fir = O.luminite(c, s.brad); s.ninge = O.ninsoare(c); s.stea = O.stea(c); s.stea.parent = s.brad; s.stea.location = (0, 0, O.VARF + .27); rng = np.random.default_rng(8); K = [("rosu", "simplu"), ("auriu", "simplu"), ("turcoaz", "buline"), ("alb", "dungi"), ("mov", "simplu"), ("portocaliu", "buline"), ("roz", "simplu")]
         for i in range(38): t = (i + .5) / 38; z = .95 + (O.VARF - 1.6) * t ** .85; g = O.Glob(c, rng.uniform(.105, .155), *K[i % 7]); g.e.parent = s.brad; a = 2.39996 * i; g.e.location = (O.raza(z) * .98 * math.cos(a), O.raza(z) * .98 * math.sin(a), z)
         s.cut = Cutie(c); me = bpy.data.meshes.new("brat"); me.materials.append(s.b.mat); s.brat = L.obj(c, "brat", me); s.key = L.key(sc, c, [*s.b.parts.values(), *s.b.eyes, s.brat, *(o for o in s.cut.o if "_int" not in o.name)])
-        fc = bpy.data.collections.new("fara_captuseala"); s.lum[2].light_linking.receiver_collection = fc  # lampa bradului stă chiar în fața capacului deschis: nu-l atinge
-        for o in s.cut.o:
-            if "_int" in o.name: fc.objects.link(o); fc.collection_objects[-1].light_linking.link_state = "EXCLUDE"
+        fc = bpy.data.collections.new("fara_captuseala"); s.lum[2].light_linking.receiver_collection = fc  # lampa bradului stă chiar lângă capacul deschis și lângă mâna care-l trage: nu le atinge
+        for o in (*(o for o in s.cut.o if "_int" in o.name), s.brat): fc.objects.link(o); fc.collection_objects[-1].light_linking.link_state = "EXCLUDE"
         s.aur = L.light(sc, c, "AREA", 0, (*CU, .55), (*CU, 3), 1.1, (1, .66, .24)); s.fata = L.light(sc, c, "AREA", 0, (CU[0] - .25, CU[1] - .35, 1.75), (BLUP0[0] + .3, BLUP0[1] - .6, 1.25), .8, (1, .64, .22)); s.fata.visible_glossy = False
         cul = [(1.0, .50, .05), (1.0, .16, .36), (.010, .42, .47), (.95, .93, .88), (.34, .05, .62), (1.0, .20, .012)]; rng = np.random.default_rng(3); s.conf = []
         for i in range(150): q = cul[i % 6]; o = L.obj(c, "confetti", bpy.data.meshes.get(f"conf{i % 6}") or L.rbox(.135, .010, .075, L.mat(f"conf{i % 6}", q, .35, .4), .004, f"conf{i % 6}", 1), (0, 0, -30)); a = rng.uniform(0, 2 * math.pi); s.conf.append((o, a, rng.uniform(.5, 4.2), rng.uniform(4.0, 10.5), rng.uniform(.75, 1.35), rng.uniform(0, 6.28), rng.uniform(4, 11), rng.uniform(-1.2, 1.2)))
@@ -315,7 +313,7 @@ class Scene(R.Scene):
         if not 57 <= f <= 172: return None
         if f < 143: w = np.array([_mx(f), _my(f), _mz(f)])
         else: P, A = s.cut.capac(min(f, 161), cutia(f)); w = P + A @ np.array([-SCAP - .04, -SCAP + .12, .10])
-        h = s.pe_dos(w, s.rot(q), p)[0]; k = float(net((f - 57) / 3) * net((172 - f) / 10)); h = h0 + (h - h0) * k; L_ = float(np.linalg.norm(h - a)); d0 = (h0 - a) / np.linalg.norm(h0 - a); jos = float(net((f - 110) / 8) * net((140 - f) / 5)); t1 = np.array([.60, -.15, .05]) * (1 - jos) + np.array([.42, -.05, -.62]) * jos; t1 = t1 / np.linalg.norm(t1); t1 = d0 + (t1 - d0) * k; P = hermite(a, d0 * L_ * 1.5, h, t1 * L_ * .9, 16); u = np.linspace(0, 1, 16); return 1, P, .125 + .05 * net((u - .70) / .22)
+        h = s.pe_dos(w, s.rot(q), p)[0]; k = float(net((f - 57) / 3) * net((172 - f) / 10)); h = h0 + (h - h0) * k; L_ = float(np.linalg.norm(h - a)); d0 = (h0 - a) / np.linalg.norm(h0 - a); jos = float(net((f - 110) / 8) * net((140 - f) / 5)); ax = (np.array(s.rot(q).inverted()) @ np.array([0, 1.0, 0, 0]))[:3]; t1 = np.array([.60, -.15, .05]) * (1 - jos) + np.array([.42, -.05, -.62]) * jos; t1 = t1 / np.linalg.norm(t1); t1 = d0 + (t1 - d0) * k; P = hermite(a, d0 * L_ * 1.5, h, t1 * L_ * .9, 16); u = np.linspace(0, 1, 16); return 1, P, .125 + .045 * net((u - .70) / .22), palma(h, P[-1] - P[-3], ax, k, -1, .92 + .22 * math.sin(f * .85))
 
     def corp(s, f, sh): q = R.params(f, sh); return s.rot(q), s.poza(f, sh, q), q
 
@@ -329,12 +327,23 @@ class Scene(R.Scene):
             if n == "surpriza" or ph[2] > p[2]: return ph, H_
         return p, A
 
-    def brat_la(s, f, sh, C):
-        """Mâna care iese din cutie, bâjbâie după capac și îl trage la loc. None = nu e nevoie de ea."""
-        n = sh["n"]
-        if n == "intra" and 271 <= f < 288:
-            b = np.array([CU[0] - .1, CU[1] + .05, .62]); p, A = s.cut.capac(f, cutia(f)); g = p + A @ np.array([-.12, -SCAP + .02, -.05]); sus = np.array([CU[0] - .25, CU[1] - .10, 1.95]); k = float(net((f - 271) / 3)); m = b + (sus - b) * k + np.array([.10 * math.sin((f - 271) * 1.1), 0, 0]) * k; e = float(net((f - 275) / 4)); h = m + (g - m) * e; L_ = np.linalg.norm(h - b); return hermite(b, np.array([0, -.1, 1.0]) * L_ * 1.2, h, np.array([.15, .4, .6]) * L_ * .5)
-        return None
+    def brat_la(s, f, sh):
+        """Mâinile care ies din cutie, bâjbâie după capac și îl trag la loc: [(drum, raze, degete)]; gol = nu e nevoie de ele."""
+        if sh["n"] != "intra" or not 271 <= f < 288: return []
+        p, A = s.cut.capac(f, cutia(f)); o = []
+        for l in (-1, 1):
+            t = f - (271 if l < 0 else 272)
+            if t < 0: continue
+            b = np.array([CU[0] + l * .40, CU[1] + .05, .62]); k = float(net((t + 1) / 4)); sus = np.array([CU[0] + l * .52 + .13 * math.sin(t * 1.25) * k, CU[1] - .12, 2.02 + .10 * math.sin(t * 1.9)]); m = b + (sus - b) * k; e = float(net((t - 3.5) / 3.5)); g = p + A @ np.array([l * .44, -SCAP + .03, -.06])
+            h = m + (g - m) * e; jos = float(net((f - 284.6) / 2.4)); h = h + (np.array([CU[0] + l * .40, CU[1] - .20, 1.0]) - h) * jos; L_ = float(np.linalg.norm(h - b)); t0 = np.array([l * .30, -.10, 1.0]); t1 = np.array([l * .25, -.10, 1.0]) * (1 - e) + (A @ np.array([-l * .10, -.80, .55])) * e
+            P = hermite(b, t0 * L_ * 1.15, h, t1 * L_ * .7, 20); u = np.linspace(0, 1, 20); o.append((P, .100 + .050 * net((u - 1 + .34 / max(L_, .34)) / (.20 / max(L_, .20))), palma(h, t1, k=k * (1 - .85 * jos), parte=-l, desf=1.0 + .25 * math.sin(t * 1.6))))
+        return o
+
+    def plasa_bratelor(s, Q, h=.02):
+        """Brațele de jeleu ca o singură suprafață (același material ca trupul)."""
+        T_ = np.vstack([p for p, _, _ in Q]); lo, hi = T_.min(0) - .5, T_.max(0) + .5; X, Y, Z = np.meshgrid(*[np.arange(a, b, h, dtype=np.float32) for a, b in zip(lo, hi)], indexing="ij"); d = np.full(X.shape, 9.0, np.float32)
+        for q in Q: d = np.minimum(d, s.B.sd_brat(X, Y, Z, *q))
+        return s.B.polygonise(d, lo.astype(np.float32), h)
 
     def frame(s, f, balls=None, say=None, h=.02):
         sh = shot_at(f); q = R.params(f, sh); n = sh["n"]; L, O = s.L, s.O; p = s.poza(f, sh, q, say.get(f) if say else None); s.b.pose(p, h); s.b.colour("roz"); r = s.b.root; r.rotation_mode = "ZYX"; r.animation_data_clear()
@@ -344,17 +353,19 @@ class Scene(R.Scene):
         if POC <= f < 359: r.animation_data_clear(); r.location = (0, 0, -30)
         C = s.corp(f, sh); c = cutia(f)
         for me, V, F, at in s.cut.piese: s.B.set_mesh(me, s.cut.deforma(V, c), F, at)
-        lum = lumina(f); s.cut.inm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .05 + .40 * lum; s.aur.data.energy = 4.5 * lum; s.fata.data.energy = 55 * lum if n in ("mana", "sare") else 0
+        lum = lumina(f); s.cut.inm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .03 + .17 * lum; s.aur.data.energy = 12 * lum * (1 - .84 * float(net((f - 262) / 9)) if n == "intra" else 1); s.fata.data.energy = (36 if n == "mana" else 36 - 24 * float(net((f - 216) / 5))) * lum if n in ("mana", "sare") else 0
 
         def cap(t): P, A = s.capac(t, sh, s.corp(t, sh)); return P, tuple(s.M(A.tolist()).to_euler("XYZ"))
-        s.pune(s.cut.cap, f, sh, cap); P = s.brat_la(f, sh, C)
-        if P is None: s.brat.data.clear_geometry()
-        else: u = np.linspace(0, 1, len(P)); lg = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()); rr = .125 + .055 * net((u - 1 + .30 / max(lg, .30)) / (.18 / max(lg, .18))); V, nr = furtun(P, rr); s.B.set_mesh(s.brat.data, V, s.B.grid_faces(nr, 22, True), {"gura": np.ones(len(V), np.float32), "obraz": np.zeros(len(V), np.float32), "rz": np.full(len(V), .5, np.float32), "rp": V})
+        s.pune(s.cut.cap, f, sh, cap); Q = s.brat_la(f, sh)
+        if not Q: s.brat.data.clear_geometry()
+        else: V, F = s.plasa_bratelor(Q, h); s.B.set_mesh(s.brat.data, V, F, {"gura": np.ones(len(V), np.float32), "obraz": np.zeros(len(V), np.float32), "rz": np.full(len(V), .5, np.float32), "rp": V})
         for o, a, vr, vz, vt, ph, w, la in s.conf:
             def zb(t, a=a, vr=vr, vz=vz, vt=vt, ph=ph, w=w, la=la):
                 t = (t - POP - 1.5) / FPS
                 if t < 0: return None
-                e = (1 - math.exp(-2.4 * t)) / 2.4; return np.array([CU[0] + math.cos(a) * vr * e + .10 * la * math.sin(3 * t + ph), CU[1] + math.sin(a) * vr * e * (1.25 if math.sin(a) < 0 else .5) - .1, max(.02, 1.5 + vz * e - vt * 1.25 * t)]), (w * t + ph, .8 * math.sin(2.5 * t + ph), 1.7 * w * t)
+                e = (1 - math.exp(-2.4 * t)) / 2.4; c_ = np.array([CU[0] + math.cos(a) * vr * e + .10 * la * math.sin(3 * t + ph), CU[1] + math.sin(a) * vr * e * (1.25 if math.sin(a) < 0 else .5) - .1, max(.02, 1.5 + vz * e - vt * 1.25 * t)])
+                if np.linalg.norm((c_ - np.array([CU[0], CU[1], 2.0])) / np.array([1.25, 1.0, 1.15])) < 1 or (abs(c_[0] - CU[0]) < .9 and abs(c_[1] - CU[1]) < .9 and c_[2] < 1.4): return None  # nu trece prin Blup sau prin cutie
+                return c_, (w * t + ph, .8 * math.sin(2.5 * t + ph), 1.7 * w * t)
             s.pune(o, f, sh, zb)
         for o, x, y, t0, dur, h, rz, ph in s.scant:
             u = (f - t0) / dur; viu = 0 < u < 1 and not (f > 229 and u < (231 - t0) / dur + .02 and f - t0 < 4); k = rz * math.sin(math.pi * min(1, max(0, u))) ** .6 * (.75 + .25 * math.sin(.9 * f + ph)); o.location = (CU[0] + x + .10 * math.sin(.16 * f + ph), CU[1] + y, HC - .15 + h * u ** .8) if viu else (0, 0, -30); o.scale = (max(k, .001),) * 3

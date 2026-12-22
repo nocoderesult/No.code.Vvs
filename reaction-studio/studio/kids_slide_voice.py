@@ -1,7 +1,7 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie]"""
 from __future__ import annotations
 
 import hashlib
@@ -35,6 +35,10 @@ LINES = {
     "cadou": ("d", {
         "en": {"maine": "Tomorrow?!", "surpriza": "Surprise!"},
         "ro": {"maine": "Mâine?!", "surpriza": "Surpriză!"}}),
+    # „Când îi iei cea mai tare jucărie” (blender/jucarie.py); „Uau!” vine din setul „culori”
+    "jucarie": ("j", {
+        "en": {"cutie": "A box!", "vrum": "Vroom, vroom!"},
+        "ro": {"cutie": "O cutie!", "vrum": "Vrum, vrum!"}}),
 }
 
 

@@ -104,17 +104,21 @@ class Pose:
         s.sz = 1.0; s.bend = (0.0, 0.0); s.wob = 0.0; s.wph = 0.0; s.bulge = 0.0; s.air = 0.0  # air: în aer, baza se rotunjește ca o picătură
         s.cheek = 0.0; s.lump = None  # obrajii umflați (gura plină); înghițitura care coboară: (înălțime, rază)
         s.gat = 0.0  # se lungește ca un gât: burta devine coloană, capul rămâne întreg
-        s.brat = None  # un braț lung cât trebuie: (partea, puncte pe corpul în repaus, raze); îl înlocuiește pe cel scurt
+        s.brat = None  # un braț lung cât trebuie: (partea, puncte pe corpul în repaus, raze, degete) sau o listă; îl înlocuiește pe cel scurt
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
         s.__dict__.update(k)
 
 
+def buze(x, p: Pose):
+    """Marginea de sus și cea de jos a gurii. Zâmbet: sus aproape drept, jos rotund; supărat (smile < 0): invers, ca o boltă."""
+    u = x / (.285 * p.width); zc = MOUTH_Z + .07; dep = .055 + .30 * max(p.open, .035); arc = np.sqrt(np.clip(1 - u * u, 0, 1)); top = zc + .055 * p.smile * u * u; bot = top - dep * arc
+    if p.smile < -.15: k = min(1.0, (-p.smile - .15) / .65); k = k * k * (3 - 2 * k); A = max(dep, .125); b0 = zc - .03 - .80 * A; top = top * (1 - k) + (b0 + A * arc) * k; bot = bot * (1 - k) + (b0 + (A - .86 * dep) * arc) * k
+    return top, bot
+
+
 def mouth2d(x, z, p: Pose):
-    """Distanța (aprox.) la conturul gurii, în planul feței: zâmbet deschis (sus aproape drept, jos rotund) sau „o”."""
-    w = .285 * p.width; o = max(p.open, .035); zc = MOUTH_Z + .07
-    u = x / w; top = zc + .055 * p.smile * u * u * 1.0
-    dep = (.055 + .30 * o)
-    arc = np.sqrt(np.clip(1 - u * u, 0, 1)); bot = top - dep * arc
+    """Distanța (aprox.) la conturul gurii, în planul feței: zâmbet deschis, gură supărată sau „o”."""
+    w = .285 * p.width; o = max(p.open, .035); top, bot = buze(x, p)
     m = np.maximum(z - top, (bot - z) * .75); m = np.maximum(m, (np.abs(x) - w) * .9)
     if p.round > 0:
         rx, rz = .10 + .07 * o, .10 + .13 * o; k = np.sqrt((x / rx) ** 2 + ((z - MOUTH_Z + .02) / rz) ** 2); e = (k - 1) * min(rx, rz)
@@ -129,6 +133,17 @@ def arm_pts(side, lift, fwd):
     return sh, hand
 
 
+def sd_brat(X, Y, Z, P, r, degete=()):
+    """Un braț lung: lanț de capsule pe drumul P, cu raza r[i]; degetele = capsule (de la, la, raza, raza) topite în palmă."""
+    P, r = np.asarray(P, F), np.asarray(r, F); e = np.full(X.shape, 9.0, F)
+    for i in range(len(P) - 1): e = np.minimum(e, sd_caps(X, Y, Z, P[i], P[i + 1], r[i], r[i + 1]))
+    if len(degete):
+        g = np.full(X.shape, 9.0, F)
+        for a, b, ra, rb in degete: g = np.minimum(g, sd_caps(X, Y, Z, np.asarray(a, F), np.asarray(b, F), ra, rb))
+        e = smin(e, g, .05)
+    return e
+
+
 def polygonise(d, org, h, it=3):
     """Suprafața din volum, netezită puțin (Taubin), ca buzele și marginea ochilor să nu aibă zimți."""
     v, f, _, _ = marching_cubes(d, 0.0, allow_degenerate=False); n = len(v); e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); A = coo_matrix((np.ones(len(e), F), (e[:, 0], e[:, 1])), shape=(n, n)).tocsr(); A = A + A.T; dg = 1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)
@@ -139,7 +154,8 @@ def polygonise(d, org, h, it=3):
 
 def build_body(p: Pose, h=.02):
     lim = [(-1.76, 1.76), (-1.35, 1.12), (-.08, 2.16)]  # până la 1,76: brațul întins drept în lateral nu se mai taie
-    if p.brat: q = np.asarray(p.brat[1], F); lim = [(min(a, float(q[:, k].min()) - .3), max(b, float(q[:, k].max()) + .3)) for k, (a, b) in enumerate(lim)]  # loc și pentru brațul lung
+    lungi = [] if not p.brat else (p.brat if isinstance(p.brat, list) else [p.brat])
+    for w in lungi: q = np.asarray(w[1], F); lim = [(min(a, float(q[:, k].min()) - .45), max(b, float(q[:, k].max()) + .45)) for k, (a, b) in enumerate(lim)]  # loc și pentru brațul lung
     ax = [np.arange(a, b, h, dtype=F) for a, b in lim]
     X, Y, Z = np.meshgrid(*ax, indexing="ij", sparse=False)
     d = sd_body(X, Y, Z)
@@ -148,10 +164,9 @@ def build_body(p: Pose, h=.02):
         c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70, Z - (.93 - .10 * c), (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c)), .16)
     if p.lump: d = smin(d, sd_ell(X, Y + .84, Z - p.lump[0], (p.lump[1] * 1.15, p.lump[1] * .95, p.lump[1])), .22)
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
-        if p.brat and p.brat[0] == s:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
-            P, r = np.asarray(p.brat[1], F), np.asarray(p.brat[2], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); e = np.full(X[q].shape, 9.0, F)
-            for i in range(len(P) - 1): e = np.minimum(e, sd_caps(X[q], Y[q], Z[q], P[i], P[i + 1], r[i], r[i + 1]))
-            d[q] = smin(d[q], e, .13); continue
+        lung = next((w for w in lungi if w[0] == s), None)
+        if lung:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
+            P = np.asarray(lung[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *lung[1:]), .13); continue
         a, b = arm_pts(s, l, ff); d = smin(d, sd_caps(X, Y, Z, a, b, .125, .175), .13)
     for s in (-1, 1):  # orbitele, ca ochii să stea în jeleu
         q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 for v in EYE["r"]]
@@ -169,12 +184,12 @@ def build_body(p: Pose, h=.02):
 def build_teeth(p: Pose, h=.012):
     ax = [np.arange(a, b, h, dtype=F) for a, b in ((-.36, .36), (-1.12, -.55), (.38, 1.05))]; X, Y, Z = np.meshgrid(*ax, indexing="ij")
     b = sd_body(X, Y, Z); m = mouth2d(X, Z, p); org = np.array([a[0] for a in ax], F); out = []
-    top = MOUTH_Z + .07 + .055 * p.smile * (X / (.285 * p.width)) ** 2
+    top = buze(X, p)[0]
     if p.open > .22 and p.round < .5:  # dinții de sus: o bandă albă rotunjită
         t = smax(np.maximum(m + .012, (top - .075) - Z), np.maximum(b + .035, -(b + .10)), .025); out.append(("dinti", t))
     else: out.append(("dinti", None))
     if p.open > .16:
-        w = .285 * p.width; zb = MOUTH_Z + .07 - (.055 + .30 * p.open)
+        w = .285 * p.width; zb = float(buze(np.zeros(1, F), p)[1][0])
         if p.round > .5: zb = MOUTH_Z - .02 - (.10 + .13 * p.open)
         t = smax(sd_ell(X, Y + .80, Z - (zb + .01), (w * .66, .20, .10 + .05 * p.open)), np.maximum(m + .010, b + .055), .02); out.append(("limba", t))
     else: out.append(("limba", None))
