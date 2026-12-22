@@ -137,7 +137,7 @@ def shots():
         open=tr((102, .5), (106, .15), (111, .75), (118, .2), (123, .8), (130, .2), (135, .85), (142, .15), (147, 1.0), (154, .5), (157, 1.0), (163, 1.1), (166, .3)), round=tr((102, 0), (106, .3), (111, .5), (123, .5), (142, .4), (150, .2), (157, 0)), lx=tr((102, .25), (110, .30), (145, .45), (157, .5), (161, 0)), lz=tr((102, .45), (120, .60), (138, .45), (147, .0), (157, -.05), (161, -.5)), brow=tr((102, .6), (111, 1.0), (118, .5), (123, 1.0), (130, .5), (135, 1.0), (147, 1.1), (157, .8), (161, 1.2)),
         rz=tr((102, D(6)), (147, D(14)), (157, D(14)), (164, 0)), bx=lambda t: .10 * math.sin(t * .55) * G_(t) / 2.8 + lin(t, 140, 150, 0, .30) - lin(t, 158, 165, 0, .30), pupil=tr((102, 1.0), (147, 1.1)))))
     # 4. „Gata!”
-    S.append(dict(n="gata", a=168, b=204, cam=lambda t: ((-.10, lin(t, 168, 204, -8.6, -8.2), 1.55), (-.10, 0, 1.85), 44), foc=lambda t: (-.4, -1.2, 1.2), fst=2.4, tr=dict(
+    S.append(dict(n="gata", a=168, b=204, cam=lambda t: ((-.20, lin(t, 168, 204, -9.3, -8.9), 1.50), (-.20, 0, 1.56), 44), foc=lambda t: (-.4, -1.2, 1.2), fst=2.4, tr=dict(
         x=tr((168, -.74)), y=tr((168, -.55)), sz=tr((168, .80), (171, 1.14), (174, .94), (178, 1.05), (183, .98), (189, 1.0)), armL=tr((168, .4), (174, .96), (182, .86), (190, .55), (196, .12)), armR=tr((168, .4), (174, .96), (182, .86), (190, .55), (196, .12)), fL=tr((186, 0), (196, .25)), fR=tr((186, 0), (196, .25)),
         open=tr((168, .4), (174, .9), (186, .9), (196, .45)), happy=tr((168, 0), (184, 0), (186, 1), (199, 1), (201, 0)), brow=tr((168, .9), (174, 1.0), (190, .6)), smile=tr((168, 1.2)), rz=tr((168, D(6)), (174, D(-6)), (182, D(6)), (190, D(-3)), (198, 0)), cheek=tr((180, 0), (187, .3), (200, .2)))))
     # 5. Creanga scârțâie; globurile lunecă
@@ -161,7 +161,7 @@ def shots():
         x=tr((312, -.42)), y=tr((312, -.55)), sz=bz, ry=cl, bx=lambda t: .6 * cl(t), happy=tr((312, 1), (376, 1), (379, 0)), open=lambda t: .10 + .45 * sum(math.exp(-((t - p - 1.5) / 1.6) ** 2) for p in (*PLOP[::2], GHIR, STEA2)), smile=tr((312, -.3), (376, 0), (382, .4)), brow=lambda t: .15 + .8 * math.exp(-((t - STEA2 - 1) / 2) ** 2) + lin(t, 377, 381, 0, .8), tilt=tr((312, -.7), (376, -.5), (381, 0)), cheek=tr((312, .3), (378, 0)),
         lx=tr((376, 0)), lz=tr((376, .0), (382, .55)), pupil=tr((376, .8), (384, 1.0)), armL=tr((306, .85), (312, .80), (314, .46), (318, .58), (340, .54), (358, .56), (372, .54), (374, .38), (384, .46)), armR=tr((306, .85), (312, .80), (314, .46), (318, .58), (340, .54), (358, .56), (372, .54), (374, .38), (384, .46)), fL=tr((312, .5), (358, 0)), fR=tr((312, .5), (358, 0)))))
     # 10. Se uită la el însuși… se aprind luminițele: „Ta-daa!”
-    S.append(dict(n="tada", a=384, b=444, cam=lambda t: ((-.30, lin(t, 384, 404, -7.2, -7.0) - lin(t, 406, 440, 0, .45), 1.60), (-.30, 0, 1.92), 44), foc=lambda t: (-.42, -1.3, 1.2), fst=2.4, tr=dict(
+    S.append(dict(n="tada", a=384, b=444, cam=lambda t: ((-.40, lin(t, 384, 404, -7.4, -7.2) - lin(t, 405, 413, 0, .95) + lin(t, 414, 444, 0, .25), 1.62), (-.40, 0, 1.96), 44), foc=lambda t: (-.42, -1.3, 1.2), fst=2.4, tr=dict(
         x=tr((384, -.42)), y=tr((384, -.55)), sz=lambda t: 1.0 + (.0 if t < 405 else -.16 * math.exp(-.28 * (t - 405)) * math.cos(.7 * (t - 405))) + (.02 * math.sin((t - 420) / 6 * math.pi) if t > 420 else 0), open=tr((384, .12), (396, .14), (404, .15), (408, .8), (430, .85)), round=tr((384, .4), (396, .4), (403, 0)), smile=tr((384, .4), (398, .5), (405, 1.2)), lx=tr((384, 0), (386, -.62), (391, -.60), (394, .62), (399, .60), (402, 0)), lz=tr((384, .5), (386, -.25), (391, -.35), (394, -.25), (399, -.30), (402, 0)),
         brow=tr((384, .9), (391, .6), (399, .9), (404, .5), (408, 1.1), (430, .9)), rz=tr((384, 0), (387, D(-9)), (391, D(-8)), (395, D(9)), (399, D(8)), (403, 0), (420, D(-5)), (432, D(5)), (444, 0)), armL=tr((384, .46), (400, .48), (404, .30), (409, .98), (420, .82), (426, .92), (432, .80), (438, .92), (444, .80)), armR=tr((384, .46), (400, .48), (404, .30), (409, .98), (420, .82), (426, .92), (432, .80), (438, .92), (444, .80)), happy=tr((384, 0), (424, 0), (426, 1), (444, 1)), lid=tr((384, 0), (391, 0), (393, 1), (394.5, 0), (400, 0), (402, 1), (404, 0)), pupil=tr((384, 1.0), (406, 1.12)), cheek=tr((424, 0), (427, .25)))))
     return S
@@ -221,6 +221,8 @@ def talk(tracks):
     out = {}
     for k, f in SAY.items():
         if k in tracks: spune(out, tracks[k], f)
+    for t, (o, w, r, k) in list(out.items()):  # „Opa!”: gura rămâne mică și rotundă, de spaimă, nu de zâmbet
+        if SAY["opa"] - 3 <= t < 252: out[t] = (min(o, .62), w * .70, max(r, .62), k)
     return out
 
 
@@ -348,6 +350,7 @@ class Scene:
             if s.blur: [r.keyframe_insert(x, frame=f + d) for x in ("location", "rotation_euler", "scale")]
         # bradul și creanga
         a, b = aplecat(f); s.brad.rotation_mode = "XYZ"; s.brad.rotation_euler = (a, b, 0); u, x, z, ph = ax(f); t = np.clip(s.cv[:, 0] / LUNG, 0, 1); pt = np.interp(t, u, ph); up = s.cv[:, 2]; ex = s.cv[:, 0] - t * LUNG; V = np.stack([np.interp(t, u, x) - up * np.sin(pt) + ex * np.cos(pt), s.cv[:, 1], np.interp(t, u, z) + up * np.cos(pt) + ex * np.sin(pt)], 1); s.B.set_mesh(s.cr, V, s.cf, {"v": s.ca.astype(np.float32)}); tv, tf = tub(np.stack([x, x * 0, z], 1), .034, 8); s.B.set_mesh(s.lem.data, tv, tf)
+        for o in (s.co, s.lem): o.rotation_euler = (0, 0, AZ - (.42 if n == "desus" else 0)); o.scale = ((.72 if n == "desus" else 1),) * 3  # de sus, creanga nu trece prin Blup
         # globurile și steaua
         def gl(i):
             def fn(t):
@@ -372,7 +375,7 @@ class Scene:
         else:
             s.fb.data.clear_geometry()
             for o in s.bb: o.location = (0, 0, -30)
-        O.fulgi(s.ninge, f / FPS); s.cald.data.energy = 62 * aprins * (.86 + .14 * math.sin(f * .8)) if gata else 0; dim = 1 - .46 * aprins if gata else 1.0
+        O.fulgi(s.ninge, f / FPS); s.cald.data.energy = 120 * aprins * (.88 + .12 * math.sin(f * .8)) if gata else 0; dim = 1 - .66 * aprins if gata else 1.0; s.stl = aprins if gata else 0.0; s.bpy.data.materials["stea"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = .28 + 1.5 * s.stl
         for o, e in zip(s.lum, O.ENERGII): o.data.energy = e * (dim if e > 200 else 1)
         s.sc.world.node_tree.nodes["Background"].inputs[1].default_value = O.AMBIENT * dim
         loc, tgt, lens = sh["cam"](f); L.camera(s.sc, loc, tgt, lens, sh["foc"](f), sh["fst"]); M = s.rot(q); c = M @ s.V((0, -.6, 1.1 + q["gat"])); L.aim(s.key, c + s.V((-1.8, -4.5, 2.2)), c); s.key.data.energy = 200 * dim; s.sc.frame_set(f)
@@ -398,6 +401,9 @@ def aureola(s, path):
         r = o.matrix_world.to_scale().x * ln / z; q = max(1, int(r * .6)); xi, yi = int(x), int(y); a = im[max(0, yi - q):yi + q + 1, max(0, xi - q):xi + q + 1]; lum = float(np.percentile(a.max(2), 80)); k = np.clip((lum - .72) / .22, 0, 1) * min(1.0, s.halo[i % 2] / 2.6)
         if k <= 0: continue
         R = r * 7.5; x0, x1, y0, y1 = int(max(0, x - R)), int(min(w, x + R + 1)), int(max(0, y - R)), int(min(h, y + R + 1)); X, Y = np.meshgrid(np.arange(x0, x1) - x, np.arange(y0, y1) - y); d = np.sqrt(X * X + Y * Y) / r; g = np.exp(-(d / 1.7) ** 2) * .55 + np.exp(-d / 1.9) * .42; g *= np.clip(1 - d / 7.5, 0, 1); G[y0:y1, x0:x1] = 1 - (1 - G[y0:y1, x0:x1]) * (1 - g * k * .80)
+    if getattr(s, "stl", 0) > 0:
+        p = wv(s.sc, cam, s.stea.matrix_world.translation); x, y, z = p.x * w, (1 - p.y) * h, p.z
+        if z > .5: r = .42 * ln / z; Y, X = np.mgrid[0:h, 0:w]; d = np.hypot(X - x, Y - y) / r; G = 1 - (1 - G) * (1 - np.exp(-(d / 1.15) ** 2) * .34 * s.stl - np.exp(-d / 1.5) * .16 * s.stl)
     c = np.array([1.0, .66, .26], np.float32); im = 1 - (1 - im) * (1 - G[..., None] * c); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(path)
 
 

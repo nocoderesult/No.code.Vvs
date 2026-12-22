@@ -29,7 +29,7 @@ LINES = {
                "green": "Verde!", "br": "Albastru și roșu!", "guess": "Ghicești?", "purple": "Mov!", "oops": "Hopa!"}}),
     # „Când îl lași pe cel mic să împodobească bradul” (blender/brad.py)
     "brad": ("b", {
-        "en": {"gata": "All done!", "opa": "Uh-oh!", "tada": "Ta-da!"},
+        "en": {"gata": "All done!", "opa": "Oh no!", "tada": "Ta-da!"},
         "ro": {"gata": "Gata!", "opa": "Opa!", "tada": "Ta-daa!"}}),
 }
 

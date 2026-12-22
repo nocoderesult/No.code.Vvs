@@ -127,7 +127,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i, (a, d) in enumerate(((206.5, .26), (213.5, .30), (220.5, .36), (242.5, .24), (248.5, .20))): put(F, scart(d, 20 + 6 * i, 46 + 12 * i, (380 + 40 * i, 720 + 60 * i, 1240 + 90 * i), i), a, .52, .62); put(F, clinchet(2700 + 130 * i, .16), a + 3, .13, .66); put(F, clinchet(3300 - 90 * i, .14), a + 4.4, .08, .6)
     put(F, S.bloop(640, 860, .07), 233, .22); put(F, S.bloop(860, 620, .07), 245, .18)
     # ZBANG: arc uriaș, vâjâit în sus, globurile care zornăie
-    put(F, S.boing(82, 1.0, 2.6), ZBANG, .95); put(F, S.boing(230, .7, 1.8), ZBANG, .34); put(F, S.thump(.6), ZBANG, 1.1); put(F, S.swish(.8, 350, 6500, 8), ZBANG - 1, .75); put(F, S.whistle(420, 2500, 1.15, 8, .7), ZBANG + 2, .24); put(F, scart(.16, 90, 160, (520, 900, 1500), 9), ZBANG - 1, .6)
+    put(F, S.boing(82, 1.0, 2.6), ZBANG, .56); put(F, S.boing(230, .7, 1.8), ZBANG, .26); put(F, S.thump(.6), ZBANG, .78); put(F, S.swish(.8, 350, 6500, 8), ZBANG - 1, .46); put(F, S.whistle(420, 2500, 1.15, 8, .7), ZBANG + 2, .24); put(F, scart(.16, 90, 160, (520, 900, 1500), 9), ZBANG - 1, .6)
     rng = np.random.default_rng(5)
     for i in range(9): put(F, clinchet(rng.uniform(1900, 3600), .22), ZBANG + 1 + i * 1.5, .15, rng.uniform(.3, .8))
     for i in range(7): put(F, clinchet(rng.uniform(2600, 4200), .4), 278 + i * 2.6, .055, rng.uniform(.15, .85))
