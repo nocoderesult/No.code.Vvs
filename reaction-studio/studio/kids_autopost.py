@@ -112,6 +112,11 @@ def decide() -> int:
         with open(out, "a", encoding="utf-8") as f:
             f.write(f"post={'yes' if plan else 'no'}\nat={now.isoformat(timespec='seconds')}\n")
     print("de postat acum:", json.dumps(plan, ensure_ascii=False) if plan else "nimic")
+    if kids_mozaic.DE_MANA:
+        try:
+            kids_mozaic.verifica()
+        except Exception:  # noqa: BLE001 — doar se uită pe profil: nu are voie să oprească postarea
+            traceback.print_exc()
     return 0
 
 
@@ -268,7 +273,7 @@ def _run(dry: bool) -> int:
                             rec["thumb"] = guard.redact(f"{type(e).__name__}: {str(e)[:200]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip())
                             print(f"[{lang}] youtube: coperta nu a fost primită ({rec['thumb']})")
                 elif plat == "instagram":
-                    # Blup mare din șase coperte (studio/kids_mozaic.py): bucata asta sau, după ce a început, doar în fila Reels
+                    # Blup mare din șase coperte (studio/kids_mozaic.py): cât timp stă pe profil, postările noi apar doar în fila Reels
                     bucata, in_grila = kids_mozaic.loc(posts, lang, rec["choices"].get("film"), bool(m.get("vesnic")))
                     r = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m), m.get("sondaj"),
                                             coperta=kids_mozaic.coperta(bucata) if bucata else None, in_grila=in_grila)

@@ -65,6 +65,9 @@ tale.
   strică nimic):
   `gh api -X POST repos/nocoderesult/No.code.Vvs/actions/workflows/blup-autopost.yml/dispatches -f ref=main -f "inputs[acum]=0"`.
   Nu schimba workflow-ul doar ca să „repornești” programarea: fiecare schimbare o resetează.
+- **Blup cel mare de pe Instagram** (șase coperte puse de mână de proprietar): `state/kids_mozaic.json` spune ce bucată e pe fiecare
+  loc al profilului. „a_fost” adevărat și „intreg” fals înseamnă că o postare a intrat în grilă și l-a mutat: găsește care e
+  (`grila` în `state/kids_posts.json`) și spune-i proprietarului ce să scoată din grilă, din aplicație.
 
 Gata când:
 - fiecare dintre cele 8 canale are o stare explicată;

@@ -195,7 +195,7 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Ultimele vorbe din clip nu termină propoziția („DE ASTA…”): titlul de la început o termină, deci clipul se reia firesc | același studiu | `kids_carlige.LEGA` |
 | Același film revine pe Instagram cu alt titlu, la cel puțin 24 de ore, doar când nu mai e niciun film nou; se oprește singur dacă aduce sub 40% din vizualizări | același studiu: 33 de clipuri diferite în 150 de postări | `kids_film.reluari`, `reluarile_merg` |
 | 3 hashtag-uri peste tot | același studiu: 135 din 150 de postări; în nișa noastră datele se bat cap în cap (1,25× și −0,31) | `kids_film.FILMS[…]["texte"]` |
-| Profilul de Instagram: șase coperte la rând fac un Blup mare; după prima bucată, restul postărilor apar doar în fila Reels | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
+| Profilul de Instagram: șase coperte la rând fac un Blup mare; le pune proprietarul, de mână, iar postările noi apar doar în fila Reels | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
 | Promisiunea din primul cadru se ține în clip: întrebarea primește răspuns, „fii atent la creangă” chiar se întâmplă | momeala cinstită ține omul până la capăt; cea falsă îl pierde | `studio/kids_film.py` |
 
 ## 3. Ce evităm
@@ -721,3 +721,10 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **Pentru încărcarea directă, `share_to_feed` nu e printre parametrii documentați**
     ([Resumable uploads](https://developers.facebook.com/docs/instagram-platform/content-publishing/resumable-uploads/)): înainte de prima
     bucată, o postare de probă o cere, iar câmpul `is_shared_to_feed` spune dacă a fost respectată.
+  - **Coperțile le pune proprietarul** („Dă-mi mie coperțile ca le pun eu manual”, 22 dec. 14:44 UTC): din aplicație se poate schimba
+    coperta unei postări ieșite deja, prin API nu. Bucățile merg deci pe cele șase postări din capul profilului, iar filmele noi își
+    păstrează coperta lor, cu titlul. `kids_mozaic.verifica` citește profilul la fiecare rulare și scrie în `state/kids_mozaic.json` ce
+    bucată e pe fiecare loc; dacă era întreg și nu mai e, ceva a intrat în grilă și i se spune proprietarului ce să scoată.
+- **2026-12-22 (seara): cuvântul „galben” scris cu portocaliu.** La trei filme, culoarea aleasă automat pentru vorbe punea galbenul închis din
+  imagine la portocaliu. Pentru un copil care învață culorile e o greșeală, nu un detaliu: `kids_check` verifică acum că fiecare nume de
+  culoare e scris cu culoarea lui.

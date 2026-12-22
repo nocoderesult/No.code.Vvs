@@ -917,6 +917,52 @@ def check_poll():
                 os.environ[k] = val
 
 
+def check_mozaic_profil(M):
+    """Recunoaște bucățile de pe profil (micșorate, tăiate, comprimate) și spune când imaginea nu mai e întreagă."""
+    import contextlib
+    import io
+    import tempfile
+
+    from PIL import Image
+
+    def ca_pe_profil(im, taie):
+        w, h = im.size
+        x = im.crop((0, (h - taie) // 2, w, (h + taie) // 2)) if taie else im
+        o = io.BytesIO()
+        x.resize((640, round(640 * x.size[1] / w))).save(o, "JPEG", quality=70)
+        return o.getvalue()
+
+    for n in range(1, M.BUCATI + 1):
+        im = Image.open(ROOT / "brand" / "mozaic" / f"{n}.jpg").convert("RGB")
+        if [M.recunoaste(ca_pe_profil(im, h)) for h in (0, 1440, 1080)] != [n] * 3:
+            bad(f"mozaic: bucata {n} nu e recunoscută pe profil")
+    for f in ("blup-avatar-3d.png", "blup-avatar.png"):
+        if M.recunoaste(ca_pe_profil(Image.open(ROOT / "brand" / f).convert("RGB"), 0)) is not None:
+            bad(f"mozaic: altă imagine ({f}) e luată drept bucată")
+    vechi = M.STARE, M.pe_profil, {k: os.environ.get(k) for k in ("IG_RO_USER_ID", "IG_RO_TOKEN", "IG_EN_USER_ID", "IG_EN_TOKEN")}
+    try:
+        os.environ.update(IG_RO_USER_ID="1", IG_RO_TOKEN="x")
+        for k in ("IG_EN_USER_ID", "IG_EN_TOKEN"):
+            os.environ.pop(k, None)
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()) as o:
+            M.STARE = Path(d) / "s.json"
+            for locuri, intreg, a_fost in ((([None] * 6), False, False), (M.INTREG, True, True), ([None, *M.INTREG[:5]], False, True)):
+                M.pe_profil = lambda lang, x=locuri: list(x)
+                s = M.verifica()["ro"]
+                if (s["intreg"], s["a_fost"]) != (intreg, a_fost):
+                    bad(f"mozaic: starea profilului e greșită pentru {locuri}")
+            M.pe_profil = lambda lang: 1 / 0
+            M.verifica()  # o eroare nu oprește nimic
+        if "ERA ÎNTREG" not in o.getvalue():
+            bad("mozaic: nu spune când imaginea s-a mișcat")
+    finally:
+        M.STARE, M.pe_profil = vechi[:2]
+        for k, v in vechi[2].items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
+
 def check_mozaic():
     """Blup mare din șase coperte și reluările: locul fiecărei postări, titlul ales și ce film revine."""
     from . import kids_film as F
@@ -924,13 +970,17 @@ def check_mozaic():
 
     ig = lambda film, lang="ro", ore=30, id_="x", **ch: {"ok": True, "lang": lang, "platform": "instagram", "id": id_, "time": (t0 - dt.timedelta(hours=ore)).isoformat(), "choices": {"format": "film", "film": film, **ch}}  # noqa: E731
     t0 = dt.datetime(2026, 12, 26, 15, 0, tzinfo=dt.timezone.utc)
-    if M.loc([], "ro", "x", False) != (None, True) or M.loc([], "ro", "x", True) != (1, True) or M.loc([], "en", "cadourile-abia-maine", False) != (None, False):
+    auto = lambda *a: M.loc(*a, de_mana=False)  # noqa: E731 — bucățile puse de postarea automată
+    if auto([], "ro", "x", False) != (None, True) or auto([], "ro", "x", True) != (1, True) or auto([], "en", "cadourile-abia-maine", False) != (None, False):
         bad("mozaic: înainte de prima bucată, postările trebuie să iasă ca de obicei (în afară de postarea de probă)")
     posts = [ig("a", bucata=1), ig("b", bucata=2), {**ig("c", bucata=3), "ok": False}, ig("d", "en", bucata=1)]
-    if M.loc(posts, "ro", "x", True) != (3, True) or M.loc(posts, "ro", "x", False) != (None, False) or M.loc(posts, "en", "x", True) != (2, True):
+    if auto(posts, "ro", "x", True) != (3, True) or auto(posts, "ro", "x", False) != (None, False) or auto(posts, "en", "x", True) != (2, True):
         bad("mozaic: bucata următoare sau postările dintre bucăți sunt greșite")
-    if M.loc([ig(str(i), bucata=i) for i in range(1, 7)], "ro", "x", True) != (None, False):
+    if auto([ig(str(i), bucata=i) for i in range(1, 7)], "ro", "x", True) != (None, False):
         bad("mozaic: după a șasea bucată, nimic nu mai are voie în grila profilului")
+    if M.DE_MANA and any(M.loc(p, l, "x", v) != (None, False) for p in ([], posts) for l in ("ro", "en") for v in (True, False)):
+        bad("mozaic: cât timp coperțile le pune proprietarul, orice postare nouă trebuie să iasă doar în fila Reels, fără bucăți")
+    check_mozaic_profil(M)
     for n in range(1, M.BUCATI + 1):
         f = ROOT / "brand" / "mozaic" / f"{n}.jpg"
         if not f.exists() or f.stat().st_size > 8_000_000 or __import__("PIL.Image", fromlist=["Image"]).open(f).size != (1080, 1920):
