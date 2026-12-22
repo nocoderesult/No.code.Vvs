@@ -83,13 +83,17 @@ def films() -> list[str]:
             mie = lambda *k, m=m: 1000 * sum(m.get(x) or 0 for x in k) / m["views"]  # noqa: E731
             rows.append({"film": film, "cont": f"{r['platform']} {r['lang'].upper()}", "carlig": (kids_film.FILMS[film].get("carlig") or {}).get(r["lang"], "?"), "ore": m["age_h"],
                          "viz": m["views"], "apr": mie("likes"), "duse": mie("shares", "reposts", "saves"), "skip": m.get("skip_rate"),
-                         "s": (m.get("avg_watch_ms") or 0) / 1000})
+                         "s": (m.get("avg_watch_ms") or 0) / 1000, "votes": m.get("votes"), "poll": m.get("poll") or {}})
     if not rows:
         return ["(niciun film cu minim 20 de vizualizări încă)"]
     out = ["| Film | Cont | Primul rând | Ore | Vizualizări | Aprecieri la mie | Distribuiri + salvări la mie | Trec în 3 s | Privit în medie |", "|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: -r["viz"]):
         skip = "–" if r["skip"] is None else f"{r['skip']:.0f}%"
         out.append(f"| {r['film']} | {r['cont']} | {r['carlig']} | {r['ore']:.0f} | {r['viz']} | {r['apr']:.1f} | {r['duse']:.1f} | {skip} | {r['s']:.1f} s |")
+    for r in rows:  # sondajele de sub clip: câți au votat și ce cred oamenii
+        if r["votes"]:
+            cum = ", ".join(f"{k} {v}%" for k, v in sorted(r["poll"].items(), key=lambda x: -x[1]))
+            out.append(f"- sondajul „{r['film']}” ({r['cont']}): {r['votes']} voturi, {1000 * r['votes'] / r['viz']:.1f} la mia de vizualizări ({cum})")
     ig = [r for r in rows if r["cont"].startswith("instagram") and r["viz"] >= 100]
     for c in kids_film.CARLIGE:
         g = [r for r in ig if r["carlig"] == c]

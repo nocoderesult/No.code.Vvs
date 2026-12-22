@@ -249,7 +249,11 @@ def _run(dry: bool) -> int:
                             rec["thumb"] = guard.redact(f"{type(e).__name__}: {str(e)[:200]} {getattr(getattr(e, 'response', None), 'text', '')[:300]}".strip())
                             print(f"[{lang}] youtube: coperta nu a fost primită ({rec['thumb']})")
                 elif plat == "instagram":
-                    rec["id"] = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m))
+                    r = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m), m.get("sondaj"))
+                    rec["id"] = r["id"]
+                    if r["sondaj"]:
+                        rec["sondaj"] = r["sondaj"]
+                        print(f"[{lang}] instagram: sondajul de sub clip → {r['sondaj']}")
                 elif plat == "facebook":
                     rec["id"] = meta.facebook_reel(f"FB_{L}", video, guard.caption_for(plat, m))
                 else:
