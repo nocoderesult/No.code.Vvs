@@ -1,5 +1,6 @@
 """Bilanțul canalelor Blup, în Markdown: strategul îl pune în raportul zilnic, iar oricine îl poate rula.
 
+- urmăritorii fiecărui cont și cu câți au crescut (ținta noastră);
 - starea fiecărui canal: postări în 24 h și 7 zile, erori, postări private, pauze (și de ce);
 - pe fiecare canal, cele mai bune și cele mai slabe postări măsurate la 48 h, cu alegerile și obiectele lor
   (de aici pornesc ipotezele „de ce a mers / de ce nu a mers”);
@@ -54,6 +55,20 @@ def channels(now: dt.datetime) -> list[str]:
     return out
 
 
+def followers(now: dt.datetime) -> list[str]:
+    """Ținta: urmăritorii. Câți are fiecare cont și cu câți a crescut într-o zi și într-o săptămână."""
+    hist = _load("kids_followers.json", {})
+    if not hist:
+        return ["(încă nenumărați: prima numărătoare vine la următoarea măsurare)"]
+    out, tot = ["| Cont | Acum | În 24 h | În 7 zile |", "|---|---|---|---|"], [0, 0, 0]
+    for k, h in sorted(hist.items()):
+        inainte = lambda ore, h=h: next((n for t, n in reversed(h) if now - _t(t) >= dt.timedelta(hours=ore)), h[0][1])  # noqa: E731
+        v = (h[-1][1], h[-1][1] - inainte(24), h[-1][1] - inainte(168))
+        tot = [a + b for a, b in zip(tot, v)]
+        out.append(f"| {k.replace(':', ' ').replace(' en', ' EN').replace(' ro', ' RO')} | {v[0]} | {v[1]:+d} | {v[2]:+d} |")
+    return [*out, f"| **total** | **{tot[0]}** | **{tot[1]:+d}** | **{tot[2]:+d}** |"]
+
+
 def best_worst(n: int = 2) -> list[str]:
     metrics = _load("kids_metrics.json", {})
     hist = {e["id"]: e for e in _load("kids_history.json", {"episodes": []}).get("episodes", [])}
@@ -78,7 +93,7 @@ def best_worst(n: int = 2) -> list[str]:
 
 def main() -> str:
     now = dt.datetime.now(dt.timezone.utc)
-    parts = [f"## Bilanț {now:%Y-%m-%d %H:%M} UTC", "", "### Canalele", *channels(now), "", "### Ce a mers și ce nu (la 48 h)",
+    parts = [f"## Bilanț {now:%Y-%m-%d %H:%M} UTC", "", "### Urmăritorii", *followers(now), "", "### Canalele", *channels(now), "", "### Ce a mers și ce nu (la 48 h)",
              *best_worst(), "", "### Învățarea (scor față de postările vecine ale aceluiași canal)", "```", kids_learn.report(), "```"]
     return "\n".join(parts)
 

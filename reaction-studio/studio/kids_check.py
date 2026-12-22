@@ -631,6 +631,47 @@ def check_learning():
         kids_learn.HIST, kids_learn.METRICS = old
 
 
+def check_followers():
+    """Numărătoarea urmăritorilor: citită de la fiecare platformă, scrisă doar când se schimbă, cu creșterea în raport."""
+    import datetime as dt
+    import os
+
+    from . import kids_accounts as accounts
+    from . import kids_metrics as km
+    from . import kids_report as rep
+    env = {"IG_RO_USER_ID": "1", "IG_RO_TOKEN": "x", "FB_RO_PAGE_ID": "2", "FB_RO_TOKEN": "x"}
+    keep, old_get, old_file, old_state = {k: os.environ.get(k) for k in env}, accounts._get, km.FOLLOWERS, rep.STATE
+    tmp = Path(tempfile.mkdtemp())
+    os.environ.update(env)
+    try:
+        accounts._get = lambda url, params=None, headers=None: {"followers_count": 7 if url.endswith("/1") else 3}  # noqa: ARG005
+        if accounts.followers("instagram", "RO") != 7 or accounts.followers("facebook", "RO") != 3:
+            bad("urmăritori: numărul de pe Instagram / Facebook nu se citește")
+
+        def cade(url, params=None, headers=None):  # noqa: ARG001
+            if url.endswith("/1"):
+                raise RuntimeError("HTTP 400")
+            return {"followers_count": 3}
+        accounts._get = cade
+        got = accounts.all_followers()
+        if got.get("facebook:ro") != 3 or "instagram:ro" in got:
+            bad(f"urmăritori: un cont care nu răspunde le oprește pe celelalte ({got})")
+        km.FOLLOWERS, rep.STATE = tmp / "kids_followers.json", tmp
+        t0 = dt.datetime(2026, 12, 20, 8, tzinfo=dt.timezone.utc)
+        for h, n in ((0, 5), (3, 5), (6, 9), (12, 9), (30, 9), (33, 14)):
+            km.note_followers({"instagram:ro": n}, t0 + dt.timedelta(hours=h))
+        h = json.loads(km.FOLLOWERS.read_text())["instagram:ro"]
+        if [n for _, n in h] != [5, 9, 9, 14]:
+            bad(f"urmăritori: istoricul nu ține doar schimbările și o linie pe zi ({h})")
+        row = next(x for x in rep.followers(t0 + dt.timedelta(hours=34)) if x.startswith("| instagram RO"))
+        if row != "| instagram RO | 14 | +5 | +9 |":
+            bad(f"urmăritori: creșterea din raport e greșită ({row})")
+    finally:
+        accounts._get, km.FOLLOWERS, rep.STATE = old_get, old_file, old_state
+        for k, v in keep.items():
+            os.environ.pop(k, None) if v is None else os.environ.update({k: v})
+
+
 def check_safety():
     """Token-urile nu ajung în istoricul public, iar paza de identitate oprește conturile care nu sunt Blup."""
     import os
@@ -688,7 +729,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

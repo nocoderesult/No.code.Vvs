@@ -75,6 +75,8 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
 
 ### 2. Bilanțul: ce merge, ce nu și de ce
 
+- Începe cu **urmăritorii** (primul tabel din `python -m studio.kids_report`): ținta e numărul lor, nu vizualizările.
+  Uită-te ce s-a postat în zilele în care au crescut și ce în zilele în care au stat pe loc.
 - `python -m studio.kids_report`: cele mai bune și cele mai slabe postări la 48 h, cu alegerile și obiectele lor,
   plus scorul fiecărei variante din învățare.
 - Compară cele mai bune cu cele mai slabe postări de pe fiecare canal:
@@ -397,6 +399,7 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 |---|---|
 | Postarea la 4 ore | `studio/kids_autopost.py`, `.github/workflows/blup-autopost.yml` |
 | Statisticile fiecărei postări | `studio/kids_metrics.py` → `state/kids_metrics.json` |
+| Urmăritorii fiecărui cont, în timp (ținta) | `studio/kids_metrics.py` → `state/kids_followers.json`, tabelul din `kids_report` |
 | Învățarea (variante, scoruri, retrageri) | `studio/kids_learn.py` |
 | Paza anti-ban, pauzele după erori | `studio/kids_guard.py` → `state/kids_guard.json` |
 | Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |

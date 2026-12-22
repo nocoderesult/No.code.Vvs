@@ -6,7 +6,7 @@ se poate pune în variabila EXPECT_NAME). Dacă un canal nu trece verificarea, n
 oprit, fără pauză, până când autorizarea e refăcută cu contul corect.
 
   python -m studio.kids_accounts    # tabelul cu conturile (cod 1 dacă vreunul e greșit sau nu răspunde)
-                                    # + starea de acum a postărilor din ultimele 48 h
+                                    # + câți urmăritori au + starea de acum a postărilor din ultimele 48 h
 
 Se afișează doar numele conturilor Blup (titlul canalului, @handle, numele Paginii). Token-urile nu apar niciodată,
 iar numele unui cont greșit (poate fi unul personal) nu e scris nici el, pentru că jurnalele repo-ului sunt publice.
@@ -120,6 +120,40 @@ def page_info(L: str) -> str:
     except Exception as e:  # noqa: BLE001
         out.append(f"restricții=? ({str(e)[:80]})")
     return " · ".join(out)
+
+
+def followers(plat: str, L: str) -> int | None:
+    """Câți urmăritori are contul acum (abonați, pe YouTube). None: platforma nu spune numărul."""
+    if plat == "youtube":
+        tok = youtube._token(f"YT_{L}")
+        items = _get("https://www.googleapis.com/youtube/v3/channels", params={"part": "statistics", "mine": "true"},
+                     headers={"Authorization": f"Bearer {tok}"}).get("items") or []
+        st = items[0].get("statistics", {}) if items else {}
+        n = None if st.get("hiddenSubscriberCount") else st.get("subscriberCount")
+    elif plat == "instagram":
+        n = _get(f"{meta.G}/{os.environ[f'IG_{L}_USER_ID']}", params={"fields": "followers_count", "access_token": os.environ[f"IG_{L}_TOKEN"]}).get("followers_count")
+    elif plat == "facebook":
+        n = _get(f"{meta.G}/{os.environ[f'FB_{L}_PAGE_ID']}", params={"fields": "followers_count", "access_token": os.environ[f"FB_{L}_TOKEN"]}).get("followers_count")
+    else:
+        return None  # TikTok cere un scope în plus (user.info.stats)
+    return None if n is None else int(n)
+
+
+def all_followers() -> dict[str, int]:
+    """{„instagram:ro”: 12, …} pentru toate conturile conectate; un cont care nu răspunde lipsește, fără să le oprească pe
+    celelalte."""
+    out: dict[str, int] = {}
+    for plat, (pre, ok) in PLATFORMS.items():
+        for L in LANGS:
+            if not ok(f"{pre}_{L}"):
+                continue
+            try:
+                n = followers(plat, L)
+            except Exception:  # noqa: BLE001
+                continue
+            if n is not None:
+                out[f"{plat}:{L.lower()}"] = n
+    return out
 
 
 def post_status(rec: dict) -> str:
@@ -283,6 +317,13 @@ def main() -> int:
             with open(summary, "a", encoding="utf-8") as f:
                 f.write("\n### Paginile Facebook\n\n| Limba | Pagina |\n|---|---|\n")
                 f.writelines(f"| {L} | {info.replace('|', '/')} |\n" for L, info in pages)
+    fol = all_followers()
+    if fol:
+        txt = " · ".join(f"{k.replace(':', ' ')}: {n}" for k, n in fol.items())
+        print(f"\nUrmăritori acum: {txt} · în total {sum(fol.values())}")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as f:
+                f.write(f"\n### Urmăritori\n\n{txt} · în total {sum(fol.values())}\n")
     posts = recent_posts()
     if posts:
         print("\nPostările din ultimele 48 h, starea de acum:")
