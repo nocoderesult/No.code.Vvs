@@ -166,13 +166,13 @@ def clear(parts: dict, tracks: dict, say: dict = SAY) -> dict:
 
 # ---------------------------------------------------------------- replica scrisă
 @lru_cache(None)
-def eticheta(L: tuple, accent: str = "", cul: tuple = (233, 48, 118)) -> Image.Image:
+def eticheta(L: tuple, accent: str = "", cul: tuple = (233, 48, 118), W_: int = 1080, maxim: int = 850) -> Image.Image:
     """Două rânduri pe o etichetă albă, cu colțuri rotunde, ca scrisul pe care îl pun oamenii pe Instagram. `accent` = cuvântul colorat."""
     s = 2; mare = 82
 
     def lat(x, z): return sum(K.font(z, ord(c) > 255).getlength(c) for c in x)
-    while max(lat(x, mare) for x in L) > 850: mare -= 1
-    H, px, py = int(mare * 1.18), int(mare * .42), int(mare * .20); W_, T = 1080, H * len(L) + 2 * py + 60; m = Image.new("L", (W_ * s, T * s), 0); D = ImageDraw.Draw(m)
+    while max(lat(x, mare) for x in L) > maxim: mare -= 1
+    H, px, py = int(mare * 1.18), int(mare * .42), int(mare * .20); T = H * len(L) + 2 * py + 60; m = Image.new("L", (W_ * s, T * s), 0); D = ImageDraw.Draw(m)
     for i, x in enumerate(L): w = lat(x, mare); y = 30 + i * H; D.rounded_rectangle([(W_ / 2 - w / 2 - px) * s, y * s, (W_ / 2 + w / 2 + px) * s, (y + H + 2 * py) * s], radius=int(mare * .42) * s, fill=255)
     m = m.filter(ImageFilter.GaussianBlur(9 * s)).point(lambda v: 255 if v > 134 else (0 if v < 120 else int((v - 120) / 14 * 255))); sh = m.filter(ImageFilter.GaussianBlur(9 * s)); o = Image.new("RGBA", m.size, (0, 0, 0, 0)); q = Image.new("RGBA", m.size, (24, 18, 60, 0)); q.putalpha(sh.point(lambda v: int(v * .36))); o.alpha_composite(q, (0, 7 * s)); q = Image.new("RGBA", m.size, (255, 255, 255, 0)); q.putalpha(m); o.alpha_composite(q); D = ImageDraw.Draw(o)
     for i, x in enumerate(L):

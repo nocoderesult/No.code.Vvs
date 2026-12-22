@@ -186,9 +186,19 @@ def _run(dry: bool) -> int:
     # 3) episodul nou, cu alegerile învățate, randat doar în limbile care postează acum
     ensure_assets()
     fmt = os.environ.get("FORMAT") or "auto"
-    if fmt not in ("umbre", "cuvinte", "parada", "tv", "film"):
+    # pe YouTube, un clip lung din Blender, gata și încă nepostat, ia locul Shorts-ului (Shorts-urile „pentru copii” n-au avut
+    # nicio vizionare); pe Instagram și Facebook iese ca de obicei clipul scurt
+    lungi = kids_tv.lungi(plan, posts, start)
+    eps_lungi = kids_tv.make_gata(lungi)
+    if lungi:
+        print("clip lung din Blender, doar pe YouTube:", json.dumps(lungi, ensure_ascii=False))
+        plan = {lang: [x for x in plats if x != "youtube" or lang not in lungi] for lang, plats in plan.items()}
+        plan = {} if fmt == "tv" else {lang: plats for lang, plats in plan.items() if plats}
+    if plan and fmt not in ("umbre", "cuvinte", "parada", "tv", "film"):
         fmt = pick_format(plan, posts, start)
-    if fmt == "tv":  # „Marea paradă a lui Blup”: clipul lung pe lat, doar pe YouTube (Instagram/Facebook rămân pentru rularea următoare)
+    if not plan:  # doar clipul lung
+        eps, choices = [], {"format": "tv"}
+    elif fmt == "tv":  # „Marea paradă a lui Blup”: clipul lung pe lat, doar pe YouTube (Instagram/Facebook rămân pentru rularea următoare)
         langs = kids_tv.langs_for(plan, start, manual=os.environ.get("FORMAT") == "tv")
         plan = {lang: ["youtube"] for lang in langs}
         if not plan:
@@ -201,7 +211,7 @@ def _run(dry: bool) -> int:
     elif fmt == "film":  # clip făcut în Blender, deja randat și verificat (studio/kids_film.py): o dată pe fiecare cont
         todo = kids_film.pending(plan, posts)
         plan = {lang: plats for lang, (_, plats) in todo.items()}
-        if not plan:
+        if not plan and not eps_lungi:
             print("format: film, dar nu e niciunul nepostat pe conturile care au voie acum")
             _save_tokens(tt_before)
             return 1 if wrong else 0
@@ -224,14 +234,14 @@ def _run(dry: bool) -> int:
 
     # 4) postarea, cu textul potrivit fiecărei platforme
     ok_n = fail = 0
-    for m in eps:
+    for m in eps_lungi + eps:
         lang, video = m["lang"], Path(m["file"])
         L = lang.upper()
         if m.get("cover_ms"):  # momentul din clip care devine copertă pe Instagram (altfel secunda 1)
             os.environ["COVER_MS"] = str(m["cover_ms"])
-        for plat in plan[lang]:
+        for plat in m.get("platforms") or plan[lang]:
             rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
-                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": m["choices"] if fmt == "film" else choices}
+                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": m["choices"] if fmt == "film" or m in eps_lungi else choices}
             try:
                 if dry:
                     rec["id"] = "dry-run"

@@ -398,6 +398,41 @@ FILMS: dict[str, dict] = {
                          "hidden object game for kids", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
+    "cati-sunt-in-pat": {
+        "sha256": {"ro": "6f55459bfabcbebed12f073ad5590e2de5b7dd3596fee32bb852bf17d02d1cc1", "en": "cb6f621f0de21e3cf5bd33f5e145e14a79769bd2f08818476708eb33d89d1b93"},
+        "carlig": {"ro": "cand", "en": "intrebare"},
+        "sondaj": {"ro": ("10", "11", "Am pierdut șirul"), "en": ("10", "11", "I lost count")},
+        "objects": ["numere", "numărat", "pat", "noapte"],
+        "secunde": 16.0,
+        "cover_ms": 10583,  # coperta: toți zece prinși în aer, cu ochii mari, și „Câți sunt în pat?”
+        "texte": {
+            "ro": dict(
+                title="Câți sunt în pat? 🌙 Numără până la 10 cu Blup! #shorts",
+                yt=["E ora de culcare, dar sub pilotă nu doarme nimeni! La fiecare săritură mai iese unul, iar Blup îi numără de la 1 la 10… "
+                    "până se deschide ușa.",
+                    "Cum vă jucați: numărați împreună, cu voce tare, la fiecare săritură. Apoi căutați-l pe al unsprezecelea: el chiar "
+                    "doarme, dar nu în pat.",
+                    kids_texts.WHY["ro"]],
+                ig=["Când îi spui „noapte bună” și închizi ușa. 🌙\nCâți ai numărat?",
+                    "Cum vă jucați: numărați împreună, cu voce tare, la fiecare săritură. Apoi căutați-l pe al unsprezecelea: el chiar doarme, dar nu în pat."],
+                tags_ig=["#numere", "#jocuripentrucopii", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#numere", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["numărăm până la 10", "numerele pentru copii", "învățăm numerele", "ora de culcare", "noapte bună",
+                         "jocuri pentru copii", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="How Many in Bed? 🌙 Count to 10 with Blup! #shorts",
+                yt=["It's bedtime, but nobody under this quilt is sleeping! One more pops out with every bounce, and Blup counts them from "
+                    "1 to 10… until the door opens.",
+                    "How to play: count out loud together on every bounce. Then look for number eleven: really asleep, just not in the bed.",
+                    kids_texts.WHY["en"]],
+                ig=["How many did you count? 🌙\nNumber eleven is really asleep. Just not in the bed.",
+                    "How to play: count out loud together on every bounce, all the way to 10. Then look for the one who is really sleeping."],
+                tags_ig=["#counting", "#toddlerlearning", "#toddlerlife", "#kidsanimation", "#blup"],
+                tags_yt=["#counting", "#toddlerlearning", "#kidsanimation"],
+                yt_tags=["count to 10", "counting for toddlers", "learn numbers", "numbers for kids", "bedtime cartoon",
+                         "ten in the bed", "funny cartoon for kids", "preschool", "Blup"]),
+        },
+    },
 }
 
 
@@ -433,15 +468,16 @@ def in_season(film: str, lang: str, now: dt.datetime | None = None) -> bool:
 
 
 def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | None = None) -> dict[str, tuple[str, list[str]]]:
-    """Pentru fiecare limbă care postează acum: primul film încă nepostat (și încă de sezon) și canalele pe care lipsește."""
+    """Pentru fiecare limbă care postează acum: primul film încă nepostat (și încă de sezon) și canalele pe care lipsește.
+    Întâi cele care lipsesc pe Instagram sau Facebook: unul rămas în urmă doar pe YouTube (acolo a ieșit atunci clipul lung)
+    nu ține ocupat locul zilei de pe celelalte."""
     done = {(p.get("lang"), p.get("platform"), (p.get("choices") or {}).get("film")) for p in posts if p.get("ok") and p.get("id") != "dry-run"}
     out: dict[str, tuple[str, list[str]]] = {}
     for lang, plats in plan.items():
-        for film in FILMS:
-            miss = [pl for pl in plats if (lang, pl, film) not in done]
-            if ready(film, lang) and miss and in_season(film, lang, now):
-                out[lang] = (film, miss)
-                break
+        lipsa = [(film, miss) for film in FILMS if ready(film, lang) and in_season(film, lang, now)
+                 and (miss := [pl for pl in plats if (lang, pl, film) not in done])]
+        if lipsa:
+            out[lang] = next((x for x in lipsa if {"instagram", "facebook"} & set(x[1])), lipsa[0])
     return out
 
 

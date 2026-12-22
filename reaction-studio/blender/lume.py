@@ -312,10 +312,13 @@ def key(sc, coll, only, energy=260, off=(-2.6, -4.6, 2.6)):
 def aim(o, loc, tgt): o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
 
+LAT = None  # (cât se apropie, cât se mută în sus): același film, pe lat (1920×1080), pentru televizor; vezi randare.py și studio/kids_film_lat.py
+
+
 def camera(sc, loc, tgt, lens=50, focus=None, fstop=2.0):
-    c = sc.camera
+    c = sc.camera; z, dy = LAT or (1.0, 0.0); lens *= z
     if c is None: cam = bpy.data.cameras.new("cam"); c = bpy.data.objects.new("cam", cam); sc.collection.objects.link(c); sc.camera = c
-    c.location = loc; c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); c.data.lens = lens; c.data.sensor_fit = "VERTICAL"; c.data.sensor_height = 36; c.data.clip_end = 400
+    c.location = loc; c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); c.data.lens = lens; c.data.sensor_fit = "VERTICAL"; c.data.sensor_height = 36; c.data.clip_end = 400; c.data.shift_y = dy
     if focus is not None: c.data.dof.use_dof = True; c.data.dof.focus_distance = (Vector(focus) - Vector(loc)).length; c.data.dof.aperture_fstop = fstop
     else: c.data.dof.use_dof = False
     return c

@@ -502,6 +502,58 @@ def check_tv():
         bad("tv: reîncercarea copertei atinge și clipuri care nu sunt lungi")
 
 
+def check_tv_gata():
+    """Clipurile lungi din Blender (kids_tv.GATA): textele, capitolele, fișierele; ies o dată pe canal, doar pe YouTube, doar în
+    sezonul lor, iar un film rămas în urmă doar pe YouTube nu ocupă locul zilei de pe Instagram."""
+    from . import kids_film, kids_tv
+
+    for clip, x in kids_tv.GATA.items():
+        ch = x["capitole"]
+        if ch[0] != 0 or len(ch) < 3 or any(b - a < 10 for a, b in zip(ch, ch[1:])) or x["secunde"] - ch[-1] < 10:
+            bad(f"clip lung {clip}: capitolele nu sunt valide pentru YouTube ({ch})")
+        for lang in ("ro", "en"):
+            if len(x["texte"][lang]["capitole"]) != len(ch):
+                bad(f"clip lung {clip} {lang}: numărul de capitole nu se potrivește cu timpii")
+            m = kids_tv.texts_gata(clip, lang)
+            check_post(f"clip lung {clip} {lang}", m, own_music=True)
+            if "#shorts" in m["title"].lower():
+                bad(f"clip lung {clip} {lang}: titlul are #shorts")
+            if len(", ".join(m["yt_tags"])) > 450:
+                bad(f"clip lung {clip} {lang}: etichetele YouTube depășesc limita (500 de caractere)")
+            if x["sha256"].get(lang):
+                try:
+                    kids_tv.fetch(clip, lang)
+                except (OSError, RuntimeError) as e:
+                    bad(f"clip lung {clip} {lang}: fișierul de postat lipsește sau e altul ({e})")
+                c = kids_tv.LAT / f"{clip}-{lang}.jpg"
+                if not c.exists() or not 20_000 < c.stat().st_size < 2_000_000:
+                    bad(f"clip lung {clip} {lang}: coperta lipsește sau trece de 2 MB")
+    clip = next(iter(kids_tv.GATA))
+    keep, old_state = dict(kids_tv.GATA[clip]), kids_tv.kids_match.STATE
+    now = dt.datetime(2026, 12, 23, 12, 0, tzinfo=dt.timezone.utc)
+    try:
+        kids_tv.kids_match.STATE = Path(tempfile.mkdtemp()) / "kids_matches.json"
+        kids_tv.kids_match.STATE.write_text(json.dumps({"episodes": [{"id": "tv-vechi", "series": kids_tv.SERIES, "langs": ["ro"], "time": now.isoformat()}]}))
+        kids_tv.GATA[clip].update(sha256={"ro": "0" * 64, "en": ""}, pana="2026-12-24")
+        plan = {"ro": ["youtube", "instagram"], "en": ["youtube"]}
+        rec = lambda ep, h, **ch: {"ok": True, "lang": "ro", "platform": "youtube", "id": "1", "episode": ep, "choices": {"format": "tv", **ch}, "time": (now - dt.timedelta(hours=h)).isoformat()}  # noqa: E731
+        if kids_tv.lungi(plan, [], now) != {"ro": clip} or kids_tv.lungi({"ro": ["instagram"]}, [], now):
+            bad("clip lung: cel gata trebuie să iasă doar pe YouTube și doar în limba în care e gata")
+        if kids_tv.lungi(plan, [rec("tv-vechi", 6)], now) or not kids_tv.lungi(plan, [rec("tv-vechi", 30)], now):
+            bad("clip lung: două clipuri lungi pe același canal trebuie să aibă cel puțin 20 de ore între ele")
+        if kids_tv.lungi(plan, [rec(f"tv-{clip}", 90, clip=clip)], now) or kids_tv.lungi(plan, [], now + dt.timedelta(days=3)):
+            bad("clip lung: ar ieși a doua oară pe același canal sau după sezon")
+    finally:
+        kids_tv.GATA[clip] = keep
+        kids_tv.kids_match.STATE = old_state
+    f1, f2 = [f for f in kids_film.FILMS if kids_film.ready(f, "ro") and not {"de_la", "pana"} & set(kids_film.FILMS[f])][:2]
+    alte = [f for f in kids_film.FILMS if f not in (f1, f2)]
+    peste = [{"ok": True, "lang": "ro", "platform": p, "id": "1", "choices": {"film": f}} for f in alte for p in ("youtube", "instagram")]
+    peste.append({"ok": True, "lang": "ro", "platform": "instagram", "id": "1", "choices": {"film": f1}})
+    if kids_film.pending({"ro": ["youtube", "instagram"]}, peste) != {"ro": (f2, ["youtube", "instagram"])} or kids_film.pending({"ro": ["youtube"]}, peste) != {"ro": (f1, ["youtube"])}:
+        bad("film: unul rămas în urmă doar pe YouTube ține ocupat locul zilei de pe Instagram")
+
+
 def check_logic():
     """Paza și învățarea pe un istoric simulat, într-un folder temporar (nu atinge starea reală)."""
     tmp = Path(tempfile.mkdtemp())
@@ -878,7 +930,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

@@ -116,13 +116,13 @@ def spring(t: float) -> float:
     return 0.0 if t <= 0 else 1 - np.exp(-6.5 * t) * np.cos(10.5 * t)
 
 
-def draw(im: Image.Image, text: str, inks: list, cx: float, cy: float, size: int, age: float, left: float, hop=.055):
+def draw(im: Image.Image, text: str, inks: list, cx: float, cy: float, size: int, age: float, left: float, hop=.055, lat=W):
     """Cuvântul, literă cu literă; „age” = secunde de la început, „left” = secunde până dispare."""
     L = [letter(c, size, inks[i % len(inks)]) for i, c in enumerate(text)]; gap = size * .045; tot = sum(w for _, w in L) + gap * (len(L) - 1); x = cx - tot / 2; out = float(np.clip(left / .16, 0, 1))
     for i, (g, w) in enumerate(L):
         k = float(spring(age - i * hop)) * out
         if k > .03:
-            sw = 1 + .0 * i; a = 5.5 * np.sin(age * 5.2 + i * .9) * min(1, age); q = g.resize((max(1, int(g.width * k * sw)), max(1, int(g.height * k))), Image.LANCZOS).rotate(a, Image.BICUBIC, expand=False); y = cy - 6 * np.sin(age * 5.2 + i * .7); im.alpha_composite(q, (int(round(x + w / 2 - q.width / 2)), int(round(y - q.height / 2)))) if -q.width < x < W else None
+            sw = 1 + .0 * i; a = 5.5 * np.sin(age * 5.2 + i * .9) * min(1, age); q = g.resize((max(1, int(g.width * k * sw)), max(1, int(g.height * k))), Image.LANCZOS).rotate(a, Image.BICUBIC, expand=False); y = cy - 6 * np.sin(age * 5.2 + i * .7); im.alpha_composite(q, (int(round(x + w / 2 - q.width / 2)), int(round(y - q.height / 2)))) if -q.width < x < lat else None
         x += w + gap
 
 
@@ -137,12 +137,17 @@ def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
 
 
 # ---------------------------------------------------------------- totul
+def egal(wav: Path) -> str:
+    """Filtrul care aduce sunetul la −14 LUFS, cu vârfurile sub −1 dB și după AAC (măsurat întâi, apoi o singură corecție liniară)."""
+    m = json.loads(subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("{", 1)[1].join(["{", ""]))
+    return f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=44100,alimiter=limit=0.80:attack=2:release=60:level=disabled"
+
+
 def make(film: Path, npz: Path, out: Path, lang: str, M=None) -> Path:
     M = M or sys.modules[__name__]; out.mkdir(parents=True, exist_ok=True); tr = {k: v for n in M.SETURI for k, v in json.loads((PUB / "kids" / "v" / lang / f"{n}.json").read_text()).items()}; mu = out / f"muzica_{lang}.wav"
     if not mu.exists(): M.music(mu)
     wav = out / f"mix_{lang}.wav"; M.mix(tr, lang, npz, mu, wav); src = film / f"film_{lang}.mp4"; dst = out / f"{M.NUME}-{lang}.mp4"
-    m = json.loads(subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("{", 1)[1].join(["{", ""]))
-    ln = f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=44100,alimiter=limit=0.80:attack=2:release=60:level=disabled"  # vârfurile rămân sub -1 dB și după AAC
+    ln = egal(wav)
     dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"scale={W}:{H}:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(wav), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "12M", "-bufsize", "18M", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                             "-af", ln, "-ar", "44100", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(dst)], stdin=subprocess.PIPE)
