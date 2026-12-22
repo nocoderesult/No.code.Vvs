@@ -1,7 +1,7 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii]"""
 from __future__ import annotations
 
 import hashlib
@@ -47,6 +47,10 @@ LINES = {
     "stranut": ("h", {
         "en": {"ciu": "Achoo!", "unde": "Where's my pink?", "albastru": "Blue?", "galben": "Yellow?", "rosu": "Red?", "nu": "Nope!", "nunu": "No, no, no!", "roz": "I'm pink again!"},
         "ro": {"ciu": "Hapciu!", "unde": "Unde-i culoarea mea?", "albastru": "Albastru?", "galben": "Galben?", "rosu": "Roșu?", "nu": "Nu!", "nunu": "Nu, nu, nu!", "roz": "Sunt iar roz!"}}),
+    # „Care e contrariul?” (blender/contrarii.py)
+    "contrarii": ("o", {
+        "en": {"mare": "Big!", "intreb": "What's the opposite?", "mic": "Small!", "cald": "Hot!", "rece": "Cold!", "sus": "Up!", "jos": "Down!", "da": "Yes!", "nu": "No!"},
+        "ro": {"mare": "Mare!", "intreb": "Care e contrariul?", "mic": "Mic!", "cald": "Cald!", "rece": "Rece!", "sus": "Sus!", "jos": "Jos!", "da": "Da!", "nu": "Nu!"}}),
 }
 
 
