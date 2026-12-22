@@ -202,7 +202,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "treaz-pana-la-miezul-noptii": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "75afae5121b1eeb45ce908d377f4dab6b826cf7facbe9112114f215e6ba8b2b7", "en": "91d6d6a95f4710a04f04630bd738db3c22737312da7d38c1a82a9afe6f966e00"},
         "objects": ["ceas", "coif", "suflătoare", "artificii", "baloane"],
         "secunde": 19.0,
         "de_la": "2026-12-29",
@@ -236,6 +236,44 @@ FILMS: dict[str, dict] = {
                 tags_yt=["#newyear", "#newyearseve", "#kidsanimation"],
                 yt_tags=["new year cartoon for kids", "new years eve for kids", "countdown for kids", "funny new year cartoon", "new year 2027",
                          "fireworks for kids", "kids animation", "Blup"]),
+        },
+    },
+    "si-a-pierdut-culoarea": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["alb", "albastru", "galben", "roșu", "roz", "margaretă", "curcubeu"],
+        "secunde": 20.0,
+        "cover_ms": 3750,  # coperta: Blup alb, cele trei bile și întrebarea
+        "texte": {
+            "ro": dict(
+                title="Hap-ciu! 🌼 Lui Blup i-a zburat culoarea! Ce culoare îl face din nou roz? #shorts",
+                yt=["Un strănut… și culoarea lui Blup a zburat! E alb din cap până-n picioare. Albastru? Nu! Galben? Nu, nu, nu! Roșu? "
+                    "Alb cu roșu fac… ROZ!",
+                    "Cum vă jucați: la semnul întrebării, întreabă-l pe cel mic ce culoare crede că iese. Apoi faceți roz și acasă: iaurt alb "
+                    "și câteva fructe de zmeură strivite.",
+                    kids_texts.WHY["ro"]],
+                ig=["Blup a strănutat așa de tare, că i-a zburat culoarea! 🌼",
+                    "Cum vă jucați: la semnul întrebării, cel mic spune ce culoare crede că iese. Apoi faceți roz și acasă, din iaurt alb și "
+                    "câteva fructe de zmeură strivite.",
+                    "Ce culoare a ghicit cel mic prima dată?"],
+                tags_ig=["#culori", "#invatamculorile", "#deseneanimate", "#gradinita", "#blup"],
+                tags_yt=["#culori", "#invatamculorile", "#deseneanimate"],
+                yt_tags=["ce culoare iese", "alb și roșu fac roz", "amestecul culorilor", "învățăm culorile", "invatam culorile",
+                         "culori pentru copii", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="Achoo! 🌼 Blup Sneezed His Color Away! Which Color Turns Him Pink Again? #shorts",
+                yt=["One big sneeze… and Blup's color flew away! He's white from head to toe. Blue? Nope! Yellow? No, no, no! Red? White and "
+                    "red make… PINK!",
+                    "How to play: when you see the question mark, ask your little one to guess the color. Then make pink at home: plain "
+                    "yogurt and a few mashed raspberries.",
+                    kids_texts.WHY["en"]],
+                ig=["Blup sneezed so hard that his color flew away! 🌼",
+                    "How to play: at the question mark, your little one guesses the color. Then make pink at home with plain yogurt and a few "
+                    "mashed raspberries.",
+                    "Which color did your little one guess first?"],
+                tags_ig=["#learncolors", "#colormixing", "#toddlerlearning", "#kidsanimation", "#blup"],
+                tags_yt=["#learncolors", "#colormixing", "#toddlerlearning"],
+                yt_tags=["white and red make pink", "what color makes pink", "mixing colors", "color mixing for kids", "learn colors",
+                         "learn colors for toddlers", "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
 }
