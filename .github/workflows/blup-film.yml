@@ -1,0 +1,89 @@
+# Randează un clip al lui Blup făcut în Blender pe mai multe calculatoare deodată (fiecare face o parte din cadre), apoi
+# lipește cadrele într-un video fără sunet, câte unul pentru română și engleză. Nu postează nimic și nu are secrete.
+# Pornește când se schimbă reaction-studio/blender/randare.json pe ramura de lucru sau la cerere.
+name: Blup film (randare în paralel)
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["claude/**"]
+    paths: ["reaction-studio/blender/randare.json"]
+permissions:
+  contents: read
+concurrency:
+  group: blup-film-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      parti: ${{ steps.p.outputs.parti }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - id: p
+        working-directory: reaction-studio/blender
+        run: |
+          pip install -q numpy==2.5.5 scipy==1.18.1 scikit-image==0.26.0
+          python randare.py plan plan
+          echo "parti=$(cat plan/parti.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: reaction-studio/blender/plan
+          retention-days: 3
+  cadre:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        parte: ${{ fromJSON(needs.plan.outputs.parti) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: reaction-studio/blender/plan
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 > /dev/null
+          pip install -q bpy==5.2.5 numpy==2.5.5 scipy==1.18.1 scikit-image==0.26.0
+      - name: Cadrele
+        working-directory: reaction-studio/blender
+        run: python randare.py cadre plan cadre ${{ matrix.parte }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cadre-${{ matrix.parte }}
+          path: reaction-studio/blender/cadre
+          retention-days: 2
+          compression-level: 0
+  film:
+    needs: cadre
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "{plan,cadre-*}"
+          path: reaction-studio/blender/tot
+      - name: Video fără sunet
+        working-directory: reaction-studio/blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          python3 randare.py lipeste tot film
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: reaction-studio/blender/film
+          retention-days: 7
+          compression-level: 0
