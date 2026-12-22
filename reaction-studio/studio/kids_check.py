@@ -375,8 +375,27 @@ def check_film():
                 bad(f"film {film} {lang}: titlul nu se termină cu #shorts")
             if x["sha256"].get(lang) and not re.fullmatch(r"[0-9a-f]{64}", x["sha256"][lang]):
                 bad(f"film {film} {lang}: amprenta fișierului e greșită")
+        if x.get("cover_ms") and not 0 <= x["cover_ms"] / 1000 <= x["secunde"]:
+            bad(f"film {film}: coperta e în afara clipului")
     film = next(iter(kids_film.FILMS))
     keep = kids_film.FILMS[film]["sha256"]
+    until = kids_film.ASTEAPTA_PANA
+    try:
+        t0 = dt.datetime(2026, 12, 22, 1, 0, tzinfo=dt.timezone.utc)
+        kids_film.ASTEAPTA_PANA = "2026-12-22T04:00:00+00:00"
+        full0 = {f: x["sha256"] for f, x in kids_film.FILMS.items()}
+        for x in kids_film.FILMS.values():
+            x["sha256"] = {"ro": "", "en": ""}
+        if not kids_film.hold([], t0) or kids_film.hold([], t0 + dt.timedelta(hours=3, minutes=1)):
+            bad("film: așteptarea filmului nou nu ține exact până la ora fixată")
+        kids_film.FILMS[film]["sha256"] = {"ro": "0" * 64, "en": ""}
+        if kids_film.hold([], t0):
+            bad("film: așteptarea continuă și după ce filmul e gata")
+        for f, h in full0.items():
+            kids_film.FILMS[f]["sha256"] = h
+    finally:
+        kids_film.ASTEAPTA_PANA = until
+        kids_film.FILMS[film]["sha256"] = keep
     try:
         kids_film.FILMS[film]["sha256"] = {"ro": "0" * 64, "en": ""}
         plan = {"ro": ["youtube", "instagram", "facebook"], "en": ["youtube"]}

@@ -76,6 +76,9 @@ def _channels() -> dict[tuple[str, str], bool]:
 def _plan(channels: dict, posts: list[dict], forced: bool, dry: bool, now: dt.datetime) -> dict[str, list[str]]:
     """Paza: ce canal are voie să posteze acum (reguli, limita zilei, ore bune, pauze după erori)."""
     plan: dict[str, list[str]] = {}
+    if not forced and kids_film.hold(posts, now):
+        print(f"un film nou din Blender e aproape gata: formatele obișnuite așteaptă (cel mult până la {kids_film.ASTEAPTA_PANA})")
+        return plan
     for (plat, lang), ok in channels.items():
         if not ok and not dry:
             continue
@@ -224,6 +227,8 @@ def _run(dry: bool) -> int:
     for m in eps:
         lang, video = m["lang"], Path(m["file"])
         L = lang.upper()
+        if m.get("cover_ms"):  # momentul din clip care devine copertă pe Instagram (altfel secunda 1)
+            os.environ["COVER_MS"] = str(m["cover_ms"])
         for plat in plan[lang]:
             rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
                    "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": m["choices"] if fmt == "film" else choices}

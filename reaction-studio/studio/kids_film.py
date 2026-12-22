@@ -26,6 +26,7 @@ FILMS: dict[str, dict] = {
         "sha256": {"ro": "", "en": ""},
         "objects": ["roșu", "galben", "albastru", "curcubeu"],
         "secunde": 19.5,
+        "cover_ms": 16500,  # coperta din grila Instagram: Blup curcubeu, cu brațele sus
         "texte": {
             "ro": dict(
                 title="Toboganul culorilor 🌈 Învățăm culorile cu Blup: roșu, galben, albastru #shorts",
@@ -57,6 +58,19 @@ FILMS: dict[str, dict] = {
         },
     },
 }
+
+
+# Un film nou e în lucru: până la ora asta rulările programate nu mai scot formatele obișnuite, ca filmul să iasă primul
+# (locul zilei și pauza dintre postări rămân libere pentru el). Dacă nu e gata până atunci, totul merge ca înainte.
+ASTEAPTA_PANA = "2026-12-22T04:00:00+00:00"
+
+
+def hold(posts: list[dict], now: dt.datetime | None = None) -> bool:
+    """Așteptăm filmul nou? Nu mai așteptăm după ora fixată sau după ce un film e gata de postat."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    if not ASTEAPTA_PANA or now >= dt.datetime.fromisoformat(ASTEAPTA_PANA):
+        return False
+    return not any(ready(f, lg) for f in FILMS for lg in ("ro", "en"))
 
 
 def texts(film: str, lang: str) -> dict:
@@ -102,7 +116,7 @@ def make(todo: dict[str, tuple[str, list[str]]]) -> list[dict]:
         num = kids_match.episode_number(lang, "film", SERIES)
         ep = f"film-{film}"
         res.append({"file": str(fetch(film, lang)), "lang": lang, "episode": ep, **texts(film, lang), "objects": FILMS[film]["objects"],
-                    "music": "proprie", "choices": {"format": "film", "film": film}, "number": num})
+                    "music": "proprie", "cover_ms": FILMS[film].get("cover_ms"), "choices": {"format": "film", "film": film}, "number": num})
         old = next((e for e in hist["episodes"] if e["id"] == ep), None)
         if old:
             old["langs"] = sorted({*old.get("langs", []), lang})
