@@ -35,6 +35,7 @@ FILM = {
     "ce-culoare-iese": {"modul": "amestec", "n": 480, "y": 400, "pana": 48, "yv": 566, "capat": 0},
     "impodobim-bradul": {"modul": "brad", "n": 444, "y": 560, "pana": 48, "yv": 545, "capat": 428},
     "cadourile-abia-maine": {"modul": "cadou", "n": 456, "y": 540, "pana": 48, "yv": 525, "capat": 436},
+    "trei-oite": {"modul": "trei", "n": 240, "y": 1395, "pana": 44, "yv": 1452, "capat": 222},
     "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 1452, "capat": 364},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
@@ -58,6 +59,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "cadourile-abia-maine": {
         "ro": {"avertisment": ("NU-L LĂSA", "CU CADOUL!"), "rezultat": ("A REZISTAT", "3 SECUNDE"), "curiozitate": ("CE E ÎN", "CUTIE?")},
         "en": {"avertisment": ("HIDE THE", "PRESENTS!"), "rezultat": ("HE LASTED", "3 SECONDS"), "curiozitate": ("WHAT'S IN", "THE BOX?")}},
+    "trei-oite": {
+        "ro": {"avertisment": ("NU NUMĂRA", "OIȚE CU EL!"), "rezultat": ("TREI OIȚE", "ȘI GATA!"), "curiozitate": ("CÂTE OIȚE", "REZISTĂ?")},
+        "en": {"avertisment": ("DON'T LET HIM", "COUNT SHEEP!"), "rezultat": ("3 SHEEP AND", "HE'S OUT!"), "curiozitate": ("HOW LONG", "WILL HE LAST?")}},
     "numara-oile": {
         "ro": {"avertisment": ("NU ADORMI", "ÎNAINTEA LUI!"), "rezultat": ("ADORMIT ÎN", "4 OIȚE"), "curiozitate": ("CINE ADOARME", "PRIMUL?")},
         "en": {"avertisment": ("DON'T DOZE OFF", "BEFORE HIM!"), "rezultat": ("ASLEEP IN", "4 SHEEP"), "curiozitate": ("WHO FALLS", "ASLEEP FIRST?")}},
@@ -105,6 +109,9 @@ VORBE: dict[str, dict[str, tuple]] = {
                (326, 357, "ȘȘȘ…", "alb"), ("vocea", "cadou", "surpriza", 398, "SURPRIZĂ!", ("galben",))),
         "en": ((49, 59, "I SAID", "alb"), (59, 80, "TOMORROW", "galben"), (84, 96, "BUT HIS HAND", "alb"), (96, 119, "DIDN'T HEAR", "galben"), (144, 157, "JUST", "alb"), (157, 188, "LOOKING…", "alb"), (192, 213, "ANYONE THERE?", "alb"), (292, 304, "WHAT'S IN", "alb"), (304, 323, "THE BOX?", "galben"),
                (326, 357, "SHHH…", "alb"), ("vocea", "cadou", "surpriza", 398, "SURPRISE!", ("galben",)))},
+    "trei-oite": {
+        "ro": ((69, 98, "DOI…", "portocaliu"), (106, 138, "TREI…", "verde"), (146, 168, "A ADORMIT…", "alb"), (168, 194, "PRIMUL!", "galben"), (200, 222, "ÎNCĂ O DATĂ!", "galben")),
+        "en": ((69, 98, "TWO…", "portocaliu"), (106, 138, "THREE…", "verde"), (146, 168, "HE FELL ASLEEP…", "alb"), (168, 194, "FIRST!", "galben"), (200, 222, "AGAIN!", "galben"))},
     "numara-oile": {
         "ro": ((60, 86, "DOI…", "portocaliu"), (110, 138, "TREI…", "verde"), (158, 178, "PAATRU…", "albastru"), (182, 196, "A ADORMIT…", "alb"), (196, 214, "PRIMUL!", "galben"), (218, 239, "CÂTE SUNT?", "alb"), ("vocea", "oite", "5", 241, "CINCI!", ("mov",)),
                (258, 277, "TOȚI DORM…", "alb"), (277, 302, "AFARĂ DE UNUL", "galben"), ("vocea", "oite", "iar", 325, "ÎNCĂ O DATĂ!", ("galben",))),
@@ -227,6 +234,7 @@ if __name__ == "__main__":
     c = sys.argv[1]
     if c == "gata":
         src = json.loads(Path(sys.argv[2]).read_text()); out_ = Path(sys.argv[3]); out_.mkdir(parents=True, exist_ok=True)
-        for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), ROOT / "filme" / f"{k_}-{q}.mp4", out_) for q in ([l_] if l_ else ("ro", "en"))]
+        sunet_ = lambda k, q: v if (v := ROOT / "filme" / f"{k}-{q}.mp4").exists() else Path(src[k].format(q))  # un film nou își are sunetul în sursă  # noqa: E731
+        for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else ("ro", "en"))]
     elif c == "foaie": foaie(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:7])
     elif c == "compune": print(compune(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], Path(sys.argv[6])))

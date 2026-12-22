@@ -657,6 +657,43 @@ def check_logic():
         kids_learn.HIST, kids_learn.METRICS = old
 
 
+def check_serie():
+    """„Câte 3 pe fiecare cont, la 5 min distanță” (rules: boost.la_rand_min): o rulare, câte un film nou de fiecare dată, aceeași
+    ordine a conturilor; în afara ferestrei și la alt format, o singură postare pe cont, ca de obicei."""
+    import datetime as dt
+
+    from . import kids_autopost, kids_film
+    from . import kids_guard as guard
+    real_rules, R, make, vechi = guard.rules, guard.rules(), kids_film.make, os.environ.get("FORMAT")
+    R["boost"] = {"format": "film", "from": "2026-10-20T16:00:00+00:00", "until": "2026-10-20T19:00:00+00:00", "min_gap_h": 0, "la_rand_min": 5, "extra": {"ro": 3, "en": 3}}
+    guard.rules = lambda: R
+    kids_film.make = lambda todo, posts, masuri=None: [{"lang": lang, "episode": f"film-{f}", "choices": {"format": "film", "film": f}} for lang, (f, _) in todo.items()]
+    try:
+        os.environ["FORMAT"] = "film"
+        acum = dt.datetime(2026, 10, 20, 16, 30, tzinfo=dt.timezone.utc)
+        plats = ["youtube", "instagram", "facebook"]
+        azi = [{"ok": True, "id": str(h), "lang": lang, "platform": pl, "time": (acum - dt.timedelta(hours=h)).isoformat()} for lang in ("ro", "en") for pl in plats for h in (1, 4, 8)]
+        if guard.la_rand(acum) != 5 or guard.la_rand(acum + dt.timedelta(hours=3)):
+            bad("seria: pasul de 5 minute nu ține exact cât fereastra cerută")
+        prima = kids_film.pending({"ro": plats, "en": plats}, azi, acum)
+        coada = [({"lang": lang, "episode": "x", "choices": {"clip": "lung"}}, ["youtube"]) for lang in ("ro", "en")] + [(m, plats[1:]) for m in kids_film.make(prima, azi)]
+        coada += kids_autopost._restul_seriei(coada, {"ro": plats, "en": plats}, azi, {}, acum, True)
+        ordine = [(m["lang"], pl) for m, pp in coada for pl in pp]
+        for lang in ("ro", "en"):
+            for pl in plats:
+                ale = [m["choices"].get("film") or m["choices"]["clip"] for m, pp in coada if m["lang"] == lang for q in pp if q == pl]
+                if len(ale) != 3 or len(set(ale)) != 3:
+                    bad(f"seria: {pl} {lang} primește {ale}, nu 3 clipuri diferite")
+        if not ordine[:6] == ordine[6:12] == ordine[12:]:
+            bad(f"seria: conturile nu vin în aceeași ordine la fiecare rundă ({ordine})")
+        os.environ["FORMAT"] = "auto"
+        if guard.la_rand(acum) or guard.allowed("instagram", "ro", azi, now=acum)[0]:
+            bad("seria: o rulare programată a folosit fereastra cerută doar pentru filme")
+    finally:
+        guard.rules, kids_film.make = real_rules, make
+        os.environ.pop("FORMAT", None) if vechi is None else os.environ.update(FORMAT=vechi)
+
+
 def check_learning():
     """Cifrele Instagram (cu și fără metricile noi) și scorul: la vizualizări egale, câștigă clipul la care se uită mai mult."""
     import os
@@ -989,7 +1026,7 @@ def check_mozaic():
             bad(f"mozaic: adresa copertei {n} e greșită")
 
     # titlul primei postări: pe rând, altul în română decât în engleză, același pe toate platformele aceluiași film
-    f1, f2, f3, f4 = list(F.FILMS)[6:10]
+    f1, f2, f3, f4 = [f for f, x in F.FILMS.items() if not {"de_la", "pana"} & set(x)][-4:]  # patru filme bune tot anul
     if F.alege_tip(f1, "ro", []) != "avertisment" or F.alege_tip(f1, "en", []) != "rezultat":
         bad("titluri: prima alegere nu e alta în română decât în engleză")
     p = [ig(f1, ecran="avertisment"), {**ig(f1, ecran="avertisment"), "platform": "facebook"}, ig(f2, ecran="rezultat")]
@@ -1081,7 +1118,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("film", check_film), ("logică", check_logic), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("film", check_film), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

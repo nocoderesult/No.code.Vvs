@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import traceback
 from pathlib import Path
 
@@ -194,6 +195,7 @@ def _run(dry: bool) -> int:
     fmt = os.environ.get("FORMAT") or "auto"
     # pe YouTube, un clip lung din Blender, gata și încă nepostat, ia locul Shorts-ului (Shorts-urile „pentru copii” n-au avut
     # nicio vizionare); pe Instagram și Facebook iese ca de obicei clipul scurt
+    conturi = {lang: list(plats) for lang, plats in plan.items()}
     lungi = kids_tv.lungi(plan, posts, start)
     eps_lungi = kids_tv.make_gata(lungi)
     if lungi:
@@ -247,13 +249,26 @@ def _run(dry: bool) -> int:
         eps = kids_match.make(tuple(plan), choices=choices)
     tags = TAGS_WORDS if fmt == "cuvinte" else TAGS  # rezervă: episoadele noi își au etichetele lor (yt_tags)
 
+    coada = [(m, list(m.get("platforms") or plan[m["lang"]])) for m in eps_lungi + eps_relu + eps]
+    pas = guard.la_rand(start) if fmt == "film" else 0
+    if pas:
+        coada += _restul_seriei(coada, conturi, posts, masuri, start, forced)
+
     # 4) postarea, cu textul potrivit fiecărei platforme
     ok_n = fail = 0
-    for m in eps_lungi + eps_relu + eps:
+    ultima: dict[tuple[str, str], dt.datetime] = {}
+    for m, plats in coada:
         lang, video = m["lang"], Path(m["file"])
         L = lang.upper()
         os.environ["COVER_MS"] = str(m.get("cover_ms") or 1000)  # momentul din clip care devine copertă pe Instagram
-        for plat in m.get("platforms") or plan[lang]:
+        for plat in plats:
+            if (lang, plat) in ultima and not dry:  # a doua, a treia din serie: la ora ei și doar dacă paza n-a oprit între timp canalul
+                _asteapta(ultima[lang, plat] + dt.timedelta(minutes=pas), f"[{lang}] {plat}")
+                voie, why = guard.allowed(plat, lang, posts, forced=forced)
+                if not voie:
+                    print(f"[{lang}] {plat}: sar peste {video.name} — {why}")
+                    continue
+            ultima[lang, plat] = dt.datetime.now(dt.timezone.utc)
             rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
                    "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": dict(m["choices"]) if fmt == "film" or m in eps_lungi + eps_relu else choices}
             try:
@@ -310,15 +325,52 @@ def _run(dry: bool) -> int:
                 print(f"[{lang}] {plat}: EROARE {rec['error']} → {rec['guard']}")
                 traceback.print_exc()
             posts.append(rec)
+            _tine_minte(posts)
     if not dry:  # copertele clipurilor lungi refuzate înainte (canal neverificat): încă o încercare, cel mult la 12 ore
         try:
             kids_tv.fix_thumbs(posts)
         except Exception:  # noqa: BLE001
             traceback.print_exc()
-    POSTS.parent.mkdir(parents=True, exist_ok=True)
-    POSTS.write_text(json.dumps(posts[-2000:], ensure_ascii=False, indent=1))
+    _tine_minte(posts)
     _save_tokens(tt_before)
     return 1 if (fail and not ok_n) or wrong else 0
+
+
+def _tine_minte(posts: list[dict]):
+    """Istoricul se scrie după fiecare postare: dacă rularea cade la jumătate, cea următoare știe ce a ieșit deja."""
+    POSTS.parent.mkdir(parents=True, exist_ok=True)
+    POSTS.write_text(json.dumps(posts[-2000:], ensure_ascii=False, indent=1))
+
+
+def _asteapta(pana: dt.datetime, cine: str):
+    """Ține postarea până la ora ei (seriile cerute anume; rules: boost.la_rand_min)."""
+    s = (pana - dt.datetime.now(dt.timezone.utc)).total_seconds()
+    if s > 0:
+        print(f"{cine}: următoarea iese la {pana:%H:%M:%S} UTC (peste {s / 60:.1f} min)", flush=True)
+        time.sleep(min(s, 1800))
+
+
+def _restul_seriei(coada: list[tuple[dict, list[str]]], conturi: dict[str, list[str]], posts: list[dict], masuri: dict, start: dt.datetime,
+                   forced: bool) -> list[tuple[dict, list[str]]]:
+    """Celelalte postări ale unei serii cerute („câte 3 pe fiecare cont, la 5 min distanță”; rules: boost), câte un film nou de fiecare
+    dată. Toate se pregătesc înaintea primei postări, ca pauza dintre ele să fie chiar cea cerută, iar conturile vin în aceeași ordine
+    ca la prima rundă."""
+    def ca_si_puse(runda):
+        return [{"ok": True, "id": "pregătit", "time": start.isoformat(timespec="seconds"), "lang": m["lang"], "platform": pl, "episode": m["episode"],
+                 "choices": dict(m["choices"])} for m, plats in runda for pl in plats]
+    rand = [(m["lang"], pl) for m, plats in coada for pl in plats]
+    puse, rest = posts + ca_si_puse(coada), []
+    for _ in range(5):
+        liber = {lang: [pl for pl in plats if guard.allowed(pl, lang, puse, forced=forced, now=start)[0]] for lang, plats in conturi.items()}
+        todo = kids_film.pending({lang: plats for lang, plats in liber.items() if plats}, puse, start)
+        if not todo:
+            break
+        print("la rând, în aceeași rulare:", json.dumps(todo, ensure_ascii=False))
+        runda = [(m, [pl]) for m in kids_film.make(todo, puse, masuri) for pl in todo[m["lang"]][1]]
+        runda.sort(key=lambda x: rand.index(k) if (k := (x[0]["lang"], x[1][0])) in rand else len(rand))
+        rest += runda
+        puse += ca_si_puse(runda)
+    return rest
 
 
 def check_accounts(plan: dict[str, list[str]]) -> list[str]:
