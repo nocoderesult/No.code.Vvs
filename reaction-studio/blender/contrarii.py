@@ -24,7 +24,7 @@ from tobogan import FPS, D, frames, spune, tr  # noqa: E402
 
 FINAL = 528
 VOCI = ("contrarii",)
-SAY = (("mare", 2), ("intreb", 27), ("mic", 114), ("cald", 148), ("rece", 219), ("sus", 268), ("jos", 345), ("da", 388), ("nu", 457), ("nu", 469), ("nu", 481))
+SAY = (("mare", 7), ("intreb", 27), ("mic", 114), ("cald", 148), ("rece", 219), ("sus", 268), ("jos", 345), ("da", 388), ("nu", 457), ("nu", 469), ("nu", 481))
 POC, NINGE, SPLASH, BOC = 84, 208, 336, 366  # se dezumflă; zăpada îi cade în cap; aterizează; nuca de cocos
 UR = 2.70  # cât de mare e uriașul
 YU = 2.80  # unde stă: în spatele castelului
@@ -128,7 +128,7 @@ def simulate(): return dict(p=np.zeros((1, 1, 3), np.float32))
 
 
 # la fel ca GLAS din studio/kids_film_contrarii.py (verificat în kids_check): (cât de gros sau subțire, cât de repede)
-GLAS = {"en": {"mare": (.74, .56), "mic": (1.36, .95), "cald": (.94, .80), "rece": (1.06, .90), "sus": (1.08, .85), "jos": (.90, .92)},
+GLAS = {"en": {"mare": (.80, .66), "mic": (1.36, .92), "cald": (.94, .80), "rece": (1.06, .90), "sus": (1.12, .82), "jos": (.90, .92)},
         "ro": {"mare": (.72, .70), "mic": (1.40, .90), "cald": (.93, .76), "rece": (1.06, .92), "sus": (1.10, .85), "jos": (.90, .92)}}
 BALBAIE = .13
 

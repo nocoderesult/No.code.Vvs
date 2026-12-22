@@ -1,15 +1,15 @@
 {
- "film": "stranut",
- "cadre": "0:480:1",
- "w": 1080,
- "h": 1920,
- "spp": 12,
- "fin": 0.02,
- "parti": 18,
- "limbi": [
-  "ro",
-  "en"
- ],
- "fps": 24,
- "scop": "filmul 7, „Hap-ciu!”: randarea finală (gura strănutului jucată, nu vorbită)"
+  "film": "contrarii",
+  "cadre": "0:528:1",
+  "w": 1080,
+  "h": 1920,
+  "spp": 12,
+  "fin": 0.02,
+  "parti": 18,
+  "limbi": [
+    "ro",
+    "en"
+  ],
+  "fps": 24,
+  "scop": "Filmul 8, „Care e contrariul?”, la calitatea finală"
 }
