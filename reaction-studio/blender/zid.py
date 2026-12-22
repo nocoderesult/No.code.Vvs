@@ -65,14 +65,20 @@ def geam(t, dx=0.0, dy=0.0, d=DE):
 
 # ---------------------------------------------------------------- zidurile
 _ZT = ((0, 17.8), (8, 16.2), (22, 13.0), (48, 6.9), (62, 2.95), (68, 1.10), (72, 0), (76, -1.10), (80, -3.4), (84, -7.6), (87, -12.0))  # față de trecerea dinainte
-_Z = [tr((-27, 17.8), (-19, 16.2), (0, 12.9), (56, 5.6), (84, 2.45), (92, 1.10), (96, 0), (100, -1.10), (104, -3.4), (108, -7.6), (111, -12.0))] + [tr(*((t + f, y) for f, y in _ZT)) for t in TREC[:2]]
-_Z.append(tr((TREC[2] + 4, 17.8), (TREC[2] + 12, 16.2), (268, 12.2), (300, 4.9), (318, 1.75), (LOV, .95), (327, .25), (330, -.35), (334, -.12), (340, 1.7), (346, 6.2), (357, 17.8)))
-_VZ = ((-27, 110), (TREC[0], TREC[0] + 86), (TREC[1], TREC[1] + 86), (TREC[2] + 4, 357))
+_Z = [tr((-31, 16.8), (-22, 16.4), (0, 12.9), (56, 5.6), (84, 2.45), (92, 1.10), (96, 0), (100, -1.10), (104, -3.4), (108, -7.6), (111, -12.0))] + [tr(*((t + f, y) for f, y in _ZT)) for t in TREC[:2]]
+_Z.append(tr((TREC[2] + 4, 17.8), (TREC[2] + 12, 16.2), (268, 12.2), (300, 4.9), (318, 1.75), (LOV, .95), (327, .25), (330, -.35), (334, -.12), (339, 1.7), (345, 7.4), (353, 17.8)))
+_VZ = ((-31, 110), (TREC[0], TREC[0] + 86), (TREC[1], TREC[1] + 86), (TREC[2] + 4, 361))  # al patrulea dispare abia după ce primul s-a ridicat în fața lui
+_SUS = tr((0, -3.75), (4.5, .20), (6.5, -.06), (9, 0))  # fiecare zid se ridică din podea, la poartă
 
 
 def zid_y(i, t):
     """Unde e zidul i pe drum; None = nu se vede. Al patrulea se întoarce singur în castel după ce lovește."""
     t = float(t) % FINAL; g = t if i == 3 else roata(t); a, b = _VZ[i]; return float(_Z[i](g)) if a <= g <= b else None
+
+
+def zid_z(i, t):
+    """Cât de sus e zidul: iese din podea la poartă, cu un mic salt, nu apare din senin."""
+    t = float(t) % FINAL; g = t if i == 3 else roata(t); return float(_SUS(g - _VZ[i][0]))
 
 
 def zid_inclinat(i, t):
@@ -289,7 +295,7 @@ class Scene(P.Scene):
         for n, e in enumerate(r["ziduri"]):
             y = zid_y(n, t)
             if y is None: e.animation_data_clear(); e.location = (0, 0, -40); continue
-            s.misca(e, lambda x, n=n, y=y: dict(location=(0, y if zid_y(n, x) is None else zid_y(n, x), .02 * abs(math.sin(x * .8 + n))), rotation_euler=(zid_inclinat(n, x), 0, 0)), f, ("location", "rotation_euler"))
+            s.misca(e, lambda x, n=n, y=y: dict(location=(0, y if zid_y(n, x) is None else zid_y(n, x), zid_z(n, x) + .02 * abs(math.sin(x * .8 + n))), rotation_euler=(zid_inclinat(n, x), 0, 0)), f, ("location", "rotation_euler"))
         # oițele, semnele de deasupra porții, confetti, stegulețele, baloanele
         for n, (ro, calm, vesel) in enumerate(r["oite"]):
             x0, y0, k, z0 = s.A.LOCURI[n]; z, sz, ve, ry = oaia(n, t); ro.location = (x0, y0, z0 + .27 + z * k); u = 1 / math.sqrt(sz); ro.scale = (k * u, k * u, k * sz); ro.rotation_euler = (0, ry, math.atan2(x0, 8.0 + y0) * -.9)

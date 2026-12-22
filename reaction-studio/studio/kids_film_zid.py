@@ -125,6 +125,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i, f in enumerate((4, 12, 20)): put(X, S.boing(320 + 30 * i, .16, 1.2), f, .08, dr + .1 * i)
     # zidurile
     for i, (a, b) in enumerate(((0, 111), (100, 183), (172, 255), (246, 324))): put(X, rulaj(i, a, b, i + 1), a, .60, .5 if i < 3 else .56)
+    for t in (*F.TREC[:2], F.TREC[2] + 4, 353): put(X, S.thump(.16), t + 4, .16, st)  # zidul următor se ridică din podea, departe
     for i, t in enumerate(F.TREC):
         up = 2 ** (F_TREPTE[i] / 12); put(X, S.swish(.20, 500, 2400, 7 + i), t - 21, .10, st)
         put(X, fx["pop"], t - 12, .56, st); put(X, poc(300 * up, .12, i), t - 12, .40, st); put(X, C.scartiit(300 * up, 620 * up, .16, i), t - 11, .13, st); put(X, S.boing(190 * up, .26, 1.1), t - 9, .16, st)
@@ -138,7 +139,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(X, S.boing(420, .14, 1.0), 289, .08, dr); put(X, fx["pop"], 312, .30, dr); put(X, poc(620, .10, 3), 312, .28, dr); put(X, S.boing(380, .18, 1.1), 317, .11, dr)
     # BUM! zboară, se lipește de geam
     put(X, S.thump(.7), F.LOV, .95, st); put(X, S.boing(96, .50, 1.2), F.LOV, .32, st); put(X, puf(3), F.LOV, .40, st); put(X, S.whistle(420, 1650, .48, 7, .8), F.LOV + 1, .13, st); put(X, S.swish(.45, 300, 2800, 44), F.LOV + 3, .24, st); put(X, B.clinchet(1568, .4), 328, .10, dr); put(X, S.thump(.2), 334, .20, dr)
-    put(X, pleosc_sticla(), F.LIPIT - .3, .92, st); put(X, S.thump(.45), F.LIPIT, .60, st); put(X, rulaj(3, 338, 357, 9), 338, .34, .5)
+    put(X, pleosc_sticla(), F.LIPIT - .3, .92, st); put(X, S.thump(.45), F.LIPIT, .60, st); put(X, rulaj(3, 338, 353, 9), 338, .34, .5)
     put(X, beee(1.0, .46), 342.5, .20, .22)
     put(X, glas(hihi, 1.24, 1.10), 350, .62, dr); put(X, glas(hihi, 1.32, 1.16), 367, .40, dr)
     put(X, C.scartiit(900, 640, .26, 3), 359, .085, st); put(X, C.scartiit(700, 540, .22, 6), 377, .08, st)

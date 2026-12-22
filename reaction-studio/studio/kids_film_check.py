@@ -109,7 +109,7 @@ def cadre(v: Path, cuts: list[int], foi: Path, eticheta: str, goale: tuple[int, 
 
 def proba(v: Path, d: Path, lang: str, dif: float = 38, cate: int = 5) -> list[str]:
     """Filmul fără vorbe (cu sunet, înainte de `kids_carlige gata`), pe bucăți de 40×40 px, lângă previzualizarea lui. Cadrele refăcute
-    din dosarul „peste” se iau de acolo, ca la montaj."""
+    din dosarul „peste” se iau de acolo, ca la montaj. Față de o previzualizare în cealaltă limbă, gurile au voie să difere."""
     w, h, b = 216, 384, 8; mic = lambda im: np.asarray(im if im.size == (w, h) else im.resize((w, h), Image.BOX), np.float32)  # noqa: E731
     bloc = lambda a: np.asarray(a, np.float32).reshape(h // b, b, w // b, b, 3).mean((1, 3))  # noqa: E731
     raw = _ff("-v", "error", "-i", str(v), "-vf", f"scale={w}:{h}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-", text=False).stdout
@@ -119,7 +119,7 @@ def proba(v: Path, d: Path, lang: str, dif: float = 38, cate: int = 5) -> list[s
         if p is None: continue
         q = v.parent / "peste" / f"{lang}_{f:04d}.png"; vazute += 1
         m = np.abs(bloc(mic(Image.open(q).convert("RGB")) if q.exists() else F[f]) - bloc(mic(Image.open(p).convert("RGB")))).mean(2); k = int((m > dif).sum())
-        if k >= cate: y, x = np.unravel_index(m.argmax(), m.shape); rau.append(f"{f} ({k} bucăți, la {x * 40},{y * 40})")
+        if k >= (cate if p.name[:2] in ("x_", lang) else 16): y, x = np.unravel_index(m.argmax(), m.shape); rau.append(f"{f} ({k} bucăți, la {x * 40},{y * 40})")
     print(f"  proba: {vazute} cadre comparate cu previzualizarea")
     return [f"cadre altfel decât în previzualizare: {', '.join(rau[:12])}"] if rau else ([] if vazute else ["proba: niciun cadru de comparat"])
 

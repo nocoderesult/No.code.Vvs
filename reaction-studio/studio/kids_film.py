@@ -297,7 +297,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "nu-vreau-la-baie": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "9ccc7944859e6d9242354215777d0d41a100065d274289996811561cb2209d50", "en": "088eb279c8c9bc4fb801162613411b9c580b9e836f8a70593a283e4fac15b78a"},
         "sondaj": {"ro": ("Să-l bag", "Să-l scot", "Amândouă"), "en": ("Getting in", "Getting out", "Both")},
         "objects": ["baie", "spumă", "baloane de săpun", "rățușcă"],
         "secunde": 17.0,
