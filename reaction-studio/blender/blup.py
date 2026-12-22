@@ -99,12 +99,15 @@ class Pose:
     def __init__(s, **k):
         s.open = .55; s.width = 1.0; s.smile = 1.0; s.round = 0.0  # gura: deschisă, lățime, colțuri ridicate, „o”
         s.lid = 0.0; s.lidlow = 0.0; s.happy = 0.0; s.look = (0.0, 0.0); s.pupil = 1.0  # pleoape: 0 = deschis, 1 = închis
+        s.lidL = None; s.lidR = None  # fiecare ochi cu pleoapa lui (somnoros); sub 0 = ținută larg deschisă. None = ca „lid”
         s.brow = 0.0; s.tilt = 0.0; s.blush = 1.0
         s.armL = .25; s.armR = .25; s.armF = (0.0, 0.0)  # 0 = jos pe lângă corp, 1 = sus; armF = spre față
         s.sz = 1.0; s.bend = (0.0, 0.0); s.wob = 0.0; s.wph = 0.0; s.bulge = 0.0; s.air = 0.0  # air: în aer, baza se rotunjește ca o picătură
         s.cheek = 0.0; s.lump = None  # obrajii umflați (gura plină); înghițitura care coboară: (înălțime, rază)
         s.gat = 0.0  # se lungește ca un gât: burta devine coloană, capul rămâne întreg
         s.brat = None  # un braț lung cât trebuie: (partea, puncte pe corpul în repaus, raze, degete) sau o listă; îl înlocuiește pe cel scurt
+        s.iris = 1.0  # mărimea irisului: sub 1 = ochi holbați
+        s.lipire = None  # cât de moale se topește brațul lung în corp, departe de umăr (None = la fel peste tot): mic = degetele se văd clar pe față
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
         s.__dict__.update(k)
 
@@ -166,7 +169,7 @@ def build_body(p: Pose, h=.02):
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
         lung = next((w for w in lungi if w[0] == s), None)
         if lung:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
-            P = np.asarray(lung[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *lung[1:]), .13); continue
+            P = np.asarray(lung[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); k = .13 if p.lipire is None else p.lipire + (.13 - p.lipire) * np.clip(1 - (np.sqrt((X[q] - P[0, 0]) ** 2 + (Y[q] - P[0, 1]) ** 2 + (Z[q] - P[0, 2]) ** 2) - .30) / .25, 0, 1); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *lung[1:]), k); continue
         a, b = arm_pts(s, l, ff); d = smin(d, sd_caps(X, Y, Z, a, b, .125, .175), .13)
     for s in (-1, 1):  # orbitele, ca ochii să stea în jeleu
         q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 for v in EYE["r"]]
@@ -291,7 +294,7 @@ def eye_mat():
         return q.outputs[2]
     a = ang(pn.outputs[0]); sep = N.new("ShaderNodeSeparateXYZ"); L.new(nz.outputs[0], sep.inputs[0])
     gr = N.new("ShaderNodeMapRange"); gr.inputs["From Min"].default_value = .45; gr.inputs["From Max"].default_value = -.62; L.new(sep.outputs["Z"], gr.inputs["Value"])
-    iris = mix(gr.outputs[0], (.060, .008, .030), (.80, .16, .22)); ring = step(a, .70, .05); iris2 = mix(ring.outputs[0], (.022, .003, .012), iris)
+    iris = mix(gr.outputs[0], (.060, .008, .030), (.80, .16, .22)); ring = step(a, .70, .05); ring.name = "INEL"; iris2 = mix(ring.outputs[0], (.022, .003, .012), iris)
     pup = step(a, .47, .035); pup.name = "PUP"; c = mix(pup.outputs[0], iris2, (.004, .001, .003)); irm = step(a, .80); irm.name = "IRI"; c = mix(irm.outputs[0], (.93, .94, .97), c)
     L.new(c, b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .22; b.inputs["Coat Weight"].default_value = 1; b.inputs["Coat Roughness"].default_value = .02
     g1 = step(ang((-.40, -1, .50)), .235, .02); g2 = step(ang((.36, -1, -.36)), .105, .018); ad = N.new("ShaderNodeMath"); ad.operation = "MAXIMUM"; L.new(g1.outputs[0], ad.inputs[0]); L.new(g2.outputs[0], ad.inputs[1])
@@ -356,13 +359,15 @@ class Blup:
             C = np.array([a for a, _ in pts]); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; NN = np.array([b for _, b in pts]); B = np.cross(T, NN)
             rad = .036 * np.sqrt(np.clip(1 - np.abs(ts) ** 5, .0004, 1)); a = np.linspace(0, 2 * math.pi, nv, endpoint=False)
             P = C[:, None] + rad[:, None, None] * (np.cos(a)[None, :, None] * NN[:, None] * .75 + np.sin(a)[None, :, None] * B[:, None]); V.append(P.reshape(-1, 3)); Fc.append(grid_faces(nu, nv, True) + off); off += nu * nv
-        up = 62 - 100 * p.lid; lo = -78 + 42 * max(p.lidlow, p.lid * .95); up += (24 - up) * p.happy; lo += (27 - lo) * p.happy  # happy: ochi închiși de bucurie, ca două arcuri
-        shut = float(np.clip(1 - (up - lo - 6) / 26, 0, 1))
-        if shut > 0:
-            for _, M in s.base: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
+        UL = []
+        for _, l in zip(s.base, (p.lidL, p.lidR)):
+            l = p.lid if l is None else l; up = 62 - 100 * l; lo = -78 + 42 * max(p.lidlow, l * .95); UL.append((up + (24 - up) * p.happy, lo + (27 - lo) * p.happy))  # happy: ochi închiși de bucurie, ca două arcuri
+        for (_, M), (up, lo) in zip(s.base, UL):
+            shut = float(np.clip(1 - (up - lo - 6) / 26, 0, 1))
+            if shut > 0: P, f2 = lash((up + lo) / 2 if up < lo else up - 2, shut); Mn = np.array(M); V.append(P @ Mn[:3, :3].T + Mn[:3, 3]); Fc.append(f2 + off); off += len(P)
         set_mesh(s.parts["spr"].data, deform(np.vstack(V), p), np.vstack(Fc))
         # ochii + pleoapele
-        V, Fc, off, G = [], [], 0, []
+        V, Fc, off, G = [], [], 0, []; lin_ = p.post is not None or p.lidL is not None  # turtit tare, pleoapa merge exact după ochi (altfel ochiul iese prin ea)
         for i, (c, M) in enumerate(s.base):
             e = 1e-3; c0 = deform(c[None], p)[0]; J = np.stack([(deform((c + np.eye(3)[k] * e)[None], p)[0] - c0) / e for k in range(3)], 1)
             if p.post: U, S_, W_ = np.linalg.svd(J); J = U @ np.diag(np.clip(S_, .74, 1.10)) @ W_  # strâns într-o cutie, ochiul nu se umflă peste măsură
@@ -370,9 +375,11 @@ class Blup:
             for r in range(3):
                 for k in range(3): A[r][k] = J[r, k]
                 A[r][3] = c0[r] - J[r] @ c
-            s.eyes[i].matrix_local = A @ M
-            for (P, f2) in (lid_patch(up, 125), lid_patch(lo, -125, False)):
-                Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W); G.append(c0 + (W - c) @ J.T if p.post else None)
-        W = np.vstack(V); set_mesh(s.parts["ple"].data, np.vstack(G) if p.post else deform(W, p), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
+            if p.lidL is None: s.eyes[i].matrix_parent_inverse = Matrix.Identity(4); s.eyes[i].matrix_local = A @ M
+            else: s.eyes[i].matrix_parent_inverse = A; s.eyes[i].matrix_basis = M  # exact, cu tot cu înclinare: matrix_local ar pierde-o, iar ochiul ar ieși prin pleoapă
+            for (P, f2) in (lid_patch(UL[i][0], 125), lid_patch(UL[i][1], -125, False)):
+                Mn = np.array(M); W = P @ Mn[:3, :3].T + Mn[:3, 3]; V.append(W); Fc.append(f2 + off); off += len(W); G.append(c0 + (W - c) @ J.T if lin_ else None)
+        W = np.vstack(V); set_mesh(s.parts["ple"].data, np.vstack(G) if lin_ else deform(W, p), np.vstack(Fc), {"gura": np.ones(len(W), F), "obraz": np.zeros(len(W), F), "rz": np.clip(W[:, 2] / H, 0, 1).astype(F), "rp": W})
         N = s.eye.node_tree.nodes; N["PRIV"].inputs[0].default_value = p.look[0]; N["PRIV"].inputs[2].default_value = p.look[1]
         N["PUP"].inputs["From Min"].default_value = .47 * p.pupil + .035; N["PUP"].inputs["From Max"].default_value = .47 * p.pupil - .035
+        for k, r, w in (("IRI", .80, .018), ("INEL", .70, .05)): N[k].inputs["From Min"].default_value = r * p.iris + w; N[k].inputs["From Max"].default_value = r * p.iris - w

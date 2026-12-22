@@ -166,12 +166,12 @@ FILMS: dict[str, dict] = {
         },
     },
     "cea-mai-tare-jucarie": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "0ccbcaef6de5f93a3d0a01ef343643d7b715b9e795121455258b0ce3f707591c", "en": "0f5dac3248a656819410700372138d81ce7b32c6118a279e5412d94066410ef6"},
         "objects": ["robot", "cutie", "brad", "confetti"],
         "secunde": 19.0,
         "de_la": "2026-12-25",  # abia în dimineața de Crăciun, când se deschid cadourile
         "pana": "2026-12-28",
-        "cover_ms": 8125,  # coperta: Blup îmbrățișează cutia, robotul se uită la noi
+        "cover_ms": 7950,  # coperta: Blup îmbrățișează cutia, robotul se uită la noi
         "texte": {
             "ro": dict(
                 title="Când îi iei cea mai tare jucărie 📦 Desene animate de Crăciun cu Blup #shorts",
@@ -199,6 +199,43 @@ FILMS: dict[str, dict] = {
                 tags_yt=["#christmas", "#christmasmorning", "#kidsanimation"],
                 yt_tags=["christmas cartoon for kids", "christmas presents", "funny christmas cartoon", "christmas for toddlers",
                          "robot for kids", "kids animation", "Blup"]),
+        },
+    },
+    "treaz-pana-la-miezul-noptii": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["ceas", "coif", "suflătoare", "artificii", "baloane"],
+        "secunde": 19.0,
+        "de_la": "2026-12-29",
+        "pana": "2027-01-01",
+        "cover_ms": 6625,  # coperta: Blup își ține pleoapele cu degetele
+        "texte": {
+            "ro": dict(
+                title="Când îl lași treaz până la miezul nopții 🎆 Desene animate de Revelion cu Blup #shorts",
+                yt=["Ora nouă: „Nu mi-e somn!”. La unsprezece și jumătate, Blup își ține pleoapele cu degetele. „Trei! Doi…” și… unu?",
+                    "Un truc pentru seara de Revelion: faceți numărătoarea inversă la ora opt. Numărați împreună de la zece la zero și "
+                    "faceți zgomot cât încape, apoi toată lumea ajunge la timp în pat.",
+                    kids_texts.WHY["ro"]],
+                ig=["Ora nouă: „Nu mi-e somn!”. Până la „unu” n-a mai ajuns. 🎆",
+                    "Un truc pentru seara de Revelion: faceți numărătoarea inversă la ora opt. Cel mic are petrecerea lui, iar voi, un miez de "
+                    "noapte liniștit.",
+                    "La voi cine adoarme primul de Revelion?"],
+                tags_ig=["#revelion", "#anulnou", "#deseneanimate", "#viatadeparinte", "#blup"],
+                tags_yt=["#revelion", "#deseneanimate", "#anulnou"],
+                yt_tags=["desene animate de revelion", "revelion cu copii", "anul nou pentru copii", "numărătoarea inversă", "la mulți ani 2027",
+                         "artificii pentru copii", "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="When You Let Them Stay Up Until Midnight 🎆 Funny New Year's Cartoon with Blup #shorts",
+                yt=["Nine o'clock: “I'm not sleepy!” By half past eleven, Blup is holding both eyelids open. “Three! Two…” and… one?",
+                    "A little trick for New Year's Eve: do the countdown at eight. Count down from ten together, make all the noise you want, "
+                    "and everyone still gets to bed on time.",
+                    kids_texts.WHY["en"]],
+                ig=["Nine o'clock: “I'm not sleepy!” Blup never made it to “one”. 🎆",
+                    "A little trick for New Year's Eve: do the countdown at eight. Your little one gets the party, and you get a quiet midnight.",
+                    "Who falls asleep first at your house on New Year's Eve?"],
+                tags_ig=["#newyearseve", "#newyearwithkids", "#toddlerlife", "#animation", "#blup"],
+                tags_yt=["#newyear", "#newyearseve", "#kidsanimation"],
+                yt_tags=["new year cartoon for kids", "new years eve for kids", "countdown for kids", "funny new year cartoon", "new year 2027",
+                         "fireworks for kids", "kids animation", "Blup"]),
         },
     },
 }
