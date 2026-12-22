@@ -728,3 +728,22 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
 - **2026-12-22 (seara): cuvântul „galben” scris cu portocaliu.** La trei filme, culoarea aleasă automat pentru vorbe punea galbenul închis din
   imagine la portocaliu. Pentru un copil care învață culorile e o greșeală, nu un detaliu: `kids_check` verifică acum că fiecare nume de
   culoare e scris cu culoarea lui.
+- **2026-12-22 (seara): ce subiecte bat media, măsurat pe 132 de conturi de animație.** 6.339 de postări citite prin API-ul oficial. Fiecare
+  postare e comparată cu mediana propriului cont, ca un cont mare să nu strice comparația. În general, 14,8% dintre postări trec de 4 ori
+  peste mediană.
+  - **Părinte și copil: 26%** (396 de postări, 54 de conturi). E singurul subiect care se desparte clar de restul. Baia și toaleta: 21%, dar
+    numai 52 de postări, deci nesigur. Somnul, machiajul, farsele, cântecele: 17%. Lecțiile (numere, culori, forme): 14%. Meseriile jucate: 6%.
+  - **Poanta care revine la cel puțin cinci conturi diferite**: adultul adoarme primul, iar cel mic rămâne treaz și preia controlul (de la
+    11 până la 826 de ori peste mediana contului). Cel mai apreciat clip cu somn are 8,2 milioane de aprecieri.
+  - **Mic pe uriaș**, coperta cu 6,3 milioane de aprecieri, rămâne un caz izolat: „pui și animal mare”, ca subiect, are 13%.
+  - **Aplicat**: filmul 12 pune lecția (număratul) în poanta asta, nu lecția singură.
+- **2026-12-22 (seara): ce spun și ce fac educatorii de Instagram** (60 de clipuri transcrise, 7 conturi).
+  - Șeful Instagram, cinci lucruri pentru mai multă acoperire: un motiv să rămâi în primele 3 secunde; textul pe ecran, fiindcă
+    jumătate din oameni au sunetul oprit; traducerile; muzica; clipurile de probă. Tot el: „link în bio” nu taie din acoperire, dar o
+    postare prea de reclamă e trimisă mai puțin mai departe.
+  - Reluările nu sunt doar metoda unui singur educator: un povestitor cu clipuri de sute de mii de aprecieri a postat același clip de trei
+    ori într-un an (358, 184 și 184 de mii de aprecieri).
+  - Structura care se adună (fiecare rând îl repetă pe cel dinainte și mai pune ceva) și cea care se învârte la nesfârșit apar la clipuri
+    de 11–28 de secunde cu 19–43 de mii de aprecieri.
+  - Un cont mic susține că un cârlig are nevoie de 3–6 schimbări de imagine în primele secunde. N-am putut verifica: de încercat pe un
+    film și de comparat cu „sărit în 3 secunde”.

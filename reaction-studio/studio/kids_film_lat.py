@@ -138,11 +138,19 @@ def vorbele(film: str, lang: str) -> tuple:
     return tuple((a, min(b, N), t, fel, *((SUS[film][2],) if film in SUS and SUS[film][0] <= a < SUS[film][1] else ())) for a, b, t, fel, *_ in C.vorbe(k, lang) if a < N - 6)
 
 
+@lru_cache(None)
+def urarea(lang: str) -> Image.Image:
+    """Urarea de la început, pe un rând: primul cuvânt alb, al doilea galben (roșul se pierdea pe perdelele roșii)."""
+    a, b = URARE[lang].split(" "); m = T.incape(URARE[lang], 1560, 150); L = T.lat(URARE[lang], m); u = T.ceata(int(L) + 40, int(m * T.CAP) + 60, .5); za, zb = T.linie(a, m, "alb"), T.linie(b, m, "galben")
+    im = Image.new("RGBA", (max(int(L) + 160, u.width), max(za.height, zb.height, u.height) + 40), (0, 0, 0, 0)); x, y = im.width / 2, im.height / 2
+    T.lipeste(im, u, x, y); T.lipeste(im, za, x - L / 2 + T.lat(a, m) / 2, y); T.lipeste(im, zb, x + L / 2 - T.lat(b, m) / 2, y); return im
+
+
 def cadru(g: int, film: str, f: int, im: Image.Image, lang: str, trec: list, roz: Image.Image) -> Image.Image:
     """Cadrul g din clip: imaginea filmului + titlul + trecerile."""
     im = im.convert("RGBA")
     if film == "salut":
-        if 6 <= g < 64: K.draw(im, URARE[lang], CERNEALA, W / 2, 142, 168, (g - 5) / FPS, (64 - g) / FPS, .03, W)
+        if 6 <= g < 64: z = urarea(lang); k = {6: 1.16, 7: 1.07, 8: 1.02}.get(g, 1 + .018 * float(np.exp(-((g - 9) % 12) / 2.6))); T.lipeste(im, z if abs(k - 1) < .002 else z.resize((round(z.width * k), round(z.height * k)), Image.LANCZOS), W / 2, 142)
         return im
     N = M(film).N; ultim = film == FILME[-1]; titlu(im, film, f, lang); T.pune_vorba(im, vorbele(film, lang), f, VORBE_Y, W / 2)
     if f < DESCHIDE: im.alpha_composite(roz_cu_stea(roz, 190 + 2750 * ((f + 1) / DESCHIDE) ** 1.9, *CENTRU[film], -.45 + .07 * f))
@@ -168,7 +176,7 @@ def salutul(d: Path, lang: str):
 def make(d: Path, out: Path, lang: str) -> Path:
     wav = sunet(lang, out); dst = out / f"{NUME}-{lang}.mp4"; trec = [Image.open(d / "salut" / f"x_{TREC + i:04d}.png").convert("RGBA").resize((W, H)) for i in range(ACOPERA)]; roz = Image.open(d / "salut" / f"x_{TREC + ACOPERA:04d}.png").convert("RGB").resize((W, H)); g = 0
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(wav), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-maxrate", "8M", "-bufsize", "14M", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                            "-af", K.egal(wav), "-ar", "44100", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(dst)], stdin=subprocess.PIPE)
+                            "-af", K.egal(wav).replace("limit=0.80", "limit=0.70"), "-ar", "44100", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest", str(dst)], stdin=subprocess.PIPE)
     for film in ("salut", *FILME):
         for f, im in enumerate(salutul(d, lang) if film == "salut" else citeste_film(d / film / f"film_{lang}.mp4")): enc.stdin.write(cadru(g, film, f, im, lang, trec, roz).convert("RGB").tobytes()); g += 1
         assert g == (SALUT if film == "salut" else inceputuri()[film] + M(film).N), f"{film}: {g} cadre"
@@ -188,9 +196,10 @@ def verifica(out: Path, langs: list[str]) -> int:
     from . import kids_film_check as C
     voie, rau = set(range(60, SALUT + DESCHIDE + 9)), 0
     for film, t0 in inceputuri().items(): m = M(film); voie |= {t0 + c for c in C.taieturi(film)} | {t0 + c for q in ("CLIPIRI", "GOALE") for c in getattr(m, q, ())} | set(range(t0 - ACOPERA, t0 + DESCHIDE + 9))
-    voie |= set(range(total() - ROZ - INCHIDE, total() + 1))
-    for lg in langs:
-        v = out / f"{NUME}-{lg}.mp4"; print(v.name); p = C.tehnic(v, total(), f"{W},{H}") + C.cadre(v, sorted(voie), out / "ver", lg, tuple(voie), (192, 108), "scale=320:-1,tile=8x4", 5); rau += len(p)
+    voie |= set(range(total() - ROZ - INCHIDE, total()))
+    for lg in langs:  # vorbele de jos apar și dispar dintr-un cadru în altul
+        ok = voie | {t0 + c for film, t0 in inceputuri().items() for x, y, *_ in vorbele(film, lg) for c in (x, y)}
+        v = out / f"{NUME}-{lg}.mp4"; print(v.name); p = C.tehnic(v, total(), f"{W},{H}") + C.cadre(v, sorted(ok), out / "ver", lg, tuple(voie), (192, 108), "scale=320:-1,tile=8x4", 5); rau += len(p)
         for x in p: print("  ✗", x)
     print(f"{rau} PROBLEME" if rau else "FĂRĂ PROBLEME: mai rămân de privit foile din", out / "ver"); return 1 if rau else 0
 
