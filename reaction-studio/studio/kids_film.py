@@ -128,6 +128,42 @@ FILMS: dict[str, dict] = {
                          "christmas tree", "kids animation", "Blup"]),
         },
     },
+    "cadourile-abia-maine": {
+        "sha256": {"ro": "", "en": ""},
+        "objects": ["cadou", "brad", "fundă", "confetti"],
+        "secunde": 19.0,
+        "pana": "2026-12-25",
+        "cover_ms": 15875,  # coperta: doi ochi care se uită din cutie, pe sub capac
+        "texte": {
+            "ro": dict(
+                title="Când îi spui că deschide cadourile abia mâine 🎁 Desene animate de Crăciun cu Blup #shorts",
+                yt=["Mai e o singură noapte până la cadouri. Blup fluieră și se uită în altă parte… dar mâna lui are alte planuri.",
+                    "Un joc pentru seara de Ajun: alegeți un cadou și ghiciți împreună ce e înăuntru. E mare sau mic? Ușor sau greu? "
+                    "Face zgomot când îl miști? Răspunsul îl aflați mâine.",
+                    kids_texts.WHY["ro"]],
+                ig=["Mai e o singură noapte până la cadouri. Blup are răbdare. Mâna lui, nu. 🎁",
+                    "Un joc pentru seara de Ajun: ghiciți împreună ce e în cadou. E mare sau mic? Ușor sau greu? Face zgomot când îl miști?",
+                    "La voi cadourile se deschid în Ajun sau dimineața?"],
+                tags_ig=["#craciun", "#cadouri", "#deseneanimate", "#viatadeparinte", "#blup"],
+                tags_yt=["#craciun", "#deseneanimate", "#cadouri"],
+                yt_tags=["desene animate de crăciun", "desene animate de craciun", "cadouri de crăciun", "cadouri de craciun", "seara de ajun",
+                         "desene animate pentru copii", "crăciun pentru copii", "Blup"]),
+            "en": dict(
+                title="When You Say Presents Have to Wait Until Morning 🎁 Funny Christmas Cartoon with Blup #shorts",
+                yt=["One more night until presents. Blup whistles and looks the other way… but one hand has other plans.",
+                    "A little game for Christmas Eve: pick a present and guess together what's inside. Is it big or small? Light or heavy? "
+                    "Does it make a sound when you move it? You'll find out in the morning.",
+                    kids_texts.WHY["en"]],
+                ig=["One more night until presents. Blup can wait. That hand can't. 🎁",
+                    "A little game for Christmas Eve: guess together what's inside. Is it big or small? Light or heavy? Does it make a sound "
+                    "when you move it?",
+                    "Presents on Christmas Eve or Christmas morning at your house?"],
+                tags_ig=["#christmaseve", "#christmaswithkids", "#toddlerlife", "#animation", "#blup"],
+                tags_yt=["#christmas", "#christmaseve", "#kidsanimation"],
+                yt_tags=["christmas cartoon for kids", "christmas presents", "funny christmas cartoon", "christmas for toddlers",
+                         "christmas eve", "kids animation", "Blup"]),
+        },
+    },
 }
 
 
