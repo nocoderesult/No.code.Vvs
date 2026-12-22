@@ -542,3 +542,9 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     ascunde?” 9,5 s, „Găsește umbra” 6,6 s, la vizualizări aproape egale (120–142). Până acum învățarea vedea doar
     vizualizările, deci nu deosebea formatele. Acum scorul ține cont și de timpul mediu, și de câți trec mai departe în
     primele 3 secunde (`reels_skip_rate`, [Meta](https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/insights/)).
+  - **Cel mai bun clip al nostru de până acum**: parada cu animale marine, în engleză: 229 de vizualizări și 21,2 s în medie,
+    de două ori mai mult decât celelalte. Un singur clip, deci un indiciu, nu o regulă.
+  - **YouTube**: din 33 de clipuri, singurul cu mai mult de o vizionare e clipul lung pe lat (20 în 21 de ore, în engleză);
+    Shorts-urile stau la 0–1. Filmele merită deci și într-un clip lung pentru televizor, după ce avem câteva.
+  - **Idee pentru al treilea film**, tot din top: contrariile (301 de milioane, 17 s; „cald sau rece” 223 de milioane, 60 s).
+    Blup e din jeleu, deci el însuși se umflă MARE și se face mic, se lungește și se turtește, se topește și îngheață.
