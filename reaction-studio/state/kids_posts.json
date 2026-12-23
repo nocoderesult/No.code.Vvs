@@ -3130,5 +3130,71 @@
   },
   "id": "3341160199428474",
   "ok": true
+ },
+ {
+  "time": "2026-12-23T23:53:37+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "nu-vreau-la-baie-en.mp4",
+  "episode": "film-nu-vreau-la-baie",
+  "objects": [
+   "baie",
+   "spumă",
+   "baloane de săpun",
+   "rățușcă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-vreau-la-baie",
+   "ecran": "curat",
+   "rand": "curiozitate"
+  },
+  "id": "PpONxyDYGcA",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T23:53:39+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "nu-vreau-la-baie-en.mp4",
+  "episode": "film-nu-vreau-la-baie",
+  "objects": [
+   "baie",
+   "spumă",
+   "baloane de săpun",
+   "rățușcă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-vreau-la-baie",
+   "ecran": "curat",
+   "rand": "curiozitate"
+  },
+  "id": "18059677439615829",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T23:54:54+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "nu-vreau-la-baie-en.mp4",
+  "episode": "film-nu-vreau-la-baie",
+  "objects": [
+   "baie",
+   "spumă",
+   "baloane de săpun",
+   "rățușcă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-vreau-la-baie",
+   "ecran": "curat",
+   "rand": "curiozitate"
+  },
+  "id": "1886821282457139",
+  "ok": true
  }
 ]
