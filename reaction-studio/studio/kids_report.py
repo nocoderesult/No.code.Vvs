@@ -107,6 +107,11 @@ def films() -> list[str]:
             v, sk = sum(r["viz"] for r in g), [r["skip"] for r in g if r["skip"] is not None]
             out.append(f"- titlul „{t}” (Instagram, {len(g)} postări, {v} vizualizări): {sum(r['apr'] * r['viz'] for r in g) / v:.1f} aprecieri și "
                        f"{sum(r['duse'] * r['viz'] for r in g) / v:.1f} distribuiri + salvări la mie" + (f", {median(sk):.0f}% trec în 3 s (mediana)" if sk else ""))
+    pr = kids_film.proba_titlului(list(posts.values()), _load("kids_metrics.json", {}))
+    if any(pr.values()):
+        out.append("- proba titlului (Instagram, la 6 ore, câți trec mai departe în 3 s): " + "; ".join(
+            f"{'fără titlu' if k == kids_film.CURAT else k} " + (f"{median(v):.0f}% (mediana a {len(v)})" if v else "încă nemăsurat") for k, v in pr.items())
+            + f". Se alege după {kids_film.PROBA_CATE} de fiecare fel")
     # cele două schimbări care ar putea costa vizualizări: postările care nu apar în grila profilului și reluările, la aceeași vârstă
     for nume, camp in (("doar în fila Reels", "reels"), ("reluările", "reluare")):
         da, nu = [r["la6"] for r in ig if r[camp] and r["la6"] is not None], [r["la6"] for r in ig if not r[camp] and r["la6"] is not None]

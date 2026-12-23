@@ -208,10 +208,10 @@ def _ecran(p, t):
     a, b, _ = cam(t); a = np.array(a); n = _n(np.array(b) - a); r = _n(np.cross(n, (0, 0, 1))); d = np.asarray(p, float) - a; z = max(float(d @ n), .05); return np.array((d @ r, d @ np.cross(r, n))) / z
 
 
-def _fete():
-    """La fiecare al doilea cadru de după „poc”: unde se văd, pe ecran, gura și fața fiecăruia, și cât de mari sunt."""
+def _fete(cadre=range(POC + 6, SCHIMB, 2)):
+    """La cadrele date: unde se văd, pe ecran, gura și fața fiecăruia, și cât de mari sunt."""
     o = []
-    for f in range(POC + 6, SCHIMB, 2):
+    for f in cadre:
         for q in (mare(f), mic(f)):
             if q["z"] < -1: continue
             R, a, k = rot(q), np.array((q["x"], q["y"], q["z"])), q["k"]; g, c = (a + k * (R @ np.array((0, -1.0, z))) for z in (.80, 1.03)); e = k / np.linalg.norm(g - np.array(cam(f)[0])); o.append((f, _ecran(g, f), (.40 * e, .24 * e), _ecran(c, f), (.68 * e, .56 * e)))
@@ -225,6 +225,20 @@ def peste_fata(d, L):
         if x is None or x[0][2] < .05: continue
         u = _ecran(x[0], f)
         if all(np.abs(u - g) < mg) or (d[5] == 3 and all(np.abs(u - c) < mc)): return True
+    return False
+
+
+def dunga(x, v0, l, a):
+    """O dungă de la „poc”, la a cadre după el: (mijlocul, direcția, lungimea)."""
+    c0, r0 = balon(POC - .2); fw = _n(c0 - np.array(cam(POC + a)[0])); dr = _n(np.cross(fw, (0, 0, 1))); d = dr * math.cos(x) + np.cross(dr, fw) * math.sin(x)
+    return c0 - fw * .3 + d * (r0 * (.55 + .16 * a * v0)), d, l * (1.2 + .1 * a)
+
+
+def dunga_peste_fata(x, v0, l, L):
+    """Ar trece dunga crem peste o față? Atunci nu se face: ar părea un dinte sau o țigară (docs/GRESELI.md, 1.7)."""
+    for f, _, _, c, mc in L:
+        m, d, lu = dunga(x, v0, l, f - POC)
+        if any((((_ecran(m + d * lu * k, f) - c) / mc) ** 2).sum() < 2.0 for k in np.linspace(-.5, .5, 7)): return True
     return False
 
 
@@ -280,7 +294,7 @@ class Scene(Z.Scene):
         from mathutils import Matrix, Vector
         bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.T, s.O, s.bpy, s.M, s.V = B, L, T, O, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22; s.scantei = []
         s.b = B.Blup(c); s.b.colour("roz"); Q.OchiPictati(s.b); s.m1 = B.Blup(c, "micul"); s.m1.colour(GALBEN); s.maini(); s.eye2 = s.m1.eye.copy(); o = s.m1.eyes[1]; o.material_slots[0].link = "OBJECT"; o.material_slots[0].material = s.eye2  # al doilea ochi al celui mic are privirea lui: se poate uita cruciș
-        s.pompa(c); s.balonul(c); s.hartiile(c); s.m1.parts["corp"].visible_glossy = False  # galbenul lui s-ar oglindi verzui în ochii lui Blup
+        s.pompa(c); s.balonul(c); s.hartiile(c); [setattr(o, "visible_glossy", False) for o in (*s.m1.parts.values(), *s.m1.eyes)]  # galbenul lui s-ar oglindi verzui în ochii lui Blup
         s.ai = [o for b in (s.b, s.m1) for o in (*b.parts.values(), *b.eyes)] + [s.pana, s.cotor, s.bal, s.bur, s.sus, s.jos, s.furtun, *(o for o, _ in s.petice)]; s.key = L.key(sc, c, s.ai, 205); s.key.data.size = 3.2; s.rama = []
         for loc, col, e in (((-3.6, 2.0, 3.4), (.35, .55, 1.0), 210), ((3.6, 1.9, 3.2), (1.0, .42, .30), 190)): k = L.key(sc, c, s.ai, e, loc); L.aim(k, loc, (0, 0, 1.1)); k.data.size = 1.6; k.data.color = col  # conturul luminat din spate
 
@@ -290,6 +304,7 @@ class Scene(Z.Scene):
         L = s.L; cr, co, au = L.mat("crem_scena", (.90, .82, .64), .34, .5, .05, .05), L.mat("coral_scena", (.90, .115, .075), .36, .6, .05, .05), L.mat("snur_aur", (1.0, .50, .06), .34, .7); n = 5; R0, R1 = .43, .35; pr = [(0, 0)]
         for i in range(n): z0, z1 = i / n, (i + 1) / n; pr += [(R1, z0 + .012), (R0 - .03, z0 + .30 / n), (R0, z0 + .5 / n), (R0 - .03, z0 + .70 / n), (R1, z1 - .012)]
         s.bur = L.obj(c, "burduf", A.strung([*pr, (0, 1)], L.mat("burduf", (.012, .46, .52), .38, .5, .12, .05), "burduf", 60), (*FO, .035)); s.jos = L.obj(c, "pompa_jos", A.strung([(0, 0), (.46, 0), (.48, .02), (.46, .04), (0, .04)], cr, "pompa_jos", 60), (*FO, .002)); s.sus = L.obj(c, "pompa_sus", A.strung([(0, -.03), (.45, -.03), (.475, -.01), (.45, .015), (0, .018)], cr, "pompa_sus", 60), (*FO, HF)); L.obj(c, "duza", A.strung([(0, 0), (.15, 0), (.16, .02), (.12, .05), (.07, .08), (.055, .15), (0, .15)], au, "duza", 40), (DU[0], DU[1], .002))
+        s.sus.visible_glossy = s.jos.visible_glossy = False  # discurile crem s-ar oglindi ca două pete palide pe obrazul lui Blup
         s.drum = hermite(np.array((FO[0] - .40, FO[1] - .12, .07)), np.array((-1.0, -.75, 0)), np.array((DU[0] + .06, DU[1] - .13, .075)), np.array((-1.3, 1.15, 0)), 70); me = s.bpy.data.meshes.new("furtun"); me.materials.append(co); s.furtun = L.obj(c, "furtun", me)
 
     def furtun_misca(s, g):
@@ -304,7 +319,10 @@ class Scene(Z.Scene):
         L = s.L; m = L.mat("balon_mare", (.008, .42, .50), .14, .95, .18, .06); N, K = m.node_tree.nodes, m.node_tree.links; b = N["Principled BSDF"]; at = N.new("ShaderNodeAttribute"); at.attribute_name = "v"; mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs["From Min"].default_value = .185; mr.inputs["From Max"].default_value = .165; K.new(at.outputs["Fac"], mr.inputs["Value"]); mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; K.new(mr.outputs[0], mx.inputs[0]); mx.inputs[6].default_value = (.008, .42, .50, 1); mx.inputs[7].default_value = (.95, .90, .76, 1); K.new(mx.outputs[2], b.inputs["Base Color"])
         t = np.linspace(-math.pi / 2, math.pi / 2, 90); pr = np.stack([np.cos(t), np.sin(t)], 1); j = pr[:, 1] < 0; pr[j, 1] *= 1 + .10 * (1 - pr[j, 0]) ** 1.5; gat = [(0, -1.24), (.10, -1.24), (.115, -1.20), (.07, -1.14)]; pr = np.vstack([gat, pr[2:]]); a = np.linspace(0, 2 * math.pi, 120, endpoint=False); V = np.array([(r * math.cos(x), r * math.sin(x), z) for r, z in pr for x in a]); k = np.arange(26) + .5; f = np.arccos(1 - 2 * k / 26); h = math.pi * (1 + 5 ** .5) * k; D = np.stack([np.sin(f) * np.cos(h), np.sin(f) * np.sin(h), np.cos(f)], 1); U = V / np.linalg.norm(V, axis=1)[:, None]; at = np.arccos(np.clip(U @ D.T, -1, 1)).min(1); at[V[:, 2] < -.98] = 1
         s.bal = L.obj(c, "balon_mare", s.O.retea("balon_mare", V, s.B.grid_faces(len(pr), 120, True), m, at)); s.bal.rotation_mode = "QUATERNION"; r = s.O.lumina_proprie("raza_poc", (1.0, .86, .52), 1.5); g = np.random.default_rng(12); me = L.tube([(-.5, 0, 0), (0, 0, 0), (.5, 0, 0)], .17, r, "raza_poc", 10); s.raze = []
-        for i in range(15): x = 2 * math.pi * (i + g.uniform(-.28, .28)) / 15; s.raze.append((L.obj(c, "raza_poc", me, (0, 0, -60)), x, g.uniform(.8, 1.25), g.uniform(.24, .40)))
+        Lf = _fete(range(POC, POC + 6))
+        for i in range(15):
+            x = 2 * math.pi * (i + g.uniform(-.28, .28)) / 15; v0, l = g.uniform(.8, 1.25), g.uniform(.24, .40)
+            if not dunga_peste_fata(x, v0, l, Lf): s.raze.append((L.obj(c, "raza_poc", me, (0, 0, -60)), x, v0, l))
         t = np.linspace(-1, 1, 9); V = [(x * .15 * (1 - .35 * y * y), y * .19, .05 * (x * x + y * y)) for y in t for x in t * .9]; pm = s.O.retea("petic", V, s.B.grid_faces(9, 9), m, np.array([math.hypot(x - .3, y + .2) * .5 for y in t for x in t])); s.petice = [(L.obj(c, "petic", pm, (0, 0, -60)), d) for d in _petice()]
 
     def hartiile(s, c):
@@ -371,10 +389,10 @@ class Scene(Z.Scene):
             s.misca(s.bal, fb, f, ("location", "scale"))
         else: s.bal.animation_data_clear(); s.bal.location = (0, 0, -60)
         # „poc!”
-        c0, r0 = balon(POC - .2); a = g - POC; R = np.array(cm[0]); fw = _n(c0 - R); dr = _n(np.cross(fw, (0, 0, 1))); su = np.cross(dr, fw)
+        c0, r0 = balon(POC - .2); a = g - POC
         for o, x, v0, l in s.raze:
             viz = 0 <= a < 6; o.hide_render = not viz
-            if viz: d = dr * math.cos(x) + su * math.sin(x); o.location = tuple(c0 - fw * .3 + d * (r0 * (.55 + .16 * a * v0))); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = V(tuple(d)).to_track_quat("X", "Z"); k = max(0.0, 1 - a / 6); o.scale = (l * (1.2 + .1 * a), .42 * k, .42 * k)
+            if viz: m, d, lu = dunga(x, v0, l, a); o.location = tuple(m); o.rotation_mode = "QUATERNION"; o.rotation_quaternion = V(tuple(d)).to_track_quat("X", "Z"); k = max(0.0, 1 - a / 6); o.scale = (lu, .42 * k, .42 * k)
         for o, (d, v0, u, w, m) in s.petice:
             viz = 0 <= a < 22; o.hide_render = not viz
             if viz: s.misca(o, lambda x, d=d, v0=v0, u=u, w=w: (lambda y: dict(location=tuple(_zbor(c0 + d * r0 * .9, d * v0, 2.6, 4.6, y)), rotation_euler=tuple(u + w * y)))(max(0.0, (roata(x) - POC) / FPS)), f, ("location", "rotation_euler")); o.scale = (m,) * 3

@@ -1096,6 +1096,22 @@ def check_mozaic():
     if F.alege_tip(f3, "ro", multe, masuri) != "curiozitate":
         bad("titluri: după destule măsurători, nu câștigă titlul cu cele mai multe vizualizări")
 
+    # proba titlului: în română și în engleză pe dos, pe rând, același fel pe toate platformele limbii; după destule măsurători câștigă cel mai bun
+    cur = lambda film, lang="ro", ore=30, id_="x": ig(film, lang, ore, id_, ecran=F.CURAT, rand="avertisment")  # noqa: E731
+    if F.cu_titlu(f1, "ro", []) or not F.cu_titlu(f1, "en", [cur(f1)]) or not F.cu_titlu(f2, "ro", [cur(f1)]) or F.cu_titlu(f2, "en", [cur(f1), ig(f2, ecran="rezultat")]):
+        bad("proba titlului: filmele nu ies pe rând cu titlu și fără, pe dos în cele două limbi")
+    if not F.cu_titlu(f1, "en", [], alt=F.CURAT) or F.cu_titlu(f1, "en", [], alt="rezultat") or F.cu_titlu(f1, "ro", [cur(f1), ig(f2, ecran="rezultat", ore=2)]):
+        bad("proba titlului: în aceeași rulare sau la o platformă rămasă în urmă, felul se schimbă")
+    if F.alege_tip(f1, "ro", [cur(f1)]) != "avertisment" or F.alege_tip(f1, "en", [cur(f1)]) != "rezultat" or F.alege_tip(f3, "ro", [cur(f1), ig(f2, ecran="rezultat")]) != "curiozitate":
+        bad("proba titlului: primul rând din text nu mai vine pe rând la filmele fără titlu")
+    if F.cu_titlu(f3, "ro", [{**cur(f1), "time": "2026-12-22T10:00:00+00:00"}]):
+        bad("proba titlului: ține seama de postările dinainte de probă")
+    gata = [x for i in range(F.PROBA_CATE) for x in (cur(f"c{i}", id_=f"c{i}", ore=60 - i), ig(f"t{i}", id_=f"t{i}", ore=40 - i, ecran="rezultat"))]
+    for bun in (F.CURAT, "rezultat"):
+        ms = {f"instagram:{x['id']}": {"at6": {"views": 100, "skip_rate": 25.0 if x["choices"]["ecran"] == bun else 60.0}} for x in gata}
+        if F.cu_titlu(f3, "ro", gata, ms) != (bun != F.CURAT) or F.cu_titlu(f3, "ro", gata + [ig("t9", id_="t9", ore=1, ecran="rezultat")], ms) != (bun == F.CURAT):
+            bad(f"proba titlului: după destule măsurători nu câștigă „{bun}” (sau nu mai încearcă și celălalt fel)")
+
     # reluările: doar când nu mai e niciun film nou, cu alt titlu, la 24 de ore, cel mult două pe zi, cu oprire la rezultate slabe
     full, plan = dict(F.FILMS), {"ro": ["youtube", "instagram", "facebook"]}
     try:
