@@ -86,9 +86,9 @@ def music(path: Path):
             if f < r - 8: add(f, PZ, x, 58, .25, up)
         for j, x in enumerate(("G4", "A4", "B4", "D5")): f = r - 12 + 3 * j; add(f, CT, x, 58 + 8 * j, .25, up); add(f, PZ, x, 46 + 8 * j, .16, up)
         # răspunsul
-        for m, x in enumerate(("C5", "E5", "G5", "C6")): add(r + .8 * m, GL, x, 82, .8, up); add(r + .8 * m, MR, x, 74, .3, up)
-        for x in AC_["C"]: add(r, UK, x, 74, .8, up); add(r, AC, x, 40, 1.0, up)
-        add(r, BS, "C3", 96, .8, up); drum(r, 36, 88); drum(r + 6, 39, 62)
+        for m, x in enumerate(("C5", "E5", "G5", "C6")): add(r + 4 + .8 * m, GL, x, 82, .8, up); add(r + 4 + .8 * m, MR, x, 74, .3, up)  # abia după primul sunet: „Căpșuna” se auzea „Păpșuna”
+        for x in AC_["C"]: add(r + 4, UK, x, 74, .8, up); add(r + 4, AC, x, 40, 1.0, up)
+        add(r + 4, BS, "C3", 88, .6, up); drum(r + 6, 39, 62)
         if i < 2: add(u - 11, FG, "D#3", 86, .30, up); add(u - 5, FG, "D3", 88, .34, up); add(u - 11, PZ, "D#3", 84, .25, up); add(u - 5, PZ, "D3", 86, .25, up)
         else: add(u - 5, TU, "D3", 80, .3, up - 5)
         nana(h + 6, up, 1.0 if i < 2 else 1.12)
@@ -124,6 +124,11 @@ def farfurie(f=1500.0) -> np.ndarray:
     x = np.zeros(int(S.SR * 1.2)); p, d, a = 0.0, .150, 1.0
     while d > .028 and p < .95: y = portelan(f, .20) * a; k = int(p * S.SR); L = min(len(y), len(x) - k); x[k:k + L] += y[:L]; p += d; d *= .84; a *= .87
     return x
+
+
+def atac(x: np.ndarray, cat=2.0, t=.085) -> np.ndarray:
+    """Prima consoană a cuvântului-lecție, ridicată: „c” și „p” sunt mult mai slabe decât vocala de după ele."""
+    a = int(np.argmax(np.abs(x) > .02 * np.abs(x).max())); k = np.ones(len(x)); b, c = a + int(t * S.SR * .6), a + int(t * S.SR); k[:b] = cat; k[b:c] = np.linspace(cat, 1, c - b); return x * k
 
 
 def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
@@ -162,7 +167,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i in range(3):
         fr = F.FURAT[i]; put(X, farfurie(1350 + 120 * i), D[i] + 1, .16, LOC[fr]); f = F.INTREB[i] + (3 if i != 1 else 1); put(X, fx["pop"], f, .20, LOC[fr]); put(X, S.bloop(420, 1100, .12), f, .14, LOC[fr])
         for j in range(2): put(X, R.tic(.8, bool(j)), F.RASP[i] - 12 + 6 * j, .30)  # ceasul cât se gândește copilul
-        put(X, fx["sparkle"], F.RASP[i], .10, .5)
+        put(X, fx["sparkle"], F.RASP[i] + 4, .10, .5)
         # liniștea dinaintea hâc-ului: o pasăre
         if i != 1: put(X, pasare(3 + i), H_[i] - 10, .07, .30)
         # HÂC!
@@ -176,6 +181,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for (k, cine, f) in F.SAY:
         t = tracks[k]; q = F.RITM.get((k, lang), 1.0); x = S.load(P / t["audio"]); cut = F.TAIE.get((k, f), {}).get(lang)
         if cut: x = x[:int(cut * S.SR)]
+        if f in F.RASP and lang == "ro": x = atac(x)
         x = glas(x, .97, 1.04 * q) if cine == "M" else glas(x, 1.26, q); x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b); put(V, x, f, G.get(k, 1.0), .44 if cine == "M" else .58)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .70
