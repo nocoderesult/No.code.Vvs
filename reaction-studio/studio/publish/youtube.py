@@ -20,19 +20,28 @@ def configured(prefix: str) -> bool:
     return all(os.environ.get(f"{prefix}_{k}") for k in ("CLIENT_ID", "CLIENT_SECRET", "REFRESH_TOKEN"))
 
 
-def upload(prefix: str, video: Path, title: str, description: str, lang: str, tags: list[str]) -> dict:
-    """Întoarce {"id", "privacy"}: proiectele neauditate primesc „private” chiar dacă cerem „public”."""
-    tok = _token(prefix)
-    meta = {
+def metadate(prefix: str, title: str, description: str, lang: str, tags: list[str]) -> dict:
+    """Ce spunem despre clip. Din 16 nov. 2026 YouTube nu mai presupune că un clip e fără reclamă plătită: se declară la fiecare încărcare
+    (https://developers.google.com/youtube/v3/revision_history). La noi nu e niciodată."""
+    return {
         "snippet": {"title": title[:100], "description": description[:4900], "tags": tags[:30], "categoryId": "27",
                     "defaultLanguage": lang, "defaultAudioLanguage": lang},
         "status": {"privacyStatus": os.environ.get(f"{prefix}_PRIVACY", "public"), "selfDeclaredMadeForKids": True, "embeddable": True},
+        "paidProductPlacementDetails": {"hasPaidProductPlacement": False},
     }
-    size = video.stat().st_size
-    r = requests.post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
-                      headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8",
-                               "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)},
-                      data=json.dumps(meta), timeout=60)
+
+
+def upload(prefix: str, video: Path, title: str, description: str, lang: str, tags: list[str]) -> dict:
+    """Întoarce {"id", "privacy"}: proiectele neauditate primesc „private” chiar dacă cerem „public”."""
+    tok = _token(prefix)
+    meta, size = metadate(prefix, title, description, lang, tags), video.stat().st_size
+    for m in (meta, {k: v for k, v in meta.items() if k != "paidProductPlacementDetails"}):  # dacă YouTube refuză declarația, clipul pleacă fără ea
+        r = requests.post(f"https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part={','.join(m)}",
+                          headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8",
+                                   "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)},
+                          data=json.dumps(m), timeout=60)
+        if r.status_code not in (400, 403):
+            break
     r.raise_for_status()
     with open(video, "rb") as f:
         up = requests.put(r.headers["Location"], headers={"Authorization": f"Bearer {tok}", "Content-Type": "video/mp4"}, data=f, timeout=1800)

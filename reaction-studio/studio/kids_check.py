@@ -931,6 +931,45 @@ def check_films_report():
             bad(f"bilanț: comparația „{nume}” e greșită ({t[4:]})")
 
 
+def check_youtube_upload():
+    """Clipul pleacă spre YouTube marcat „pentru copii” și fără reclamă plătită; dacă YouTube refuză declarația, pleacă fără ea."""
+    from .publish import youtube as y
+
+    class R:
+        def __init__(self, code):
+            self.status_code, self.headers = code, {"Location": "https://up/x"}
+
+        def json(self):
+            return {"id": "v1", "status": {"privacyStatus": "public"}}
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(str(self.status_code))
+
+    cereri: list[tuple[str, dict]] = []
+    refuza = 0
+
+    def post(url, data=None, **_):
+        cereri.append((url, json.loads(data)))
+        return R(refuza if refuza and "paidProductPlacementDetails" in url else 200)
+
+    v = Path(tempfile.mkdtemp()) / "x.mp4"
+    v.write_bytes(b"0")
+    keep = (y.requests.post, y.requests.put, y._token)
+    y.requests.post, y.requests.put, y._token = post, lambda *a, **k: R(200), lambda p: "t"
+    try:
+        for refuza in (0, 400, 403):
+            cereri.clear()
+            a = y.upload("YT_T", v, "Titlu", "text", "ro", ["a"])
+            url, m = cereri[-1]
+            if a["id"] != "v1" or m["status"]["selfDeclaredMadeForKids"] is not True or len(cereri) != 1 + bool(refuza) or not url.endswith("part=" + ",".join(m)):
+                bad(f"youtube: încărcarea nu merge cum trebuie ({'refuzată' if refuza else 'normală'}: {cereri})")
+            if not refuza and m.get("paidProductPlacementDetails") != {"hasPaidProductPlacement": False}:
+                bad("youtube: clipul nu e declarat fără reclamă plătită")
+    finally:
+        y.requests.post, y.requests.put, y._token = keep
+
+
 def check_poll():
     """Sondajul de sub Reel: ajunge în cerere așa cum îl vrea Instagram, iar dacă e refuzat clipul tot se postează."""
     from .publish import meta as m
@@ -1197,7 +1236,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()
