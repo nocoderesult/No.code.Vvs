@@ -182,7 +182,7 @@ def oite(c):
             g = []
             for o in (*b.parts.values(), *b.eyes):
                 q = o.copy(); c.objects.link(q); q.parent = r; q.matrix_parent_inverse = o.matrix_parent_inverse.copy(); q.matrix_basis = o.matrix_basis.copy(); g.append(q)
-                if q.data.materials and q.data.materials[0] and q.data.materials[0].name.endswith("jeleu"): q.material_slots[0].link = "OBJECT"; q.material_slots[0].material = jel[i % 5]
+                if q.data.materials and q.data.materials[0] and "jeleu" in q.data.materials[0].name: q.material_slots[0].link = "OBJECT"; q.material_slots[0].material = jel[i % 5]
             grupe.append(g)
         for n, d in dm.items():
             q = L.obj(c, n, d); q.parent = r

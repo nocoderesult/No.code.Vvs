@@ -474,6 +474,49 @@ FILMS: dict[str, dict] = {
                          "funny cartoon for kids", "preschool", "Blup"]),
         },
     },
+    "cand-se-opreste-muzica": {
+        "sha256": {"ro": "", "en": ""},
+        "sondaj": {"ro": ("Albastru", "Verde", "Buline!"), "en": ("Blue", "Green", "Polka dots!")},
+        "objects": ["culori", "dans", "muzică", "petrecere"],
+        "secunde": 17.0,
+        "cover_ms": 11450,  # coperta: Blup pe jumătate albastru, pe jumătate galben, cu gura „o”
+        "coperta_ms": 1170,  # cu titlu: Blup dansează pe pătratele colorate, cel mic pe casetofon
+        "texte": {
+            "ro": dict(
+                title="Dansul statuilor 🎵 Când se oprește muzica, Blup își schimbă culoarea #shorts",
+                yt=["Cel mic pornește și oprește muzica, iar Blup are o singură regulă: la „Stop!” nu se mișcă. Doar că pătratul pe care a "
+                    "încremenit îl umple de culoare: albastru, galben, apoi amândouă deodată.",
+                    "Un joc pentru azi: puneți muzică și dansați împreună. Când se oprește, toată lumea încremenește și spune ce culoare are sub picioare.",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Unde te prinde stopul, aia îți e culoarea. Blup a prins două.",
+                        rezultat="Trei opriri, trei culori. A patra oară n-a mai pățit-o Blup.",
+                        curiozitate="Blup a încremenit fix între albastru și galben. Urmează o culoare nouă.",
+                        intreb="Tu ce culoare ai vrea să prinzi la stop? 🎵",
+                        joc="Un joc pentru azi: puneți muzică și dansați. Când se oprește, toată lumea încremenește și spune ce culoare are sub picioare.",
+                        cheie="Desen animat scurt în care cei mici învață culorile prin dans, pentru copii de 1–6 ani.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#invatamculorile", "#jocuripentrucopii", "#deseneanimate"],
+                tags_yt=["#culori", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["dansul statuilor", "jocul statuilor", "culori pentru copii", "învață culorile", "albastru și galben", "dans pentru copii",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="Freeze Dance 🎵 When the Music Stops, Blup Changes Color #shorts",
+                yt=["The little one runs the music, and Blup has one rule: when it stops, don't move. But the square he freezes on fills him with its "
+                    "color: blue, yellow, then both at once.",
+                    "A game for today: put on a song and dance together. When it stops, everyone freezes and names the color under their feet.",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="Wherever the music stops you, that's your color. Blup landed on two.",
+                        rezultat="Three stops, three new colors. The fourth time, it wasn't Blup's turn.",
+                        curiozitate="Blup froze right between blue and yellow. A new color is coming.",
+                        intreb="What color would you want to land on? 🎵",
+                        joc="A game for today: put on a song and dance. When it stops, everyone freezes and names the color under their feet.",
+                        cheie="A short cartoon where little ones learn colors through a freeze dance, for kids aged 1–6.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#freezedance", "#learncolors", "#kidscartoon"],
+                tags_yt=["#freezedance", "#learncolors", "#kidscartoon"],
+                yt_tags=["freeze dance", "freeze dance for kids", "learn colors", "colors for kids", "blue and yellow make green", "musical statues",
+                         "cartoon for kids", "Blup"])},
+    },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},

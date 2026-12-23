@@ -1,7 +1,7 @@
 """Vocea lui Blup pentru filmele din Blender. Puține cuvinte, spuse vesel. EN: Kokoro; RO: OmniVoice cu vocea lui Blup,
 mai multe variante, rămâne cea pe care Whisper o aude cel mai clar. Fiecare film are setul lui de replici: fișierele
 remotion/public/kids/v/{lang}/{litera}_*.mp3 și {set}.json (cu amplitudinea și formele gurii).
-  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|baie|forme|trezi|clipit|salut]"""
+  python -m studio.kids_slide_voice [en,ro] [culori|amestec|brad|cadou|jucarie|revelion|stranut|contrarii|ploaie|ascuns|numere|baie|forme|trezi|clipit|dans|salut]"""
 from __future__ import annotations
 
 import hashlib
@@ -81,6 +81,10 @@ LINES = {
     "clipit": ("i", {
         "en": {"nuclipi": "Don't blink!", "amclipit": "I blinked!", "castigat": "Did I win?"},
         "ro": {"nuclipi": "Nu clipi!", "amclipit": "Am clipit!", "castigat": "Am câștigat?"}}),
+    # „Când se oprește muzica” (blender/dans.py); culorile și întrebările vin din „culori”, „amestec” și „trezi”
+    "dans": ("t", {
+        "en": {"candstop": "When I say stop, don't move!", "stop": "Stop!", "randul": "My turn!", "buline": "Polka dots!"},
+        "ro": {"candstop": "Când zic stop, nu te miști!", "stop": "Stop!", "randul": "E rândul meu!", "buline": "Buline!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},
