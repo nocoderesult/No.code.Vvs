@@ -48,6 +48,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.15 | Poanta de la sfârșit (cel mic rămâne cu desenul pe față) se vedea o treime de secundă, apoi o acoperea trecerea spre început. | Ce e amuzant se vede întreg, cu fața spre cameră, cel puțin o secundă înainte de orice trecere. Dacă nu încape, filmul se lungește cu o jumătate de măsură. | cu ochiul, în previzualizarea mică: se numără cadrele în care se vede poanta |
 | 1.16 | La „Când se oprește muzica”, pătratul pe care încremenea Blup era ascuns sub el, iar în față se vedea altul, mov: copilul ar fi spus „mov”, nu „albastru”. | Ce trebuie să citească copilul se vede în fața personajului, iar restul se stinge cât ține întrebarea. | cu ochiul, pe cadrul în care se pune întrebarea: ce culoare spui prima dată? |
 | 1.17 | În „Cine a mâncat căpșuna?”, cât ronțăia cel mic după capac, o secundă întreagă se clătina doar capacul: nu se vedea nici hoțul, nici fapta. Firimiturile puse întâi ca indiciu se pierdeau printre fructe și cădeau pe fața lui Blup. | Fapta se vede: cel mic scoate capul de după capac, cu obrajii plini. Copilul știe ceva ce personajul nu știe, de aceea are ce răspunde. | cu ochiul, pe previzualizare |
+| 1.18 | La „Nu lăsa turnul să cadă!”, între „Suflă!” și vânt rămâneau cinci cadre: copilul nu apuca să sufle, filmul o făcea singur. | După ce i se cere copilului să facă ceva (suflă, arată, spune), urmează cel puțin o jumătate de secundă în care doar așteptăm, cu cuvântul scris; abia apoi se întâmplă urmarea. | înainte de randare, pe lungimile vocii din ambele limbi |
 
 ## 2. Scena în Blender
 
@@ -166,6 +167,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.16 | Fața de masă în carouri a ieșit albă: culoarea era citită dintr-un atribut numit „uv”, iar Cycles păstrează numele acesta pentru el. | Atributele noastre au nume proprii („carou”), niciodată „uv”. | cu ochiul, la prima probă |
 | 3.17 | Previzualizarea filmului 18 a căzut pe șase mașini din douăsprezece, înainte de primul cadru („Segmentation fault”): aripile fluturilor foloseau puncte care nu existau. Pe calculatorul de lucru mergea din întâmplare. | Fiecare plasă verifică la construire că fețele ei folosesc doar puncte care există. | automat: `lume.mesh` și `blup.set_mesh` se opresc și spun ce plasă e; `randare.py` scrie linia la care a căzut |
 | 3.18 | Bulinele de pe capacul din filmul 18 au marginea zimțată la mărime mare: culoarea era pusă pe punctele plasei, mai rare decât pixelii. | Buline, carouri, dungi: se desenează în material, din coordonate, nu pe punctele plasei. | trei cadre la calitatea finală, mărite |
+| 3.19 | Parcul de iarnă părea plat și gol: discul de zăpadă „de departe” trecea cu 55 cm pe deasupra terenului adevărat și îngropa sania și omul de zăpadă. | Un plan „de departe” începe abia unde se termină terenul. Când un obiect pus la nivelul solului pare îngropat, se caută al doilea sol. | cu ochiul, pe decorul gol, înainte de personaje |
 
 ## 4. Vocea
 
@@ -324,6 +326,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.11 | Whisper mare și trei randări Blender, pornite deodată, au oprit calculatorul (memoria). | Ascultarea cu Whisper mare rulează singură. | — |
 | 12.12 | O unealtă copiată cu `sed` a rămas fără linia în care era definită o variabilă. | După o copiere: pyflakes sau `bash -n`, apoi o probă de un cadru. | — |
 | 12.13 | Disc plin a doua oară (prima: 3.11): cadrele filmelor vechi și clipurile de studiu ocupaseră tot, iar o citire a creatorilor și un montaj au rămas tăiate la jumătate. | Cadrele unui film se scot după ce filmul e postat; o descărcare criptată se scoate după ce e deschisă. | automat: `kids_film_check` și uneltele de descărcare se opresc sub 2 GB liberi |
+| 12.14 | O listă de cadre amestecată (interval și virgule) a oprit pe tăcute două din trei randări de probă. | Lista de cadre e fie un interval, fie numere cu virgulă. După o probă se numără cadrele ieșite. | — |
 
 ## 13. Lucrul cu proprietarul
 

@@ -38,7 +38,7 @@ def _pat(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 # ---------------------------------------------------------------- pământul
 def inalt(x, y):
     """Înălțimea zăpezii: netedă unde se joacă ei, cu valuri moi în jur."""
-    x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(np.clip(np.abs(x) - 2.3, 0, None), np.clip(y - 1.3, 0, None) + np.clip(-3.6 - y, 0, None)); k = _pat(r / 2.6)
+    x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(np.clip(np.abs(x) - 3.2, 0, None), np.clip(y - 3.0, 0, None) + np.clip(-3.6 - y, 0, None)); k = _pat(r / 2.6)
     v = .20 * np.sin(x * .83 + 1.1) * np.cos(y * .61 - .4) + .13 * np.sin(x * 1.7 - y * .9 + 2.0) + .07 * np.sin(x * 2.9 + y * 2.3)
     return k * (v + .20 + .020 * np.clip(y, 0, 30)) + (1 - k) * (.012 * np.sin(x * 2.1 + .7) * np.cos(y * 1.8))
 
@@ -46,7 +46,7 @@ def inalt(x, y):
 def camp(c):
     nx, ny = 230, 250; X = np.sign(np.linspace(-1, 1, nx)) * np.abs(np.linspace(-1, 1, nx)) ** 1.35 * 26; Y = -7.5 + 44 * np.linspace(0, 1, ny) ** 1.55; XX, YY = np.meshgrid(X, Y, indexing="ij"); V = np.stack([XX, YY, inalt(XX, YY)], -1).reshape(-1, 3)
     L.obj(c, "sol", L.mesh("sol_z", V, [(i * ny + j, (i + 1) * ny + j, (i + 1) * ny + j + 1, i * ny + j + 1) for i in range(nx - 1) for j in range(ny - 1)], zapada()))
-    n = 64; L.obj(c, "sol", L.mesh("sol_d", [(r * math.cos(2 * math.pi * i / n), 60 + r * math.sin(2 * math.pi * i / n), .55) for r in (.01, 26, 160) for i in range(n)], [(a * n + i, (a + 1) * n + i, (a + 1) * n + (i + 1) % n, a * n + (i + 1) % n) for a in range(2) for i in range(n)], zapada("zapada_dep", (.66, .74, .88), .06, 0)))
+    L.obj(c, "sol", L.mesh("sol_d", [(-160, 34, .55), (160, 34, .55), (160, 170, .55), (-160, 170, .55)], [(0, 1, 2, 3)], zapada("zapada_dep", (.66, .74, .88), .06, 0)))  # doar în depărtare: un disc întreg acoperea tot parcul
 
 
 def dealuri(c):
@@ -89,7 +89,7 @@ def brad_viu(c, x, y, s, rz):
         v0 = set(bpy.data.objects); e = O.brad(c); parti = [o for o in bpy.data.objects if o not in v0 and o is not e]; zap = zapada("zapada_b", (.76, .81, .89), .06, 0); g = np.random.default_rng(3); pe = []
         for o in list(parti):
             if o.data.name.startswith("ghiveci"): parti.remove(o); bpy.data.objects.remove(o); continue
-            if not o.data.name.startswith("cetina") or g.uniform() > .62: continue  # nu pe fiecare creangă: altfel bradul pare făcut din vată
+            if not o.data.name.startswith("cetina") or g.uniform() > .36: continue  # nu pe fiecare creangă: altfel bradul pare făcut din vată
             i = int(o.data.name[6]); nm = f"perna_z{i}_{int(g.integers(2))}"; me = bpy.data.meshes.get(nm)
             if me is None:
                 q = np.random.default_rng(i * 7 + int(nm[-1])); lg = [1.80, 1.45, 1.12, .82, .55, .34][i]; t = np.linspace(.42, .97, max(4, int(lg * 7))); me = L.cloud(nm, [(lg * u, .10 * lg ** .5 * math.sin(9 * u + i) * (1 - u) + q.uniform(-.02, .02), .055 - .10 * u ** 1.5 * lg + .13 * u ** 4 * lg, (.056 - .026 * u) * lg ** .30 * q.uniform(.75, 1.25)) for u in t], zap, .022)
@@ -103,8 +103,9 @@ def brad_viu(c, x, y, s, rz):
 
 def brazi(c):
     """Doi brazi mari, în față, și rânduri de brazi de jucărie în spate."""
-    brad_viu(c, -4.15, 4.3, 1.55, .4); brad_viu(c, 4.45, 5.3, 1.75, 2.1); g = np.random.default_rng(8)
+    brad_viu(c, -5.05, 4.5, 1.55, .4); brad_viu(c, 5.25, 5.6, 1.75, 2.1); g = np.random.default_rng(8)
     for x, y, s, k in ((-5.9, 9.4, 4.6, 0), (6.2, 10.5, 5.0, 1), (-1.35, 16.5, 4.0, 2), (1.65, 13.5, 3.5, 0), (-9.5, 16, 5.8, 1), (10, 18, 6.2, 2), (.4, 24, 4.4, 1), (-6.4, 23, 5.4, 0), (6.8, 25, 5.6, 2), (-1.9, 27, 4.8, 2), (3.9, 30, 5.0, 1), (-13, 28, 7.0, 0), (14, 29, 7.0, 1), (-10, 33, 6, 2), (10, 35, 6, 0), (-4, 36, 5.2, 1), (1.4, 38, 5.2, 0)): L.obj(c, "brad_n", brad_neted(f"brad_n{k}", 5, k), (x, y, float(inalt(x, y)) - .10 if y < 35 else .5), (0, 0, g.uniform(0, 6.28)), (s * .92, s * .92, s))
+    for i, (x, y, s) in enumerate(((-7.4, -7.3, 6.2), (-5.2, -7.4, 5.0), (-3.2, -7.6, 5.4))): L.obj(c, "brad_u", brad_neted("brad_n0", 5, 0), (x, y, 0), (0, 0, i), (s * .9, s * .9, s))  # nu se văd: umbrele lor cad în față, pe zăpadă
 
 
 # ---------------------------------------------------------------- casele
@@ -156,13 +157,17 @@ def gard(c, y=7.0):
 
 # ---------------------------------------------------------------- lucruri care se mișcă
 def fulg(c, R=.30):
-    """Fulgul mare, cu șase brațe și crenguțe: alb, cu lumină proprie, ca să se vadă și pe cer, și pe munți."""
-    m = L.mat("fulg_mare", (.93, .97, 1.0), .25, .8, .1, .05); b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (.86, .95, 1.0, 1); b.inputs["Emission Strength"].default_value = .75; e = bpy.data.objects.new("fulg", None); c.objects.link(e); o = []
-    for i in range(6):
-        a = math.pi / 3 * i + math.pi / 2; d = np.array((math.cos(a), 0, math.sin(a))); n = np.array((-math.sin(a), 0, math.cos(a))); o.append(L.tube([d * 0.0, d * R * .5, d * R], .030 * R / .30, m, f"fulg_b{i}", 10))
-        for t, l in ((.42, .30), (.70, .22)): o += [L.tube([d * R * t, d * R * t + (d * .62 + n * s * .78) * R * l], .024 * R / .30, m, f"fulg_c{i}", 8) for s in (-1, 1)]
-    for me in o: q = L.obj(c, "fulg_p", me); q.parent = e
-    q = L.obj(c, "fulg_p", L.ball_mesh("fulg_m", .055 * R / .30, m, 16)); q.parent = e; return e
+    """Fulgul mare, cu șase brațe și crenguțe: alb, cu margine albastră în spate, ca să se vadă și pe cer, și pe munții albi."""
+    m = L.mat("fulg_mare", (.93, .97, 1.0), .25, .8, .1, .05); b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (.86, .95, 1.0, 1); b.inputs["Emission Strength"].default_value = .75
+    m2 = L.mat("fulg_margine", (.010, .20, .86), .35, .5, .0, .05); b = m2.node_tree.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (.010, .22, .92, 1); b.inputs["Emission Strength"].default_value = .35; e = bpy.data.objects.new("fulg", None); c.objects.link(e); q_ = R / .30
+    for mt, plus, y, nm in ((m, 0.0, 0.0, "a"), (m2, .024 * q_, .030 * q_, "m")):
+        for i in range(6):
+            a = math.pi / 3 * i + math.pi / 2; d = np.array((math.cos(a), 0, math.sin(a))); n = np.array((-math.sin(a), 0, math.cos(a))); o = [L.tube([d * 0.0, d * R * .5, d * R], .030 * q_ + plus, mt, f"fulg_{nm}{i}", 10)]
+            for t, l in ((.42, .30), (.70, .22)): o += [L.tube([d * R * t, d * R * t + (d * .62 + n * s * .78) * R * l], .024 * q_ + plus, mt, f"fulg_{nm}r{i}", 8) for s in (-1, 1)]
+            for v in ([d * R] + [d * R * t + (d * .62 + n * s * .78) * R * l for t, l in ((.42, .30), (.70, .22)) for s in (-1, 1)]): q = L.obj(c, "fulg_v", L.ball_mesh(f"fulg_v{nm}", (.028 * q_ + plus), mt, 12), tuple(v + np.array((0, y, 0)))); q.parent = e
+            for me in o: q = L.obj(c, "fulg_p", me, (0, y, 0)); q.parent = e
+        q = L.obj(c, "fulg_p", L.ball_mesh(f"fulg_m{nm}", .055 * q_ + plus, mt, 16), (0, y, 0)); q.parent = e
+    return e
 
 
 def sclipici(c, n=34, seed=11):
@@ -179,18 +184,42 @@ def sclipeste(O_, t, total):
     for q, f, s, k in O_: u = max(0.0, math.sin(2 * math.pi * (k * t / total + f))) ** 7; q.scale = (max(s * u, 1e-4),) * 3; q.rotation_euler = (0, .5 * math.sin(2 * math.pi * (t / total + f)), 0)
 
 
-def cer_cald(sc, k=.55):
+CURCUBEU = ((.90, .02, .03), (1.0, .26, .01), (1.0, .72, .02), (.08, .72, .10), (.02, .28, .92), (.42, .10, .92))  # de afară înăuntru
+
+
+def curcubeu(c, y=72.0, z0=-1.0, R=31.0, lat=5.4):
+    """Curcubeul de pe cer, străveziu. „REV” (0…1) = cât s-a desenat, de la stânga la dreapta; „PUT” = cât de tare se vede."""
+    nu, nv = 150, 30; A = np.linspace(math.pi * .985, math.pi * .015, nu); W = np.linspace(0, 1, nv); V = [((R - lat * w) * math.cos(a), y, z0 + (R - lat * w) * math.sin(a)) for a in A for w in W]; me = L.mesh("curcubeu", V, [(i * nv + j, (i + 1) * nv + j, (i + 1) * nv + j + 1, i * nv + j + 1) for i in range(nu - 1) for j in range(nv - 1)], None)
+    for n, v in (("arc_l", np.repeat(np.linspace(0, 1, nu), nv)), ("arc_w", np.tile(W, nu))): at = me.attributes.new(n, "FLOAT", "POINT"); at.data.foreach_set("value", v.astype(F))
+    m = bpy.data.materials.new("curcubeu"); m.use_nodes = True; N, K = m.node_tree.nodes, m.node_tree.links; N.remove(N["Principled BSDF"]); aw, al = N.new("ShaderNodeAttribute"), N.new("ShaderNodeAttribute"); aw.attribute_name, al.attribute_name = "arc_w", "arc_l"; ra = N.new("ShaderNodeValToRGB"); e = ra.color_ramp.elements; n = len(CURCUBEU)
+    while len(e) < n: e.new(.5)
+    for i, col in enumerate(CURCUBEU): e[i].position = (i + .5) / n; e[i].color = (*col, 1)
+    K.new(aw.outputs["Fac"], ra.inputs[0]); em = N.new("ShaderNodeEmission"); em.inputs[1].default_value = 1.05; K.new(ra.outputs[0], em.inputs[0]); tr_ = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader")
+
+    def m_(op, *a):
+        q = N.new("ShaderNodeMath"); q.operation = op
+        for i, x in enumerate(a):
+            if hasattr(x, "node"): K.new(x, q.inputs[i])
+            else: q.inputs[i].default_value = x
+        return q.outputs[0]
+
+    def lin(x, a, b): q = N.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; q.inputs["From Min"].default_value = a; q.inputs["From Max"].default_value = b; K.new(x, q.inputs["Value"]); return q.outputs[0]
+    rev, put = N.new("ShaderNodeValue"), N.new("ShaderNodeValue"); rev.name, put.name = "REV", "PUT"; w = aw.outputs["Fac"]; marg = m_("MULTIPLY", lin(w, 0.0, .13), lin(w, 1.0, .87)); des = lin(m_("SUBTRACT", m_("MULTIPLY", rev.outputs[0], 1.12), al.outputs["Fac"]), 0.0, .10); K.new(m_("MULTIPLY", m_("MULTIPLY", marg, des), m_("MULTIPLY", put.outputs[0], .74)), mx.inputs[0]); K.new(tr_.outputs[0], mx.inputs[1]); K.new(em.outputs[0], mx.inputs[2]); K.new(mx.outputs[0], N["Material Output"].inputs[0])
+    me.materials.append(m); o = L.obj(c, "curcubeu", me); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; o.hide_render = True; return o, rev.outputs[0], put.outputs[0]
+
+
+def cer_cald(sc, k=.42):
     """Cerul se vede la fel, dar luminează mai puțin: soarele rămâne cald pe zăpadă, iar umbrele albastre se văd."""
     N, K = sc.world.node_tree.nodes, sc.world.node_tree.links; bg = N["Background"]; s = bg.inputs[1].default_value; lp = N.new("ShaderNodeLightPath"); mr = N.new("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = s * k; mr.inputs["To Max"].default_value = s; K.new(lp.outputs["Is Camera Ray"], mr.inputs["Value"]); K.new(mr.outputs[0], bg.inputs[1])
 
 
 def natura(c, dens=1.0):
     camp(c); dealuri(c); munti(c); L.clouds(c, ((-15, 112, 30, 6.4), (15, 116, 38, 7.6), (-3, 120, 47, 7.2), (31, 118, 28, 6.0), (-36, 118, 40, 7.6)))
-    return L.light(bpy.context.scene, c, "SUN", 5.2, (-7.5, -4.6, 6.4), (0, 0, 0), col=(1, .86, .64))
+    return L.light(bpy.context.scene, c, "SUN", 6.4, (-7.5, -4.6, 6.4), (0, 0, 0), col=(1, .86, .64))
 
 
 def construieste(sc, dens=1.0):
-    c = sc.collection; L.sky(sc, .85); cer_cald(sc); r = dict(soare=natura(c, dens)); brazi(c); casa(c, -3.9, 13.0, .46, "crem", "coral", .66); casa(c, 4.4, 15.5, -.50, "alb", "albastru", .74); r["om"] = om(c, 2.55, 2.35, -.32, .88); r["sanie"] = sanie(c, -2.05, 2.75, .30, .85); gard(c); r["sclipici"] = sclipici(c); r["fulg"] = fulg(c); return r
+    c = sc.collection; L.sky(sc, .85); cer_cald(sc); r = dict(soare=natura(c, dens)); brazi(c); casa(c, -3.35, 13.0, .46, "crem", "coral", .66); casa(c, 4.0, 15.5, -.50, "alb", "albastru", .74); r["om"] = om(c, 2.55, 2.35, -.32, .88); r["sanie"] = sanie(c, -2.45, 2.35, .34, .95); gard(c); r["sclipici"] = sclipici(c); r["fulg"] = fulg(c); r["curcubeu"] = curcubeu(c); return r
 
 
 def camera_goala(): return dict(x=0.0)
