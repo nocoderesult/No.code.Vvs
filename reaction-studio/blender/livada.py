@@ -303,9 +303,9 @@ def fluture(c, cul, nume):
     """Fluture: două aripi care bat (rădăcina, aripa stângă, aripa dreaptă)."""
     e = bpy.data.objects.new(nume, None); c.objects.link(e); m = L.cloth("ar_" + nume, cul); al = L.mat("alb_ar", (.96, .94, .88), .5, 0); co = L.obj(c, "fl", L.tube([(0, -.10, 0), (0, 0, .01), (0, .10, 0)], .016, L.mat("corp_fl", (.07, .03, .03), .5, .2), "corp_fl", 8)); co.parent = e; ar = []
     for s in (-1, 1):
-        a = np.linspace(0, 2 * math.pi, 40, endpoint=False); V, f, k = [], [], 0; I = []
-        for (cx, cy, rx, ry, z, i) in ((.155, .075, .155, .120, 0, 0), (.115, -.085, .105, .090, 0, 0), (.18, .085, .045, .038, .006, 1), (.125, -.09, .030, .028, .006, 1)): V += [(s * (cx + rx * math.cos(t)), cy + ry * math.sin(t), z) for t in a]; f.append(tuple(range(k, k + 40))); I.append(i); k += 40
-        w = L.obj(c, "fl", leaga(f"ar{nume}{s}", [(V, [q], i) if j == 0 else (np.zeros((0, 3)), [q], i) for j, (q, i) in enumerate(zip(f, I))], [m, al])); w.parent = e; ar.append(w)
+        a = np.linspace(0, 2 * math.pi, 40, endpoint=False); f = [tuple(range(40))]
+        P_ = [([(s * (cx + rx * math.cos(q)), cy + ry * math.sin(q), z) for q in a], f, i) for cx, cy, rx, ry, z, i in ((.155, .075, .155, .120, 0, 0), (.115, -.085, .105, .090, 0, 0), (.18, .085, .045, .038, .006, 1), (.125, -.09, .030, .028, .006, 1))]
+        w = L.obj(c, "fl", leaga(f"ar{nume}{s}", P_, [m, al])); w.parent = e; ar.append(w)
     return e, ar[0], ar[1]
 
 

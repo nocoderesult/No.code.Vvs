@@ -40,11 +40,13 @@ def plan(d: Path):
 
 
 def cadre(d: Path, out: Path, i: int):
+    import faulthandler
     import time
 
     import numpy as np
     P = json.loads((d / "plan.json").read_text()); c = P["c"]; T = film(c)
     if c.get("variante"): return proba(d, out, i)
+    faulthandler.enable()  # dacă Blender cade, jurnalul spune la ce linie
     B = dict(np.load(d / "bile.npz")); out.mkdir(parents=True, exist_ok=True); say = {lg: T.talk(voci(T, lg)) for lg in c.get("limbi", [])}; S = T.Scene(c["w"], c["h"], c["spp"], c.get("dens", 1.0))
     for lg, f in P["parti"][i]: t = time.time(); S.frame(f, B, say.get(lg), c.get("fin", .02)); S.render(out / f"{lg}_{f:04d}.png"); print(f"{lg} {f}: {time.time() - t:.1f} s", flush=True)
 

@@ -309,6 +309,7 @@ def set_mesh(me, v, f, attrs=None, normals=None):
     me.clear_geometry(); n, m = len(v), len(f)
     if n == 0: return
     f = np.asarray(f, np.int32); assert f.ndim == 2 and f.shape[1] == 3, "set_mesh primește triunghiuri: un patrulater se sparge și jumătate din formă lipsește (docs/GRESELI.md, 2.54)"
+    assert not len(f) or (f.max() < n and f.min() >= 0), f"{me.name}: o față folosește un punct care nu există (docs/GRESELI.md, 3.17)"
     me.vertices.add(n); me.vertices.foreach_set("co", np.asarray(v, F).ravel()); me.loops.add(m * 3); me.loops.foreach_set("vertex_index", f.ravel())
     me.polygons.add(m); me.polygons.foreach_set("loop_start", np.arange(0, m * 3, 3, dtype=np.int32)); me.update(calc_edges=True)
     me.shade_smooth()
