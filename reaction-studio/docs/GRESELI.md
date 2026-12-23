@@ -142,6 +142,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.70 | Portocala din burta celui mic era un disc portocaliu, de nerecunoscut. | Ce se vede printr-un geam se întoarce cu semnul lui spre cameră: frunza portocalei, coaja pepenelui, semințele căpșunei. | cu ochiul, un cadru mărit |
 | 2.71 | Fereastra din burtă avea o margine violet: stratul lucios oglindea cerul întunecat dinadins (2.66). | Un geam din jeleu e doar străveziu, iar luciul se desenează. | cu ochiul, un cadru mărit |
 | 2.72 | Blup trăgea cu ochiul din spatele mâinilor, dar se deschidea ochiul acoperit, nu cel liber. | `lidL` e ochiul din stânga privitorului; ochiul deschis și mâna lăsată sunt pe aceeași parte. | cu ochiul, un cadru mărit |
+| 2.73 | Când doi eroi stau lipiți, mâna unuia intra prin corpul celuilalt: ieșea o secundă prin fața lui (ca o limbă roz) și se vedea prin burta străvezie (filmul „Cine a mâncat căpșuna?”, cadrele 316 și 410–420). | Cât stau lipiți, brațul dinspre celălalt se trage înăuntru (`Pose.brate = (stâng, drept)`) sau stă la spate (`fL`/`fR` negativ). Prin partea străvezie a unuia, corpul celuilalt nu se arată (nodul „TREC” din `cine.fereastra`). O excepție de la „față acoperită” se scrie numai după ce s-a văzut fiecare cadru din ea, mărit. | previzualizarea, mărită la locurile unde se ating |
 
 ## 3. Randarea
 
@@ -229,6 +230,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 6.11 | „?” peste urechile animalului, săgeți peste cuvinte. | Semnele se așază după lățimile măsurate. | cu ochiul |
 | 6.12 | Scrisul nu semăna cu ce prinde la alții. | Titlu lat, un rând alb și unul colorat, în primele două secunde; apoi 1–3 cuvinte la fiecare replică. | cu ochiul |
 | 6.13 | „POLKA DOTS!” rămânea pe ecran când apărea ultima vorbă, „AND JUST LIKE THAT…”: două scrise unul peste altul. | Pe ecran e un singur scris o dată. | automat: `kids_carlige.vorbe` taie vorba când vine următoarea, iar `kids_check` caută suprapuneri cu titlul și cu ultima vorbă |
+| 6.14 | Un cuvânt scris peste un obiect de aceeași culoare nu se citește („HÂC!” roșu peste farfuria roșie, verde peste farfuria verde). | Vorba stă pe un fond de altă culoare, cât mai aproape de locul unde se petrece acțiunea; dacă nu e loc, se schimbă culoarea vorbei. | vorbele puse peste previzualizare, privite mari |
 
 ## 7. Coperta și profilul
 

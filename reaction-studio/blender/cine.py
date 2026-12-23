@@ -204,6 +204,7 @@ def mare(t):
     k = bump(g, 314, 338, 3); q["lid"] = max(q["lid"], k); q["brow"] += .5 * k; sz *= 1 - .20 * k; q["wob"] = .02 * k * math.sin(g * .9)
     for h in RONT[2]: y = g - h; sz *= 1 - .07 * math.exp(-max(y, 0) / 2.2) * math.cos(y * 1.3) * (0 <= y < 8); q["rx"] += .10 * bump(g, h - 2, h + 1, 2)
     sz *= _mestecat(q, g, 320, 377)
+    q["drept"] = 1 - bump(g, 310, 346, 3)  # în spatele capacului, brațul din dreapta se trage înăuntru: altfel trece prin fața celui mic
     k = bump(g, 337, 384, 3); q["armL"], q["armR"] = q["armL"] * (1 - k) + .20 * k, q["armR"] * (1 - k) + .10 * k; q["fL"], q["fR"] = -.9 * k, -1.5 * k  # nevinovat, cu mâinile la spate: brațul din dreapta nu mai trece prin fața celui mic
     k = bump(g, 383, 424, 2.5); q["wide"] = max(q["wide"], .85 * k); q["pupil"] -= .18 * k; q["open"] = q["open"] * (1 - k) + .05 * k; q["brow"] += .4 * k; q["cheek"] = max(q["cheek"], .10 * k); q["armL"], q["armR"] = q["armL"] * (1 - k) + .12 * k, q["armR"] * (1 - k) + .12 * k
     _nega(q, g, NUEU[2], NUEU[2] + 16, .26)
@@ -288,7 +289,7 @@ class Scene(Z.Scene):
         import lume as L
         from mathutils import Matrix, Vector
         bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.T, s.bpy, s.M, s.V = B, L, T, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc, dens); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22
-        sc.cycles.transparent_max_bounces = 6
+        sc.cycles.transparent_max_bounces = 10
         s.b = B.Blup(c); s.b.colour("roz"); s.m1 = B.Blup(c, "micul"); s.m1.colour(GALBEN); s.cu, s.bu = {}, {}
         for n, b, c0, c1, pl, te in (("M", s.b, (1.0, .62, .72), (.96, .16, .34), (.80, .030, .12), (1.0, .93, .95)), ("m", s.m1, (1.0, .95, .66), (1.0, .66, .10), (.92, .36, .004), (1.0, .99, .95))): s.fereastra(b.mat, pl, te); s.cu[n] = s.cupa(c, b, c0, c1); s.bu[n] = s.bule(c, b)
         s.inb = {n: [(*T.fruct(c, fr, (s.b if n == "M" else s.m1).root), *x) for fr, *x in IN[n]] for n in IN}
@@ -327,7 +328,9 @@ class Scene(Z.Scene):
         k = m("MULTIPLY", lin(e, 1.0, .90), fata); buza = m("MULTIPLY", m("MULTIPLY", banda(e, .84, .97, .99, 1.16), fata), .62)
         luciu = m("MULTIPLY", m("MULTIPLY", banda(e, .66, .77, .80, .89), banda(fi, 2.15, 2.60, 2.62, 3.10)), .62)
         clar = N.new("ShaderNodeBsdfTransparent"); clar.inputs[0].default_value = (*tenta, 1); inel = N.new("ShaderNodeBsdfDiffuse"); inel.inputs[0].default_value = (*plin, 1)
-        K.new(mix(buza, mix(k, pr, mix(luciu, clar.outputs[0], em((1.0, .97, .92), .95))), mix(m("ADD", v.outputs[0], -.55), inel.outputs[0], em(plin, .55))), out.inputs[0])
+        # „TREC” = 1: privit prin burta celuilalt, corpul acesta nu se vede (mâna lui Blup stă în jeleul celui mic când sunt lipiți)
+        tr = N.new("ShaderNodeValue"); tr.name = "TREC"; tr.outputs[0].default_value = 0.0; lp = N.new("ShaderNodeLightPath"); gol = N.new("ShaderNodeBsdfTransparent")
+        K.new(mix(m("MULTIPLY", tr.outputs[0], m("GREATER_THAN", lp.outputs["Transparent Depth"], .5)), mix(buza, mix(k, pr, mix(luciu, clar.outputs[0], em((1.0, .97, .92), .95))), mix(m("ADD", v.outputs[0], -.55), inel.outputs[0], em(plin, .55))), gol.outputs[0]), out.inputs[0])
 
     def cupa(s, c, b, c0, c1):
         """Înăuntrul burții: un castron de jeleu luminos, prins cu marginea de piele, exact în spatele ferestrei. Se mișcă odată cu corpul."""
@@ -396,6 +399,7 @@ class Scene(Z.Scene):
         p, pm = s.poza_mica(q), s.poza_mica(qm)
         if v:
             vo, vw, vr, k = v[1]; x = p if v[0] == "M" else pm; x.open += (vo - x.open) * k; x.width += (vw - x.width) * k; x.round += (vr - x.round) * k; x.open, x.round = float(np.clip(x.open, 0, 1.6)), float(np.clip(x.round, 0, 1)); x.cheek *= 1 - k
+        p.brate = (1.0, q["drept"]) if q["drept"] < .99 else 1.0; s.b.mat.node_tree.nodes["TREC"].outputs[0].default_value = float(qm["vede"] > .01 and q["vede"] < .01)
         s.maini_la_ochi(p, q); s.maini_la_ochi(pm, qm); p.post, pm.post = umfla(q["burta"], p.sz), umfla(qm["burta"], pm.sz)
         s.pune(s.b, f, mare, p, h); s.pune(s.m1, f, mic, pm, max(h * 1.25, .024)); s.in_burta("M", f, p, q); s.in_burta("m", f, pm, qm)
         # capacul, tava, semnul întrebării

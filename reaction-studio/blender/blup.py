@@ -177,7 +177,7 @@ class Pose:
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
         s.fata = (1.0, 1.0, 1.0)  # cât se vede din față: (ochiul stâng, ochiul drept, gura). 0 = neted, ca un fruct; 1 = întreagă
         s.spr = 1.0  # sprâncenele: 0 = ascunse (sub lână, sub căciulă)
-        s.brate = 1.0  # brațele scurte: 0 = trase înăuntru (corpul e o formă geometrică)
+        s.brate = 1.0  # brațele scurte: 0 = trase înăuntru (corpul e o formă geometrică); (stâng, drept) = fiecare cu cât iese
         s.__dict__.update(k)
 
 
@@ -250,8 +250,9 @@ def build_body(p: Pose, h=.02):
         if lung and p.brat_fata: continue
         if lung:  # lanț de capsule topite una în alta; se calculează doar în jurul lui
             P = np.asarray(lung[1], F); i0 = [int(np.clip((P[:, k].min() - .55 - ax[k][0]) / h, 0, len(ax[k]) - 2)) for k in range(3)]; i1 = [int(np.clip((P[:, k].max() + .55 - ax[k][0]) / h, 2, len(ax[k]))) for k in range(3)]; q = tuple(slice(a, b) for a, b in zip(i0, i1)); k = .13 if p.lipire is None else p.lipire + (.13 - p.lipire) * np.clip(1 - (np.sqrt((X[q] - P[0, 0]) ** 2 + (Y[q] - P[0, 1]) ** 2 + (Z[q] - P[0, 2]) ** 2) - .30) / .25, 0, 1); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *lung[1:]), k); continue
-        if p.brate < .06: continue
-        a, b = arm_pts(s, l, ff); e = p.brate; a = a * np.array([.55 + .45 * e, 1, 1]); d = smin(d, sd_caps(X, Y, Z, a, a + (b - a) * e, .125 * (.4 + .6 * e), .175 * (.4 + .6 * e)), .13)
+        e = p.brate[(s + 1) // 2] if isinstance(p.brate, (tuple, list)) else p.brate  # un singur număr = amândouă brațele
+        if e < .06: continue
+        a, b = arm_pts(s, l, ff); a = a * np.array([.55 + .45 * e, 1, 1]); d = smin(d, sd_caps(X, Y, Z, a, a + (b - a) * e, .125 * (.4 + .6 * e), .175 * (.4 + .6 * e)), .13)
     for s, e in zip((-1, 1), p.fata):  # orbitele, ca ochii să stea în jeleu
         if e < .02: continue
         q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 * e for v in EYE["r"]]

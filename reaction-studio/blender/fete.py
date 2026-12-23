@@ -4,7 +4,7 @@
 
 Se rulează o dată la fiecare film nou și din nou când se schimbă mișcarea sau camera (2–4 minute, fără randare).
 `kids_carlige.peste_fete` compară apoi fiecare vorbă și fiecare titlu cu lista asta. „acoperite” = cadrele în care corpul sau
-brațul unui personaj trece peste ochii ori gura altuia (2.67); ce e voit se scrie în `FATA_ATINSA` din modulul filmului."""
+brațul unui personaj trece peste ochii ori gura altuia (2.67); ce e voit se scrie în `ACOPERITA_VOIT` din `studio/kids_carlige.py`, după ce bucata a fost privită mărit."""
 from __future__ import annotations
 
 import importlib
