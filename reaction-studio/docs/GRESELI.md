@@ -46,6 +46,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.13 | Mereu același prieten primul (girafa), aceleași categorii la rând. | Alegerea la întâmplare ține cont de ce s-a postat și se probează pe 200 de semințe când se schimbă regula. | automat: fără prieten repetat în episod (`kids_check`); proba, cu mâna |
 | 1.14 | Întrebarea ținea 1,27 secunde, iar răspunsul venea imediat: copilul nu avea când să ghicească. | Întrebarea ține cel mult o secundă, apoi rămâne cel puțin o jumătate de secundă până la răspuns. Cât se gândește copilul, întrebarea stă scrisă. | înainte de randare, pe lungimile vocii din ambele limbi |
 | 1.15 | Poanta de la sfârșit (cel mic rămâne cu desenul pe față) se vedea o treime de secundă, apoi o acoperea trecerea spre început. | Ce e amuzant se vede întreg, cu fața spre cameră, cel puțin o secundă înainte de orice trecere. Dacă nu încape, filmul se lungește cu o jumătate de măsură. | cu ochiul, în previzualizarea mică: se numără cadrele în care se vede poanta |
+| 1.16 | La „Când se oprește muzica”, pătratul pe care încremenea Blup era ascuns sub el, iar în față se vedea altul, mov: copilul ar fi spus „mov”, nu „albastru”. | Ce trebuie să citească copilul se vede în fața personajului, iar restul se stinge cât ține întrebarea. | cu ochiul, pe cadrul în care se pune întrebarea: ce culoare spui prima dată? |
 
 ## 2. Scena în Blender
 
@@ -129,6 +130,11 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.59 | La „Zece!” cel mic făcea o piruetă și vorbea cu spatele. | Cât se aude o vorbă, gura celui care vorbește se vede. | cu ochiul, cadrele cu voce (la fel ca 2.34) |
 | 2.60 | O hârtiuță albă și dungile crem de la „poc” treceau peste fețe (a doua oară, după 1.7). | Tot ce zboară se alege înainte de randare: nimic peste guri, nimic alb peste fețe. | automat în scenă: `clipit.peste_fata` și `clipit.dunga_peste_fata`, de refolosit la orice confetti, fulg, puf sau dungă |
 | 2.61 | Pete palide pe obrazul lui Blup: jeleul lucios oglindea podiumul luminat inegal și capacul crem al pompei. | Ce stă lipit de Blup nu lasă pete în pielea lui: în oglindiri, podiumul are o singură culoare (`spectacol.mat_in_oglinda`), iar recuzita crem nu apare deloc. | cu ochiul, obrajii măriți, la calitatea finală |
+| 2.62 | Oițele din public își schimbau culoarea feței când se bucurau. Blender adaugă „.001” la al doilea material cu același nume, iar codul căuta numele exact. | Un material se caută după o bucată din nume (`"jeleu" in nume`), niciodată după sfârșitul lui. | cu ochiul, aceeași oaie în ambele poze |
+| 2.63 | La „Stop!”, mâinile lui Blup ieșeau din ecran, iar cel mic zbura în afara lui la trecerea spre început. | În cadrele în care personajul stă, camera e centrată pe el, cu mâinile întregi în ecran. Drumul unei sărituri se verifică la jumătatea ei. | mâinile și drumurile, cu ochiul; fețele, automat (2.33) |
+| 2.64 | Brațul dus pe la spate, spre buton, arăta ca un baston. | Un braț lung are mâna la vedere, cu degete, și un arc strâns, lipit de corp. | cu ochiul, un cadru mărit |
+| 2.65 | Pe Blup cel galben, partea din umbră avea o pată verzuie, ca o vânătaie: umbra e luminată de cerul albastru, iar iarba se oglindea în obraz. | Un personaj deschis la culoare primește o lumină caldă, slabă, din partea umbrită, iar podeaua și iarba nu apar în oglindirile lui. | cu ochiul, la calitatea finală, obrazul din umbră al fiecărei culori |
+| 2.66 | După ce am scos podeaua din oglindiri, marginea de jos a personajelor a ieșit albă, ca un contur: jeleul oglindea cerul de sub orizont. | O reparație la lumină se privește în toată proba mică, nu doar pe bucata reparată. Sub orizont, cerul oglindit se închide treptat (`cer_jos`, în `dans.py`). | cu ochiul, marginea personajului, pe foaia întreagă |
 
 ## 3. Randarea
 
@@ -176,6 +182,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.20 | „Și… eu?!” avea o pauză de jumătate de secundă în mijloc, iar „Inimă!” începea cu un oftat. Între variantele auzite la fel de bine, programul o lua pe ultima, oricum era spusă. | La scor egal câștigă varianta spusă dintr-o bucată: fără oftat la început, fără pauză în mijloc. | automat: `kids_slide_voice` alege, `kids_check` verifică |
 | 4.21 | „Cerc!” se auzea „cer”: ultima consoană era mult mai slabă decât vocala, iar glasul subțire al celui mic o acoperea. | La cuvântul pe care îl învață copilul, consoana de la sfârșit se ridică (`consoana`, în `kids_film_zid.py`). | Whisper, pe mixul întreg și pe fiecare răspuns în parte |
 | 4.22 | „Am clipit!” se auzea „Am clipi!”: glasul celui mic e urcat, iar „t”-ul de la sfârșit, urcat și el, se pierdea. Greierii și o notă de trompetă îl acopereau de tot. | La o vorbă care se termină în „t”, „c” sau „p”, ultima consoană rămâne cum a fost rostită (`cu_final`, în `kids_film_clipit.py`), iar efectele încep după ea. | Whisper, pe mixul întreg și pe bucata cu replica |
+| 4.23 | La „Ce culoare iese?”, ultimul cuvânt se pierdea sub efectele de jeleu și sub marimbă. | Cât ține o întrebare, efectele și instrumentele cu note înalte coboară. Efectul mare vine după ea. | Whisper, pe bucata fiecărei întrebări |
 
 ## 5. Sunetul și muzica
 
@@ -210,6 +217,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 6.10 | Literele apărute pe rând păreau despărțite. | Cuvântul apare întreg. | cu ochiul |
 | 6.11 | „?” peste urechile animalului, săgeți peste cuvinte. | Semnele se așază după lățimile măsurate. | cu ochiul |
 | 6.12 | Scrisul nu semăna cu ce prinde la alții. | Titlu lat, un rând alb și unul colorat, în primele două secunde; apoi 1–3 cuvinte la fiecare replică. | cu ochiul |
+| 6.13 | „POLKA DOTS!” rămânea pe ecran când apărea ultima vorbă, „AND JUST LIKE THAT…”: două scrise unul peste altul. | Pe ecran e un singur scris o dată. | automat: `kids_carlige.vorbe` taie vorba când vine următoarea, iar `kids_check` caută suprapuneri cu titlul și cu ultima vorbă |
 
 ## 7. Coperta și profilul
 
