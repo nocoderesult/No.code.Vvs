@@ -52,8 +52,8 @@ Cele patru propoziții se leagă ca o discuție cu omul care ar cumpăra. Cine l
 
 - Vorbește normal: propoziții întregi, cu verb, așa cum le-ai spune cu voce tare. Fără expresii, glume sau jocuri de cuvinte.
 - Spune lucrurilor cum le-a spus omul în mesaj: dacă a zis tort, scrii tort, nu desert, sortiment sau produs.
-- CUVÂNTUL e singurul pe care îl prinde cineva care dă repede cu degetul, deci spune ceva și citit singur: lucrul despre care vorbești (DULCE, TORT CU MERE) sau ce are de făcut omul (GUȘTI). Nu o zi, un nume propriu, un cuvânt de legătură sau un verb rupt de „te” („să te RELAXEZI”): singur pe perete nu mai spune nimic, deci întoarce propoziția.
-- Nu repeta verbul din propoziția de dinainte.
+- CUVÂNTUL e singurul pe care îl prinde cineva care dă repede cu degetul, deci spune ceva și citit singur: lucrul despre care vorbești (DULCE, TORT CU MERE) sau ce are de făcut omul (GUȘTI). Nu o zi, un nume propriu, un cuvânt de legătură sau un verb rupt de „te” („să te RELAXEZI”): singur pe perete nu mai spune nimic, deci întoarce propoziția. Nici un cuvânt care lângă un om înseamnă altceva (MODELE se citește ca manechine).
+- Nu repeta verbul din propoziția de dinainte și nu încheia două propoziții cu același cuvânt.
 - Fără laude („cel mai”, „foarte comode”, „de calitate”) și fără prețuri, reduceri, adrese sau nume pe care omul nu le-a spus.
 - Citește-le o dată cap la cap înainte să le scrii. Dacă una sună ciudat, spune-o mai simplu.
 

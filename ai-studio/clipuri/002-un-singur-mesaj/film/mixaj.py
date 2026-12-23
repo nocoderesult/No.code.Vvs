@@ -9,7 +9,7 @@ j1=ia(C['muzica'],13.16,T,'lowpass=f=900:p=2,lowpass=f=1800:p=1'); j1=np.pad(j1,
 # --- efecte
 fx.la_varf(2.9,wh,-12); fx.pune(Z0,bum(.8,44),-13); fx.la_varf(3.2,w2,-15,.15)
 ts=cu(1,1); fx.pune(ts,bum(.6,50),-11); fx.la_varf(ts+.03,zoom,-16); fx.la_varf(4.02,aer,-19)
-tn=cu(1,9); fx.pune(tn,bum(1.0,40),-8); fx.la_varf(tn+.02,zoom,-15); fx.pune(tn+.02,zgomot(.75,3600,240,lambda q:(1-q)**1.3),-19)
+tn=cu(1,9); fx.pune(tn+.09,bum(1.0,40),-10.5); fx.la_varf(tn+.02,zoom,-15); fx.pune(tn+.02,zgomot(.75,3600,240,lambda q:(1-q)**1.3),-19)
 for q in range(16): fx.pune(tn+.03+q*.024+.01*rng.random(),varf(tic,-31+3*rng.random()),0,rng.uniform(-.6,.6))
 for q in range(4): fx.pune(5.31+q*.06,varf(pop,-17+q*.8),0,(-.3,-.1,.1,.3)[q])
 fx.la_varf(5.92,wh,-14); fx.la_varf(cu(2,4)+.02,mic,-18)

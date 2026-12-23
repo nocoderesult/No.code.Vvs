@@ -8,7 +8,7 @@ for i in range(round(d*30)+1):   # filmarea are 24 de cadre pe secundă, reclama
     if j+1>=len(G): break
     if .04<=k<=.96 and fl[0]!=j: fl=(j,flux(G[j],G[j+1]))
     F.append(intre(G[j],G[j+1],k,fl[1]))
-r=[np.zeros((1,1,1,1),np.float32)]*4; D=np.array([.4],np.float32); K=[*range(min(6,len(F)-1),0,-1),*range(len(F))]
-for k,i in enumerate(K):   # primele cadre se dau și înapoi, ca decupajul să fie stabil de la primul
+r=[np.zeros((1,1,1,1),np.float32)]*4; D=np.array([.4],np.float32); K=[*range(min(30,len(F)-1),0,-1),*range(len(F))]
+for k,i in enumerate(K):   # prima secundă se dă întâi înapoi: modelul trebuie să vadă o vreme un obiect ținut în mână ca să-l lase plin
     _,p,*r=s.run(None,{'src':F[i][...,::-1].astype(np.float32).transpose(2,0,1)[None]/255,'r1i':r[0],'r2i':r[1],'r3i':r[2],'r4i':r[3],'downsample_ratio':D})
     if k>=len(K)-len(F): cv2.imwrite(f'{O}/{i+1:04d}.jpg',F[i],[1,97]); cv2.imwrite(f'{O}/{i+1:04d}.png',(p[0,0]*255+.5).astype(np.uint8),[16,1])

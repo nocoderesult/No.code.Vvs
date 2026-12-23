@@ -3,7 +3,8 @@ import sys,os,json,cv2,numpy as np
 from PIL import Image
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0,'unelte'); from masca import masca; from om import sigle,LAT,prelungeste,SUS,JOS
-cv2.setNumThreads(1); F=json.load(open('.lucru/film.json')); s=F['scene'][0]; m=json.load(open('.lucru/masuri.json'))[s['id']]; O='.lucru/strat'; U=[1.36+i/30 for i in range(29)]; f=lambda u:min(s['cadre'],max(1,round((s['de']+u)*s['fps'])+1))
+cv2.setNumThreads(1); F=json.load(open('.lucru/film.json')); s=F['scene'][0]; m=json.load(open('.lucru/masuri.json'))[s['id']]; O='.lucru/strat'; u0=min(next(c['t'] for c in s['cuv'] if c['stil']=='mare')+.48,s['t1']-s['t0']-29/30-.02); U=[u0+i/30 for i in range(29)];      # după ce au aterizat toate literele
+f=lambda u:min(s['cadre'],max(1,round((s['de']+u)*s['fps'])+1))
 def un(k):
     p=f'.lucru/brut/{s["id"]}/{k:04d}'; I=cv2.imread(p+'.jpg').astype(np.float32); M=cv2.imread(p+'.png',0); a,C,B=masca(I,M); C,a=prelungeste(sigle(C,a),a); B=np.asarray(B,np.float32)*np.ones((I.shape[0],I.shape[1],3),np.float32); B=np.pad(B,((SUS,JOS),(0,0),(0,0)),mode='edge'); h,w=a.shape; e=m['sc']; cx=m['urma'][k-1] if 'urma' in m else m['cx']; T=np.float32([[e,0,LAT/2-cx*e],[0,e,0]]); H=int(round(h*e))-1
     q=cv2.warpAffine(np.dstack([C/255*a[...,None],a]).astype(np.float32),T,(LAT,H),flags=cv2.INTER_CUBIC if e>1 else cv2.INTER_AREA); al=np.clip(q[...,3:],0,1); c=np.where(al<.004,0,np.clip(q[...,:3]/np.maximum(al,1e-3),0,1)); Image.fromarray((np.dstack([c[...,::-1],al])*255+.5).astype(np.uint8)).save(f'{O}/brut/{k:04d}.webp','WEBP',quality=92,method=1)

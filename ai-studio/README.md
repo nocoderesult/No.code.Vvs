@@ -13,7 +13,7 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 - Ce apare în clip e filmat din tool-ul real. Ce e montat peste se scrie în `SCENARIU.md`.
 - Dacă tool-ul greșește, se repară tool-ul sau instrucțiunile și se filmează din nou. Rezultatul nu se retușează.
 - Textul de pe ecran e făcut din propoziții normale, pe care le înțelege oricine din prima, și fără sunet. Cuvintele vin câte unul, două sau trei, pe voce, dar împreună dau propoziția întreagă.
-- Imagini și filmări doar cu licență care permite folosirea în reclame. Instagram cere ca drepturile să fie la cine postează.
+- Imagini și filmări doar cu licență care permite folosirea în reclame. Meta nu dă voie la conținut care încalcă drepturile altcuiva: îl scoate când e raportat și [poate închide conturile care repetă](https://transparency.meta.com/reports/intellectual-property/protecting-intellectual-property-rights/).
 
 ## Ce e aici
 
@@ -56,6 +56,10 @@ Se adaugă la lista din `GRESELI.md`, doar pentru contul acesta.
 | Virgula lui Ș era ascunsă după capul omului. | Litera cu semn dedesubt stă mai sus. | cadrul mărit, literă cu literă |
 | Ștergerea mărcii de pe haine schimba culoarea dinților. | O corecție automată se verifică și acolo unde nu trebuie să lucreze. | cadre mărite cu fața |
 | Filmările gratuite arătau mărcile hainelor și ale aparatului foto. | Licența filmării nu acoperă mărcile din ea: se șterg sau se alege alt cadru. | cu ochiul, la mărime întreagă |
+| Marca era ștearsă pe filmarea mare, dar rămăsese pe cartonașul mic, făcut din filmarea brută. | Marca se șterge la sursă, iar toate scenele folosesc varianta curată. | fiecare loc în care apare filmarea, mărit |
+| În primele cadre ale scenei, aparatul foto era pe jumătate transparent. | Modelul de decupare vede întâi o secundă de filmare; abia apoi se păstrează cadrele. | primele cadre ale fiecărei scene, mărite |
+| Cuvântul uriaș „MODELE”, deasupra unei femei, se citea ca manechine. | Cuvântul mare se citește împreună cu ce se vede în cadru. | cu ochiul, înainte de montaj |
+| Pe copertă, „Vrei să” părea un singur cuvânt. | Spațiul dintre cuvinte se verifică la mărimea de pe telefon. | coperta, micșorată |
 | Scria „le-a făcut singur” și despre muzică, dar piesa e gata făcută. | Verbul e cel adevărat: muzica e pusă, nu făcută. | cu ochiul, fiecare text lângă lista „Ce e real și ce e montaj” |
 
 ## Refacerea clipului 001

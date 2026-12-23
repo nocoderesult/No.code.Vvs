@@ -16,7 +16,6 @@ Toate de pe [Coverr](https://coverr.co/license), cu licența lor: gratuite, și 
 | Fișierul | Ce se vede | Pagina |
 |---|---|---|
 | `1294.mp4` | își face un selfie | [Woman takes a selfie](https://coverr.co/videos/woman-takes-a-selfie-huzaumqpni) |
-| `2105.mp4` | boxează spre cameră | [Punching the camera](https://coverr.co/videos/punching-the-camera-4xnbij1hn6) |
 | `2211.mp4` | câine | [Dog looking into the camera](https://coverr.co/videos/dog-looking-into-the-camera-bj8pmtptgl) |
 | `2358.mp4` | formează un număr la telefon | [Number dialed on an old British phone](https://coverr.co/videos/number-dialed-on-an-old-british-phone-eupbpxskyn) |
 | `2934.mp4` | taie pâine | [Cutting homemade bread](https://coverr.co/videos/cutting-homemade-bread-ow29h2oakv) |
@@ -25,7 +24,6 @@ Toate de pe [Coverr](https://coverr.co/license), cu licența lor: gratuite, și 
 | `4258.mp4` | se uită în cameră | [Woman staring into the camera](https://coverr.co/videos/woman-staring-into-the-camera-qlu1nisjez) |
 | `5730.mp4` | prieteni la spălătoria auto | [Friends posing at a car wash](https://coverr.co/videos/friends-posing-at-a-car-wash-qg6djafmn7) |
 | `7194.mp4` | mângâie o pisică neagră | [Petting a black cat near a chapel](https://coverr.co/videos/petting-a-black-cat-near-a-chapel-nb06csw9pp) |
-| `795.mp4` | machiaj | [Applying makeup on a model](https://coverr.co/videos/applying-makeup-on-a-model-s8pvurvnju) |
 | `8854.mp4` | arată hainele de sport | [Woman showing off her sportswear](https://coverr.co/videos/woman-showing-off-her-sportswear-cehqnpb43i) |
 | `902.mp4` | scrie la laptop | [Female hands opening a laptop on a deckchair](https://coverr.co/videos/female-hands-opening-a-laptop-on-a-deckchair-cwszmfgzbt) |
 | `9584.mp4` | cafea măcinată | [Close-Up of a Coffee Stirring Process](https://coverr.co/videos/close-up-of-a-coffee-stirring-process-5sczlisi2k) |

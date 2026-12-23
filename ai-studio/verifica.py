@@ -4,7 +4,7 @@ de privit cu ochiul: nimic nu se arată doar pe baza cifrelor.
 
     python verifica.py clip.mp4 montaj.tsx plan.json foi/      montaj în Remotion: textele se citesc din cod
     python verifica.py clip.mp4 montaj.json - foi/             orice alt montaj: {"cadre": N, "texte": [[de, până, "text", y sus, y jos, lățime, "propoziția"], …], "schimbari": [cadre], "titlu": [y sus, y jos],
-                                                       "blitz": [cadre cu blitz voit], "ingaduite": {"textul": "de ce are voie să iasă din zona sigură"}}"""
+                                                       "blitz": [cadre cu blitz voit], "ingaduite": {"textul": "de ce are voie să iasă din zona sigură sau să aibă peste trei cuvinte"}}"""
 import json, re, subprocess, sys
 from pathlib import Path
 
@@ -46,10 +46,11 @@ for n, (a, b, t, y0, y1, lat, prop) in enumerate(T):   # bucățile aceleiași p
     s = (b - a) / FPS
     print(f"   {a / FPS:5.2f}–{b / FPS:5.2f} s  {t:20s} {s:.2f} s, {len(t) / s:4.1f} semne/s | y {y0:.0f}–{y1:.0f}, lat {lat:.0f}")
     if s < .65 or len(t) / s > 17: o.append(f"text prea scurt pe ecran: {t}")
-    if len(t.split()) > 3: o.append(f"text de peste trei cuvinte: {t}")
+    motiv = (gata or {}).get("ingaduite", {}).get(t)
+    if len(t.split()) > 3: print(f"         ↳ peste trei cuvinte, îngăduit: {motiv}") if motiv else o.append(f"text de peste trei cuvinte: {t}")
     if any(b > c + 2 and prop != q for c, _, _, _, _, _, q in T[n + 1:]) or (not gata and n == len(T) - 1 and b > N): o.append(f"două texte odată, la cadrul {b}")
     if y0 < 285 or y1 > 1635 or lat > 960:
-        motiv = (gata or {}).get("ingaduite", {}).get(t); print(f"         ↳ iese din zona sigură, îngăduit: {motiv}") if motiv else o.append(f"text în afara zonei sigure: {t}")
+        print(f"         ↳ iese din zona sigură, îngăduit: {motiv}") if motiv else o.append(f"text în afara zonei sigure: {t}")
 
 # ---- imaginea, cadru cu cadru, la rezoluție mică
 F = np.frombuffer(ff("-v", "error", "-i", str(v), "-vf", f"scale={W}:{H}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-", text=False).stdout, np.uint8).reshape(-1, H, W, 3).astype(np.float32)

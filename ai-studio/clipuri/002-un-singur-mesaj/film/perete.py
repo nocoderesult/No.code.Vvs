@@ -1,12 +1,15 @@
-"""Peretele de filmări nepostate: o planșă cu 90 de decupaje din clipuri pe fiecare cadru al filmului.  perete.py [CADRE]"""
+"""Peretele de filmări nepostate: o planșă cu 90 de decupaje din clipuri pe fiecare cadru al filmului.  perete.py [CADRE] [CADRELE_CURĂȚATE]"""
 import cv2,glob,os,random,sys,json,numpy as np
 from concurrent.futures import ProcessPoolExecutor
 cv2.setNumThreads(1); S='../surse/'; C,R,w,h=9,10,216,384; N=int(sys.argv[1]) if len(sys.argv)>1 else 104; random.seed(23)
 # din fiecare clip doar încadrările în care se înțelege ce se întâmplă: (centru pe orizontală, mărire, momente 0..1)
-B={'1294':[(.33,1,(.12,.6))],'2105':[(.41,1,(.1,.55))],'2211':[(.31,1,(.1,.5)),(.36,1.15,(.75,))],'2358':[(.41,1,(.1,.6)),(.57,1.35,(.35,.8))],'2934':[(.36,1,(.1,.6)),(.52,1.35,(.35,.85))],'3845':[(.41,1,(.12,.3)),(.45,1.05,(.6,.9))],'3993':[(.44,1,(.1,.6)),(.55,1.4,(.35,.85))],'4258':[(.41,1,(.1,.5)),(.55,1.2,(.3,.8))],'5730':[(.44,1,(.3,.7))],'7194':[(.46,1,(.1,.6)),(.6,1.3,(.35,))],'795':[(.47,1.3,(.1,.6)),(.5,1.5,(.35,.85)),(.4,1.12,(.75,))],'8854':[(.55,1,(.93,))],'902':[(.41,1,(.1,.5)),(.55,1.35,(.3,.8))],'9584':[(.52,1.35,(.15,.6)),(.57,1.5,(.4,.85))],
+B={'1294':[(.33,1,(.12,.6))],'2211':[(.31,1,(.1,.5)),(.36,1.15,(.75,))],'2358':[(.41,1,(.1,.6)),(.57,1.35,(.35,.8))],'2934':[(.36,1,(.1,.6)),(.52,1.35,(.35,.85))],'3845':[(.41,1,(.12,.3)),(.45,1.05,(.6,.9))],'3993':[(.44,1,(.1,.6)),(.55,1.4,(.35,.85))],'4258':[(.41,1,(.1,.5)),(.55,1.2,(.3,.8))],'5730':[(.44,1,(.3,.7))],'7194':[(.46,1,(.1,.6)),(.6,1.3,(.35,))],'8854':[(.55,1,(.93,))],'902':[(.41,1,(.1,.5)),(.55,1.35,(.3,.8))],'9584':[(.52,1.35,(.15,.6)),(.57,1.5,(.4,.85))],
 'p-decorating-cup':[(.47,1.2,(.5,.75)),(.52,1.4,(.3,.6))],'p-drilling-nails':[(.41,1,(.1,.5)),(.55,1.3,(.3,))],'p-flower-shop-3s':[(.4,1,(.1,.6)),(.57,1.35,(.3,.8)),(.62,1.5,(.5,))],'p-making-a-pink-':[(.41,1,(.1,.5)),(.55,1.35,(.3,.8))],'p-mechanic-worki':[(.41,1,(.1,)),(.62,1.4,(.6,))],'p-onion-on-a-ham':[(.52,1.4,(.1,.35,.6)),(.6,1.6,(.85,))],'p-putting-nail-p':[(.55,1.35,(.2,.7)),(.6,1.5,(.45,))],'p-slow-motion-ch':[(.41,1,(.1,.5)),(.46,1.12,(.8,))],'p-thai-berry-ice':[(.41,1,(.1,.6)),(.55,1.35,(.3,.8))],'p-woman-making-p':[(.5,1.2,(.2,.6)),(.56,1.45,(.4,.85))],'p-woman-sees-bea':[(.41,1,(.1,.4)),(.5,1.15,(.6,.8))]}
 def secv(a):
-    f,t,x,z=a[:4]; c=cv2.VideoCapture(f); fps=c.get(5); c.set(1,round(t*fps)); O=[]; k=-1; im=None; T=[]
+    f,t,x,z=a[:4]
+    if os.path.isdir(f):                           # cadre gata curățate și încadrate (curata.py)
+        L=sorted(glob.glob(f+'/*.jpg')); L=(L+L[-2::-1])*3; return [cv2.imencode('.jpg',cv2.resize(cv2.imread(p),(w,h),interpolation=cv2.INTER_AREA),[1,92])[1] for p in L[:N]]
+    c=cv2.VideoCapture(f); fps=c.get(5); c.set(1,round(t*fps)); O=[]; k=-1; im=None; T=[]
     if len(a)>4:                                   # du-te-vino între două momente, ca mișcarea bună să fie mereu pe ecran
         while len(T)<round((a[4]-t)*fps): T.append(c.read()[1])
     for n in range(N):
@@ -23,8 +26,8 @@ if __name__=='__main__':
     for n,L in B.items():
         c=cv2.VideoCapture(S+n+'.mp4'); d=c.get(7)/c.get(5); assert d>0,n
         for x,z,M in L: P+=[(S+n+'.mp4',max(0,(d-N/30-.15)*m),x,z) for m in M]
-    A={(4,4):(S+'4025.mp4',7.9,.49,1),(4,3):(S+'3912.mp4',1.55,.45,1.2,2.35),(5,4):('../surse_curate/2639.mp4',5.5,.53,1,6.7),(4,5):(S+'5806.mp4',5.2,.5,1)}; ales=[list(k) for k in A]; print(len(P),'decupaje din',len(B),'clipuri')
-    fam=lambda f:'om' if any(k in f for k in ('4025','3912','2639','5806','3845','4258','8854','1294')) else f
+    A={(4,4):(sys.argv[2] if len(sys.argv)>2 else '../magazin/.lucru/inainte',0,.49,1),(4,3):(S+'3912.mp4',1.55,.45,1.2,2.35),(5,4):('../surse_curate/2639.mp4',5.5,.53,1,6.7),(4,5):(S+'5806.mp4',5.2,.5,1)}; ales=[list(k) for k in A]; print(len(P),'decupaje din',len(B),'clipuri')
+    fam=lambda f:'om' if any(k in f for k in ('inainte','3912','2639','5806','3845','4258','8854','1294')) else f
     # celulele din mijloc se aleg primele: acolo se uită omul; aceeași filmare nu stă lângă ea însăși, nici același om
     Q=list(P); random.shuffle(Q); G=dict(A); K0=sorted([(c,r) for c in range(C) for r in range(R) if (c,r) not in A],key=lambda k:(k[0]-4)**2+(k[1]-4)**2)
     for c,r in K0:

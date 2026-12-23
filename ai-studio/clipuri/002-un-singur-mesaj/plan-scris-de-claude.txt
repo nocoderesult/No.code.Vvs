@@ -1,6 +1,6 @@
-Vrei să faci MIȘCARE?
+Tot amâni să faci MIȘCARE?
 Începe cu HAINE DE SPORT.
-Hainele NOI vin luni.
-Hai să le PROBEZI la noi.
+Hainele NOI ajung luni.
+Vino să le PROBEZI la magazin.
 buton: Vin luni > Te așteptăm
-filmări: 1@8.6 2@1.8 3@5.0 4@0.8
+filmări: 1@8.4 2@1.7 3@5.2 4@1.0
