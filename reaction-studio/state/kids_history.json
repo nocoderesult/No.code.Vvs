@@ -743,6 +743,26 @@
     "film": "si-a-pierdut-culoarea"
    },
    "time": "2026-12-22T16:18:00+00:00"
+  },
+  {
+   "id": "film-numara-oile",
+   "format": "film",
+   "series": "film",
+   "film": "numara-oile",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "numere",
+    "numărat",
+    "oițe",
+    "noapte"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "numara-oile"
+   },
+   "time": "2026-12-23T05:54:36+00:00"
   }
  ]
 }

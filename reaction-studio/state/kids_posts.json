@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-22T07:40:24+00:00"
+  "thumb_try": "2026-12-23T05:55:49+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-22T07:40:24+00:00",
+  "thumb_try": "2026-12-23T05:55:49+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2568,8 +2568,8 @@
   },
   "id": "c1oKloD-n0E",
   "privacy": "public",
-  "thumb_try": "2026-12-22T16:18:03+00:00",
-  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you",
+  "thumb_try": "2026-12-23T05:55:49+00:00",
+  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
  {
@@ -2590,8 +2590,8 @@
   },
   "id": "kYUow1rte18",
   "privacy": "public",
-  "thumb_try": "2026-12-22T16:18:06+00:00",
-  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you",
+  "thumb_try": "2026-12-23T05:55:49+00:00",
+  "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
  {
@@ -2937,6 +2937,72 @@
    "ecran": "curiozitate"
   },
   "id": "1701950798309149",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T05:54:36+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "numara-oile-ro.mp4",
+  "episode": "film-numara-oile",
+  "objects": [
+   "numere",
+   "numărat",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "numara-oile",
+   "ecran": "curat",
+   "rand": "avertisment"
+  },
+  "id": "Tw0nRqu18uA",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T05:54:38+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "numara-oile-ro.mp4",
+  "episode": "film-numara-oile",
+  "objects": [
+   "numere",
+   "numărat",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "numara-oile",
+   "ecran": "curat",
+   "rand": "avertisment"
+  },
+  "id": "18117985298162618",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T05:55:42+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "numara-oile-ro.mp4",
+  "episode": "film-numara-oile",
+  "objects": [
+   "numere",
+   "numărat",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "numara-oile",
+   "ecran": "curat",
+   "rand": "avertisment"
+  },
+  "id": "1881422256615964",
   "ok": true
  }
 ]
