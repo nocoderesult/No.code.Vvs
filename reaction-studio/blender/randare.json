@@ -1,14 +1,15 @@
 {
   "film": "dans",
   "cadre": "0:408:1",
-  "w": 360,
-  "h": 640,
-  "spp": 4,
-  "fin": 0.04,
-  "parti": 12,
+  "w": 1080,
+  "h": 1920,
+  "spp": 12,
+  "fin": 0.02,
+  "parti": 18,
   "limbi": [
-    "ro"
+    "ro",
+    "en"
   ],
   "fps": 24,
-  "scop": "Filmul 17, „Când se oprește muzica”, proba mică întreagă"
+  "scop": "Filmul 17, „Când se oprește muzica”, calitatea finală, ambele limbi"
 }
