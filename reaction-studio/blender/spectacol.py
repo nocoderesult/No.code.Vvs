@@ -58,11 +58,17 @@ def cortina(c):
     L.obj(c, "franj", L.tube([(q * 4.2, 1.90 - .10 * abs(math.sin(q * math.pi * 3)), 6.0 - (.62 + .50 * abs(math.sin(q * math.pi * 3)))) for q in np.linspace(-1, 1, 200)], .05, au, "franj", 8))
 
 
+def mat_in_oglinda(nume, col, vazut, tarie, *a):
+    """Un material care, văzut direct, arată ca de obicei, dar în oglindiri are o singură culoare: scena luminată inegal lăsa pete palide pe obrajii lui Blup."""
+    m = L.mat(nume, col, *a); N, K = m.node_tree.nodes, m.node_tree.links; o = next(n for n in N if n.type == "OUTPUT_MATERIAL"); e, x, p = (N.new(f"ShaderNode{k}") for k in ("Emission", "MixShader", "LightPath")); e.inputs[0].default_value = (*vazut, 1); e.inputs[1].default_value = tarie
+    K.new(p.outputs["Is Glossy Ray"], x.inputs[0]); K.new(N["Principled BSDF"].outputs[0], x.inputs[1]); K.new(e.outputs[0], x.inputs[2]); K.new(x.outputs[0], o.inputs["Surface"]); return m
+
+
 def podea(c):
     """Podea lucioasă, cu raze late, și podiumul rotund: margine crem, bandă coral, becuri de jur împrejur."""
     m = [L.mat("podea_a", (.050, .020, .185), .16, .5), L.mat("podea_b", (.105, .042, .330), .16, .5)]; n = 28; R = [.02, 2.4, 5, 9, 16]
     for i in range(n): a = np.linspace(2 * math.pi * i / n, 2 * math.pi * (i + 1) / n, 5); V = [(r * math.cos(q), r * math.sin(q), 0) for r in R for q in a]; L.obj(c, "podea", O.retea("podea", V, B.grid_faces(len(R), 5), m[i % 2]), (0, -.35, JOS))
-    r = 2.05; cr, co, au = L.mat("crem_scena", (.90, .82, .64), .34, .5, .05, .05), L.mat("coral_scena", (.90, .115, .075), .36, .6, .05, .05), L.mat("snur_aur", AUR, .34, .7)
+    r = 2.05; cr, co, au = mat_in_oglinda("crem_podium", (.90, .82, .64), (.60, .20, .30), .42, .34, .5, .05, .05), L.mat("coral_scena", (.90, .115, .075), .36, .6, .05, .05), L.mat("snur_aur", AUR, .34, .7)
     L.obj(c, "podium", A.strung([(0, 0), (r - .10, 0), (r - .02, -.015), (r + .02, -.05), (r - .01, -.085)], cr, "podium", 120), (0, -.35, 0)); L.obj(c, "podium", A.strung([(r - .03, -.075), (r - .04, -.12), (r - .04, -.29), (r + .02, -.32), (r + .05, -.36)], co, "podium_b", 120), (0, -.35, 0)); L.obj(c, "podium", L.torus(r - .035, .022, au, "podium_i", 120, 8), (0, -.35, -.10)); q = L.torus(1.62, .020, au, "podium_c", 120, 8); L.obj(c, "podium", q, (0, -.35, .002), (0, 0, 0), (1, 1, .35)); P = []
     for i in range(44): a = 2 * math.pi * (i + .5) / 44; p = ((r - .02) * math.cos(a), -.35 + (r - .02) * math.sin(a), -.205); L.obj(c, "bec", bec(.055), p); P.append((*p, .055))
     return P

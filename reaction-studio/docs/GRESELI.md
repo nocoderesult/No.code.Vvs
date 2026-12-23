@@ -127,7 +127,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.57 | Confetti-ul de lângă cameră ieșea aproape negru: lampa principală luminează doar personajele. | Ce zboară în fața camerei primește puțină lumină proprie, în culoarea lui. | cu ochiul, la primul cadru cu hârtiuțe aproape |
 | 2.58 | Pana văzută din muchie părea o așchie albastră, iar întoarsă, o frunză. | Recuzita se recunoaște după ce are numai ea (cotor, fire, despicături) și stă cu fața spre cameră. Întâi se randează singură, pe fundalul personajului. | cu ochiul, obiectul singur |
 | 2.59 | La „Zece!” cel mic făcea o piruetă și vorbea cu spatele. | Cât se aude o vorbă, gura celui care vorbește se vede. | cu ochiul, cadrele cu voce (la fel ca 2.34) |
-| 2.60 | O hârtiuță albă trecea peste fața celui mic (a doua oară, după 1.7). | Hârtiuțele se aleg înainte de randare: nimic peste guri, nimic alb peste fețe. | automat în scenă: `clipit.peste_fata`, de refolosit la orice confetti, fulg sau puf |
+| 2.60 | O hârtiuță albă și dungile crem de la „poc” treceau peste fețe (a doua oară, după 1.7). | Tot ce zboară se alege înainte de randare: nimic peste guri, nimic alb peste fețe. | automat în scenă: `clipit.peste_fata` și `clipit.dunga_peste_fata`, de refolosit la orice confetti, fulg, puf sau dungă |
+| 2.61 | Pete palide pe obrazul lui Blup: jeleul lucios oglindea podiumul luminat inegal și capacul crem al pompei. | Ce stă lipit de Blup nu lasă pete în pielea lui: în oglindiri, podiumul are o singură culoare (`spectacol.mat_in_oglinda`), iar recuzita crem nu apare deloc. | cu ochiul, obrajii măriți, la calitatea finală |
 
 ## 3. Randarea
 
