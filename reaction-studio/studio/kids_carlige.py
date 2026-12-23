@@ -299,6 +299,7 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "zidul-cu-forme": ((338, 346, "cel mic trece prin spatele lui Blup cel pătrat"),),
     "nu-l-trezi-pe-blup": ((80, 200, "îi pictează fața, asta e gluma"), (298, 308, "îi pune nasul roșu"), (348, 358, "„Pleosc!”: cade pe fața lui")),
     "nu-clipi": ((98, 372, "cel mic îi flutură mâna prin fața ochilor, ca să-l facă să clipească"),),
+    "cati-sunt-in-pat": ((60, 284, "zece săritori în același pat trec unii prin fața altora, asta e gluma; cel nou se vede întreg când i se spune numărul"),),
     "cine-a-mancat-capsuna": ((66, 76, "scoate capul de după capac, lângă cotul lui Blup"), (204, 214, "la fel"), (314, 340, "se uită pe furiș de după Blup")),
 }
 
