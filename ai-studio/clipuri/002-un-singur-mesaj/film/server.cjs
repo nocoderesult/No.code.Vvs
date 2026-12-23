@@ -1,0 +1,4 @@
+// server local pentru filmul mare: /f = dosarul filmului, /l = ce a făcut unealta (.lucru din MAGAZIN)
+const http=require('http'),fs=require('fs'),path=require('path'),D=process.env.LUCRU||path.resolve(__dirname,'../magazin/.lucru');
+const R={l:D,f:__dirname},T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.css':'text/css'};
+module.exports=()=>new Promise(ok=>{const s=http.createServer((q,r)=>{const [,k,...z]=decodeURIComponent(q.url.split('?')[0]).split('/'),b=R[k],f=b&&path.normalize(path.join(b,z.join('/')));if(!f||!f.startsWith(b)){r.writeHead(404);return r.end()}fs.readFile(f,(e,x)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(x)})});s.listen(0,'127.0.0.1',()=>ok({port:s.address().port,close:()=>s.close()}))});

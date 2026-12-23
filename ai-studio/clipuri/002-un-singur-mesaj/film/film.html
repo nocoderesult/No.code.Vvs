@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/f/xterm/xterm.css"><style>
+@font-face{font-family:Anton;src:url(/f/ff/anton.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Anton;src:url(/f/ff/anton-ext.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Geist;src:url(/f/ff/geist.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Geist;src:url(/f/ff/geist-ext.woff2);font-weight:100 900;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Cursiv;src:url(/f/ff/iserif-i.woff2);font-style:italic;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Cursiv;src:url(/f/ff/iserif-i-ext.woff2);font-style:italic;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Mono;src:url(/f/ff/jbm.woff2);font-weight:400;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mono;src:url(/f/ff/jbm-ext.woff2);font-weight:400;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Mono;src:url(/f/ff/jbm-b.woff2);font-weight:700;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Mono;src:url(/f/ff/jbm-b-ext.woff2);font-weight:700;unicode-range:U+0100-02FF,U+1E00-1EFF}
+*{box-sizing:border-box}html,body{margin:0;background:#000}
+#scena{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0D0908;--crem:#F7ECDC}
+#fund,#peste,#cap{position:absolute;left:0;top:0}
+#lume{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#titlu{position:absolute;left:0;top:0;width:1080px;text-align:center;color:var(--crem)}
+.bula{position:absolute;left:50%;top:298px;transform:translateX(-50%);white-space:nowrap;font:600 42px/1 Geist;padding:24px 38px 27px;border-radius:44px 44px 44px 12px;background:#F7ECDC;color:#17110E}
+.r1{position:absolute;left:0;right:0;top:408px;font:700 62px/1 Geist;letter-spacing:-.5px}
+.r2{position:absolute;left:0;top:478px;width:1080px;height:262px}
+.r3{position:absolute;left:0;right:0;top:734px;font:italic 400 92px/1 Cursiv;letter-spacing:-.5px}
+.tel{position:absolute;overflow:hidden;background:#0b0b0d}.tel canvas{display:block;width:100%;height:100%}
+.tel .ram{position:absolute;inset:0;border-radius:inherit;border:3px solid rgba(247,236,220,.34)}
+.et{position:absolute;font:700 30px/1 Geist;padding:12px 20px 13px;border-radius:30px;white-space:nowrap}
+#zid{position:absolute;left:0;top:0;width:1080px;height:1920px;perspective:1500px;overflow:hidden}
+#zid canvas{position:absolute;left:-310px;top:-540px;transform-origin:50% 50%}
+#straturi{position:absolute;left:0;top:0;width:1080px;height:1920px;perspective:2300px;transform-style:preserve-3d}
+#grup{position:absolute;inset:0;transform-style:preserve-3d}
+#grup .st{position:absolute;inset:0;border-radius:44px;overflow:hidden}#grup .st canvas{position:absolute;left:0;top:0}
+#grup .ram{position:absolute;inset:0;border-radius:44px;border:3px solid rgba(247,236,220,.6)}
+#grup .pista{position:absolute;left:50px;width:980px;height:190px;border-radius:40px;background:rgba(20,13,10,.74);border:3px solid rgba(255,154,112,.65);overflow:hidden}
+#term{position:absolute;border-radius:22px;overflow:hidden;background:#1B1613;box-shadow:0 30px 70px rgba(0,0,0,.6);transform-origin:0 0}
+#term .bara{height:64px;display:flex;align-items:center;gap:14px;padding:0 26px;background:#2A221D;color:rgba(247,236,220,.72);font:600 26px/1 Geist}
+#term .bara i{width:20px;height:20px;border-radius:50%;background:rgba(247,236,220,.22)}#term .bara span{margin-left:12px}
+#xt{padding:16px 18px 0}#marc{position:absolute;left:18px;top:80px}
+.xterm .xterm-viewport{overflow:hidden!important;background:transparent!important}
+</style><div id="scena"><canvas id="fund" width="1080" height="1920"></canvas><div id="lume">
+<div id="titlu"><div class="bula">Aș posta, dar nu știu să montez.</div><div class="r1">Montat de</div><canvas class="r2" id="cl" width="1080" height="262"></canvas><div class="r3">dintr-un singur mesaj</div></div>
+<div class="tel" id="inainte"><canvas width="1080" height="1920"></canvas><div class="ram"></div></div>
+<div class="tel" id="dupa"><canvas width="1080" height="1920"></canvas><div class="ram"></div></div>
+<div class="et" id="e1" style="background:#241B16;color:#F7ECDC;box-shadow:0 0 0 3px rgba(247,236,220,.34)">Înainte</div><div class="et" id="e2" style="background:#E0774F;color:#170D08">După</div>
+<div id="term"><div class="bara"><i></i><i></i><i></i><span>claude</span></div><div id="xt"></div><canvas id="marc" width="1004" height="1100"></canvas></div>
+</div><div id="zid"><canvas width="1700" height="3000"></canvas></div>
+<div id="straturi"><div id="grup"><div class="st" id="s0"><canvas width="1080" height="1920"></canvas><div class="ram"></div></div><div class="st" id="s1"><canvas width="1080" height="1920"></canvas><div class="ram"></div></div><div class="st" id="s2"><canvas width="1080" height="1920"></canvas><div class="ram"></div></div><div class="st" id="s3"><canvas width="1080" height="1920"></canvas><div class="ram"></div></div><div class="pista" id="p1" style="top:1330px"><canvas width="980" height="190"></canvas></div><div class="pista" id="p2" style="top:1560px"><canvas width="980" height="190"></canvas></div></div></div>
+<canvas id="cap" width="1080" height="1920"></canvas><canvas id="peste" width="1080" height="1920"></canvas></div>
+<script src="/f/xterm/xterm.js"></script><script src="/f/xterm/addon-unicode11.js"></script><script>window.TENTER = 7.74; window.YMESAJ = 1158; window.PLAN = l => { const m = l.match(/^\s{6}([1-4]) (\S.*)$/); return m ? [8, l.length] : null; };</script><script src="/f/film.js"></script>

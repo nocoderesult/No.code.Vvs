@@ -7,3 +7,27 @@ clipuri/*/film/profil*/
 clipuri/*/film/panza_*.png
 clipuri/*/lucru/
 __pycache__/
+# clipul 002: filmările, sunetele, fonturile, modelele, înregistrarea terminalului și tot ce iese din rulare
+clipuri/*/surse/
+clipuri/*/surse_curate/
+clipuri/*/iesire/
+clipuri/*/unelte-grele/
+clipuri/*/film/ff/
+clipuri/*/film/xterm/
+clipuri/*/film/perete/
+clipuri/*/film/luari/
+clipuri/*/film/.lucru/
+clipuri/*/film/rec.log
+clipuri/*/film/rec.json
+clipuri/*/film/taste.json
+clipuri/*/film/unda.json
+clipuri/*/film/bare.json
+clipuri/*/magazin/filmari/
+clipuri/*/magazin/.lucru/
+clipuri/*/magazin/unelte/fonturi/
+clipuri/*/magazin/unelte/anton.json
+clipuri/*/magazin/unelte/cale.json
+clipuri/*/magazin/cadre.jpg
+clipuri/*/magazin/plan.txt
+clipuri/*/magazin/reclama.mp4
+clipuri/*/magazin/verificare.jpg

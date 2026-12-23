@@ -1,0 +1,6 @@
+Vrei să faci MIȘCARE?
+Începe cu HAINE DE SPORT.
+Hainele NOI vin luni.
+Hai să le PROBEZI la noi.
+buton: Vin luni > Te așteptăm
+filmări: 1@8.6 2@1.8 3@5.0 4@0.8

@@ -2,7 +2,7 @@
 
 Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat de Blup: alt folder, alt stil, alte conturi.
 
-**Stadiu:** un clip de probă, arătat proprietarului. Nimic postat, nicio postare automată pornită. Fișierul mp4 nu e aici: repo-ul e public, deci intră după aprobare.
+**Stadiu:** două clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: înainte și după, Claude pe ecran, apoi reclama întreagă. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
 
 ## Reguli
 
@@ -11,6 +11,9 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 - Titlurile, scrisul pe ecran și sunetul urmează `../reaction-studio/docs/KNOWHOW.md` și `../reaction-studio/docs/GRESELI.md`.
 - Pentru fiecare tool se citesc două licențe: a codului și a modelului.
 - Ce apare în clip e filmat din tool-ul real. Ce e montat peste se scrie în `SCENARIU.md`.
+- Dacă tool-ul greșește, se repară tool-ul sau instrucțiunile și se filmează din nou. Rezultatul nu se retușează.
+- Textul de pe ecran e făcut din propoziții normale, pe care le înțelege oricine din prima, și fără sunet. Cuvintele vin câte unul, două sau trei, pe voce, dar împreună dau propoziția întreagă.
+- Imagini și filmări doar cu licență care permite folosirea în reclame. Instagram cere ca drepturile să fie la cine postează.
 
 ## Ce e aici
 
@@ -23,7 +26,11 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 | `clipuri/001-cabluri/sunet.py` | muzica și efectele, sintetizate |
 | `clipuri/001-cabluri/fa_clipul.sh` | tot drumul de la cadre la mp4 |
 | `remotion/` | montajul: camera, textele, tranzițiile |
-| `verifica.py` | verificarea clipului gata |
+| `clipuri/002-un-singur-mesaj/SCENARIU.md` | scenariul, titlurile, descrierile, ce e real și ce e montat, licențele |
+| `clipuri/002-un-singur-mesaj/magazin/` | dosarul filmat: skillul `reclama` și uneltele care montează reclama |
+| `clipuri/002-un-singur-mesaj/film/` | clipul din jurul reclamei: terminalul redat, peretele, straturile, textele, sunetul |
+| `docs/STUDIU.md`, `studiu/` | ce am învățat din trei conturi mari despre AI, cu măsurătorile |
+| `verifica.py` | verificarea clipului gata, la ambele feluri de clip |
 
 ## Greșeli noi, prinse la primul clip
 
@@ -40,7 +47,18 @@ Se adaugă la lista din `GRESELI.md`, doar pentru contul acesta.
 | Textul acoperea butonul despre care vorbea. | Fereastra se termină deasupra textului. | cu ochiul |
 | AI-ul lăsa o pată la cutiile galbene de pe perete, în toate cele 6 încercări. | Ce nu iese în tool-ul real nu intră în clip. | proba pe tool, înainte de scenariu |
 
-## Refacerea clipului
+## Greșeli noi, prinse la al doilea clip
+
+| Ce s-a întâmplat | Regula | Verificare |
+|---|---|---|
+| Pe ecran stătea uriaș doar „LUNI”. Nu înțelegea nimeni la ce se referă. | Cuvântul mare spune ceva și citit singur, iar textul întreg e o propoziție normală. | cu ochiul: întâi citești doar cuvintele mari, apoi propozițiile cap la cap |
+| „Te MIȘTI” lăsa pe perete doar „MIȘTI”. | Un verb nu se rupe de „te” sau „se”. | la fel |
+| Virgula lui Ș era ascunsă după capul omului. | Litera cu semn dedesubt stă mai sus. | cadrul mărit, literă cu literă |
+| Ștergerea mărcii de pe haine schimba culoarea dinților. | O corecție automată se verifică și acolo unde nu trebuie să lucreze. | cadre mărite cu fața |
+| Filmările gratuite arătau mărcile hainelor și ale aparatului foto. | Licența filmării nu acoperă mărcile din ea: se șterg sau se alege alt cadru. | cu ochiul, la mărime întreagă |
+| Scria „le-a făcut singur” și despre muzică, dar piesa e gata făcută. | Verbul e cel adevărat: muzica e pusă, nu făcută. | cu ochiul, fiecare text lângă lista „Ce e real și ce e montaj” |
+
+## Refacerea clipului 001
 
 ```bash
 cd ai-studio/remotion && npm install
@@ -50,3 +68,7 @@ node filmare.cjs A profilA && node filmare.cjs B profilB     # filmează tool-ul
 cd .. && PY=python3 bash fa_clipul.sh film/cadre lucru        # cere manim, numpy, fonttools, brotli, pillow, ffmpeg
 python3 ../../verifica.py lucru/cablurile.mp4 ../../remotion/src/Cabluri.tsx ../../remotion/src/plan.json lucru/foi
 ```
+
+## Refacerea clipului 002
+
+Pașii și comenzile sunt în `clipuri/002-un-singur-mesaj/`: `aduce.sh` descarcă fonturile, bibliotecile și modelul de decupare, iar `film/fa_clipul.sh` merge de la filmarea terminalului la mp4.

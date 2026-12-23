@@ -1,0 +1,9 @@
+{
+ "py": "/calea/python-cu-opencv-onnxruntime-faster-whisper-pillow-fonttools",
+ "voce": "/calea/python-cu-supertonic-soundfile",
+ "rvm": "../unelte-grele/rvm_resnet50_fp32.onnx (cale întreagă)",
+ "urechi": "/calea/unde-își-ține-Whisper-modelele",
+ "three": "../unelte-grele/three (cale întreagă)",
+ "muzica": "/calea/mixkit-408.mp3",
+ "efecte": "/calea/efecte-mixkit"
+}
