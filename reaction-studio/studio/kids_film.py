@@ -517,6 +517,49 @@ FILMS: dict[str, dict] = {
                 yt_tags=["freeze dance", "freeze dance for kids", "learn colors", "colors for kids", "blue and yellow make green", "musical statues",
                          "cartoon for kids", "Blup"])},
     },
+    "cine-a-mancat-capsuna": {
+        "sha256": {"ro": "", "en": ""},
+        "sondaj": {"ro": ("Blup", "Cel mic", "Eu!"), "en": ("Blup", "The little one", "Me!")},
+        "objects": ["fructe", "căpșună", "capac", "picnic"],
+        "secunde": 19.5,
+        "cover_ms": 7250,  # coperta: „Hâc!”, căpșuna se vede în burta celui mic
+        "coperta_ms": 1290,  # cu titlu: toate cele patru fructe pe masă, Blup și cel mic se uită la ele
+        "texte": {
+            "ro": dict(
+                title="Cine a mâncat căpșuna? 🍓 Joc de memorie cu fructe pentru copii #shorts",
+                yt=["Patru fructe stau cuminți pe masă. Cade capacul, se aude un ronțăit, iar când se ridică, unul lipsește. Toți zic „Nu eu!”… până "
+                    "vine sughițul.",
+                    "Un joc pentru acasă: puneți patru fructe sub un prosop, luați unul pe ascuns și întrebați „Ce lipsește?”. Apoi schimbați rolurile.",
+                    kids_texts.WHY["ro"]],
+                ig=dict(avertisment="Când întrebi cine a mâncat căpșuna și toți zic „Nu eu!”.",
+                        rezultat="A zis „Nu eu!”. Apoi a sughițat și s-a văzut tot.",
+                        curiozitate="Patru fructe, un capac și cineva care ronțăie. La final, vinovatul e altul.",
+                        intreb="Cine a mâncat pepenele? 🍉",
+                        joc="Un joc pentru azi: puneți patru fructe sub un prosop și luați unul pe ascuns. Cel mic spune ce lipsește, apoi schimbați rolurile.",
+                        cheie="Desen animat scurt, un joc de memorie cu fructe, pentru copii de 1–6 ani.",
+                        motiv="Blup are un joc nou în fiecare zi."),
+                tags_ig=["#jocdememorie", "#jocuripentrucopii", "#deseneanimate"],
+                tags_yt=["#jocdememorie", "#jocuripentrucopii", "#deseneanimate"],
+                yt_tags=["joc de memorie", "ce lipsește", "joc de memorie pentru copii", "fructe pentru copii", "învață fructele", "cine a mâncat căpșuna",
+                         "desene animate pentru copii", "Blup"]),
+            "en": dict(
+                title="Who Ate the Strawberry? 🍓 Fruit Memory Game for Kids #shorts",
+                yt=["Four pieces of fruit sit on the table. The lid comes down, something goes crunch, and one of them is gone. Everyone says “Not me!”… "
+                    "until the hiccups start.",
+                    "A game for home: hide four pieces of fruit under a towel, sneak one away and ask, “What's missing?” Then switch roles.",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="When you ask who ate the strawberry and everyone says “Not me!”",
+                        rezultat="He said “Not me!” Then the hiccups came, and we saw everything.",
+                        curiozitate="Four fruits, one lid, one suspicious crunch. The last culprit is a surprise.",
+                        intreb="Who ate the watermelon? 🍉",
+                        joc="A game for today: hide four pieces of fruit under a towel and sneak one away. Your little one says what's missing, then you switch roles.",
+                        cheie="A short cartoon memory game with fruit, for kids aged 1–6.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#memorygame", "#fruitforkids", "#kidscartoon"],
+                tags_yt=["#memorygame", "#fruitforkids", "#kidscartoon"],
+                yt_tags=["memory game for kids", "what's missing", "fruit for kids", "learn fruit names", "who ate the strawberry", "guessing game for kids",
+                         "cartoon for kids", "Blup"])},
+    },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},
