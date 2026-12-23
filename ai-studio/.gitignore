@@ -1,0 +1,9 @@
+# cadrele filmate, fișierele de lucru și ce se reface singur
+node_modules/
+remotion/public/
+remotion/out/
+clipuri/*/film/cadre/
+clipuri/*/film/profil*/
+clipuri/*/film/panza_*.png
+clipuri/*/lucru/
+__pycache__/

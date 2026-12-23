@@ -1,0 +1,58 @@
+# Nișa: șantier — Nea Costel, șeful de șantier, reacționează la greșeli de construcții.
+
+[niche]
+id = "santier"
+label = "Șantier — Nea Costel, șeful de șantier, reacționează"
+sell_later = "unelte și echipamente (afiliere), servicii de renovare"
+
+[character]
+pack = "characters/nea-costel"
+
+[character.look]
+name = "Nea Costel"
+badge = "ȘEF"
+
+[search]
+queries = [
+  "construction fail shorts",
+  "construction worker fail",
+  "excavator fail",
+  "crane fail",
+  "worker skill level 100 shorts",
+  "brick worker skills",
+]
+hashtags = ["constructionfail", "constructionfails", "workfail", "osha", "constructionlife"]
+
+[video]
+end_on_disappointment = true
+
+[planner]
+sudden = ["shock", "cringe", "worried", "shock"]
+active = ["approve", "confused", "laugh", "shock"]
+calm = ["notes", "facepalm", "angry", "disappointed", "confused"]
+endings = ["disappointed", "facepalm", "notes"]
+
+[languages.ro]
+titles = ["Prima zi ca șef de șantier", "Șeful de șantier vede asta", "Nea Costel face inspecția"]
+watermark = ""
+hashtags = ["#santier", "#constructii", "#fail", "#amuzant"]
+cta = ["Tu ce ai fi făcut? 👇", "Dă tag colegului care face fix așa 😂"]
+credit = "🎥 {credits}"
+
+[ai]
+pack = "characters/nea-costel-ai"
+subject = "friendly middle-aged construction site manager with a white hard hat, orange hi-vis vest and a thick mustache"
+
+[guide]
+reactions = """
+accident brusc, cădere, ceva periculos  → shock
+durere, lovitură                         → cringe
+pericol care încă se desfășoară          → worried
+muncă făcută prost, improvizație         → notes sau facepalm
+distrugeri, reguli încălcate             → angry
+situație absurdă                         → confused
+comic, fără răniți                       → laugh
+îndemânare, truc reușit                  → approve
+final de video, eșec previzibil          → disappointed
+"""
+avoid = "răni grave, sânge, accidente mortale"

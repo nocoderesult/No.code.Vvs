@@ -1,0 +1,534 @@
+{
+ "bg/ferma": {
+  "img": "kids/3d/bg/ferma.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "ferma__9.jpg"
+ },
+ "bg/jungla": {
+  "img": "kids/3d/bg/jungla.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "jungla__14.jpg"
+ },
+ "bg/legume": {
+  "img": "kids/3d/bg/legume.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "gradina__14.jpg"
+ },
+ "bg/livada": {
+  "img": "kids/3d/bg/livada.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "livada__9.jpg"
+ },
+ "bg/mare": {
+  "img": "kids/3d/bg/mare.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "plaja__9.jpg"
+ },
+ "bg/pasari": {
+  "img": "kids/3d/bg/pasari.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "pasari__9.jpg"
+ },
+ "bg/vehicule": {
+  "img": "kids/3d/bg/vehicule.jpg",
+  "w": 1080,
+  "h": 1920,
+  "src": "vehicule__9.jpg"
+ },
+ "ferma/cat": {
+  "img": "kids/3d/ferma/cat.webp",
+  "w": 489,
+  "h": 760,
+  "color": "#c27d4b",
+  "src": "cat__12.jpg"
+ },
+ "ferma/chicken": {
+  "img": "kids/3d/ferma/chicken.webp",
+  "w": 474,
+  "h": 760,
+  "color": "#9c6f5b",
+  "src": "chicken__11.jpg"
+ },
+ "ferma/cow": {
+  "img": "kids/3d/ferma/cow.webp",
+  "w": 632,
+  "h": 760,
+  "color": "#ad7b69",
+  "src": "cow__12.jpg"
+ },
+ "ferma/dog": {
+  "img": "kids/3d/ferma/dog.webp",
+  "w": 583,
+  "h": 760,
+  "color": "#b9773e",
+  "src": "dog__11.jpg"
+ },
+ "ferma/duck": {
+  "img": "kids/3d/ferma/duck.webp",
+  "w": 462,
+  "h": 760,
+  "color": "#c3802f",
+  "src": "duck__11.jpg"
+ },
+ "ferma/goat": {
+  "img": "kids/3d/ferma/goat.webp",
+  "w": 606,
+  "h": 760,
+  "color": "#765b4f",
+  "src": "goat__11.jpg"
+ },
+ "ferma/horse": {
+  "img": "kids/3d/ferma/horse.webp",
+  "w": 435,
+  "h": 760,
+  "color": "#a86c3a",
+  "src": "horse__12.jpg"
+ },
+ "ferma/pig": {
+  "img": "kids/3d/ferma/pig.webp",
+  "w": 622,
+  "h": 760,
+  "color": "#b0695e",
+  "src": "pig__11.jpg"
+ },
+ "ferma/rabbit": {
+  "img": "kids/3d/ferma/rabbit.webp",
+  "w": 418,
+  "h": 760,
+  "color": "#a08385",
+  "src": "rabbit__11.jpg"
+ },
+ "ferma/sheep": {
+  "img": "kids/3d/ferma/sheep.webp",
+  "w": 584,
+  "h": 760,
+  "color": "#957964",
+  "src": "sheep__11.jpg"
+ },
+ "jungla/bear": {
+  "img": "kids/3d/jungla/bear.webp",
+  "w": 513,
+  "h": 760,
+  "color": "#bc7b51",
+  "src": "bear__12.jpg"
+ },
+ "jungla/crocodile": {
+  "img": "kids/3d/jungla/crocodile.webp",
+  "w": 509,
+  "h": 760,
+  "color": "#898d2d",
+  "src": "crocodile__12.jpg"
+ },
+ "jungla/elephant": {
+  "img": "kids/3d/jungla/elephant.webp",
+  "w": 679,
+  "h": 760,
+  "color": "#6e5d5b",
+  "src": "elephant__12.jpg"
+ },
+ "jungla/giraffe": {
+  "img": "kids/3d/jungla/giraffe.webp",
+  "w": 395,
+  "h": 760,
+  "color": "#b5763c",
+  "src": "giraffe__12.jpg"
+ },
+ "jungla/hippo": {
+  "img": "kids/3d/jungla/hippo.webp",
+  "w": 518,
+  "h": 760,
+  "color": "#a26f73",
+  "src": "hippo__12.jpg"
+ },
+ "jungla/lion": {
+  "img": "kids/3d/jungla/lion.webp",
+  "w": 568,
+  "h": 760,
+  "color": "#b3774e",
+  "src": "lion__11.jpg"
+ },
+ "jungla/monkey": {
+  "img": "kids/3d/jungla/monkey.webp",
+  "w": 598,
+  "h": 760,
+  "color": "#af785a",
+  "src": "monkey__12.jpg"
+ },
+ "jungla/panda": {
+  "img": "kids/3d/jungla/panda.webp",
+  "w": 577,
+  "h": 760,
+  "color": "#9e958c",
+  "src": "panda__11.jpg"
+ },
+ "jungla/tiger": {
+  "img": "kids/3d/jungla/tiger.webp",
+  "w": 556,
+  "h": 760,
+  "color": "#b86328",
+  "src": "tiger__11.jpg"
+ },
+ "jungla/zebra": {
+  "img": "kids/3d/jungla/zebra.webp",
+  "w": 374,
+  "h": 760,
+  "color": "#927f6d",
+  "src": "zebra__11.jpg"
+ },
+ "legume/broccoli": {
+  "img": "kids/3d/legume/broccoli.webp",
+  "w": 466,
+  "h": 760,
+  "color": "#7fa539",
+  "src": "broccoli__12.jpg"
+ },
+ "legume/carrot": {
+  "img": "kids/3d/legume/carrot.webp",
+  "w": 395,
+  "h": 760,
+  "color": "#dd7a1e",
+  "src": "carrot__11.jpg"
+ },
+ "legume/corn": {
+  "img": "kids/3d/legume/corn.webp",
+  "w": 371,
+  "h": 760,
+  "color": "#b18c25",
+  "src": "corn__12.jpg"
+ },
+ "legume/cucumber": {
+  "img": "kids/3d/legume/cucumber.webp",
+  "w": 502,
+  "h": 760,
+  "color": "#647b33",
+  "src": "cucumber__11.jpg"
+ },
+ "legume/eggplant": {
+  "img": "kids/3d/legume/eggplant.webp",
+  "w": 591,
+  "h": 760,
+  "color": "#7a4861",
+  "src": "eggplant__12.jpg"
+ },
+ "legume/peas": {
+  "img": "kids/3d/legume/peas.webp",
+  "w": 428,
+  "h": 760,
+  "color": "#6d962a",
+  "src": "peas__12.jpg"
+ },
+ "legume/pepper": {
+  "img": "kids/3d/legume/pepper.webp",
+  "w": 489,
+  "h": 760,
+  "color": "#b33923",
+  "src": "pepper__12.jpg"
+ },
+ "legume/potato": {
+  "img": "kids/3d/legume/potato.webp",
+  "w": 495,
+  "h": 760,
+  "color": "#b0733d",
+  "src": "potato__12.jpg"
+ },
+ "legume/pumpkin": {
+  "img": "kids/3d/legume/pumpkin.webp",
+  "w": 611,
+  "h": 760,
+  "color": "#cb7435",
+  "src": "pumpkin__11.jpg"
+ },
+ "legume/tomato": {
+  "img": "kids/3d/legume/tomato.webp",
+  "w": 504,
+  "h": 760,
+  "color": "#c8522b",
+  "src": "tomato__12.jpg"
+ },
+ "livada/apple": {
+  "img": "kids/3d/livada/apple.webp",
+  "w": 459,
+  "h": 760,
+  "color": "#a04922",
+  "src": "apple__12.jpg"
+ },
+ "livada/banana": {
+  "img": "kids/3d/livada/banana.webp",
+  "w": 473,
+  "h": 760,
+  "color": "#d7ad35",
+  "src": "banana__12.jpg"
+ },
+ "livada/cherries": {
+  "img": "kids/3d/livada/cherries.webp",
+  "w": 577,
+  "h": 760,
+  "color": "#902f23",
+  "src": "cherries__11.jpg"
+ },
+ "livada/grapes": {
+  "img": "kids/3d/livada/grapes.webp",
+  "w": 488,
+  "h": 760,
+  "color": "#8f6697",
+  "src": "grapes__11.jpg"
+ },
+ "livada/lemon": {
+  "img": "kids/3d/livada/lemon.webp",
+  "w": 489,
+  "h": 760,
+  "color": "#b8941e",
+  "src": "lemon__14.jpg"
+ },
+ "livada/orange": {
+  "img": "kids/3d/livada/orange.webp",
+  "w": 576,
+  "h": 760,
+  "color": "#cb7727",
+  "src": "orange__11.jpg"
+ },
+ "livada/pear": {
+  "img": "kids/3d/livada/pear.webp",
+  "w": 587,
+  "h": 760,
+  "color": "#949b3a",
+  "src": "pear__11.jpg"
+ },
+ "livada/pineapple": {
+  "img": "kids/3d/livada/pineapple.webp",
+  "w": 392,
+  "h": 760,
+  "color": "#a48834",
+  "src": "pineapple__12.jpg"
+ },
+ "livada/strawberry": {
+  "img": "kids/3d/livada/strawberry.webp",
+  "w": 450,
+  "h": 760,
+  "color": "#a65836",
+  "src": "strawberry__11.jpg"
+ },
+ "livada/watermelon": {
+  "img": "kids/3d/livada/watermelon.webp",
+  "w": 497,
+  "h": 760,
+  "color": "#7d8f2a",
+  "src": "watermelon__12.jpg"
+ },
+ "mare/crab": {
+  "img": "kids/3d/mare/crab.webp",
+  "w": 778,
+  "h": 616,
+  "color": "#b94a2e",
+  "src": "crab__11.jpg"
+ },
+ "mare/dolphin": {
+  "img": "kids/3d/mare/dolphin.webp",
+  "w": 539,
+  "h": 760,
+  "color": "#5b6f7d",
+  "src": "dolphin__13.jpg"
+ },
+ "mare/fish": {
+  "img": "kids/3d/mare/fish.webp",
+  "w": 830,
+  "h": 730,
+  "color": "#aa733c",
+  "src": "fish__12.jpg"
+ },
+ "mare/jellyfish": {
+  "img": "kids/3d/mare/jellyfish.webp",
+  "w": 668,
+  "h": 760,
+  "color": "#88435a",
+  "src": "jellyfish__11.jpg"
+ },
+ "mare/octopus": {
+  "img": "kids/3d/mare/octopus.webp",
+  "w": 724,
+  "h": 760,
+  "color": "#aa656f",
+  "src": "octopus__11.jpg"
+ },
+ "mare/seahorse": {
+  "img": "kids/3d/mare/seahorse.webp",
+  "w": 443,
+  "h": 760,
+  "color": "#c49126",
+  "src": "seahorse__11.jpg"
+ },
+ "mare/shark": {
+  "img": "kids/3d/mare/shark.webp",
+  "w": 593,
+  "h": 760,
+  "color": "#2d5a7a",
+  "src": "shark__11.jpg"
+ },
+ "mare/starfish": {
+  "img": "kids/3d/mare/starfish.webp",
+  "w": 793,
+  "h": 760,
+  "color": "#c66028",
+  "src": "starfish__13.jpg"
+ },
+ "mare/turtle": {
+  "img": "kids/3d/mare/turtle.webp",
+  "w": 502,
+  "h": 760,
+  "color": "#828a4d",
+  "src": "turtle__11.jpg"
+ },
+ "mare/whale": {
+  "img": "kids/3d/mare/whale.webp",
+  "w": 628,
+  "h": 760,
+  "color": "#57627b",
+  "src": "whale__11.jpg"
+ },
+ "pasari/eagle": {
+  "img": "kids/3d/pasari/eagle.webp",
+  "w": 609,
+  "h": 760,
+  "color": "#94643d",
+  "src": "eagle__12.jpg"
+ },
+ "pasari/flamingo": {
+  "img": "kids/3d/pasari/flamingo.webp",
+  "w": 645,
+  "h": 760,
+  "color": "#a95744",
+  "src": "flamingo__11.jpg"
+ },
+ "pasari/ostrich": {
+  "img": "kids/3d/pasari/ostrich.webp",
+  "w": 353,
+  "h": 760,
+  "color": "#a77b88",
+  "src": "ostrich__22.jpg"
+ },
+ "pasari/owl": {
+  "img": "kids/3d/pasari/owl.webp",
+  "w": 624,
+  "h": 760,
+  "color": "#8f6743",
+  "src": "owl__12.jpg"
+ },
+ "pasari/parrot": {
+  "img": "kids/3d/pasari/parrot.webp",
+  "w": 561,
+  "h": 760,
+  "color": "#8f5850",
+  "src": "parrot__12.jpg"
+ },
+ "pasari/peacock": {
+  "img": "kids/3d/pasari/peacock.webp",
+  "w": 649,
+  "h": 760,
+  "color": "#667976",
+  "src": "peacock__11.jpg"
+ },
+ "pasari/penguin": {
+  "img": "kids/3d/pasari/penguin.webp",
+  "w": 503,
+  "h": 760,
+  "color": "#8b7160",
+  "src": "penguin__11.jpg"
+ },
+ "pasari/rooster": {
+  "img": "kids/3d/pasari/rooster.webp",
+  "w": 612,
+  "h": 760,
+  "color": "#99605a",
+  "src": "rooster__11.jpg"
+ },
+ "pasari/swan": {
+  "img": "kids/3d/pasari/swan.webp",
+  "w": 599,
+  "h": 760,
+  "color": "#9b8d85",
+  "src": "swan__22.jpg"
+ },
+ "pasari/toucan": {
+  "img": "kids/3d/pasari/toucan.webp",
+  "w": 597,
+  "h": 760,
+  "color": "#a87043",
+  "src": "toucan__12.jpg"
+ },
+ "vehicule/airplane": {
+  "img": "kids/3d/vehicule/airplane.webp",
+  "w": 958,
+  "h": 684,
+  "color": "#4e808d",
+  "src": "airplane__12.jpg"
+ },
+ "vehicule/ambulance": {
+  "img": "kids/3d/vehicule/ambulance.webp",
+  "w": 808,
+  "h": 720,
+  "color": "#aa8580",
+  "src": "ambulance__11.jpg"
+ },
+ "vehicule/bicycle": {
+  "img": "kids/3d/vehicule/bicycle.webp",
+  "w": 754,
+  "h": 760,
+  "color": "#6d302f",
+  "src": "bicycle__21.jpg"
+ },
+ "vehicule/bus": {
+  "img": "kids/3d/vehicule/bus.webp",
+  "w": 826,
+  "h": 596,
+  "color": "#c29e25",
+  "src": "bus__12.jpg"
+ },
+ "vehicule/fire-engine": {
+  "img": "kids/3d/vehicule/fire-engine.webp",
+  "w": 851,
+  "h": 710,
+  "color": "#924136",
+  "src": "fire-engine__12.jpg"
+ },
+ "vehicule/helicopter": {
+  "img": "kids/3d/vehicule/helicopter.webp",
+  "w": 987,
+  "h": 712,
+  "color": "#a8603b",
+  "src": "helicopter__11.jpg"
+ },
+ "vehicule/locomotive": {
+  "img": "kids/3d/vehicule/locomotive.webp",
+  "w": 799,
+  "h": 760,
+  "color": "#828859",
+  "src": "locomotive__13.jpg"
+ },
+ "vehicule/police-car": {
+  "img": "kids/3d/vehicule/police-car.webp",
+  "w": 811,
+  "h": 670,
+  "color": "#8e8a9a",
+  "src": "police-car__14.jpg"
+ },
+ "vehicule/sailboat": {
+  "img": "kids/3d/vehicule/sailboat.webp",
+  "w": 601,
+  "h": 760,
+  "color": "#984640",
+  "src": "sailboat__11.jpg"
+ },
+ "vehicule/tractor": {
+  "img": "kids/3d/vehicule/tractor.webp",
+  "w": 819,
+  "h": 760,
+  "color": "#649a3f",
+  "src": "tractor__11.jpg"
+ }
+}

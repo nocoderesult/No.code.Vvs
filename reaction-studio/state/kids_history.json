@@ -1,0 +1,768 @@
+{
+ "used": [
+  "helicopter",
+  "parrot",
+  "skateboard",
+  "police-car",
+  "motorcycle",
+  "monkey",
+  "rainbow",
+  "airplane",
+  "tractor",
+  "snake",
+  "mushroom",
+  "racing-car",
+  "giraffe",
+  "delivery-truck",
+  "dog",
+  "key",
+  "sailboat",
+  "crocodile",
+  "kite",
+  "rocket",
+  "turtle",
+  "cactus",
+  "locomotive",
+  "fire-engine",
+  "zebra",
+  "grapes",
+  "canoe",
+  "kangaroo",
+  "ship",
+  "llama",
+  "balloon",
+  "bicycle"
+ ],
+ "episodes": [
+  {
+   "id": "umbre-20261217-185216",
+   "seed": 1797533535,
+   "format": "match",
+   "objects": [
+    "helicopter",
+    "parrot",
+    "skateboard",
+    "police-car"
+   ],
+   "choices": {
+    "wild": "jucării",
+    "music": "pixel-peeker-polka---faster.mp3",
+    "rounds": 4,
+    "fails": "clasic",
+    "title": "t0",
+    "caption": "c1"
+   },
+   "time": "2026-12-17T18:54:59+00:00"
+  },
+  {
+   "id": "umbre-20261217-190032",
+   "seed": 1797534032,
+   "format": "match",
+   "objects": [
+    "motorcycle",
+    "monkey",
+    "rainbow",
+    "airplane"
+   ],
+   "choices": {
+    "wild": "natură",
+    "music": "monkeys-spinning-monkeys.mp3",
+    "rounds": 4,
+    "fails": "mai_multe",
+    "title": "t2",
+    "caption": "c2"
+   },
+   "time": "2026-12-17T19:03:39+00:00"
+  },
+  {
+   "id": "umbre-20261217-190744",
+   "seed": 1797534463,
+   "format": "match",
+   "objects": [
+    "tractor",
+    "snake",
+    "mushroom",
+    "racing-car",
+    "giraffe"
+   ],
+   "choices": {
+    "wild": "natură",
+    "music": "pixel-peeker-polka---faster.mp3",
+    "rounds": 5,
+    "fails": "mai_multe",
+    "title": "t0",
+    "caption": "c1"
+   },
+   "time": "2026-12-17T19:10:50+00:00"
+  },
+  {
+   "id": "umbre-20261217-191702",
+   "seed": 1797535021,
+   "format": "match",
+   "objects": [
+    "delivery-truck",
+    "dog",
+    "key",
+    "sailboat",
+    "crocodile",
+    "kite"
+   ],
+   "choices": {
+    "wild": "obiecte",
+    "music": "fluffing-a-duck.mp3",
+    "rounds": 6,
+    "fails": "mai_putine",
+    "title": "t1",
+    "caption": "c2"
+   },
+   "time": "2026-12-17T19:19:28+00:00"
+  },
+  {
+   "id": "umbre-20261217-204554",
+   "seed": 1797540353,
+   "format": "match",
+   "objects": [
+    "rocket",
+    "turtle",
+    "cactus",
+    "locomotive"
+   ],
+   "choices": {
+    "wild": "natură",
+    "music": "fluffing-a-duck.mp3",
+    "rounds": 4,
+    "fails": "mai_multe",
+    "title": "t0",
+    "caption": "c0"
+   },
+   "time": "2026-12-17T20:47:50+00:00"
+  },
+  {
+   "id": "umbre-20261217-214658",
+   "seed": 1797544018,
+   "format": "match",
+   "objects": [
+    "fire-engine",
+    "zebra",
+    "grapes",
+    "canoe",
+    "kangaroo"
+   ],
+   "choices": {
+    "wild": "mâncare",
+    "music": "merry-go.mp3",
+    "rounds": 5,
+    "fails": "clasic",
+    "title": "t1",
+    "caption": "c1"
+   },
+   "time": "2026-12-17T21:49:05+00:00"
+  },
+  {
+   "id": "cuvinte-20261217-231042",
+   "format": "cuvinte",
+   "objects": [
+    "dog",
+    "cat",
+    "duck",
+    "cow",
+    "pig",
+    "horse",
+    "frog",
+    "chicken",
+    "rabbit",
+    "bear",
+    "lion",
+    "tiger",
+    "elephant",
+    "monkey",
+    "penguin",
+    "unicorn"
+   ],
+   "choices": {
+    "format": "cuvinte"
+   },
+   "time": "2026-12-17T23:12:26+00:00"
+  },
+  {
+   "id": "cuvinte-20261218-001630",
+   "seed": 1797552990,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "elephant",
+    "frog",
+    "dog"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-18T00:20:56+00:00"
+  },
+  {
+   "id": "parada-ferma-20261218-065626",
+   "seed": 1797576986,
+   "format": "parada",
+   "series": "parada",
+   "cat": "ferma",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "cow",
+    "chicken",
+    "rabbit",
+    "goat",
+    "cat",
+    "duck",
+    "dog",
+    "sheep",
+    "horse",
+    "pig"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-18T06:58:18+00:00"
+  },
+  {
+   "id": "parada-jungla-20261218-120054",
+   "seed": 1797595254,
+   "format": "parada",
+   "series": "parada",
+   "cat": "jungla",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "elephant",
+    "hippopotamus",
+    "panda",
+    "lion",
+    "tiger",
+    "giraffe",
+    "bear",
+    "zebra",
+    "crocodile",
+    "monkey"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-18T12:04:29+00:00"
+  },
+  {
+   "id": "parada-pasari-20261218-144111",
+   "seed": 1797604871,
+   "format": "parada",
+   "series": "parada",
+   "cat": "pasari",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "parrot",
+    "owl",
+    "penguin",
+    "rooster",
+    "ostrich",
+    "peacock",
+    "flamingo",
+    "swan",
+    "toucan",
+    "eagle"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-18T14:44:26+00:00"
+  },
+  {
+   "id": "parada-ferma-20261218-190046",
+   "seed": 1797620446,
+   "format": "parada",
+   "series": "parada",
+   "cat": "ferma",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "cow",
+    "chicken",
+    "sheep",
+    "duck",
+    "cat",
+    "rabbit",
+    "horse",
+    "goat",
+    "pig",
+    "dog"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-18T19:03:04+00:00"
+  },
+  {
+   "id": "parada-mare-20261219-070806",
+   "seed": 1797664086,
+   "format": "parada",
+   "series": "parada",
+   "cat": "mare",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "octopus",
+    "starfish",
+    "spouting-whale",
+    "fish",
+    "dolphin",
+    "jellyfish",
+    "seahorse",
+    "crab",
+    "shark",
+    "turtle"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-19T07:10:23+00:00"
+  },
+  {
+   "id": "parada-livada-20261219-173417",
+   "seed": 1797701657,
+   "format": "parada",
+   "series": "parada",
+   "cat": "livada",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "banana",
+    "pear",
+    "cherries",
+    "strawberry",
+    "pineapple",
+    "red-apple",
+    "grapes",
+    "lemon",
+    "orange",
+    "watermelon"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-19T17:38:45+00:00"
+  },
+  {
+   "id": "parada-legume-20261219-201433",
+   "seed": 1797711273,
+   "format": "parada",
+   "series": "parada",
+   "cat": "legume",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "broccoli",
+    "pumpkin",
+    "carrot",
+    "cucumber",
+    "ear-of-corn",
+    "pepper",
+    "peas",
+    "potato",
+    "eggplant",
+    "tomato"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-19T20:18:17+00:00"
+  },
+  {
+   "id": "parada-mare-20261220-022618",
+   "seed": 1797733578,
+   "format": "parada",
+   "series": "parada",
+   "cat": "mare",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "octopus",
+    "fish",
+    "crab",
+    "shark",
+    "dolphin",
+    "jellyfish",
+    "turtle",
+    "spouting-whale",
+    "starfish",
+    "seahorse"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2026-12-20T02:28:33+00:00"
+  },
+  {
+   "id": "cuvinte-20261220-145004",
+   "seed": 1797778204,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "duck",
+    "pig",
+    "horse",
+    "cow"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-20T14:51:45+00:00"
+  },
+  {
+   "id": "umbre-20261220-190206",
+   "seed": 1797793326,
+   "format": "match",
+   "objects": [
+    "ship",
+    "llama",
+    "balloon",
+    "bicycle"
+   ],
+   "choices": {
+    "wild": "jucării",
+    "music": "happy-bee.mp3",
+    "rounds": 4,
+    "fails": "mai_multe",
+    "title": "t1",
+    "caption": "c2",
+    "hook": "h2",
+    "teaser": "nu",
+    "format": "umbre"
+   },
+   "tease": null,
+   "time": "2026-12-20T19:04:04+00:00"
+  },
+  {
+   "id": "cuvinte-20261220-222547",
+   "seed": 1797805547,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "elephant",
+    "chicken",
+    "lion"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-20T22:27:53+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-013057",
+   "seed": 1797816657,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "pig",
+    "cow",
+    "dog",
+    "duck"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T01:32:44+00:00"
+  },
+  {
+   "id": "tv-20261221-024356",
+   "seed": 1797821036,
+   "format": "tv",
+   "series": "tv",
+   "langs": [
+    "ro"
+   ],
+   "cats": {
+    "ro": [
+     "ferma",
+     "livada",
+     "jungla",
+     "legume",
+     "mare",
+     "pasari"
+    ]
+   },
+   "choices": {
+    "format": "tv"
+   },
+   "time": "2026-12-21T02:53:34+00:00"
+  },
+  {
+   "id": "tv-20261221-050228",
+   "seed": 1797829348,
+   "format": "tv",
+   "series": "tv",
+   "langs": [
+    "en"
+   ],
+   "cats": {
+    "en": [
+     "ferma",
+     "livada",
+     "jungla",
+     "legume",
+     "mare",
+     "pasari"
+    ]
+   },
+   "choices": {
+    "format": "tv"
+   },
+   "time": "2026-12-21T05:16:42+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-055754",
+   "seed": 1797832674,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "elephant",
+    "lion",
+    "horse"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T05:59:39+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-173131",
+   "seed": 1797874291,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "pig",
+    "dog",
+    "cow",
+    "chicken"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T17:33:51+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-181944",
+   "seed": 1797877184,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "cat",
+    "horse",
+    "elephant",
+    "duck"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T18:21:20+00:00"
+  },
+  {
+   "id": "cuvinte-20261221-220037",
+   "seed": 1797890437,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "dog",
+    "chicken",
+    "pig",
+    "cow"
+   ],
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-21T22:02:39+00:00"
+  },
+  {
+   "id": "film-toboganul-culorilor",
+   "format": "film",
+   "series": "film",
+   "film": "toboganul-culorilor",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "roșu",
+    "galben",
+    "albastru",
+    "curcubeu"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "toboganul-culorilor"
+   },
+   "time": "2026-12-22T02:19:28+00:00"
+  },
+  {
+   "id": "film-ce-culoare-iese",
+   "format": "film",
+   "series": "film",
+   "film": "ce-culoare-iese",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "roșu",
+    "galben",
+    "albastru",
+    "portocaliu",
+    "verde",
+    "mov"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "ce-culoare-iese"
+   },
+   "time": "2026-12-22T05:02:52+00:00"
+  },
+  {
+   "id": "film-impodobim-bradul",
+   "format": "film",
+   "series": "film",
+   "film": "impodobim-bradul",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "brad",
+    "globuri",
+    "stea",
+    "beculețe"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "impodobim-bradul"
+   },
+   "time": "2026-12-22T07:37:14+00:00"
+  },
+  {
+   "id": "tv-craciunul-lui-blup",
+   "format": "tv",
+   "series": "tv",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "craciun",
+    "brad",
+    "cadouri",
+    "revelion"
+   ],
+   "choices": {
+    "format": "tv",
+    "clip": "craciunul-lui-blup"
+   },
+   "time": "2026-12-22T16:16:11+00:00"
+  },
+  {
+   "id": "film-cadourile-abia-maine",
+   "format": "film",
+   "series": "film",
+   "film": "cadourile-abia-maine",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "cadou",
+    "brad",
+    "fundă",
+    "confetti"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "cadourile-abia-maine"
+   },
+   "time": "2026-12-22T16:16:56+00:00"
+  },
+  {
+   "id": "film-trei-oite",
+   "format": "film",
+   "series": "film",
+   "film": "trei-oite",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "numere",
+    "culori",
+    "oițe",
+    "noapte"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "trei-oite"
+   },
+   "time": "2026-12-22T16:17:25+00:00"
+  },
+  {
+   "id": "film-si-a-pierdut-culoarea",
+   "format": "film",
+   "series": "film",
+   "film": "si-a-pierdut-culoarea",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "alb",
+    "albastru",
+    "galben",
+    "roșu",
+    "roz",
+    "margaretă",
+    "curcubeu"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "si-a-pierdut-culoarea"
+   },
+   "time": "2026-12-22T16:18:00+00:00"
+  },
+  {
+   "id": "film-numara-oile",
+   "format": "film",
+   "series": "film",
+   "film": "numara-oile",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "numere",
+    "numărat",
+    "oițe",
+    "noapte"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "numara-oile"
+   },
+   "time": "2026-12-23T05:54:36+00:00"
+  }
+ ]
+}

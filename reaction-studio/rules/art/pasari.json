@@ -1,0 +1,106 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "bg/pasari",
+   "kind": "bg",
+   "seeds": [
+    2,
+    9,
+    14
+   ],
+   "subject": "a winding dirt path through a bright sunny meadow with big trees, birdhouses, colorful flowers, a small pond, the path starting at the bottom center and going far into the distance"
+  },
+  {
+   "id": "pasari/owl",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby brown owl character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/parrot",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby red and blue parrot character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/penguin",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby penguin character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/flamingo",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby pink flamingo character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/rooster",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby rooster character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/eagle",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby brown eagle character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/swan",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby white swan character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/peacock",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby blue peacock with a colorful tail character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/toucan",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby toucan with a big orange beak character with a happy face, big eyes, small wings, standing"
+  },
+  {
+   "id": "pasari/hummingbird",
+   "kind": "char",
+   "seeds": [
+    11,
+    12
+   ],
+   "subject": "a cute baby green hummingbird character with a happy face, big eyes, small wings, standing"
+  }
+ ]
+}

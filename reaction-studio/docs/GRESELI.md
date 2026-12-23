@@ -1,0 +1,333 @@
+# Greșelile noastre, ca să nu le mai facem
+
+Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de ce, regula care oprește greșeala și cine o verifică.
+
+**Cum se folosește**
+
+- Înainte de un film nou se citesc secțiunile 1–6, înainte de o postare secțiunile 7–10. Lista scurtă de mai jos se bifează la fiecare film.
+- O greșeală nouă intră aici în aceeași zi, la sfârșitul secțiunii ei, cu numărul următor. Numerele nu se schimbă: codul trimite la ele.
+- Dacă o greșeală apare a doua oară, nu mai ajunge să fie scrisă: primește o verificare automată.
+- La „Verificare”, **automat** înseamnă că un program o prinde singur. „Cu ochiul” înseamnă că trebuie privit, iar locul e scris.
+
+## Lista scurtă, la fiecare film
+
+Înainte de randarea mare (32 de minute pe 18 mașini):
+
+- [ ] Previzualizarea întreagă, din 2 în 2 cadre, privită în foaie, fiecare cadru (1.6, 1.7, 2.15, 2.28).
+- [ ] Clipele rapide (aterizări, bile în gură, strănut) privite cadru cu cadru (2.10, 2.30).
+- [ ] Trei cadre la calitatea finală, mărite: pete pe obraz, cifre, îmbinări (2.12–2.16).
+- [ ] La fiecare 1–2 secunde se schimbă ceva; nicio bucată moartă (1.9).
+- [ ] Vocea ascultată cu Whisper mare în mixul întreg, nu singură (4.1).
+- [ ] Fiecare vorbă de pe ecran văzută la primul, la mijlocul și la ultimul ei cadru: nu acoperă nicio față (6.1).
+
+Înainte de postare:
+
+- [ ] `kids_film_check NUME OUT ro,en --proba PREVIZUALIZARE --asculta`, fără nicio problemă (3.1, 5.1, 8.5).
+- [ ] Foile privite pe ambele limbi; ultimul cadru se leagă de primul (1.10).
+- [ ] `kids_check` scrie „TOTUL E ÎN REGULĂ”.
+- [ ] Proprietarul a văzut clipul (13.7).
+
+## 1. Ideea și povestea
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 1.1 | „Primele cuvinte” era o înșiruire rapidă, fără sens: copilul nu avea ce să facă. | Clipul are o acțiune clară pentru copil (ghicește, numără, caută, apără) și pauze în care poate răspunde. | cu ochiul, pe scenariu |
+| 1.2 | Fundaluri prea simple: un personaj pe o scenă goală. | Un loc adevărat: prim-plan, mijloc, fundal, lumină, lucruri mici care se mișcă. | cu ochiul, lângă trei clipuri din topul animației |
+| 1.3 | Am învățat de la prezentatori umani și de la conturi mici „drăguțe”. | Pentru animație, modele sunt doar canalele de animație pentru copii din topul mondial. Pentru cârlige, texte și profil, creatorii aleși de proprietar. | înainte de studiu |
+| 1.4 | Personaje care semănau cu unele cunoscute (tren și mașini cu față, personaje galbene cu ochelari). | Copiem mecanica, niciodată personajul. Vehicule fără fețe și fără text. | cu ochiul, la primul desen |
+| 1.5 | Imagini realiste făcute cu AI: „arată a ai slop”. Instagram nu le mai recomandă dacă nu sunt etichetate. | Totul e desenat în cod sau modelat în Blender. | la alegerea metodei |
+| 1.6 | Forme care pot fi înțelese greșit: Blup întins ca o coloană, un braț drept cu o minge la capăt, o gaură rotundă în ceva roz, o pată maro. | Blup rămâne rotund în fiecare cadru; brațul lung are degete răsfirate; nimic subțire nu iese din gură; trecerile se fac printr-o stea aurie. | cu ochiul, toate cadrele previzualizării |
+| 1.7 | Un puf alb peste gura lui Blup arăta ca un colț de dinte. | Nimic alb nu trece peste o față: pufurile, penele și licuricii ocolesc fețele. | cu ochiul, toate cadrele |
+| 1.8 | Clipuri prea lungi pentru ce arată (45–60 s). | 15–20 de secunde la filme; la jocurile zilnice, limita din `kids_check`. | automat: `kids_check` |
+| 1.9 | Secunde fără mișcare: 10–13 în „Numără oițele”, primele două la „Găsește umbra”, cinci la rând în clipul de probă făcut cu AI. | Camera, poza sau sunetul se schimbă la fiecare 1–2 secunde, și în prima secundă. | automat: „cea mai liniștită secundă” în `kids_film_check`, cel puțin 6% din imagine în mișcare |
+| 1.10 | Finalul nu se lega de început (confetti în aer, animal în săritură). | Ultimul cadru seamănă cu primul: clipul se reia fără să se vadă. | automat: „final → început” în `kids_film_check` |
+| 1.11 | Titlul promitea ceva ce nu era în clip („ATENȚIE LA ULTIMA”). | Fiecare titlu e adevărat în clip. | cu ochiul, la scrierea titlurilor |
+| 1.12 | La „Îl găsești pe Blup?” timpul de căutat era prea scurt pentru un copil mic. | Căutarea ține cel puțin două secunde, cu același ritm la fiecare rundă. | cu ochiul, la viteză normală |
+| 1.13 | Mereu același prieten primul (girafa), aceleași categorii la rând. | Alegerea la întâmplare ține cont de ce s-a postat și se probează pe 200 de semințe când se schimbă regula. | automat: fără prieten repetat în episod (`kids_check`); proba, cu mâna |
+| 1.14 | Întrebarea ținea 1,27 secunde, iar răspunsul venea imediat: copilul nu avea când să ghicească. | Întrebarea ține cel mult o secundă, apoi rămâne cel puțin o jumătate de secundă până la răspuns. Cât se gândește copilul, întrebarea stă scrisă. | înainte de randare, pe lungimile vocii din ambele limbi |
+| 1.15 | Poanta de la sfârșit (cel mic rămâne cu desenul pe față) se vedea o treime de secundă, apoi o acoperea trecerea spre început. | Ce e amuzant se vede întreg, cu fața spre cameră, cel puțin o secundă înainte de orice trecere. Dacă nu încape, filmul se lungește cu o jumătate de măsură. | cu ochiul, în previzualizarea mică: se numără cadrele în care se vede poanta |
+| 1.16 | La „Când se oprește muzica”, pătratul pe care încremenea Blup era ascuns sub el, iar în față se vedea altul, mov: copilul ar fi spus „mov”, nu „albastru”. | Ce trebuie să citească copilul se vede în fața personajului, iar restul se stinge cât ține întrebarea. | cu ochiul, pe cadrul în care se pune întrebarea: ce culoare spui prima dată? |
+| 1.17 | În „Cine a mâncat căpșuna?”, cât ronțăia cel mic după capac, o secundă întreagă se clătina doar capacul: nu se vedea nici hoțul, nici fapta. Firimiturile puse întâi ca indiciu se pierdeau printre fructe și cădeau pe fața lui Blup. | Fapta se vede: cel mic scoate capul de după capac, cu obrajii plini. Copilul știe ceva ce personajul nu știe, de aceea are ce răspunde. | cu ochiul, pe previzualizare |
+
+## 2. Scena în Blender
+
+### Forme
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 2.1 | Un braț de lungime zero oprea randarea („No surface found”). | Brațul pornește de la o lungime mică; dacă nu se vede, nu se construiește. | previzualizare |
+| 2.2 | Bolul făcut prin turtirea corpului arăta ca un disc cu urechi. | O formă nouă are silueta ei (`blup.silueta`), nu o deformare extremă. | cu ochiul |
+| 2.3 | Brațul lung era tăiat de marginea volumului de calcul. | Volumul crește odată cu brațul. | cu ochiul, la brațul întins |
+| 2.4 | Îmbrățișarea unei cutii întindea și brațele pe ea. | Se turtește numai trunchiul. | cu ochiul |
+| 2.5 | La turtire sau la aplecare, ochii ieșeau prin pleoape: un punct negru sau alb pe ochiul închis. A venit înapoi la opt filme, pentru că se repara în fiecare scenă. | Pleoapa merge mereu exact după ochi, direct în `blup.pose`; în scenă nu se mai pune nimic. | în cod, la toate personajele |
+| 2.6 | Ochii se umflau uriaș când Blup era strâns în cutie. | Deformarea ochiului are limite (`post`). | cu ochiul |
+| 2.7 | Vârfurile sprâncenelor ieșeau prin lâna oițelor. | La un personaj cu blană, `Pose.spr` = 0. | cu ochiul, mărit |
+| 2.8 | Pupile invizibile sau ochi care se uită în părți diferite. | Pupila stă pe suprafața ochiului, îndreptată spre cameră. | cu ochiul |
+| 2.9 | Supărarea arăta a zâmbet: gura deschisă cu colțurile în jos se citește invers. | Fiecare emoție se vede întâi într-un cadru mare, cu tot cu sprâncene. | cu ochiul |
+| 2.10 | Bila dispărea la nas, nu în gură: ajungea cu un cadru prea târziu. | Traiectoria ajunge la gură cu un cadru înainte de mușcătură. | cadru cu cadru |
+| 2.11 | Crengi prin capac, gât lipit peste burtă, picioare ca niște bețe puse pe deasupra. | Ce e în spate se construiește în spate; părțile intră una în alta, nu se suprapun. | cu ochiul |
+| 2.12 | Un pătrat negru la crucea ferestrei: două suprafețe în același plan. | Suprafețele au cel puțin un centimetru între ele. | cu ochiul, la calitatea finală |
+| 2.13 | Cerul se vedea prin crăpături, lăzile păreau goale. | Căptușeală în spatele scândurilor, paie sau frunze între fructe. | cu ochiul |
+| 2.14 | Vârfuri ascuțite la cifre, puncte negre la capetele tuburilor. | Capete închise și rotunjite; cifrele privite mărit. | cu ochiul, la calitatea finală |
+| 2.15 | Flori și bile așezate în afara cadrului îngust de telefon. | Decorul se așază în pana camerei verticale. | cu ochiul, fiecare plan |
+
+### Lumină și culoare
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 2.16 | Pete gri-albastre sau ferestre pătrate pe obrazul lui Blup: se reflectau cerul și lămpile. | Lămpi rotunde, ascunse din reflexii, legate doar de personaj; lac slab; o lumină caldă din dreapta. | cu ochiul, obrazul mărit |
+| 2.17 | Culorile ies altfel decât cifrele: galben → portocaliu, roșu → roz, portocaliu → somon. | Culoarea se judecă pe randare. Galbenul bun: (1.0, .66, .012); portocaliul: (1.0, .215, 0). | cu ochiul |
+| 2.18 | Lampa bradului ardea tot ce era lângă ea. | Când ceva iese alb, se randează cu fiecare lampă stinsă pe rând, apoi lampa vinovată nu mai atinge obiectul. | cu ochiul |
+| 2.19 | Norul întuneca bilele de sub el. | Obiectele de deasupra scenei nu fac umbră dacă nu e nevoie. | cu ochiul |
+| 2.20 | Roșu pe roșu: bile în fața unui acoperiș roșu, scris roșu pe perdele roșii. | Fundalul din spatele lucrului important e din altă familie de culori. | cu ochiul |
+| 2.21 | Lumina ușii nu se vedea: o acoperea ușa. | Sursa de lumină se vede în cadru sau se vede ce luminează. | cu ochiul |
+| 2.22 | Luminile se mutau odată cu camera (three.js). | Ținta luminii e pusă în scenă. | două cadre din planuri diferite |
+
+### Mișcare și cameră
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 2.23 | „x must be strictly increasing”: două chei pe același cadru, mai ales la runda a doua. | Cheile din `tr()` cresc strict; la runde se verifică și întâlnirea cu runda următoare. | automat: previzualizarea se oprește |
+| 2.24 | Un cadru ieșit ca o dâră: cheia de la f−0,25 cădea în bucata dinainte. | La începutul unei bucăți separate, cheia se limitează la primul ei cadru. | cu ochiul, primul cadru al fiecărei bucăți |
+| 2.25 | Mișcarea ștergea fața. | Obturator .18 la fețe, .34 la căderi grele. | cu ochiul |
+| 2.26 | Camera se depărta exact cât creștea Blup, deci nu se vedea că crește. | Când crește personajul, camera stă pe loc. | previzualizare |
+| 2.27 | Blup ieșea din cadru când mergea sau sărea. | Camera îl urmează; se privesc capetele fiecărei sărituri. | cu ochiul, toate cadrele |
+| 2.28 | Oițele treceau una prin alta și peste fața lui Blup. | Drumurile se calculează fără atingere, cu fața fiecăruia liberă. | cu ochiul, toate cadrele |
+| 2.29 | Oița se rotea cu spatele gol exact în fața lunii. | În mijlocul zborului se vede fața. | cu ochiul |
+| 2.30 | Lucrurile cădeau ca niște baloane. | O cădere grea are contact, turtire, val în ce e dedesubt și părți care întârzie (urechi, moț). | cadru cu cadru |
+| 2.31 | Bilele ieșeau din cadru, avalanșa împroșca în lateral. | Viteza are limită, marginile au pereți nevăzuți. | previzualizare |
+| 2.32 | Personaj privit prea departe sau acoperit de obiecte la aterizare. | Fața lui Blup e liberă și mare în fiecare plan. | cu ochiul |
+| 2.33 | Fețe tăiate de marginea ecranului în patru locuri la „Nu vreau la baie!” (a doua oară, după 2.27). | O față mare încape întreagă în cadru sau trece prin margine cel mult 6 cadre. | automat: `kids_check`, din lista fețelor |
+| 2.34 | Marginea căzii acoperea gura celui mic tocmai când vorbea. | La fiecare replică, gura e liberă. | cu ochiul, cadrele cu voce |
+| 2.35 | Palma cu spumă a lui Blup era ascunsă după cel mic și spuma părea pusă pe capul lui. | Gestul care duce povestea se face în față, cu brațul lung și degetele răsfirate. | previzualizare |
+| 2.36 | Blup trecea prin uriaș când sărea din cadă, iar rățușca prin sticlele de pe raft. | Drumul ocolește: întâi spre cameră, apoi pe deasupra. | cu ochiul, fiecare cadru al săriturii |
+| 2.37 | O dâră la aterizare: după tumbă, unghiul trecea de la −360° la 0 în timpul expunerii. | După o rotire completă, unghiul rămâne la −360°. | cadru cu cadru |
+| 2.38 | Ochii rămâneau pe jumătate închiși două cadre, între clipit și râs, și privirea părea rea. | Râsul începe cât ochii sunt încă închiși. | cadru cu cadru |
+
+### Apă, spumă și baloane
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 2.39 | Cada albă ascundea apa, deci nu se vedea că cel mic o bea pe toată. | Lucrul de care depinde povestea se vede: cada e de sticlă, cu apă albastră. Ce fusese ascuns după peretele vechi se face din nou vizibil. | previzualizare |
+| 2.40 | Stropii arătau ca niște cioburi, iar coroana de apă ieșea prin peretele căzii. | Stropii sunt rotunzi, apa se oprește la perete și nu zboară peste fețe. | cu ochiul |
+| 2.41 | Balonul se spărgea fără să se vadă, apoi părea o ploaie de mărgele pe față. | Balonul spart = dungi scurte în jurul locului, cinci cadre. | cadru cu cadru |
+| 2.42 | Valul care schimbă scena semăna cu o pânză, cu o creastă de hârtie ruptă, gri. | Ondulații lungi, spumă care luminează puțin, bule care urcă, un obiect care plutește pe val. | cu ochiul |
+| 2.43 | Inima lui Blup avea vârful rupt și o crestătură urâtă sus. | Formele cu colțuri pornesc dintr-un miez ascuțit, pe care se lățește jeleul. Gaura din zid folosește același contur (`B.contur`), ca Blup să încapă exact. | previzualizare |
+| 2.44 | Mirarea arăta a supărare. | `tilt` pozitiv ridică sprâncenele a mirare sau îngrijorare, negativ le coboară a supărare. | cu ochiul |
+| 2.45 | Când Blup întorcea capul mult, ochiul din spate ieșea din conturul lui. | Capul se întoarce cel mult .70 radiani; restul îl face privirea. | previzualizare |
+| 2.46 | Fața lipită de geam arăta un rând de dinți în trapez. | La fața turtită, gura e rotundă și un ochi stă pe jumătate închis: așa e și caraghioasă. | cu ochiul |
+| 2.47 | Covorul-puzzle avea găuri negre la îmbinări. | Sub plăci stă o podea de culoarea umbrei lor. | cu ochiul, mărit |
+| 2.48 | Cel mic intra în cadru peste Blup. | Când intră cineva, cel din cadru se dă la o parte înainte. | previzualizare |
+| 2.49 | La fiecare placă a covorului-puzzle rămânea o pană neagră în colț (doi dinți prea aproape de colț: conturul rotunjit se tăia singur). | O placă rotunjită își ține colțurile la mai mult de două rotunjiri unul de altul. | automat (`arena.placa` se oprește) |
+| 2.50 | Degetul pus la buze („Șșșt!”) ieșea tăiat în două: gura se sapă prin tot ce e în fața ei, deci și prin mână. | Un braț care trece prin fața gurii (degetul la buze, mâna la nas) primește `brat_fata = True`: se adaugă după ce s-a săpat gura. | cu ochiul, mărit, la primul cadru în care mâna ajunge la gură |
+| 2.51 | Vopseaua de pe față apărea și pe mâna care trecea prin fața ei. | O pictură întinsă pe corp ține seama și de adâncime (`pictura.adancime`): colorează doar pielea feței. | cu ochiul, la cadrele în care o mână trece prin fața picturii |
+| 2.52 | O mână galbenă pe o față galbenă nu se vedea: în miniatură, degetul de la „Șșșt!” părea un rât. | Gestul important are altă culoare sau alt fundal decât ce e în spatele lui. Se judecă la mărimea unui timbru, nu mărit. | cu ochiul, în foaia cu cadre de 166 de puncte |
+| 2.53 | Pensula albă, sprijinită deasupra gurii deschise, părea o țigară; degetul mare care strânge nasul intra în gură. | Un obiect lung sau un deget lângă gură: gura e închisă ori mai jos, iar obiectul are culoarea lui adevărată (lemn), nu alb. | cu ochiul, mărit, la toate cadrele în care ceva ajunge la mai puțin de un deget de gură |
+| 2.54 | Pana celui mic avea jumătate din fire lipsă: forma fusese dată ca patrulatere, iar `set_mesh` citește triunghiuri. | Orice formă ajunge la `set_mesh` tăiată în triunghiuri. | automat: `set_mesh` se oprește cu mesaj |
+| 2.55 | Când capul e întors, peretele gurii rămânea galben, cu margini zimțate, ca o gaură ruptă. | Interiorul gurii se colorează după adâncime, nu după conturul văzut din față. | în cod, la toate personajele (`blup.build_body`) |
+| 2.56 | Cel mic se oglindea în ochiul lucios al lui Blup, iar pupila părea verde-măsliniu. | Un personaj galben care stă lipit de o față nu se oglindește (`visible_glossy = False`). | cu ochiul, ochii la mărimea adevărată |
+| 2.57 | Confetti-ul de lângă cameră ieșea aproape negru: lampa principală luminează doar personajele. | Ce zboară în fața camerei primește puțină lumină proprie, în culoarea lui. | cu ochiul, la primul cadru cu hârtiuțe aproape |
+| 2.58 | Pana văzută din muchie părea o așchie albastră, iar întoarsă, o frunză. | Recuzita se recunoaște după ce are numai ea (cotor, fire, despicături) și stă cu fața spre cameră. Întâi se randează singură, pe fundalul personajului. | cu ochiul, obiectul singur |
+| 2.59 | La „Zece!” cel mic făcea o piruetă și vorbea cu spatele. | Cât se aude o vorbă, gura celui care vorbește se vede. | cu ochiul, cadrele cu voce (la fel ca 2.34) |
+| 2.60 | O hârtiuță albă și dungile crem de la „poc” treceau peste fețe (a doua oară, după 1.7). | Tot ce zboară se alege înainte de randare: nimic peste guri, nimic alb peste fețe. | automat în scenă: `clipit.peste_fata` și `clipit.dunga_peste_fata`, de refolosit la orice confetti, fulg, puf sau dungă |
+| 2.61 | Pete palide pe obrazul lui Blup: jeleul lucios oglindea podiumul luminat inegal și capacul crem al pompei. | Ce stă lipit de Blup nu lasă pete în pielea lui: în oglindiri, podiumul are o singură culoare (`spectacol.mat_in_oglinda`), iar recuzita crem nu apare deloc. | cu ochiul, obrajii măriți, la calitatea finală |
+| 2.62 | Oițele din public își schimbau culoarea feței când se bucurau. Blender adaugă „.001” la al doilea material cu același nume, iar codul căuta numele exact. | Un material se caută după o bucată din nume (`"jeleu" in nume`), niciodată după sfârșitul lui. | cu ochiul, aceeași oaie în ambele poze |
+| 2.63 | La „Stop!”, mâinile lui Blup ieșeau din ecran, iar cel mic zbura în afara lui la trecerea spre început. | În cadrele în care personajul stă, camera e centrată pe el, cu mâinile întregi în ecran. Drumul unei sărituri se verifică la jumătatea ei. | mâinile și drumurile, cu ochiul; fețele, automat (2.33) |
+| 2.64 | Brațul dus pe la spate, spre buton, arăta ca un baston. | Un braț lung are mâna la vedere, cu degete, și un arc strâns, lipit de corp. | cu ochiul, un cadru mărit |
+| 2.65 | Pe Blup cel galben, partea din umbră avea o pată verzuie, ca o vânătaie: umbra e luminată de cerul albastru, iar iarba se oglindea în obraz. | Un personaj deschis la culoare primește o lumină caldă, slabă, din partea umbrită, iar podeaua și iarba nu apar în oglindirile lui. | cu ochiul, la calitatea finală, obrazul din umbră al fiecărei culori |
+| 2.66 | După ce am scos podeaua din oglindiri, marginea de jos a personajelor a ieșit albă, ca un contur: jeleul oglindea cerul de sub orizont. | O reparație la lumină se privește în toată proba mică, nu doar pe bucata reparată. Sub orizont, cerul oglindit se închide treptat (`cer_jos`, în `dans.py`). | cu ochiul, marginea personajului, pe foaia întreagă |
+| 2.67 | Cât Blup se prefăcea nevinovat, brațul lui trecea prin fața celui mic și arăta ca un nas roz. Pe foaia mică nu se observa. | Brațul sau trupul unui personaj nu trece peste ochii ori gura altuia. Când stau lipiți, mâna dinspre celălalt e la spate. | automat: `fete.py` notează cadrele, `kids_check` le refuză |
+| 2.68 | La râs, gurile larg deschise acopereau jumătate din fructele care se vedeau în burți, adică tocmai poanta. | Cât se vede ceva în burtă, gura se deschide cel mult pe jumătate. | cu ochiul, un cadru mărit |
+| 2.69 | Semnul de întrebare auriu nu se vedea pe cel mic, care e galben, iar floarea-soarelui din spatele lui se lipea de el. | Nimic de culoarea personajului nu stă peste el sau chiar în spatele lui. | cu ochiul, pe foaie |
+| 2.70 | Portocala din burta celui mic era un disc portocaliu, de nerecunoscut. | Ce se vede printr-un geam se întoarce cu semnul lui spre cameră: frunza portocalei, coaja pepenelui, semințele căpșunei. | cu ochiul, un cadru mărit |
+| 2.71 | Fereastra din burtă avea o margine violet: stratul lucios oglindea cerul întunecat dinadins (2.66). | Un geam din jeleu e doar străveziu, iar luciul se desenează. | cu ochiul, un cadru mărit |
+| 2.72 | Blup trăgea cu ochiul din spatele mâinilor, dar se deschidea ochiul acoperit, nu cel liber. | `lidL` e ochiul din stânga privitorului; ochiul deschis și mâna lăsată sunt pe aceeași parte. | cu ochiul, un cadru mărit |
+
+## 3. Randarea
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 3.1 | În „Numără oițele”, cel mic ieșea negru în șase cadre. Pe aceeași mașină, poza lui se repeta exact față de cadrul randat înainte, iar Cycles îi căuta mișcarea în alt loc. | Înainte de fiecare cadru se cheamă `lume.altfel(sc)`, care face pozele mereu puțin diferite. | automat: `kids_check` (orice `render`) și `kids_film_check --proba` |
+| 3.2 | Ore întregi de randare pe un singur calculator. | Randarea mare merge pe GitHub, pe 18 mașini (`randare.json`). | — |
+| 3.3 | Pasul „plan” cădea: mașina lui nu are Blender. | Filmele, `blup.py` și `lume.py` nu importă `bpy` la încărcare. | automat: `plan` se oprește în primul minut |
+| 3.4 | `bmesh` și `bpy_extras` nu se găseau. | Întâi `import bpy`, apoi ele. | previzualizare |
+| 3.5 | Previzualizări pornite cu codul vechi: modificarea căzuse la jumătate. | Randarea pornește după ce modificarea e salvată și pyflakes nu spune nimic. | înainte de pornire |
+| 3.6 | Mai multe intervale despărțite prin virgulă opreau randarea. | Un singur interval (`0:384:2`) sau numere simple (`5,9,12`). | — |
+| 3.7 | Un cadru randat singur ieșea altfel: poza depindea de cadrul dinainte. | Poza se calculează doar din numărul cadrului. | un cadru randat singur și în șir |
+| 3.8 | Jurnalul unei mașini citit înainte de final răspunde 404. | Se citește după `completed`. | — |
+| 3.9 | O schimbare în `randare.json` oprește randarea în curs. | Nu se atinge fișierul cât rulează, decât ca să o oprești. | — |
+| 3.10 | Cadre refăcute doar într-o limbă. | Cadrele refăcute se pun în `peste/`, pentru fiecare limbă în care apar. | automat: `kids_film_check --proba` |
+| 3.11 | Disc plin: 57 de pachete temporare Remotion, fiecare de 627 MB. | Fiecare script își șterge pachetul temporar. | la „no space left” |
+| 3.12 | Cadre vechi amestecate cu cele noi în același dosar: randarea sare peste ce există. | Dosar nou la fiecare probă. | — |
+| 3.13 | „Surface level must be within volume data range”: la o plasă prea rară (`fin` .2), un braț subțire nu mai încape între puncte. | `fin` cel mult .12, chiar și la probe. | se oprește singur |
+| 3.14 | La „Nu vreau la baie!”, marginea căzii era neagră în 11 cadre, toate de pe aceeași mașină, de la un moment dat până la capăt. Blender păstra date între cadre și le încurca. | Datele nu se mai păstrează între cadre (`use_persistent_data` oprit în `lume.setup`): cel mult o secundă în plus pe cadru. Cadrele stricate se refac separat, în `peste/`. | automat: `kids_film_check` caută bucăți de negru pur pe care cadrele vecine nu le au |
+| 3.15 | Blender nu găsea dosarul în care să scrie cadrul. | Calea dosarului se dă întreagă, de la rădăcină. | se oprește singur |
+| 3.16 | Fața de masă în carouri a ieșit albă: culoarea era citită dintr-un atribut numit „uv”, iar Cycles păstrează numele acesta pentru el. | Atributele noastre au nume proprii („carou”), niciodată „uv”. | cu ochiul, la prima probă |
+
+## 4. Vocea
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 4.1 | Cuvinte scurte înțelese greșit: „Fox” ca „Box”, „Up!” ca „Happy”, „Toate!” ca „Soare!”. | Cuvântul scurt stă într-o propoziție sau se lungește („Toate deodată!”). Se ascultă în mixul întreg. | automat: `--asculta` |
+| 4.2 | Whisper mic judeca greșit româna. | Se folosește doar large-v3-turbo. | — |
+| 4.3 | Whisper scrie „1”, nu „unu”, și respingea numerele. | Cifrele se acceptă ca numere (`CIFRE` în `voice.py`). | automat |
+| 4.4 | O înregistrare goală oprea judecata sau primea o frază inventată. | Sub 0,1 s de sunet, varianta e respinsă. | automat: `_judge` |
+| 4.5 | Whisper nu înțelege sunetele de animale. | La ele contează durata sunetului (cel puțin 0,3 s) și urechea. | ascultat, la generare |
+| 4.6 | „Încă o dată!” tăiat la finalul clipului. | Fiecare replică se termină înainte de ultimul cadru. | automat: `kids_check` și `--asculta` |
+| 4.7 | Vocea în română de zece ori mai lentă cât mai rula ceva. | Vocile se fac singure; restul se oprește cu SIGSTOP. | — |
+| 4.8 | Majuscule și „Grrr” citite literă cu literă. | Textul pentru voce se scrie cu litere mici și fără șiruri de consoane. | ascultat |
+| 4.9 | „Patru” întins prea mult se auzea „A-T-R-U-U”. | După orice întindere se ascultă din nou. | automat: `--asculta` |
+| 4.10 | Zebra necheza ca un cal. | Fiecare animal are sunetul lui sau tace. | la scenariu |
+| 4.11 | Aceeași cheie în două seturi de voci, sau o replică refăcută care nu se schimba. | Chei unice; înregistrarea veche se mută înainte de una nouă. | automat: `kids_check` |
+| 4.12 | Gura strănutului era înlocuită cu gura de vorbit. | Strănutul, căscatul și oftatul se joacă: nu intră în `SAY`. | cadru cu cadru |
+| 4.13 | Gura stătea prea mult pe consoane și părea moartă. | Vocalele primesc mai mult timp. | cu ochiul |
+| 4.14 | Oprirea unui proces îl lăsa pe copilul lui să lucreze în paralel. | Se opresc și procesele pornite de el. | `ps` |
+| 4.15 | Strigătul „Yaaay!” și „Uh-oh!” se auzeau rău în engleză. | Se alege altă expresie („Hooray!”, „Oh no!”), nu se repetă la nesfârșit. | automat: `--asculta` |
+| 4.16 | „More! More! More!” tăiat după timpii cuvintelor auzite dădea o bucată de 0,04 secunde. | Strigătele repetate se taie la cele mai liniștite clipe dintre ele. | automat: `voci` ascultă fiecare bucată |
+| 4.17 | Sfârșitul lui „Ieși!” dispărea când se tăia liniștea de la capete. | Pragul de tăiere e cel mult .008 la cuvintele care se sting încet. | automat: `voci` ascultă fiecare replică |
+| 4.18 | „Vii și tu?” se auzea ca altceva. | O întrebare scurtă începe cu un verb clar („Intri și tu?”). | automat: `--asculta` |
+| 4.19 | Ultima replică se suprapunea peste lovitura de la final, întâi în engleză, apoi și în română. | Replica se termină înaintea poantei. Filmul spune în `PANA` până la ce cadru are voie să țină fiecare replică de dinaintea unei poante. | automat: `kids_check`, pe lungimile vocii din ambele limbi |
+| 4.20 | „Și… eu?!” avea o pauză de jumătate de secundă în mijloc, iar „Inimă!” începea cu un oftat. Între variantele auzite la fel de bine, programul o lua pe ultima, oricum era spusă. | La scor egal câștigă varianta spusă dintr-o bucată: fără oftat la început, fără pauză în mijloc. | automat: `kids_slide_voice` alege, `kids_check` verifică |
+| 4.21 | „Cerc!” se auzea „cer”: ultima consoană era mult mai slabă decât vocala, iar glasul subțire al celui mic o acoperea. | La cuvântul pe care îl învață copilul, consoana de la sfârșit se ridică (`consoana`, în `kids_film_zid.py`). | Whisper, pe mixul întreg și pe fiecare răspuns în parte |
+| 4.22 | „Am clipit!” se auzea „Am clipi!”: glasul celui mic e urcat, iar „t”-ul de la sfârșit, urcat și el, se pierdea. Greierii și o notă de trompetă îl acopereau de tot. | La o vorbă care se termină în „t”, „c” sau „p”, ultima consoană rămâne cum a fost rostită (`cu_final`, în `kids_film_clipit.py`), iar efectele încep după ea. | Whisper, pe mixul întreg și pe bucata cu replica |
+| 4.23 | La „Ce culoare iese?”, ultimul cuvânt se pierdea sub efectele de jeleu și sub marimbă. | Cât ține o întrebare, efectele și instrumentele cu note înalte coboară. Efectul mare vine după ea. | Whisper, pe bucata fiecărei întrebări |
+| 4.24 | Al patrulea „Stop!” din „Când se oprește muzica” era acoperit de buton și de tobă: 10 dB peste fundal în loc de 12. Montajul spusese, dar avertismentul nu fusese citit. | Un film nu e gata cât timp montajul mai scrie o replică sub 12 dB. | automat: montajul scrie fiecare replică acoperită; se citește tot jurnalul |
+| 4.25 | Vocea în română era notată „Apache 2.0”. Așa e doar codul; modelul OmniVoice e CC BY-NC, adică fără folos comercial. | La o unealtă se citește licența modelului, nu doar a codului. Vocea în română se schimbă înainte ca Blup să aducă bani. | la fiecare unealtă nouă, pagina modelului |
+
+## 5. Sunetul și muzica
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 5.1 | Vârf de −0,6 și −0,3 dBFS, peste limita de −0,8. | Limitator la .70, AAC la 256k, −14 LUFS. | automat: `kids_film_check` |
+| 5.2 | „Roz” era doar cu 4 dB peste muzică; o bubuitură acoperea primul sunet din „Portocală”. | Vocea stă cu cel puțin 12 dB peste fundal, iar efectele tari nu cad pe începutul unui cuvânt. | automat: montajul anunță replicile sub 12 dB; `--asculta` |
+| 5.3 | Ambele limbi scriau același fișier de muzică. | Fișierele temporare au limba în nume. | în cod |
+| 5.4 | `swish` cu frecvențele invers oprea montajul. | Funcția le pune singură în ordine. | automat |
+| 5.5 | Bemolii citiți ca note obișnuite. | Notele cu bemol trec prin `kids_film_revelion.n`. | ascultat |
+| 5.6 | Pocnituri la începutul și la finalul efectelor. | Orice efect are 5 ms de intrare și de ieșire. | ascultat |
+| 5.7 | Patru sunete în 0,4 secunde. | Cel mult două sunete mari pe secundă. | ascultat |
+| 5.8 | Bipurile numărătorii, împinse în jos de voce. | Sunetele care fac parte din joc au canalul lor. | ascultat |
+| 5.9 | Un sunet prea scurt lăsa o gaură de liniște. | Efectul ține cât mișcarea. | ascultat |
+| 5.10 | Muzica prea încet între replici. | Baza la .55, coborâtă la .16 sub voce. | automat: tăria |
+| 5.11 | Primele 14 cadre erau aproape mute, tocmai când omul hotărăște dacă rămâne. | Muzica, un râs sau un efect pornesc din primul cadru, aproape la fel de tare ca restul. | automat: `kids_film_check` compară prima jumătate de secundă cu restul filmului |
+| 5.12 | În șoaptă, silabele slabe se pierdeau sub efecte: programul de transcriere auzea „Alba!” în loc de „Albastru!”. | Șoapta păstrează o treime din glas, silabele slabe se ridică, iar efectul de după replică începe când cuvântul s-a terminat. | automat: `kids_film_check --asculta` |
+
+## 6. Scrisul de pe ecran
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 6.1 | Vorbe peste fețe, de cel puțin opt ori. | Vorba stă pe cer, pe perete sau între personaje. | automat: `kids_carlige gata` anunță vorbele care trec peste ochi |
+| 6.2 | „GALBEN” scris cu portocaliu. | Numele unei culori se scrie cu ea. | automat: `kids_check` |
+| 6.3 | Albastru pe cer albastru, roșu pe perdele roșii. | Noaptea: `azur` și `lila`. Peste roșu: alb și galben. | cu ochiul |
+| 6.4 | Grila Instagramului (3:4) tăia rândul de sus. | Titlul stă între 370 și 1550 px, vorbele între 285 și 1635 px. | automat: `kids_check` |
+| 6.5 | Litere lipsă din font: ă, ș, ț, „ ”, + și =. | Fontul se verifică pe toate textele; plusul și egalul le desenăm noi. | cu ochiul, foaia cu titluri |
+| 6.6 | Umbra titlului, tăiată, se vedea ca o linie pe cer. | Imaginea textului e mai mare decât umbra ei. | cu ochiul |
+| 6.7 | Text prea mare sau prea mic: lățimea era măsurată cu alt font. | Se măsoară cu `lat()` și se încadrează cu `incape()`. | cu ochiul, foaia cu titluri |
+| 6.8 | O literă ieșită din ecran oprea montajul la jumătate. | Totul se lipește cu `lipeste()`. | automat: `kids_film_check … --texte` |
+| 6.9 | Vorbe de două cadre, imposibil de citit. | O vorbă stă cât se aude, dar niciodată sub 5 cadre. | automat: `kids_check` |
+| 6.10 | Literele apărute pe rând păreau despărțite. | Cuvântul apare întreg. | cu ochiul |
+| 6.11 | „?” peste urechile animalului, săgeți peste cuvinte. | Semnele se așază după lățimile măsurate. | cu ochiul |
+| 6.12 | Scrisul nu semăna cu ce prinde la alții. | Titlu lat, un rând alb și unul colorat, în primele două secunde; apoi 1–3 cuvinte la fiecare replică. | cu ochiul |
+| 6.13 | „POLKA DOTS!” rămânea pe ecran când apărea ultima vorbă, „AND JUST LIKE THAT…”: două scrise unul peste altul. | Pe ecran e un singur scris o dată. | automat: `kids_carlige.vorbe` taie vorba când vine următoarea, iar `kids_check` caută suprapuneri cu titlul și cu ultima vorbă |
+
+## 7. Coperta și profilul
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 7.1 | Personaj cu ochii închiși pe copertă. | Coperta se ia la 0,5 s; dacă acolo Blup clipește, se mută cu câteva cadre (`coperta_ms`): ochi deschiși, față mare, titlul întreg. | cu ochiul, coperta fiecărei limbi |
+| 7.2 | Copertă aglomerată: zece personaje în zigzag. | Un singur subiect mare. | cu ochiul, la 150 px |
+| 7.3 | YouTube refuză coperta (403) până la verificarea canalului prin telefon. | Clipul iese oricum, iar coperta se încearcă din nou singură. | automat |
+| 7.4 | Coperta și locul în grilă nu se mai pot schimba prin API după publicare. | Se trimit bine de la încărcare. | automat: `is_shared_to_feed` |
+| 7.5 | Blup cel mare se rupea când intrau în grilă una sau două postări. | În grilă intră fie zero, fie trei postări deodată (un rând întreg). | automat: raportul conturilor |
+
+## 8. Montajul și verificarea
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 8.1 | „moov atom not found” sau sunet gol: fișierul încă se scria. | Se așteaptă sfârșitul procesului, nu un număr de secunde. | — |
+| 8.2 | Ultimul cadru nu iese cu `-ss`. | `select=eq(n,…)`. | — |
+| 8.3 | `comandă \| head` ascunde eroarea comenzii. | Codul se citește din `${PIPESTATUS[0]}`. | — |
+| 8.4 | `pgrep -f` se găsea pe el însuși și aștepta la nesfârșit. | Se așteaptă după PID (`kill -0`). | — |
+| 8.5 | Verificarea spunea „fără probleme” la un film cu cadre negre: se uita doar la imaginea întreagă. | Filmul randat se compară, bucată cu bucată, cu previzualizarea. | automat: `--proba` |
+| 8.6 | Clipiri sau cadre goale voite, luate drept greșeli. | Se scriu în `CLIPIRI` și `GOALE`, cu motivul, după ce au fost privite. | automat |
+| 8.7 | Cadre vechi rămase în dosarul montajului. | Dosar nou la fiecare montaj. | — |
+| 8.8 | `ebur128` nu scrie nimic cu `-v error`. | Măsurarea tăriei rulează fără el. | — |
+| 8.9 | Harta fețelor făcută din 32 în 32 de cadre spunea „nimic peste fețe”; din 2 în 2 a găsit o vorbă peste cel mic. | O verificare se face pe toate cadrele, nu pe câteva. | automat: `kids_check` cere harta din 2 în 2 cadre |
+| 8.10 | Trei detectoare de pete negre făcute doar din imagine dădeau zeci de alarme false. | Un detector intră în verificare numai dacă prinde greșeala cunoscută și tace la filmele bune. | proba pe un film stricat și pe unul bun |
+| 8.11 | „Blup cel mare” era dat ca stricat când coborâse întreg, cu un rând. | O verificare știe și variantele bune, nu doar una. | automat: test în `kids_check` |
+
+## 9. Descrierile și sondajele
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 9.1 | Prea multe emoji, „Ilustrații: …”, niciun cuvânt pentru părinte. | Cel mult un emoji, nu în primul rând. Textul vorbește cu părintele. | automat: `kids_check` |
+| 9.2 | Cereri de comentarii, etichetări și distribuiri: Meta le pedepsește. | Întrebări deschise; motivul de urmărire e o afirmație. | automat: `guard.lint` |
+| 9.3 | Primul rând prea lung sau cu întrebare. | Cel mult 90 de caractere și 13 cuvinte. | automat: `kids_check` |
+| 9.4 | Hashtaguri care nu se potriveau cu clipul. | 3 hashtaguri la filme, doar despre ce e în clip. | automat: numărul; cu ochiul: potrivirea |
+| 9.5 | Un cuvânt bun respins pentru că conținea unul interzis („Carefree”). | Se caută cuvinte întregi. | automat |
+| 9.6 | Sondajul refuzat de Instagram ar fi oprit postarea. | Postarea iese fără sondaj, iar raportul spune asta. | automat |
+
+## 10. Postarea și conturile
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 10.1 | 13 postări pe Facebook invizibile: aplicația Meta era în „Development”. | Aplicația e „Live”. După o schimbare la cont se verifică vizualizările, nu doar răspunsul „publicat”. | raportul conturilor |
+| 10.2 | Contul personal blocat de Meta a oprit tot. | Pauza automată se ridică numai după ce proprietarul a rezolvat. | automat: `kids_guard` |
+| 10.3 | Canalul YouTube legat de un cont fără canal. | După legare se citește numele canalului. | automat: `blup-conturi` |
+| 10.4 | Versiunea API goală făcea adrese cu „//”. | O variabilă goală primește valoarea obișnuită. | în cod |
+| 10.5 | Încărcarea directă pe Instagram răspunde 500. | Rezerva prin `video_url`; publicarea se face o singură dată. | automat: test în `kids_check` |
+| 10.6 | O amprentă de umplutură ar fi oprit postarea. | Filmul care nu e gata are amprenta goală. | automat: `kids_check` |
+| 10.7 | GitHub sare peste pornirile programate. | Patru porniri pe oră; cât lucrez, pornesc eu. | jurnalul rulărilor |
+| 10.8 | O rulare pusă la coadă folosea codul vechi. | Rularea ia codul la zi când începe. | — |
+| 10.9 | Raportul conturilor arăta numere vechi. | Se pornește după ce starea a fost salvată pe `main`. | — |
+| 10.10 | Pasul de decizie cădea: lipsea numpy. | Uneltele se instalează înainte de primul pas care le folosește. | proba pe GitHub |
+| 10.11 | Testele scriau în starea adevărată. | Testele folosesc fișiere temporare. | `git status` rămâne la fel după `kids_check` |
+| 10.12 | Prea multe postări într-o zi pe conturi noi. | Cel mult 3 pe zi pe cont, la cel puțin 2,5 ore, dacă proprietarul nu cere altfel. | automat |
+| 10.13 | Ștergerea unor postări slabe. | Nu se șterge nimic. | — |
+| 10.14 | Munca zilnică pierdută cinci zile: ramura ei era refuzată. | Rutina lucrează în sesiunea principală și urcă pe `main` în aceeași zi. | raportul zilei |
+| 10.15 | Ziua se numără după ora publicului, nu după UTC. | România începe la 22:00 UTC, New York la 05:00 UTC. | automat |
+| 10.16 | O postare înlocuită de mână pe Instagram („Hap-ciu!”) a oprit cifrele tuturor postărilor de pe contul RO: Meta spune „missing permissions” și când postarea nu mai există. | O postare lipsă rămâne doar ea fără cifre. | automat: test în `kids_check` |
+| 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. | Când se termină o așteptare, urmează imediat pasul promis. Așteptările se leagă una de alta, ca sesiunea să rămână trează. | ora din raport, comparată cu ora planificată |
+
+## 11. Studiul și cifrele
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 11.1 | Cifrele din prima oră mint: 26% „treceau mai departe”, apoi au ajuns la 38,5%. | Concluziile se trag după 24–48 de ore. | — |
+| 11.2 | „Întrebarea aduce de 2,6 ori mai multe aprecieri”, dintr-un singur cont. Pe 14 conturi: 1,02. | O regulă cere cel puțin 10 conturi, fiecare comparat cu el însuși. | — |
+| 11.3 | „Toate cele 13 surse verificate”, când fuseseră trei. | Se scrie exact ce s-a verificat. | la raport |
+| 11.4 | Limita Meta atinsă la jumătatea studiului. | Oprire la 65%, loturi la o oră distanță. | automat: `kids_study` |
+| 11.5 | Pagini care refuză programele (Cloudflare, 403, 429). | Nu se ocolesc: altă sursă. | — |
+| 11.6 | Nume de cont ghicite. | Întâi se caută contul, apoi se cere. | automat: „negăsit” în raport |
+| 11.7 | O unealtă care număra ca reușite și analizele căzute. | Se numără doar ce are rezultat. | în cod |
+| 11.8 | Numele altor conturi într-un jurnal public. | În depozit intră doar concluzii adunate. | înainte de commit |
+| 11.9 | În aceeași seară am schimbat patru lucruri deodată (titlul mare, sondajul, „doar în Reels”, trei postări la 5 minute). Cele cinci postări s-au oprit la cel mult 170 de vizualizări, după trei filme cu peste 1.000, și nu se mai putea spune care a stricat. | Se schimbă un singur lucru o dată. Ce se îndoiește de el se probează pe jumătate din postări: același film, cu el într-o limbă și fără el în cealaltă, pe rând. | automat: `kids_film.cu_titlu` împarte, `kids_report` compară |
+
+## 12. Codul și calculatorul
+
+| Nr. | Ce s-a întâmplat și de ce | Regula | Verificare |
+|---|---|---|---|
+| 12.1 | `json.dumps` și prettier au rescris fișiere întregi. | Regulile și codul se schimbă ca text, doar unde e nevoie. | `git diff --stat` |
+| 12.2 | O înlocuire din script care nu găsea textul lăsa totul nesalvat. | Fiecare înlocuire are `assert`; se salvează numai dacă trec toate. | automat |
+| 12.3 | O variabilă din buclă ascundea funcția `n`. | pyflakes după fiecare schimbare. | automat |
+| 12.4 | Ordinea argumentelor încurcată (`torus(R, r)`, `deasupra(film, limbă, tip, f, im)`). | Se citește semnătura înainte. | — |
+| 12.5 | Whisper nu poate citi fișiere pe Python 3.13. | Sunetul i se dă ca numere, prin ffmpeg. | — |
+| 12.6 | Calculatorul din cloud repornește și pierde ce rula. | Munca bună ajunge pe ramură cât mai des. | — |
+| 12.7 | Prea multe lucruri grele deodată: toate mergeau de cinci ori mai încet. | Cel mult trei randări mici sau o singură voce. | — |
+| 12.8 | Comenzi lungi care țineau totul pe loc. | În fundal, pe bucăți. | — |
+| 12.9 | Pe Mac, `$nume?` oprea asistentul. | `${nume}`, probat cu bash 3.2. | — |
+| 12.10 | Pachete nepotrivite între ele sau prea noi. | Versiuni fixate, vechi de cel puțin două săptămâni. | — |
+| 12.11 | Whisper mare și trei randări Blender, pornite deodată, au oprit calculatorul (memoria). | Ascultarea cu Whisper mare rulează singură. | — |
+| 12.12 | O unealtă copiată cu `sed` a rămas fără linia în care era definită o variabilă. | După o copiere: pyflakes sau `bash -n`, apoi o probă de un cadru. | — |
+
+## 13. Lucrul cu proprietarul
+
+| Nr. | Ce s-a întâmplat | Regula |
+|---|---|---|
+| 13.1 | Mai multe clipuri începute deodată. | Unul singur: gata, arătat, postat, apoi următorul. |
+| 13.2 | Răspunsuri în engleză, lungi. | În română, scurt; pașii numerotați, de pe ecranul la care se află. |
+| 13.3 | O listă trimisă la mijlocul lucrului nu a ajuns. | Ce trebuie să știe e în mesajul final. |
+| 13.4 | Riscul ca parole sau coduri să ajungă în chat. | Nu se cer și nu se primesc niciodată. |
+| 13.5 | Am continuat probe după „Stop”. | „Stop” oprește tot ce nu a fost cerut. |
+| 13.6 | La o întrebare de confirmare am dat explicații. | Întâi „da” sau „nu”, apoi treaba. |
+| 13.7 | Clipuri postate fără să fie văzute. | Filmul nou i se trimite înainte de postare. |
+| 13.8 | Nimic de văzut după ore de lucru. | O imagine sau un clip la fiecare etapă. |

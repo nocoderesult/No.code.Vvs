@@ -1,0 +1,69 @@
+{
+ "zones": [
+  {
+   "L": [
+    0,
+    15
+   ],
+   "share": 24.7,
+   "a_med": 0.0,
+   "a_mad": 0.0,
+   "b_med": 0.0,
+   "b_mad": 0.0,
+   "chroma_med": 0.0
+  },
+  {
+   "L": [
+    15,
+    35
+   ],
+   "share": 7.2,
+   "a_med": 2.0,
+   "a_mad": 6.0,
+   "b_med": -4.0,
+   "b_mad": 19.0,
+   "chroma_med": 23.19
+  },
+  {
+   "L": [
+    35,
+    55
+   ],
+   "share": 14.1,
+   "a_med": 9.0,
+   "a_mad": 9.0,
+   "b_med": -13.0,
+   "b_mad": 35.0,
+   "chroma_med": 43.66
+  },
+  {
+   "L": [
+    55,
+    75
+   ],
+   "share": 20.8,
+   "a_med": 0.0,
+   "a_mad": 18.0,
+   "b_med": -12.0,
+   "b_mad": 20.0,
+   "chroma_med": 36.72
+  },
+  {
+   "L": [
+    75,
+    100
+   ],
+   "share": 32.8,
+   "a_med": -3.0,
+   "a_mad": 13.0,
+   "b_med": 9.0,
+   "b_mad": 24.0,
+   "chroma_med": 37.95
+  }
+ ],
+ "contrast_Lstd": 33.72,
+ "L_median": 61.18,
+ "background_pct_L_below_10": 22.87,
+ "chroma_median": 26.31,
+ "chroma_p90": 66.73
+}

@@ -1,0 +1,118 @@
+# Blup: pornește la fiecare 15 minute (GitHub întârzie sau sare multe rulări programate: pe 17 dec. n-a pornit niciuna
+# timp de 7 ore, așa că le punem des, iar o rulare fără nimic de făcut se oprește în ~30 s). Pasul ieftin „Decizia”
+# (doar Python) măsoară postările de până acum și verifică
+# regulile platformelor (reaction-studio/rules/platforms.json): postează doar la orele bune ale publicului fiecărei
+# limbi, câte permite limita zilei. Doar când are ce posta instalează Node/ffmpeg, randează un episod nou „Alege umbra”
+# și îl postează pe canalele care au voie. Secretele le pune asistentul reaction-studio/scripts/blup-setup.sh; un canal
+# fără secrete e sărit. Pornirea manuală (Run workflow) postează imediat, fără să aștepte ora bună (limita zilei și
+# intervalul minim rămân); cu acum = 0 se poartă ca o rulare programată (postează doar dacă e o oră bună), iar cu
+# proba = 1 doar randează episodul (EN + RO), fără să posteze, și îl pune la Artifacts. Formatul: auto (rulările
+# programate) = seria „Cine se ascunde?” pornește cu câte un episod pe limbă, apoi învățarea alege din rezultate între
+# „Găsește umbra” și „Cine se ascunde?”; umbre / cuvinte = forțează unul dintre ele.
+name: Blup autopost
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      proba:
+        description: "1 = probă: randează episodul EN + RO fără să posteze (videoclipurile apar la Artifacts)"
+        required: false
+        default: "0"
+      acum:
+        description: "1 = postează acum, fără să aștepte ora bună (limita zilei și intervalul minim rămân); 0 = ca rularea programată"
+        required: false
+        default: "1"
+      format:
+        description: "auto = alege învățarea; umbre = „Găsește umbra”; cuvinte = „Cine se ascunde?” (primele cuvinte cu Blup); parada = „10 prieteni cu Blup” (personaje 3D)"
+        required: false
+        default: "auto"
+concurrency:
+  group: blup-autopost
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    defaults:
+      run:
+        working-directory: reaction-studio
+    env:
+      GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+      EXPECT_NAME: ${{ vars.EXPECT_NAME }}
+      YT_EN_CLIENT_ID: ${{ secrets.YT_EN_CLIENT_ID }}
+      YT_EN_CLIENT_SECRET: ${{ secrets.YT_EN_CLIENT_SECRET }}
+      YT_EN_REFRESH_TOKEN: ${{ secrets.YT_EN_REFRESH_TOKEN }}
+      YT_RO_CLIENT_ID: ${{ secrets.YT_RO_CLIENT_ID }}
+      YT_RO_CLIENT_SECRET: ${{ secrets.YT_RO_CLIENT_SECRET }}
+      YT_RO_REFRESH_TOKEN: ${{ secrets.YT_RO_REFRESH_TOKEN }}
+      IG_EN_USER_ID: ${{ secrets.IG_EN_USER_ID }}
+      IG_EN_TOKEN: ${{ secrets.META_EN_PAGE_TOKEN }}
+      IG_RO_USER_ID: ${{ secrets.IG_RO_USER_ID }}
+      IG_RO_TOKEN: ${{ secrets.META_RO_PAGE_TOKEN }}
+      FB_EN_PAGE_ID: ${{ secrets.FB_EN_PAGE_ID }}
+      FB_EN_TOKEN: ${{ secrets.META_EN_PAGE_TOKEN }}
+      FB_RO_PAGE_ID: ${{ secrets.FB_RO_PAGE_ID }}
+      FB_RO_TOKEN: ${{ secrets.META_RO_PAGE_TOKEN }}
+      TT_EN_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+      TT_EN_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+      TT_EN_REFRESH_TOKEN: ${{ secrets.TT_EN_REFRESH_TOKEN }}
+      TT_RO_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+      TT_RO_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+      TT_RO_REFRESH_TOKEN: ${{ secrets.TT_RO_REFRESH_TOKEN }}
+      GH_PAT: ${{ secrets.GH_PAT }}
+      GITHUB_TOKEN: ${{ github.token }}  # Instagram: adresa publică temporară (release „blup-media”) pentru video_url
+      FORCE_POST: ${{ github.event_name == 'workflow_dispatch' && inputs.acum != '0' && '1' || '0' }}
+      FORMAT: ${{ inputs.format || 'auto' }}  # rulările programate: „auto” (alege învățarea)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # starea de ACUM a ramurii, nu cea de când a fost pusă rularea la coadă: o rulare care a așteptat după alta
+          # trebuie să vadă postările făcute între timp (altfel ar posta de două ori și ar pierde istoricul)
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Decizia (măsurare + ce canal are voie acum)
+        id: decide
+        run: |
+          pip install -q requests numpy pillow  # kids_autopost le importă la pornire
+          python -m studio.kids_autopost --decide
+      - uses: actions/setup-node@v4
+        if: steps.decide.outputs.post == 'yes' || inputs.proba == '1'
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: reaction-studio/remotion/package-lock.json
+      - name: Unelte
+        if: steps.decide.outputs.post == 'yes' || inputs.proba == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Remotion
+        if: steps.decide.outputs.post == 'yes' || inputs.proba == '1'
+        working-directory: reaction-studio/remotion
+        run: npm ci --no-audit --no-fund
+      - name: Episod nou + postare
+        if: steps.decide.outputs.post == 'yes' || inputs.proba == '1'
+        env:
+          SKIP_METRICS: "1"  # le-a luat deja pasul „Decizia”
+          DECIDE_AT: ${{ steps.decide.outputs.at }}
+          JITTER_MAX_MIN: "8"
+        run: python -m studio.kids_autopost ${{ inputs.proba == '1' && '--dry' || '' }}
+      - name: Videoclipurile probei
+        if: ${{ inputs.proba == '1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: proba-blup
+          path: reaction-studio/data/kids/renders/*.mp4
+          retention-days: 3
+      - name: Salvează istoricul
+        if: always()
+        run: |
+          git config user.name "blup-bot"
+          git config user.email "blup-bot@users.noreply.github.com"
+          git add state/ || true
+          git commit -m "Blup: istoric postări și rezultate $(date -u +%Y-%m-%dT%H:%M)" || exit 0
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push && break; sleep $((i * 5)); done

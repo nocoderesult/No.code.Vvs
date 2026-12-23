@@ -1,0 +1,106 @@
+{
+ "steps": 6,
+ "cfg": 2.0,
+ "items": [
+  {
+   "id": "bg/jungla",
+   "kind": "bg",
+   "subject": "a winding dirt path through a bright sunny jungle, palm trees, big leaves, colorful flowers, waterfall, the path starting at the bottom center and going far into the distance",
+   "seeds": [
+    2,
+    9,
+    14
+   ]
+  },
+  {
+   "id": "jungla/lion",
+   "kind": "char",
+   "subject": "a cute baby lion cub with a fluffy mane, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/elephant",
+   "kind": "char",
+   "subject": "a cute baby elephant, gray, big ears, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/giraffe",
+   "kind": "char",
+   "subject": "a cute baby giraffe with spots, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/zebra",
+   "kind": "char",
+   "subject": "a cute baby zebra with black and white stripes, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/monkey",
+   "kind": "char",
+   "subject": "a cute little brown monkey, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/tiger",
+   "kind": "char",
+   "subject": "a cute baby tiger cub with orange stripes, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/bear",
+   "kind": "char",
+   "subject": "a cute brown bear cub, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/hippo",
+   "kind": "char",
+   "subject": "a cute baby hippo, gray purple, standing",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/panda",
+   "kind": "char",
+   "subject": "a cute baby panda, black and white, sitting",
+   "seeds": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "jungla/crocodile",
+   "kind": "char",
+   "subject": "a cute friendly baby crocodile, green, smiling",
+   "seeds": [
+    11,
+    12
+   ]
+  }
+ ]
+}

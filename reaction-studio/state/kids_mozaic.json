@@ -1,0 +1,48 @@
+{
+ "ro": {
+  "at": "2026-12-23T05:52:09+00:00",
+  "locuri": [
+   null,
+   null,
+   null,
+   6,
+   5,
+   4,
+   3,
+   2,
+   1,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "intreg": true,
+  "randuri_deasupra": 1,
+  "a_fost": true
+ },
+ "en": {
+  "at": "2026-12-23T05:52:12+00:00",
+  "locuri": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "intreg": false,
+  "randuri_deasupra": null,
+  "a_fost": false
+ }
+}

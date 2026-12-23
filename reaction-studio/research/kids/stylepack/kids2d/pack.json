@@ -1,0 +1,25 @@
+{
+ "genre": "kids2d",
+ "references": [
+  "bluey_7657945820230126880.mp4",
+  "bluey_7674310210072087841.mp4",
+  "bluey_7686179476476087585.mp4",
+  "heybearsensory_7498274341629611286.mp4",
+  "heybearsensory_7501317358305201430.mp4",
+  "heybearsensory_7578993960564231447.mp4",
+  "heyduggee_7591026445665815841.mp4",
+  "heyduggee_7634212340531055894.mp4",
+  "heyduggee_7674180833653116192.mp4",
+  "oggyandthecockroaches_7600451608211623190.mp4",
+  "oggyandthecockroaches_7620456448094375190.mp4",
+  "peppapig_7603367445520256286.mp4",
+  "peppapig_7655702511705279758.mp4"
+ ],
+ "files": [
+  "grade.json",
+  "cadence.json",
+  "palette.json",
+  "look.cube",
+  "stills/"
+ ]
+}

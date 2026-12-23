@@ -1,0 +1,51 @@
+# Verificarea conturilor Blup: arată la ce canal YouTube, Pagină Facebook, cont Instagram și cont TikTok duc secretele
+# de acum și iese cu eroare dacă unul nu e al lui Blup (de exemplu canalul personal ales din greșeală la autorizare).
+# Afișează doar numele conturilor Blup; token-urile nu apar, iar numele unui cont greșit nu e scris (jurnalele sunt publice).
+# Pornire: Actions → Blup conturi → Run workflow (sau: gh workflow run blup-conturi.yml --ref main).
+name: Blup conturi
+on:
+  workflow_dispatch:
+concurrency:
+  group: blup-autopost  # niciodată în paralel cu postarea (TikTok își poate schimba token-ul la folosire)
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: reaction-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: La ce conturi duc secretele
+        env:
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+          EXPECT_NAME: ${{ vars.EXPECT_NAME }}
+          YT_EN_CLIENT_ID: ${{ secrets.YT_EN_CLIENT_ID }}
+          YT_EN_CLIENT_SECRET: ${{ secrets.YT_EN_CLIENT_SECRET }}
+          YT_EN_REFRESH_TOKEN: ${{ secrets.YT_EN_REFRESH_TOKEN }}
+          YT_RO_CLIENT_ID: ${{ secrets.YT_RO_CLIENT_ID }}
+          YT_RO_CLIENT_SECRET: ${{ secrets.YT_RO_CLIENT_SECRET }}
+          YT_RO_REFRESH_TOKEN: ${{ secrets.YT_RO_REFRESH_TOKEN }}
+          IG_EN_USER_ID: ${{ secrets.IG_EN_USER_ID }}
+          IG_EN_TOKEN: ${{ secrets.META_EN_PAGE_TOKEN }}
+          IG_RO_USER_ID: ${{ secrets.IG_RO_USER_ID }}
+          IG_RO_TOKEN: ${{ secrets.META_RO_PAGE_TOKEN }}
+          FB_EN_PAGE_ID: ${{ secrets.FB_EN_PAGE_ID }}
+          FB_EN_TOKEN: ${{ secrets.META_EN_PAGE_TOKEN }}
+          FB_RO_PAGE_ID: ${{ secrets.FB_RO_PAGE_ID }}
+          FB_RO_TOKEN: ${{ secrets.META_RO_PAGE_TOKEN }}
+          TT_EN_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_EN_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_EN_REFRESH_TOKEN: ${{ secrets.TT_EN_REFRESH_TOKEN }}
+          TT_RO_CLIENT_KEY: ${{ secrets.TT_CLIENT_KEY }}
+          TT_RO_CLIENT_SECRET: ${{ secrets.TT_CLIENT_SECRET }}
+          TT_RO_REFRESH_TOKEN: ${{ secrets.TT_RO_REFRESH_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python -m studio.kids_accounts

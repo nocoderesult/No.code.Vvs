@@ -1,0 +1,2 @@
+# Linkuri de clipuri, câte unul pe rând (YouTube, TikTok, Instagram, Facebook, X, Reddit …)
+# Rândurile care încep cu # sunt ignorate.

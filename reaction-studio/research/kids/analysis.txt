@@ -1,0 +1,188 @@
+SURSE: YouTube căutări 4149 | YouTube Shorts listate 3796 | YouTube clipuri cu vizualizări pe canal 4958 (87 canale) | TikTok 4143 (37 conturi)
+
+== YouTube (clipurile canalelor, față de media canalului): 4958 clipuri, outlieri (≥3x media canalului): 16.6%
+  ghicitori/provocări    n=73    mediană rel= 1.17  outlieri=27.4%  lift=1.65
+  supereroi              n=25    mediană rel= 1.50  outlieri=24.0%  lift=1.45
+  dans/mișcare           n=259   mediană rel= 1.08  outlieri=23.9%  lift=1.44
+  amuzant                n=180   mediană rel= 1.00  outlieri=23.9%  lift=1.44
+  povești                n=157   mediană rel= 1.03  outlieri=22.3%  lift=1.34
+  mâncare                n=171   mediană rel= 1.05  outlieri=21.1%  lift=1.27
+  vehicule               n=367   mediană rel= 1.18  outlieri=19.9%  lift=1.20
+  prințese               n=26    mediană rel= 1.16  outlieri=19.2%  lift=1.16
+  învățare               n=911   mediană rel= 1.05  outlieri=17.5%  lift=1.05
+  obiceiuri/emoții       n=245   mediană rel= 1.10  outlieri=17.1%  lift=1.03
+  cântece                n=2597  mediană rel= 1.01  outlieri=16.9%  lift=1.02
+  animale                n=711   mediană rel= 0.98  outlieri=15.0%  lift=0.91
+  monștri/horror ușor    n=243   mediană rel= 1.05  outlieri=14.8%  lift=0.89
+  relaxant/senzorial     n=202   mediană rel= 1.01  outlieri=12.9%  lift=0.78
+  bebeluși               n=808   mediană rel= 0.95  outlieri=12.3%  lift=0.74
+  sărbători              n=185   mediană rel= 0.49  outlieri= 6.5%  lift=0.39
+
+== TikTok (față de media contului): 4143 clipuri, outlieri (≥3x media canalului): 16.1%
+  vehicule               n=40    mediană rel= 1.26  outlieri=30.0%  lift=1.87
+  relaxant/senzorial     n=29    mediană rel= 1.33  outlieri=27.6%  lift=1.72
+  ghicitori/provocări    n=48    mediană rel= 1.06  outlieri=25.0%  lift=1.56
+  cântece                n=147   mediană rel= 1.16  outlieri=24.5%  lift=1.52
+  monștri/horror ușor    n=193   mediană rel= 0.86  outlieri=21.8%  lift=1.35
+  mâncare                n=94    mediană rel= 0.90  outlieri=20.2%  lift=1.26
+  dans/mișcare           n=55    mediană rel= 1.39  outlieri=20.0%  lift=1.24
+  povești                n=28    mediană rel= 1.17  outlieri=17.9%  lift=1.11
+  bebeluși               n=88    mediană rel= 1.16  outlieri=17.0%  lift=1.06
+  sărbători              n=74    mediană rel= 0.78  outlieri=16.2%  lift=1.01
+  învățare               n=87    mediană rel= 1.16  outlieri=14.9%  lift=0.93
+  amuzant                n=159   mediană rel= 0.92  outlieri=11.9%  lift=0.74
+  obiceiuri/emoții       n=67    mediană rel= 0.95  outlieri=11.9%  lift=0.74
+  animale                n=167   mediană rel= 0.81  outlieri= 8.4%  lift=0.52
+
+== Durate TikTok
+     0-8    s n=271   mediană rel= 0.90 outlieri= 9.6%
+     8-12   s n=429   mediană rel= 1.02 outlieri=13.5%
+    12-16   s n=568   mediană rel= 1.00 outlieri=13.6%
+    16-21   s n=453   mediană rel= 0.98 outlieri=15.2%
+    21-31   s n=717   mediană rel= 1.01 outlieri=18.5%
+    31-46   s n=487   mediană rel= 1.00 outlieri=18.9%
+    46-61   s n=524   mediană rel= 1.01 outlieri=16.8%
+    61-91   s n=276   mediană rel= 0.94 outlieri=20.3%
+    91-181  s n=288   mediană rel= 1.05 outlieri=13.9%
+   181-9999 s n=130   mediană rel= 1.14 outlieri=20.8%
+
+== Durate YouTube
+     0-61   s n=74    mediană rel= 0.70 outlieri= 6.8%
+    61-181  s n=1489  mediană rel= 1.00 outlieri=19.7%
+   181-301  s n=752   mediană rel= 1.06 outlieri=18.1%
+   301-601  s n=607   mediană rel= 0.95 outlieri=15.8%
+   601-1201 s n=504   mediană rel= 1.14 outlieri=21.6%
+  1201-3601 s n=1067  mediană rel= 1.00 outlieri=13.2%
+  3601-99999s n=465   mediană rel= 0.96 outlieri= 9.0%
+
+== Căutări YouTube (vizualizări absolute)
+  en: n=2821  mediană=   2,892,777
+  ro: n=614   mediană=     543,523
+  es: n=172   mediană=   2,335,382
+  pt: n=104   mediană=   8,772,905
+  fr: n=110   mediană=   5,872,063
+  de: n=117   mediană=   3,453,152
+  it: n=112   mediană=   4,966,096
+  hi: n=99    mediană=   2,201,139
+  scurte ≤3 min: n=626 mediană=4,984,208 | lungi: n=3500 mediană=2,236,196
+
+== Titluri YouTube (outlieri vs restul)
+  emoji            outlieri 35.4%  rest 36.3%
+  întrebare ?      outlieri  3.3%  rest  4.6%
+  cifre            outlieri 19.2%  rest 20.0%
+  MAJUSCULE        outlieri 13.7%  rest 14.9%
+  #shorts          outlieri  0.0%  rest  0.1%
+  POV/when         outlieri  0.0%  rest  0.1%
+  nume personaj @  outlieri  2.2%  rest  2.8%
+  cuvinte supra-reprezentate la outlieri: short, book, batroți, min]🐞, 🌴🐻🐯🐆, mega, momente, mașina, coche, estamos, waterpark, alfabet, pociąg, bebés, bichikids, wooden, paris, jungle, zenón, animated, ep, zdreanță, full, inc, [10, blocks, hammer, [compilație], series, machine, chu, animalele, beautiful, most, poveste, academy, 🧑‍🌾, yummy, sick, kittens
+
+== Titluri TikTok (outlieri vs restul)
+  emoji            outlieri 40.5%  rest 40.4%
+  întrebare ?      outlieri  9.5%  rest 10.3%
+  cifre            outlieri 10.8%  rest 10.0%
+  MAJUSCULE        outlieri  8.6%  rest  4.5%
+  #shorts          outlieri  0.8%  rest  0.3%
+  POV/when         outlieri  2.0%  rest  2.2%
+  nume personaj @  outlieri  9.3%  rest  8.1%
+  cuvinte supra-reprezentate la outlieri: bus, tiktokban, voice, anniversary, wheelsonthebus, master, brake, slime, theaters, july, finally, starts, double, kids’, hollywood, eat, heard, guy, mit, that's, set, tiktok, again, oggyandthecockroches, power, challenge, agree, kca, dancingfruit, toddler, pbs, series, may, only, squad, forever, behind, old, beshak, king
+
+== TOP 40 outlieri TikTok
+  1005.4x   3,600,000   53s @cbeebies               If you're finding the first few months of parenthood a little overwhe...
+   348.3x  10,100,000  100s @nickelodeon            bet your kids can’t wait to see the content @salish creates about win...
+   314.0x  67,200,000  159s @minions                extra! extra! the minions are taking over Hollywood. See Minions & Mo...
+   202.3x     430,600   44s @emmieswonderwardrobe   Meet the girl behind the glitter, our superstar voice of Emmie @Sailo...
+   184.3x     392,300   22s @emmieswonderwardrobe   The wait is OVER! Emmie’s cover of Unwritten is here and it’s sparkli...
+   173.4x  37,100,000   30s @minions                The pitch just unleashed a different kind of monster. ⚽️🔥 Get your ti...
+   172.4x   5,000,000   41s @nickelodeon            @jamiemiller performs “Babydoll” feat. @victoriajustice and slime! mi...
+   158.4x     798,700   17s @masha                  Miss you everyday ❤️🌈 #catsoftiktok#catlover#babytok #babytiktok 
+   142.7x     719,200   32s @masha                  ❗️Nachtrag: so eine Maske schützt natürlich nicht euch, sondern Ander...
+   127.6x   3,700,000  109s @nickelodeon            #ad @Tony Hawk JUST took on the @Burger King challenge as voted on by...
+   111.7x     399,900   61s @cbeebies               Separation is a grown-up decision, and its important children know it...
+   107.8x     229,500   26s @emmieswonderwardrobe   We are ECSTATIC to finally be able to share Emmie’s cover of Unwritte...
+    96.0x     660,800   53s @pbskids                There’s no other feeling like it!
+    92.9x     197,700   30s @emmieswonderwardrobe   The whole gang is here!🌟 Check out our full voice cast taking on the ...
+    79.3x      13,600   28s @nickjr                 #fyppppppppppppppppppppppp #universalbrakemaster #brakemasterset #bra...
+    79.0x  16,900,000   20s @minions                these would all work on us #minions #despicableme #gru #valentinesday...
+    78.1x     279,700   30s @cbeebies               What’s been your biggest parenting challenge lately?   To all the par...
+    72.4x     154,200   34s @emmieswonderwardrobe   #AD @TheCakingGirl You won’t BELIEVE the cake our very talented frien...
+    72.4x   2,100,000   42s @nickelodeon            @JYT really wants to know “which one” you and the fam voted for in ea...
+    69.0x   2,000,000   34s @nickelodeon            stop the wedding, start the sliming! #KCA missed @heyimashe’s perform...
+    68.2x  14,600,000   29s @minions                you heard the man: the minions are back. minions & monsters is in the...
+    65.5x   1,900,000   86s @nickelodeon            @kirakosarin, @jackgriffo, and @alexwarren were in some STACKED categ...
+    65.3x   9,400,000   35s @sesamestreet           Now we know our Swedish ABCs! 📚🩷 Thank you to @Zara Larsson for teach...
+    64.1x  19,400,000   81s @shrek                  It’s happening... it’s really happening! Experience Shrek 5 only in t...
+    63.9x   3,200,000   19s @heyduggee              Just when you thought Stick could not get any cuter, Baby Stick arriv...
+    61.8x      10,600   16s @nickjr                 #fyppppppppppppppppppppppp #zenhaleranxietyrelief #zenhaler #anxietyr...
+    60.4x   8,700,000   67s @sesamestreet           #SadieSink is answering Cookie Monster's hard hitting questions at th...
+    59.7x   8,600,000  130s @sesamestreet           After 9/11, Sesame Street aired four episodes to help children (and g...
+    58.8x     210,500   85s @cbeebies               There's no one right way to do Christmas 🎄   @Jake Quickenden opens u...
+    57.4x   2,100,000   26s @disneychannel          Where they first met! May the odds be glittericious ✨ 🎥: Bizaardvark
+    56.1x     119,500    6s @emmieswonderwardrobe   Tell us what you chose in the comments! 💖✨ #MetGala #CostumeArt #MetG...
+    55.1x     595,300   15s @littleangelofficial    Ameen 💞  #tiktokpakistan #viral #fyppp #foryoupages #growthmyaccountt...
+    53.5x   7,700,000   20s @sesamestreet           Breaking news! Elmo has something to share. #SesameStreet #Elmo 
+    53.1x   2,900,000   34s @thewiggles             The Wiggles heard Babydoll and had to get involved 😂 @Jamie Miller we...
+    52.9x     112,700   29s @emmieswonderwardrobe   Empowering young girls one banger at a time! 💖👑 #Girlhood #EmmiesWond...
+    50.9x     108,400   23s @emmieswonderwardrobe   Check out our Emmie and Yoko voice actors, @SailorLunaBunch and Quinn...
+    49.2x   1,800,000   46s @disneychannel          It’s calling all the monsters o’clock
+    49.1x  10,500,000   61s @minions                the minions are coming to Brookhaven. visit the Minions & Monsters Mo...
+    48.5x  14,700,000   10s @shrek                  Whole swamp pulled up for this one.
+    47.5x     101,200   15s @emmieswonderwardrobe   Whoever said fashion had to be functional? 🧜‍♀️⚽️ #EmmiesWonderWardro...
+
+== TOP 30 outlieri YouTube
+  137681.2x    38,000,000   1929s Alizera Kids             Baby Sleeping song - It works 100% (sleeping song + white sound)
+   939.4x   124,000,000    153s Micul Mecanic - Desene c Alege Silueta - Masina de Politie - Animatii pentru Copii
+   845.4x       473,000   3651s Jungle Book              Children's Day Special Episode | Jungle Book Cartoon For Kids | Englis
+   832.4x   797,000,000    122s IshKids Baby Songs       BINGO | Nursery Rhymes | Baby Song | IshKids Baby Songs
+   687.5x     1,100,000    348s Dogs Inc                 ACE | A Short Animated Film by Dogs Inc
+   594.6x     2,200,000    157s Trulala Tralala          The Train and Anabella and Zdreanta on Vacation
+   496.1x   475,000,000    165s IshKids Baby Songs       BINGO | Nursery Rhymes & Kids Songs | IshKids | Version 2
+   310.6x    41,000,000   3663s Micul Mecanic - Desene c Compilatie cu Masini - Desene Animate pentru Copii - Mix 60 min
+   268.6x   376,000,000    298s Tim y Essy - Canciones I Canción Hermano Juan | Canciones Infantiles Español Are you sleeping
+   265.7x   279,000,000   1085s edubuzzkids              Learn Colors with Color Balls Machine - Colors Videos Collection
+   255.3x    12,000,000    135s CriCriCri | Cantece pent Elefantul CICI (3D)| Cantece pentru copii | CriCriCri #cantecepentruco
+   231.4x   324,000,000    174s Tim y Essy - Canciones I Estamos en la Canción del Coche - Tim y Essy Cancion Infantil
+   187.1x    16,000,000     97s Kids Channel India - Hin ऊपर पंखा चलता है, Upar Pankha Chalta Hai, Hindi Rhyme For Kids
+   174.3x   183,000,000    163s edubuzzkids              Learn Colors, Numbers and Shapes with Wooden Hammer Educational Toys
+   163.7x    14,000,000    130s Kids Channel India - Hin मैं तोता मैं तोता | Main Tota Main Tota | Hindi Rhyme for Children | K
+   159.1x    21,000,000    163s Micul Mecanic - Desene c Camionul, Autobuzul, Mașina Sport - Alege Silueta - Desene pentru Copi
+   128.3x    24,000,000    150s Vik4S                    BRAINROT Baby Dance - Feel the Vibe (Music Video 4k HD)
+   114.0x   106,000,000    145s Lalafun - Nursery Rhymes Kick the Color Balls! | Lalafun Nursery Rhymes & Kids Songs
+   101.4x        28,000    228s Alizera Kids             Twinkle, Twinkle, Little Star [Nursery Rhymes] | 100% Working Sleeping
+   100.0x     1,100,000    409s CzyWieszJak              Numbers Blocks 1-100 with Eiffel Tower
+    86.6x    68,000,000    165s Cip-Cirip - Cantece si d Vara la Bunici 🍉 Pepene și Porumb 🌽 | Cântec despre Amintiri din Copil
+    85.6x    16,000,000    159s Vik4S                    Funky Animal Baby Dance - Ram Pam Pam Pam (Music Video 4k HD)
+    79.4x    76,000,000    162s IshKids Baby Songs       Old Macdonald Had A Farm | Baby Songs | Nursery Rhymes | IshKids Baby 
+    78.5x    56,000,000    252s KidsTV123                Ten Little Numbers Jumping on the Bed
+    77.1x    81,000,000    232s edubuzzkids              Learn Numbers with with Dinosaur Shape Matching Puzzle
+    75.3x    20,000,000    135s Sclipi Kids              Parada animalelor de la ferma - Cantecel pentru copii
+    74.3x    78,000,000    634s edubuzzkids              Learn Numbers with Wooden Hammer Toys and Surprise Eggs
+    74.2x   271,000,000    111s Kids Funny Songs         Funny Bottle Milk Song 🍼 | Kids Funny Songs
+    66.1x     3,700,000    334s CoComelon - Cody Time    Cody's Curly Hair Routine 🧼🪮 | It's Cody Time 🍉 | CoComelon Songs for 
+    64.8x    62,000,000    160s IshKids Baby Songs       Three Little Kittens | Nursery Rhymes & Kids Songs | IshKids
+
+== TOP 25 România (căutări în română, vizualizări absolute)
+   566,795,788    120s Zurli Official             Gașca Zurli - A ram sam sam
+   280,023,635    408s CzyWieszJak                Alphabet for kids train 3d
+   239,077,615    148s HeyKids - Cântece Pentru C Nu mi-e frica de Bau Bau - HeyKids
+   195,908,915   3030s TraLaLa - Cantece si desen 🦆 Rățuștele mele pe apă s-au dus 🎶 Oac, Oac, Diri-Diri-Dam - MIX TOP T
+   168,481,584    163s HeyKids - Cântece Pentru C Ferma Animalelor - HeyKids - Animatii cu animale
+   161,302,043    191s HeyKids - Cântece Pentru C Are Mama O Fetita Frumusica Foc - HeyKids
+   155,958,560    111s HeyKids - Cântece Pentru C In Padurea Cu Alune - animatie 3D
+   140,059,669    153s TraLaLa - Cantece si desen Cinci bobocei de rață au plecat (Five Little Ducks în română) Cântece 
+   132,432,604    157s Zurli Official             Gașca Zurli - Am o căsuță mică
+   128,883,541    117s HeyKids - Cântece Pentru C A Vrut O Babuta - Cantece Pentru Copii
+   118,791,119    172s TraLaLa - Cantece si desen Un motan cât un pisoi - TraLaLa |  Cântece pentru copii |
+   113,476,804    396s Disney Kids Romania        Desene animate cu Masini - Bucsa in Tokyo
+    87,641,063   3917s HeyKids - Cântece Pentru C Cantece Pentru Copii - 65 min de muzica pentru bebelusi
+    75,788,662   7312s TraLaLa - Cantece si desen Cântece de leagăn TraLaLa pentru Copii ( 2 ORE )
+    75,157,858    701s HeyKids - Desene animate s Punguta Cu Doi Bani - Poveste in limba romana | HeyKids - Desene anima
+    71,422,522    139s Zurli Official             Gașca Zurli - Lingușeala de cățel
+    68,675,235    165s Cip-Cirip - Cantece si des Vara la Bunici 🍉 Pepene și Porumb 🌽 | Cântec despre Amintiri din Copil
+    65,401,769    240s PucoTV - Cantece pentru co O pisica mititica - Cantece pentru copii | PucoTV
+    56,036,323    152s HeyKids - Cântece Pentru C Cinci Maimutele - Cantecele Pentru Copii
+    55,680,095    697s Zurli Official             A RAM SAM SAM - Cele mai iubite cântece ZURLI 💗 | Gașca Zurli
+    53,220,661    290s Cartoonito România         Tom și Jerry | Castravetofobia | Cartoonito
+    50,032,238    710s HeyKids - Desene animate s Ursul Pacalit De Vulpe - Poveste pentru copii | HeyKids - Desene anima
+    48,551,349    455s HeyKids - Desene animate s Cei Trei Purcelusi 🐷 Poveste pentru copii in romana 🐺 HeyKids - Desene
+    48,473,030    119s GurinelTV                  BOOM KIDS - Anul Nou
+    48,176,710    144s HeyKids - Cântece Pentru C Mos Craciun cu plete dalbe - Cantec de iarna pentru copii
