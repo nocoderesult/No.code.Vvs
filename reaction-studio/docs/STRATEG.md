@@ -90,6 +90,9 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
   departe în primele 3 secunde și felul titlului mare (avertisment, rezultat, curiozitate; `studio/kids_carlige.py`). Compară clipurile la
   aceeași vârstă: cifra din prima oră vine din prea puțini oameni. Sub tabel sunt voturile de la sondajele de pe Instagram: câte vin
   la mia de vizualizări și ce răspuns câștigă; de acolo afli ce cred oamenii și ce întrebare îi face să apese.
+- Rândul **„proba titlului”**: din 23 dec. fiecare film nou iese cu titlul mare într-o limbă și fără în cealaltă, pe rând
+  (`kids_film.cu_titlu`). După patru postări măsurate de fiecare fel, două din trei filme noi îl primesc singure pe cel la care trec mai
+  departe mai puțini. Dacă diferența e sub 5 puncte, hotărăsc vizualizările la 48 de ore: scrii ce a ieșit în `docs/KNOWHOW.md`.
 - Tot acolo, ultimele două rânduri compară la 6 ore **postările „doar în Reels”** și **reluările** cu celelalte. Reluările se opresc
   singure la rezultate slabe. „Doar în Reels” ține întreg Blup-ul mare din șase coperte: dacă după opt postări pierde peste jumătate din
   vizualizări, îi spui proprietarului cifrele și îi dai de ales, nu schimbi singur.

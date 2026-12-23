@@ -281,6 +281,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 11.6 | Nume de cont ghicite. | Întâi se caută contul, apoi se cere. | automat: „negăsit” în raport |
 | 11.7 | O unealtă care număra ca reușite și analizele căzute. | Se numără doar ce are rezultat. | în cod |
 | 11.8 | Numele altor conturi într-un jurnal public. | În depozit intră doar concluzii adunate. | înainte de commit |
+| 11.9 | În aceeași seară am schimbat patru lucruri deodată (titlul mare, sondajul, „doar în Reels”, trei postări la 5 minute). Cele cinci postări s-au oprit la cel mult 170 de vizualizări, după trei filme cu peste 1.000, și nu se mai putea spune care a stricat. | Se schimbă un singur lucru o dată. Ce se îndoiește de el se probează pe jumătate din postări: același film, cu el într-o limbă și fără el în cealaltă, pe rând. | automat: `kids_film.cu_titlu` împarte, `kids_report` compară |
 
 ## 12. Codul și calculatorul
 

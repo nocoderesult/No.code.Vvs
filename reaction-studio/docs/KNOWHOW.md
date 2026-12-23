@@ -752,3 +752,27 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     de 11–28 de secunde cu 19–43 de mii de aprecieri.
   - Un cont mic susține că un cârlig are nevoie de 3–6 schimbări de imagine în primele secunde. N-am putut verifica: de încercat pe un
     film și de comparat cu „sărit în 3 secunde”.
+- **2026-12-23: primele 3 secunde hotărăsc tot, iar titlul mare e pus la probă.** Cifrele noastre de pe Instagram, la 8–22 de ore:
+
+  | Film | Limba | Titlu mare | Trec mai departe în 3 s | Vizualizări |
+  |---|---|---|---|---|
+  | „Ce culoare iese?” | RO | nu | 26% | 1.890 |
+  | „Împodobim bradul” | RO | nu | 27% | 1.026 |
+  | „Ce culoare iese?” | EN | nu | 36% | 194 |
+  | „Toboganul culorilor” | EN | nu | 41% | 1.478 |
+  | „Toboganul culorilor” | RO | nu | 49% | 149 |
+  | „Cadourile, abia mâine” | RO | da | 46% | 169 |
+  | clipul de probă cu oi | EN | da | 56% | 147 |
+  | „Împodobim bradul” | EN | da | 62% | 142 |
+  | clipul de probă cu oi | RO | da | 62% | 142 |
+  | „Cadourile, abia mâine” | EN | da | 66% | 41 |
+
+  - **Peste 45% care trec mai departe, clipul se oprește la 40–170 de vizualizări**, oricât de bun e mai departe. Sub 30% a trecut de 1.000 de
+    fiecare dată.
+  - Cu titlu, mediana e 62%; fără, 36%. Același film, cu bradul: 27% fără titlu, 62% cu titlu. **Nu e încă o dovadă**: diferă și limba, și ora,
+    iar cele cu titlu au ieșit câte trei la 5 minute, cu sondaj și doar în fila Reels (`docs/GRESELI.md`, 11.9).
+  - De aceea: proba titlului (`kids_film.cu_titlu`), pe câte opt postări.
+  - Ce mai au în comun cele două de sub 30%: **ceva se întâmplă deja din primul cadru** (o bilă în aer spre gura deschisă, un glob care îndoaie
+    creanga), lumină de zi sau caldă, fața mare și veselă. „Cadourile” începe pe întuneric, cu o față tristă. Filmul 17 pornește de aici: zi,
+    culori, mișcare din primul cadru.
+

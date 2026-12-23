@@ -27,6 +27,9 @@ FILES = Path(__file__).resolve().parent.parent / "filme"
 # engleză; celelalte două ies mai târziu, doar pe Instagram („reluări”), ca să vedem pe același film care titlu prinde.
 TIPURI = ("avertisment", "rezultat", "curiozitate")
 RELUARI_PE_ZI = 2  # cel mult atâtea reluări pe zi pe un cont: al treilea loc rămâne pentru ceva nou
+CURAT = "curat"  # filmul fără titlul mare de la început (vorbele de la replici rămân)
+PROBA_DIN = "2026-12-23T00:00:00+00:00"  # proba titlului: de la ora asta, fiecare film nou iese cu titlu într-o limbă și fără în cealaltă
+PROBA_CATE = 4  # câte postări măsurate la 6 ore, de fiecare fel, până alegem
 COPERTA_MS = 500  # coperta: momentul în care titlul mare e așezat (alt moment: `coperta_ms` la film)
 
 # „sondaj” (pe limbă): răspunsurile sondajului de sub Reel, 2–4, de cel mult 25 de caractere. Pe Instagram, întrebarea e chiar
@@ -850,6 +853,34 @@ def vizualizari(p: dict, masuri: dict, varsta: str = "at6") -> int | None:
     return ((masuri.get(f"{p['platform']}:{p.get('id')}") or {}).get(varsta) or {}).get("views")
 
 
+def proba_titlului(posts: list[dict], masuri: dict) -> dict[str, list[float]]:
+    """Din proba titlului, pe Instagram: cât la sută trec mai departe în primele 3 secunde, la 6 ore, cu titlu și fără."""
+    out: dict[str, list[float]] = {"cu titlu": [], CURAT: []}
+    for p in _postate(posts, plat="instagram"):
+        sk = ((masuri.get(f"instagram:{p.get('id')}") or {}).get("at6") or {}).get("skip_rate")
+        if sk is not None and p["time"] >= PROBA_DIN and not p["choices"].get("reluare"):
+            out[CURAT if p["choices"].get("ecran") == CURAT else "cu titlu"].append(sk)
+    return out
+
+
+def cu_titlu(film: str, lang: str, posts: list[dict], masuri: dict | None = None, alt: str | None = None) -> bool:
+    """Primește filmul titlul mare la început? Primele cinci postări cu titlu au pierdut în 3 secunde mai mulți oameni decât primele
+    cinci fără (58% față de 36%), dar difereau și filmul, și limba, și ora. De aceea fiecare film nou iese acum în ambele feluri: cu
+    titlu într-o limbă, fără în cealaltă, pe rând. După `PROBA_CATE` măsurate de fiecare fel, două din trei filme noi primesc felul la
+    care trec mai departe mai puțini."""
+    noi = [p for p in _postate(posts) if p["time"] >= PROBA_DIN and not p["choices"].get("reluare") and p["choices"].get("ecran") in (*TIPURI, CURAT)]
+    aici = [p for p in noi if p["lang"] == lang]
+    if (deja := [p["choices"]["ecran"] for p in aici if p["choices"]["film"] == film]):
+        return deja[-1] != CURAT  # același clip pe toate platformele limbii
+    m, feluri = proba_titlului(posts, masuri or {}), {p["choices"]["film"]: p["choices"]["ecran"] for p in sorted(aici, key=lambda p: p["time"])}
+    if min(len(v) for v in m.values()) >= PROBA_CATE:
+        mai_bun = median(m["cu titlu"]) < median(m[CURAT])
+        return mai_bun if len(feluri) % 3 else not mai_bun
+    if (dincolo := [alt] if alt else [p["choices"]["ecran"] for p in noi if p["choices"]["film"] == film]):
+        return dincolo[-1] == CURAT
+    return bool(feluri) and list(feluri.values())[-1] == CURAT
+
+
 def scor_tipuri(posts: list[dict], masuri: dict) -> dict[str, tuple[int, float]]:
     """Fiecare fel de titlu: la câte postări de Instagram e măsurat și de câte ori peste mijlocul filmelor din aceeași limbă ajung
     vizualizările lui la 6 ore (mediana)."""
@@ -868,14 +899,15 @@ def alege_tip(film: str, lang: str, posts: list[dict], masuri: dict | None = Non
     """Titlul primei postări. Dacă filmul a ieșit deja pe o platformă, rămâne titlul de acolo. Altfel, felul folosit cel mai rar în
     limba asta (la egalitate, altul decât în cealaltă limbă: `alt`, dacă iese în aceeași rulare). După ce fiecare fel are cel puțin
     patru postări măsurate, două din trei filme noi primesc felul care aduce cele mai multe vizualizări."""
-    prime = [p for p in _postate(posts, lang) if p["choices"].get("ecran") in TIPURI and not p["choices"].get("reluare")]
-    if (deja := [p["choices"]["ecran"] for p in prime if p["choices"]["film"] == film]):
+    fel = lambda p: p["choices"].get("rand") or p["choices"].get("ecran")  # noqa: E731 — fără titlu, felul rămâne la primul rând din text
+    prime = [p for p in _postate(posts, lang) if fel(p) in TIPURI and not p["choices"].get("reluare")]
+    if (deja := [fel(p) for p in prime if p["choices"]["film"] == film]):
         return deja[-1]
-    folosite = [t for _, t in {(p["choices"]["film"], p["choices"]["ecran"]) for p in prime}]
+    folosite = [t for _, t in {(p["choices"]["film"], fel(p)) for p in prime}]
     scor = scor_tipuri(posts, masuri or {})
     if len(folosite) % 3 and all(scor.get(t, (0, 0))[0] >= 4 for t in TIPURI):
         return max(TIPURI, key=lambda t: scor[t][1])
-    celalalt = {alt} | {p["choices"].get("ecran") for p in _postate(posts, "en" if lang == "ro" else "ro", film)}
+    celalalt = {alt} | {fel(p) for p in _postate(posts, "en" if lang == "ro" else "ro", film)}
     ordine = TIPURI if lang == "ro" else TIPURI[1:] + TIPURI[:1]
     return min(ordine, key=lambda t: (folosite.count(t), t in celalalt, ordine.index(t)))
 
@@ -924,14 +956,18 @@ def fetch(film: str, lang: str) -> Path:
     return p
 
 
-def _episod(film: str, lang: str, tip: str, reluare: bool = False) -> dict:
-    """Un clip de postat: filmul verificat, cu titlul mare pus peste primele două secunde. Dacă titlul nu se poate pune, filmul iese
-    fără el (primul rând din text rămâne)."""
+def _episod(film: str, lang: str, tip: str, reluare: bool = False, titlu: bool = True) -> dict:
+    """Un clip de postat: filmul verificat, cu titlul mare pus peste primele două secunde (în afară de cele fără titlu din probă). Dacă
+    titlul nu se poate pune, filmul iese fără el (primul rând din text rămâne)."""
     from . import kids_carlige
     src, ch = fetch(film, lang), {"format": "film", "film": film, "ecran": tip, **({"reluare": True} if reluare else {})}
     try:
         kids_match.OUT.mkdir(parents=True, exist_ok=True)
-        clip, ms = kids_carlige.compune(src, film, lang, tip, kids_match.OUT / f"{film}-{lang}-{tip}.mp4"), FILMS[film].get("coperta_ms", COPERTA_MS)
+        if titlu:
+            clip, ms = kids_carlige.compune(src, film, lang, tip, kids_match.OUT / f"{film}-{lang}-{tip}.mp4"), FILMS[film].get("coperta_ms", COPERTA_MS)
+        else:
+            clip, ms = src, FILMS[film].get("cover_ms")
+            ch |= {"ecran": CURAT, "rand": tip}
     except Exception as e:  # noqa: BLE001 — un titlu care nu se poate pune nu oprește postarea
         print(f"[{lang}] {film}: titlul nu s-a putut pune ({type(e).__name__}: {str(e)[:200]}); clipul iese fără el")
         clip, ms = src, FILMS[film].get("cover_ms")
@@ -946,8 +982,8 @@ def make(todo: dict[str, tuple[str, list[str]]], posts: list[dict] = (), masuri:
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}
     res: list[dict] = []
     for lang, (film, _) in todo.items():
-        alt = next((m["choices"]["ecran"] for m in res if m["choices"]["film"] == film), None)
-        m = _episod(film, lang, alege_tip(film, lang, list(posts), masuri, alt))
+        alt = next((m["choices"] for m in res if m["choices"]["film"] == film), {})
+        m = _episod(film, lang, alege_tip(film, lang, list(posts), masuri, alt.get("rand") or alt.get("ecran")), titlu=cu_titlu(film, lang, list(posts), masuri, alt.get("ecran")))
         res.append(m)
         old = next((e for e in hist["episodes"] if e["id"] == m["episode"]), None)
         if old:
