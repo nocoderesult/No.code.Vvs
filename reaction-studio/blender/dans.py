@@ -295,7 +295,7 @@ class Scene(Z.Scene):
         s.plin = L.key(sc, c, s.ai, 85); s.plin.data.size = 4.0; s.plin.data.color = (1.0, .84, .62); s.plin.visible_glossy = False  # umple partea din umbră: pe galben, umbra albastră a cerului arăta ca o vânătaie verde
         s.jos = L.key(sc, c, [*s.b.parts.values(), *s.b.eyes], 0, (0, -2.4, .12)); s.jos.data.size = 1.5; s.jos.visible_glossy = False  # lumina pătratului aprins, de jos
         for o in sc.objects:
-            if o.name.split(".")[0] in ("sol", "g", "patrat", "rama_ring", "talpa_ring"): o.visible_glossy = False  # iarba și pătratele, oglindite în obraji, lăsau pete
+            if o.name.split(".")[0] in ("sol", "g", "patrat", "rama_ring", "talpa_ring", "copac", "trunchi", "deal"): o.visible_glossy = False  # iarba, tufele și pătratele, oglindite în obraji, lăsau pete
         cer_jos(sc)
 
     # ------------------------------------------------ jeleul care se umple de culoare

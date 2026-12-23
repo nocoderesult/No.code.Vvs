@@ -33,7 +33,7 @@ _whisper = None
 # modelul care verifică ce s-a auzit; „large-v3-turbo” e mult mai sigur pe română (mai lent)
 WHISPER_MODEL = __import__("os").environ.get("WHISPER_MODEL", "small")
 
-# OmniVoice (Apache 2.0, k2-fsa): rulează în mediul lui separat (torch), în loturi, prin studio/omni_batch.py.
+# OmniVoice (k2-fsa; codul Apache 2.0, modelul CC BY-NC, doar necomercial): rulează în mediul lui separat (torch), în loturi, prin studio/omni_batch.py.
 # speak(engine="omni") doar citește fișierul generat dinainte și face restul (cuvinte, vizeme, volum).
 OMNI_DIR = ROOT / "voices" / "omni"
 

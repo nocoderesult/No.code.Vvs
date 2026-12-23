@@ -475,7 +475,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "cand-se-opreste-muzica": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "7c55d78a9ed77fa114621eb8b1e3ccb7c2e89c43f682cc9130ae2145525d102d", "en": "34c90072eff565186663982ced334a58d56fddef3f57e3c7b15b45ba2dc42f95"},
         "sondaj": {"ro": ("Albastru", "Verde", "Buline!"), "en": ("Blue", "Green", "Polka dots!")},
         "objects": ["culori", "dans", "muzică", "petrecere"],
         "secunde": 17.0,

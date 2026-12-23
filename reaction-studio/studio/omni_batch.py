@@ -1,4 +1,4 @@
-"""Generează replici cu OmniVoice (k2-fsa, Apache 2.0) în loturi, cu vocea lui Blup clonată dintr-o referință fixă.
+"""Generează replici cu OmniVoice (k2-fsa; codul Apache 2.0, modelul CC BY-NC, doar necomercial) în loturi, cu vocea lui Blup clonată dintr-o referință fixă.
 Rulează în mediul separat cu torch (nu în cel principal):
 
   ~/omni-venv/bin/python studio/omni_batch.py lot.json

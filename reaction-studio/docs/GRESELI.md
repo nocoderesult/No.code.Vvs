@@ -47,6 +47,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.14 | Întrebarea ținea 1,27 secunde, iar răspunsul venea imediat: copilul nu avea când să ghicească. | Întrebarea ține cel mult o secundă, apoi rămâne cel puțin o jumătate de secundă până la răspuns. Cât se gândește copilul, întrebarea stă scrisă. | înainte de randare, pe lungimile vocii din ambele limbi |
 | 1.15 | Poanta de la sfârșit (cel mic rămâne cu desenul pe față) se vedea o treime de secundă, apoi o acoperea trecerea spre început. | Ce e amuzant se vede întreg, cu fața spre cameră, cel puțin o secundă înainte de orice trecere. Dacă nu încape, filmul se lungește cu o jumătate de măsură. | cu ochiul, în previzualizarea mică: se numără cadrele în care se vede poanta |
 | 1.16 | La „Când se oprește muzica”, pătratul pe care încremenea Blup era ascuns sub el, iar în față se vedea altul, mov: copilul ar fi spus „mov”, nu „albastru”. | Ce trebuie să citească copilul se vede în fața personajului, iar restul se stinge cât ține întrebarea. | cu ochiul, pe cadrul în care se pune întrebarea: ce culoare spui prima dată? |
+| 1.17 | În „Cine a mâncat căpșuna?”, cât ronțăia cel mic după capac, o secundă întreagă se clătina doar capacul: nu se vedea nici hoțul, nici fapta. Firimiturile puse întâi ca indiciu se pierdeau printre fructe și cădeau pe fața lui Blup. | Fapta se vede: cel mic scoate capul de după capac, cu obrajii plini. Copilul știe ceva ce personajul nu știe, de aceea are ce răspunde. | cu ochiul, pe previzualizare |
 
 ## 2. Scena în Blender
 
@@ -135,6 +136,12 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.64 | Brațul dus pe la spate, spre buton, arăta ca un baston. | Un braț lung are mâna la vedere, cu degete, și un arc strâns, lipit de corp. | cu ochiul, un cadru mărit |
 | 2.65 | Pe Blup cel galben, partea din umbră avea o pată verzuie, ca o vânătaie: umbra e luminată de cerul albastru, iar iarba se oglindea în obraz. | Un personaj deschis la culoare primește o lumină caldă, slabă, din partea umbrită, iar podeaua și iarba nu apar în oglindirile lui. | cu ochiul, la calitatea finală, obrazul din umbră al fiecărei culori |
 | 2.66 | După ce am scos podeaua din oglindiri, marginea de jos a personajelor a ieșit albă, ca un contur: jeleul oglindea cerul de sub orizont. | O reparație la lumină se privește în toată proba mică, nu doar pe bucata reparată. Sub orizont, cerul oglindit se închide treptat (`cer_jos`, în `dans.py`). | cu ochiul, marginea personajului, pe foaia întreagă |
+| 2.67 | Cât Blup se prefăcea nevinovat, brațul lui trecea prin fața celui mic și arăta ca un nas roz. Pe foaia mică nu se observa. | Brațul sau trupul unui personaj nu trece peste ochii ori gura altuia. Când stau lipiți, mâna dinspre celălalt e la spate. | automat: `fete.py` notează cadrele, `kids_check` le refuză |
+| 2.68 | La râs, gurile larg deschise acopereau jumătate din fructele care se vedeau în burți, adică tocmai poanta. | Cât se vede ceva în burtă, gura se deschide cel mult pe jumătate. | cu ochiul, un cadru mărit |
+| 2.69 | Semnul de întrebare auriu nu se vedea pe cel mic, care e galben, iar floarea-soarelui din spatele lui se lipea de el. | Nimic de culoarea personajului nu stă peste el sau chiar în spatele lui. | cu ochiul, pe foaie |
+| 2.70 | Portocala din burta celui mic era un disc portocaliu, de nerecunoscut. | Ce se vede printr-un geam se întoarce cu semnul lui spre cameră: frunza portocalei, coaja pepenelui, semințele căpșunei. | cu ochiul, un cadru mărit |
+| 2.71 | Fereastra din burtă avea o margine violet: stratul lucios oglindea cerul întunecat dinadins (2.66). | Un geam din jeleu e doar străveziu, iar luciul se desenează. | cu ochiul, un cadru mărit |
+| 2.72 | Blup trăgea cu ochiul din spatele mâinilor, dar se deschidea ochiul acoperit, nu cel liber. | `lidL` e ochiul din stânga privitorului; ochiul deschis și mâna lăsată sunt pe aceeași parte. | cu ochiul, un cadru mărit |
 
 ## 3. Randarea
 
@@ -155,6 +162,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.13 | „Surface level must be within volume data range”: la o plasă prea rară (`fin` .2), un braț subțire nu mai încape între puncte. | `fin` cel mult .12, chiar și la probe. | se oprește singur |
 | 3.14 | La „Nu vreau la baie!”, marginea căzii era neagră în 11 cadre, toate de pe aceeași mașină, de la un moment dat până la capăt. Blender păstra date între cadre și le încurca. | Datele nu se mai păstrează între cadre (`use_persistent_data` oprit în `lume.setup`): cel mult o secundă în plus pe cadru. Cadrele stricate se refac separat, în `peste/`. | automat: `kids_film_check` caută bucăți de negru pur pe care cadrele vecine nu le au |
 | 3.15 | Blender nu găsea dosarul în care să scrie cadrul. | Calea dosarului se dă întreagă, de la rădăcină. | se oprește singur |
+| 3.16 | Fața de masă în carouri a ieșit albă: culoarea era citită dintr-un atribut numit „uv”, iar Cycles păstrează numele acesta pentru el. | Atributele noastre au nume proprii („carou”), niciodată „uv”. | cu ochiul, la prima probă |
 
 ## 4. Vocea
 
@@ -183,6 +191,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.21 | „Cerc!” se auzea „cer”: ultima consoană era mult mai slabă decât vocala, iar glasul subțire al celui mic o acoperea. | La cuvântul pe care îl învață copilul, consoana de la sfârșit se ridică (`consoana`, în `kids_film_zid.py`). | Whisper, pe mixul întreg și pe fiecare răspuns în parte |
 | 4.22 | „Am clipit!” se auzea „Am clipi!”: glasul celui mic e urcat, iar „t”-ul de la sfârșit, urcat și el, se pierdea. Greierii și o notă de trompetă îl acopereau de tot. | La o vorbă care se termină în „t”, „c” sau „p”, ultima consoană rămâne cum a fost rostită (`cu_final`, în `kids_film_clipit.py`), iar efectele încep după ea. | Whisper, pe mixul întreg și pe bucata cu replica |
 | 4.23 | La „Ce culoare iese?”, ultimul cuvânt se pierdea sub efectele de jeleu și sub marimbă. | Cât ține o întrebare, efectele și instrumentele cu note înalte coboară. Efectul mare vine după ea. | Whisper, pe bucata fiecărei întrebări |
+| 4.24 | Al patrulea „Stop!” din „Când se oprește muzica” era acoperit de buton și de tobă: 10 dB peste fundal în loc de 12. Montajul spusese, dar avertismentul nu fusese citit. | Un film nu e gata cât timp montajul mai scrie o replică sub 12 dB. | automat: montajul scrie fiecare replică acoperită; se citește tot jurnalul |
+| 4.25 | Vocea în română era notată „Apache 2.0”. Așa e doar codul; modelul OmniVoice e CC BY-NC, adică fără folos comercial. | La o unealtă se citește licența modelului, nu doar a codului. Vocea în română se schimbă înainte ca Blup să aducă bani. | la fiecare unealtă nouă, pagina modelului |
 
 ## 5. Sunetul și muzica
 
@@ -276,6 +286,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.14 | Munca zilnică pierdută cinci zile: ramura ei era refuzată. | Rutina lucrează în sesiunea principală și urcă pe `main` în aceeași zi. | raportul zilei |
 | 10.15 | Ziua se numără după ora publicului, nu după UTC. | România începe la 22:00 UTC, New York la 05:00 UTC. | automat |
 | 10.16 | O postare înlocuită de mână pe Instagram („Hap-ciu!”) a oprit cifrele tuturor postărilor de pe contul RO: Meta spune „missing permissions” și când postarea nu mai există. | O postare lipsă rămâne doar ea fără cifre. | automat: test în `kids_check` |
+| 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. | Când se termină o așteptare, urmează imediat pasul promis. Așteptările se leagă una de alta, ca sesiunea să rămână trează. | ora din raport, comparată cu ora planificată |
 
 ## 11. Studiul și cifrele
 
@@ -305,6 +316,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.8 | Comenzi lungi care țineau totul pe loc. | În fundal, pe bucăți. | — |
 | 12.9 | Pe Mac, `$nume?` oprea asistentul. | `${nume}`, probat cu bash 3.2. | — |
 | 12.10 | Pachete nepotrivite între ele sau prea noi. | Versiuni fixate, vechi de cel puțin două săptămâni. | — |
+| 12.11 | Whisper mare și trei randări Blender, pornite deodată, au oprit calculatorul (memoria). | Ascultarea cu Whisper mare rulează singură. | — |
+| 12.12 | O unealtă copiată cu `sed` a rămas fără linia în care era definită o variabilă. | După o copiere: pyflakes sau `bash -n`, apoi o probă de un cadru. | — |
 
 ## 13. Lucrul cu proprietarul
 

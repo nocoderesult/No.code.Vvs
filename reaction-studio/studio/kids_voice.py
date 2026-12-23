@@ -1,5 +1,6 @@
 """Vocile seriilor cu Blup: replicile fixe, numele fiecărui obiect și sunetul lui („Ham, ham!”), în RO și EN.
-EN: Kokoro (Apache 2.0), puțin mai subțire (pitch în sus, cu formanții păstrați). RO: OmniVoice (Apache 2.0), vocea fixă a lui Blup."""
+EN: Kokoro (Apache 2.0), puțin mai subțire (pitch în sus, cu formanții păstrați). RO: OmniVoice (codul Apache 2.0, modelul CC BY-NC: doar
+necomercial, vezi docs/GRESELI.md, 4.25), vocea fixă a lui Blup."""
 from __future__ import annotations
 
 import json
