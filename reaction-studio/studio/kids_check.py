@@ -498,6 +498,8 @@ def check_greseli():
             for a, b, t, *_ in C.vorbe(film, lang):
                 if b - a < 5:  # cea mai scurtă vorbă rostită are 5 cadre
                     bad(f"greșeli 6.9: {film} {lang}: „{t}” stă doar {b - a} cadre")
+                if a < x["pana"] or b > (x["capat"] or x["n"]):
+                    bad(f"greșeli 6.13: {film} {lang}: „{t}” ({a}–{b}) e pe ecran în același timp cu titlul sau cu ultima vorbă")
             if x["modul"] != "trei":  # clipul făcut în afara Blenderului nu are lista fețelor
                 for q in C.peste_fete(film, lang):
                     bad(f"greșeli 6.1: {film} {lang}: scrisul trece peste o față: {q}")

@@ -431,7 +431,7 @@ FILMS: dict[str, dict] = {
                          "cartoon for kids", "Blup"])},
     },
     "nu-clipi": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "3ffeab8d75004b0a27cfc619585626bfbca2bc3bd2c3d6df0031c39a863e8b9e", "en": "3ece4b6a0e118eaf3014c6eed784d75a1b4132d1018195c4e0be0cea8778a0bd"},
         "sondaj": {"ro": ("Da, la balon", "Da, mai devreme", "Deloc!"), "en": ("Yes, at the pop", "Yes, before that", "Not once!")},
         "objects": ["numere", "numărat", "balon", "confetti"],
         "secunde": 17.0,

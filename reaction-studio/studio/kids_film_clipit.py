@@ -32,6 +32,7 @@ NUME, SETURI = "nu-clipi", ("clipit", "numere")
 W, H, FPS, N = 1080, 1920, 24, F.FINAL
 SAY = {k: f for k, _, f in F.SAY}
 BLUP = {"castigat"}  # vorbește Blup; restul le spune cel mic
+CLIPIRI = tuple(SAY[str(i)] + 1 for i in range(1, 11))  # cifra apare mare și se strânge într-un cadru, pe bătaie: voit
 PANA = {"10": F.POC - 1}  # „Zece!” se termină înainte de „poc” (docs/GRESELI.md, 4.19)
 
 # ---------------------------------------------------------------- muzica

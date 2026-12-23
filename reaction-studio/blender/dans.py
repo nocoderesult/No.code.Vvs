@@ -276,6 +276,13 @@ def oaia(i, t):
     return z, sz * (1 + .10 * math.sin(math.pi * float(u)) * c), c > .5, s * (.10 * c * math.sin(2 * math.pi * (g - 6) / 24) + .16 * sil) + w * sil
 
 
+def cer_jos(sc, jos=(.34, .20, .34)):
+    """Sub orizont, cerul oglindit se închide treptat: fără podea în oglindiri, marginea de jos a personajelor ieșea albă, ca un contur."""
+    N, K = sc.world.node_tree.nodes, sc.world.node_tree.links; bg = N["Background"]; de = bg.inputs[0].links[0].from_socket; sp = next(n for n in N if n.bl_idname == "ShaderNodeSeparateXYZ")
+    mr = N.new("ShaderNodeMapRange"); mr.interpolation_type = "SMOOTHSTEP"; mr.inputs["From Min"].default_value = .05; mr.inputs["From Max"].default_value = -.75; K.new(sp.outputs["Z"], mr.inputs["Value"])
+    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; K.new(mr.outputs[0], mx.inputs[0]); K.new(de, mx.inputs[6]); mx.inputs[7].default_value = (*jos, 1); K.new(mx.outputs[2], bg.inputs[0])
+
+
 class Scene(Z.Scene):
     def __init__(s, w, h, spp, dens=1.0, full=True, look="Khronos PBR Neutral", blur=True):
         import blup as B
@@ -289,6 +296,7 @@ class Scene(Z.Scene):
         s.jos = L.key(sc, c, [*s.b.parts.values(), *s.b.eyes], 0, (0, -2.4, .12)); s.jos.data.size = 1.5; s.jos.visible_glossy = False  # lumina pătratului aprins, de jos
         for o in sc.objects:
             if o.name.split(".")[0] in ("sol", "g", "patrat", "rama_ring", "talpa_ring"): o.visible_glossy = False  # iarba și pătratele, oglindite în obraji, lăsau pete
+        cer_jos(sc)
 
     # ------------------------------------------------ jeleul care se umple de culoare
     def urca(s, mat):

@@ -198,7 +198,8 @@ def vorbe(film: str, lang: str) -> tuple:
         assert i == len(w) or len(B) == 1, (film, lang, cheie, bucati, [x["text"] for x in w])
         sf = max(st[-1] + 12, f0 + round(w[-1]["end"] * FPS) + 7)
         for j, b in enumerate(B): o.append((st[j], st[j + 1] if j + 1 < len(B) else sf, b, fel[j], alt[0] if alt else yv))
-    o.sort(); return tuple((a, min(b, o[i + 1][0]) if i + 1 < len(o) else b, *r) for i, (a, b, *r) in enumerate(o))
+    o.sort(); capat = FILM[film]["capat"] or FILM[film]["n"]  # ultima vorbă rostită pleacă înainte să apară cea neterminată: niciodată două scrise deodată
+    return tuple((a, min(b, o[i + 1][0] if i + 1 < len(o) else capat), *r) for i, (a, b, *r) in enumerate(o))
 
 
 def scris(film: str, lang: str, f: int, im: Image.Image) -> Image.Image:
