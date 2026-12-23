@@ -7,3 +7,4 @@ node_modules/
 *.MOV
 raw/
 preview/
+.claude/skills/motionmaxxing/runtime/vendor/gsap.min.js
