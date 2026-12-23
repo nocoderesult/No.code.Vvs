@@ -1,15 +1,14 @@
 {
-  "film": "cine",
-  "cadre": "0:468:1",
-  "w": 1080,
-  "h": 1920,
-  "spp": 12,
-  "fin": 0.02,
-  "parti": 18,
+  "film": "turn",
+  "cadre": "0:444:1",
+  "w": 360,
+  "h": 640,
+  "spp": 4,
+  "fin": 0.04,
+  "parti": 12,
   "limbi": [
-    "ro",
-    "en"
+    "ro"
   ],
   "fps": 24,
-  "scop": "Filmul 18, „Cine a mâncat căpșuna?”, randarea finală, română și engleză"
+  "scop": "previzualizare: nu lăsa turnul să cadă"
 }

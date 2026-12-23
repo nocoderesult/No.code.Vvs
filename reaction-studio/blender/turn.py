@@ -2,9 +2,9 @@
 până la ochi și râd. „Încă o dată!”: sar pe rând unul pe capul altuia și fiecare își spune culoarea. Apoi vine spre ei un fulg mare:
 „Suflă!” Copilul suflă, vântul îl duce, turnul se leagănă. Când toți răsuflă ușurați, cu ochii închiși, fulgul se așază chiar în vârf:
 îl vede numai copilul. „Hopa!” și turnul cade iar: ultimul cadru se leagă de primul.
-18 s la 24 cadre/s, pe tact de 120 de bătăi pe minut (12 cadre). După fiecare „Suflă!” e o pauză, ca să apuce copilul să sufle.
+18,5 s la 24 cadre/s, pe tact de 120 de bătăi pe minut (12 cadre). După fiecare „Suflă!” e o pauză, ca să apuce copilul să sufle.
 
-  python turn.py cadre - DIR 0:432:24+3 [--w 1080 --h 1920 --spp 12 --lang x|ro|en --voci DIR]"""
+  python turn.py cadre - DIR 0:444:24+3 [--w 1080 --h 1920 --spp 12 --lang x|ro|en --voci DIR]"""
 from __future__ import annotations
 
 import argparse
@@ -26,7 +26,7 @@ from pat import ne, turtire  # noqa: E402
 from tobogan import D, frames, spune, tr  # noqa: E402
 from trezi import bump, lume_din, rot  # noqa: E402
 
-FINAL = 432
+FINAL = 444
 NUME = ("mov", "albastru", "verde", "galben", "portocaliu", "rosu")  # curcubeul, de jos în sus (Blup, roz, e dedesubt)
 K = (1.0, .57, .55, .53, .51, .49, .47)  # mărimile: Blup, apoi prietenii
 AF = .27  # cât se lasă fiecare pe capul celui de dedesubt (din mărimea lui)
@@ -39,10 +39,10 @@ CACIULA, SCUTURA = 20, 28  # pe Blup îi cade zăpadă în cap; se scutură
 ZBOR = (14, 15, 16, 16, 17, 18)  # cât ține săritura până în vârf
 SUS = tuple(64 + 24 * i for i in range(6))  # 64 … 184: aterizează în vârf
 SAR = tuple(a - z for a, z in zip(SUS, ZBOR))
-CURC, URA, VINE, SUFLA, TIC, OH, LEAN = 203, 208, 220, (268, 328), 376, 396, 410  # curcubeul; bucuria; fulgul; cele două suflări; se așază; „Hopa!”; se apleacă
+CURC, URA, VINE, SUFLA, TIC, OH, LEAN = 203, 208, 220, (280, 340), 388, 408, 422  # curcubeul; bucuria; fulgul; cele două suflări; se așază; „Hopa!”; se apleacă
 VOCI = ("culori", "amestec", "turn")
 TOTI = 9
-SAY = (("again", 0, 27), ("purple", 1, 65), ("blue", 2, 89), ("green", 3, 113), ("yellow", 4, 137), ("orange", 5, 161), ("red", 6, 185), ("rainbow", TOTI, 211), ("sufla1", 0, 235), ("sufla2", TOTI, 294), ("oops", 0, OH))
+SAY = (("again", 0, 27), ("purple", 1, 65), ("blue", 2, 89), ("green", 3, 113), ("yellow", 4, 137), ("orange", 5, 161), ("red", 6, 185), ("rainbow", TOTI, 211), ("sufla1", 0, 235), ("sufla2", TOTI, 302), ("oops", 0, OH))
 _NUL = np.zeros(3)
 
 
@@ -137,7 +137,13 @@ def corp(j, t):
             q = _q(j, sz=1 + .11 * math.exp(-max(0.0, t - SAR[m] - 1) / 5) - .20 * (1 - ne((t - SAR[m]) / 1.5)), ry=th * ne((u - .6) / .4) + (g if m == 2 else -g if m == 5 else -l * D(12) * math.sin(math.pi * u)), rz=(g if m == 1 else 0.0) - l * D(6) * (1 - u), rx=.012 * j * ne(u), air=.8 * ne(u * 6) * (1 - ne((u - .8) / .2)))
         else: p = None; q = _q(j, **lant(t)[0][j])
         if p is not None: q["x"], q["y"], q["z"] = p
+    if t > VINE: q["rz"] += D(2.6) * frica(t) * math.sin(t * 2.3 + 1.7 * j)
     brate(j, t, q); return q
+
+
+def frica(t):
+    """Cât tremură toți, cât așteaptă să sufle copilul."""
+    return max(bump(t, 246, SUFLA[0], 10), bump(t, SUFLA[0] + 24, SUFLA[1], 8))
 
 
 def zbuciuma(j, t):
@@ -157,7 +163,7 @@ def brate(j, t, q):
 
 # ---------------------------------------------------------------- fulgul
 _A, _B = SUFLA
-_FU = ((VINE - 3, (-3.3, -.6, 8.3)), (233, (-2.15, -.6, 7.05)), (249, (-1.72, -.6, 6.74)), (_A + 1, (-1.22, -.6, 6.30)), (_A + 6, (.5, -.4, 7.55)), (_A + 12, (3.6, .3, 8.6)), (_A + 16, (3.4, -.5, 8.1)), (_A + 28, (2.15, -.6, 6.9)), (_A + 42, (1.66, -.6, 6.58)), (_B + 1, (1.20, -.6, 6.30)), (_B + 6, (-.6, -.3, 7.7)), (_B + 13, (-3.9, .5, 9.2)))
+_FU = ((VINE - 3, (-3.3, -.6, 8.3)), (233, (-2.15, -.6, 7.05)), (253, (-1.74, -.6, 6.74)), (_A + 1, (-1.22, -.6, 6.30)), (_A + 6, (.5, -.4, 7.55)), (_A + 12, (3.6, .3, 8.6)), (_A + 16, (3.4, -.5, 8.1)), (_A + 28, (2.15, -.6, 6.9)), (_A + 42, (1.66, -.6, 6.58)), (_B + 1, (1.20, -.6, 6.30)), (_B + 6, (-.6, -.3, 7.7)), (_B + 13, (-3.9, .5, 9.2)))
 _FD = ((TIC - 26, (.95, -.15, 9.2)), (TIC - 18, (-.42, -.15, 8.15)), (TIC - 10, (.36, -.12, 7.25)), (TIC - 4, (-.10, -.08, 6.72)), (TIC, (0, -.05, 0)))
 _FUC, _FDC = ([tr(*((f, p[i]) for f, p in S)) for i in range(3)] for S in (_FU, _FD))
 RF = 1.75  # mărimea fulgului
@@ -191,7 +197,7 @@ def cam(t):
     g = tau(t); g = g - FINAL if g > LEAN else g; c = np.array([k(g) for k in _CT]); s = 0.0
     for a, k in (*((x, .045) for x in PUF), *((x, .030 + .006 * i) for i, x in enumerate(SUS))):
         if 0 <= g - a < 16: s += k * math.exp(-(g - a) / 3.0) * math.cos((g - a) * 1.5)
-    c += np.array((.05 * math.sin(2 * math.pi * g / 216), 0, .02 * math.sin(2 * math.pi * g / 144), .02 * math.sin(2 * math.pi * g / 216), 0, 0)); c[2] += s; c[5] += s; return tuple(c[:3]), tuple(c[3:]), 40
+    c += np.array((.05 * math.sin(4 * math.pi * g / FINAL), 0, .02 * math.sin(6 * math.pi * g / FINAL), .02 * math.sin(4 * math.pi * g / FINAL), 0, 0)); c[2] += s; c[5] += s; return tuple(c[:3]), tuple(c[3:]), 40
 
 
 # ---------------------------------------------------------------- fețele
@@ -199,7 +205,7 @@ def uite(j):
     """Încotro se uită corpul j."""
     m = j - 1; o = [(-9, "sus"), (15, "jos_st"), (20, "sus"), (25, "cam"), (46, "urm")] if not j else [(-9, "cam"), (PUF[m] + 4, "blup"), (46, "urm"), (SAR[m] - 15, "varf"), (SUS[m] - 3, "cam"), (SUS[m] + 20, "urm")]
     if not j: o += [(a + d, n) for a in SUS[1:] for d, n in ((-4, "cam"), (8, "urm"))]
-    o = [x for x in o if x[0] < 200] + [(200, "cam"), (VINE + 2 + .8 * (6 - j), "fulg"), (231 if not j else 243, "cam"), (SUFLA[0] + 2, "fulg"), (SUFLA[0] + 12, "cam"), (SUFLA[0] + 18, "fulg"), (291 if not j else 293 + .7 * (6 - j), "cam"), (SUFLA[1] + 2, "fulg"), (SUFLA[1] + 10, "cam"), (domino(j) + 1, "varf"), (OH - 3 + .5 * (6 - j), "cam")]
+    o = [x for x in o if x[0] < 200] + [(200, "cam"), (VINE + 2 + .8 * (6 - j), "fulg"), (231 if not j else 243, "cam"), (SUFLA[0] + 2, "fulg"), (SUFLA[0] + 12, "cam"), (SUFLA[0] + 18, "fulg"), (299 if not j else 301 + .7 * (6 - j), "cam"), (SUFLA[1] + 2, "fulg"), (SUFLA[1] + 10, "cam"), (domino(j) + 1, "varf"), (OH - 3 + .5 * (6 - j), "cam")]
     return tuple(sorted(o))
 
 
@@ -207,7 +213,7 @@ def domino(j): return TIC + 5 + 2.3 * (6 - j)  # își dau seama pe rând, de su
 
 
 UITE = [uite(j) for j in range(7)]
-CLIP = ((40, 58, 82, 128, 176, 196, 232, 257), (44, 100, 150, 198, 250), (36, 70, 124, 172, 234, 318), (52, 92, 148, 204, 254), (30, 76, 118, 170, 236, 314), (42, 98, 142, 200, 247), (56, 108, 156, 206, 231, 259, 320))  # clipitul obișnuit al fiecăruia
+CLIP = ((40, 58, 82, 128, 176, 196, 232, 264, 328), (44, 100, 150, 198, 250), (36, 70, 124, 172, 234, 267, 330), (52, 92, 148, 204, 257), (30, 76, 118, 170, 236, 326), (42, 98, 142, 200, 246, 270), (56, 108, 156, 206, 231, 261, 332))  # clipitul obișnuit al fiecăruia
 
 
 def chip(j, t, q):

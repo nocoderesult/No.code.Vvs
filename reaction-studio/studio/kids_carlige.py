@@ -43,7 +43,7 @@ FILM = {
     "nu-clipi": {"modul": "clipit", "n": 408, "y": 470, "pana": 43, "yv": 1590, "capat": 388},
     "cand-se-opreste-muzica": {"modul": "dans", "n": 408, "y": 370, "pana": 43, "yv": 1590, "capat": 392},
     "cine-a-mancat-capsuna": {"modul": "cine", "n": 468, "y": 470, "pana": 46, "yv": 1560, "capat": 447},
-    "nu-lasa-turnul-sa-cada": {"modul": "turn", "n": 432, "y": 430, "pana": 46, "yv": 1590, "capat": 412, "yc": 1590},  # vorba neterminată stă jos: sus e vârful turnului
+    "nu-lasa-turnul-sa-cada": {"modul": "turn", "n": 444, "y": 430, "pana": 46, "yv": 1590, "capat": 424, "yc": 1590},  # vorba neterminată stă jos: sus e vârful turnului
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -180,10 +180,10 @@ VORBE: dict[str, dict[str, tuple]] = {
     "nu-lasa-turnul-sa-cada": {  # culoarea e scrisă cu ea însăși; „SUFLĂ!” rămâne pe ecran până vine vântul, ca să apuce copilul să sufle
         "ro": (("vocea", "amestec", "purple", 65, "MOV!", ("lila",)), ("vocea", "culori", "blue", 89, "ALBASTRU!", ("albastru",)), ("vocea", "amestec", "green", 113, "VERDE!", ("verde",)),
                ("vocea", "culori", "yellow", 137, "GALBEN!", ("galben",)), ("vocea", "amestec", "orange", 161, "PORTOCALIU!", ("portocaliu",)), ("vocea", "culori", "red", 185, "ROȘU!", ("rosu",)),
-               ("vocea", "culori", "rainbow", 211, "CURCUBEU!", ("curcubeu",)), (235, 269, "SUFLĂ!", "azur"), (294, 329, "MAI TARE!", "azur"), (396, 411, "HOPA!", "alb")),
+               ("vocea", "culori", "rainbow", 211, "CURCUBEU!", ("curcubeu",)), (235, 281, "SUFLĂ!", "azur"), (302, 341, "MAI TARE!", "azur"), (408, 423, "HOPA!", "alb")),
         "en": (("vocea", "amestec", "purple", 65, "PURPLE!", ("lila",)), ("vocea", "culori", "blue", 89, "BLUE!", ("albastru",)), ("vocea", "amestec", "green", 113, "GREEN!", ("verde",)),
                ("vocea", "culori", "yellow", 137, "YELLOW!", ("galben",)), ("vocea", "amestec", "orange", 161, "ORANGE!", ("portocaliu",)), ("vocea", "culori", "red", 185, "RED!", ("rosu",)),
-               ("vocea", "culori", "rainbow", 211, "RAINBOW!", ("curcubeu",)), (235, 269, "BLOW IT AWAY!", "azur"), (294, 329, "ONE MORE TIME!", "azur"), (396, 411, "OOPS!", "alb"))},
+               ("vocea", "culori", "rainbow", 211, "RAINBOW!", ("curcubeu",)), (235, 281, "BLOW IT AWAY!", "azur"), (302, 341, "ONE MORE TIME!", "azur"), (408, 423, "OOPS!", "alb"))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
