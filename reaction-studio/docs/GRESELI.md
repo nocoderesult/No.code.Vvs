@@ -165,6 +165,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.15 | Blender nu găsea dosarul în care să scrie cadrul. | Calea dosarului se dă întreagă, de la rădăcină. | se oprește singur |
 | 3.16 | Fața de masă în carouri a ieșit albă: culoarea era citită dintr-un atribut numit „uv”, iar Cycles păstrează numele acesta pentru el. | Atributele noastre au nume proprii („carou”), niciodată „uv”. | cu ochiul, la prima probă |
 | 3.17 | Previzualizarea filmului 18 a căzut pe șase mașini din douăsprezece, înainte de primul cadru („Segmentation fault”): aripile fluturilor foloseau puncte care nu existau. Pe calculatorul de lucru mergea din întâmplare. | Fiecare plasă verifică la construire că fețele ei folosesc doar puncte care există. | automat: `lume.mesh` și `blup.set_mesh` se opresc și spun ce plasă e; `randare.py` scrie linia la care a căzut |
+| 3.18 | Bulinele de pe capacul din filmul 18 au marginea zimțată la mărime mare: culoarea era pusă pe punctele plasei, mai rare decât pixelii. | Buline, carouri, dungi: se desenează în material, din coordonate, nu pe punctele plasei. | trei cadre la calitatea finală, mărite |
 
 ## 4. Vocea
 
@@ -290,6 +291,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.15 | Ziua se numără după ora publicului, nu după UTC. | România începe la 22:00 UTC, New York la 05:00 UTC. | automat |
 | 10.16 | O postare înlocuită de mână pe Instagram („Hap-ciu!”) a oprit cifrele tuturor postărilor de pe contul RO: Meta spune „missing permissions” și când postarea nu mai există. | O postare lipsă rămâne doar ea fără cifre. | automat: test în `kids_check` |
 | 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. | Când se termină o așteptare, urmează imediat pasul promis. Așteptările se leagă una de alta, ca sesiunea să rămână trează. | ora din raport, comparată cu ora planificată |
+| 10.18 | Din 16 noiembrie, YouTube nu mai consideră de la sine că un clip urcat prin API e fără reclamă plătită; noi nu declaram nimic, fiindcă nu citisem istoricul schimbărilor. | Fiecare urcare declară „fără reclamă plătită” și „pentru copii”. Istoricul schimbărilor API-ului YouTube se citește săptămânal, ca pagina de reguli. | automat: „încărcarea pe YouTube” din `kids_check`; sursa e în `rules/sources.json` |
 
 ## 11. Studiul și cifrele
 
@@ -321,6 +323,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.10 | Pachete nepotrivite între ele sau prea noi. | Versiuni fixate, vechi de cel puțin două săptămâni. | — |
 | 12.11 | Whisper mare și trei randări Blender, pornite deodată, au oprit calculatorul (memoria). | Ascultarea cu Whisper mare rulează singură. | — |
 | 12.12 | O unealtă copiată cu `sed` a rămas fără linia în care era definită o variabilă. | După o copiere: pyflakes sau `bash -n`, apoi o probă de un cadru. | — |
+| 12.13 | Disc plin a doua oară (prima: 3.11): cadrele filmelor vechi și clipurile de studiu ocupaseră tot, iar o citire a creatorilor și un montaj au rămas tăiate la jumătate. | Cadrele unui film se scot după ce filmul e postat; o descărcare criptată se scoate după ce e deschisă. | automat: `kids_film_check` și uneltele de descărcare se opresc sub 2 GB liberi |
 
 ## 13. Lucrul cu proprietarul
 

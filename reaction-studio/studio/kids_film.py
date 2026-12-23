@@ -518,7 +518,7 @@ FILMS: dict[str, dict] = {
                          "cartoon for kids", "Blup"])},
     },
     "cine-a-mancat-capsuna": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "65809c4c1270a063a4d1cf0ef3a3eaf37167f7e5b75d47b7d8976687903a9727", "en": "c1c954f20a68a4272a869cb7bca2f0b156396b3fe98cdaa4e93009d931232608"},
         "sondaj": {"ro": ("Blup", "Cel mic", "Eu!"), "en": ("Blup", "The little one", "Me!")},
         "objects": ["fructe", "căpșună", "capac", "picnic"],
         "secunde": 19.5,

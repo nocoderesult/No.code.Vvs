@@ -277,6 +277,24 @@ def _likes(m: dict) -> int:
         return 0
 
 
+def _sarite(media: list[dict], zile: float = 5, de_ori: float = 3, cate: int = 3) -> list[dict]:
+    """Clipurile din ultimele zile care au trecut mult peste mediana contului: pe ele le citim în fiecare zi."""
+    now = dt.datetime.now(dt.timezone.utc)
+
+    def ore(m: dict) -> float:
+        try:
+            return (now - dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")).total_seconds() / 3600
+        except (KeyError, TypeError, ValueError):
+            return 1e9
+
+    vechi = sorted(_likes(m) for m in media if m.get("media_type") == "VIDEO" and ore(m) > 24)
+    if len(vechi) < 8:
+        return []
+    med = max(20, vechi[len(vechi) // 2])
+    return sorted((m for m in media if m.get("media_type") == "VIDEO" and ore(m) < 24 * zile and _likes(m) >= de_ori * med),
+                  key=lambda m: -_likes(m))[:cate]
+
+
 _FF: dict = {}
 _FF_LOCK = threading.Lock()
 
@@ -443,6 +461,8 @@ def study_account(entry: str, pages: int, n_vid: int, bulk: bool, deadline: floa
     prof["grid"] = grid(media, d / "grid.jpg")
     vids = _videos(media)
     best = sorted(vids, key=lambda m: -_likes(m))[:n_vid]
+    sarite = [] if bulk else _sarite(media)
+    best += [m for m in _videos(sarite) if m not in best]
     recent = [m for m in vids[:1 if bulk else 4] if m not in best]
     prof["analysed"], prof["downloaded"] = {}, []
     for k, m in enumerate(best + recent):
@@ -457,8 +477,9 @@ def study_account(entry: str, pages: int, n_vid: int, bulk: bool, deadline: floa
         else:
             prof["downloaded"].append(f.name)
     # clipurile fără adresă (muzică cu drepturi): măcar coperta, la cele mai apreciate
-    covers = sorted([m for m in media if m.get("media_type") == "VIDEO" and not m.get("media_url")
-                     and m.get("thumbnail_url")], key=lambda m: -_likes(m))[:n_vid]
+    fara = sorted([m for m in media if m.get("media_type") == "VIDEO" and not m.get("media_url")
+                   and m.get("thumbnail_url")], key=lambda m: -_likes(m))
+    covers = fara[:n_vid] + [m for m in fara[n_vid:] if m in sarite]
     prof["covers"] = [m["id"] for m in covers if _fetch(m["thumbnail_url"], d / f"{m['id']}.cover.jpg", 15)]
     return prof
 

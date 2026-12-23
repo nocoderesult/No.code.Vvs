@@ -73,8 +73,10 @@ def pe_feluri(rows: list[dict]) -> list[str]:
     for k, nume in FELURI.items():
         g = [r for r in rows if r["fel"] == k and r["apr"] > 0]
         if g:
-            out.append(f"{nume}: {len(g)} conturi, {sum(r['plus'] for r in g):+d} urmăritori la {sum(r['apr'] for r in g)} aprecieri noi, "
-                       f"adică {1000 * sum(r['plus'] for r in g) / sum(r['apr'] for r in g):.0f} la mia de aprecieri")
+            mia = lambda x: 1000 * sum(r["plus"] for r in x) / max(1, sum(r["apr"] for r in x))  # noqa: E731
+            rest = [r for r in g if r is not max(g, key=lambda r: r["plus"])]  # un singur cont poate strica tot totalul (23 dec.)
+            out.append(f"{nume}: {len(g)} conturi, {sum(r['plus'] for r in g):+d} urmăritori la {sum(r['apr'] for r in g)} aprecieri noi; la mia de "
+                       f"aprecieri: contul din mijloc {st.median(mia([r]) for r in g):.0f}, toate {mia(g):.0f}" + (f", fără cel mai mare {mia(rest):.0f}" if rest else ""))
     return out
 
 

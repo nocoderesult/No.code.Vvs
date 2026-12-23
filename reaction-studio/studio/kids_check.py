@@ -889,8 +889,17 @@ def check_creators():
     rows = kc.crestere(azi, stare, now)
     if [(r["cont"], r["fel"], r["plus"], r["apr"]) for r in rows] != [("cont_unu", "lectii", 240, 1000), ("cont_doi", "glume", 50, 1000)]:
         bad(f"creatori: creșterea e greșită ({rows})")
-    if [x.split("adică ")[1] for x in kc.pe_feluri(rows)] != ["240 la mia de aprecieri", "50 la mia de aprecieri"]:
+    if [x.split("din mijloc ")[1] for x in kc.pe_feluri(rows)] != ["240, toate 240", "50, toate 50"]:
         bad(f"creatori: urmăritorii la mia de aprecieri sunt greșiți ({kc.pe_feluri(rows)})")
+    unul = [{"cont": str(i), "fel": "glume", "plus": p_, "apr": 1000} for i, p_ in enumerate((9000, 4, 2))]  # un cont uriaș nu are voie să ascundă ce pățesc celelalte
+    if kc.pe_feluri(unul)[0].split("din mijloc ")[1] != "4, toate 3002, fără cel mai mare 3":
+        bad(f"creatori: un singur cont strică totalul ({kc.pe_feluri(unul)})")
+    from . import kids_study as ks
+    acum = dt.datetime.now(dt.timezone.utc)
+    ora = lambda n, ore: {"id": str(ore), "media_type": "VIDEO", "like_count": n, "timestamp": (acum - dt.timedelta(hours=ore)).strftime("%Y-%m-%dT%H:%M:%S+0000")}  # noqa: E731
+    media = [ora(100, 200 + i) for i in range(10)] + [ora(900, 30), ora(120, 40), ora(5000, 900)]
+    if [m["id"] for m in ks._sarite(media)] != ["30"]:
+        bad(f"studiu: clipurile care au sărit în ultimele zile nu sunt alese ({ks._sarite(media)})")
     if [(u, m["id"]) for _, u, m in kc.sarituri(azi, now)] != [("cont_doi", "29"), ("cont_unu", "99")]:
         bad(f"creatori: clipurile care sar nu sunt găsite ({[(u, m['id']) for _, u, m in kc.sarituri(azi, now)]})")
 

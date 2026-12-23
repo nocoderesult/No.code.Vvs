@@ -117,6 +117,13 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
     sursă).
   - Nu există listă secretă de cuvinte interzise (Mosseri, 18 dec.:
     [Social Media Today](https://www.socialmediatoday.com/news/instagram-chief-says-adding-link-in-bio-wont-impact-reach/886394/)).
+  - **Citit pe 23 dec.**: Mosseri (seria din septembrie) pune pe primele locuri originalitatea, cât de nou e clipul și un loc anume pentru
+    conturile mici; de urmărit e rata de reacție, nu totalul
+    ([Parasocial Magazine](https://www.parasocialmagazine.com/news/mosseri-names-four-instagram-ranking-principles-for-creators/)).
+    Din 20 noiembrie, autorul poate bloca sau cere credit pentru copiile Reels-urilor lui, iar pe 11 decembrie s-a văzut un loc de promovare
+    pentru „Series”, Reels-urile cu episoade ([Geekout](https://geekout.mattnavarra.com/instagram-updates);
+    [TechCrunch](https://techcrunch.com/2026/06/02/meta-tests-series-for-episodic-reels-on-instagram-and-facebook/)). La noi: când „Series”
+    apare pe conturile noastre, „Zidul cu forme” și lecțiile de culori intră acolo ca episoade.
   - Hashtag-urile nu aduc vizualizări; ele spun doar despre ce e clipul.
   - 3–5 postări pe săptămână cresc urmăritorii cam de două ori mai repede decât 1–2, iar răspunsul la comentarii vine cu 21% mai
     multă implicare ([Buffer](https://buffer.com/resources/grow-on-instagram/), 52 de milioane de postări).
@@ -269,6 +276,8 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-23 | Voce în română pe care o putem folosi și când Blup aduce bani: [MOSS-TTS v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-v1.5) și varianta mai mică [Local-Transformer v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5), 31 de limbi, cu „ro”, voce păstrată după o referință scurtă | Apache-2.0 și la model (scrie pe pagina modelului), gratuit | aceeași voce pentru Blup, fără oprirea la folosirea comercială; OmniVoice, vocea de acum, are modelul CC BY-NC | **de probat**: 4–8 miliarde de parametri, deci întâi varianta comprimată pentru procesor ([llama.cpp + ONNX](https://github.com/OpenMOSS/MOSS-TTS)); referința vocii se face din nou cu unealta nouă, nu dintr-o înregistrare OmniVoice; se schimbă doar după ce proprietarul o aude |
 | 2026-12-23 | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 de limbi, cu „ro”, 99 de milioane de parametri, rapid pe procesor | OpenRAIL-M, gratuit, fără interdicție comercială; cere să se spună că vocea e făcută de calculator | rezervă: voce română foarte rapidă, dar numai voci gata făcute, nu a lui Blup | **probat pe 23 decembrie**: ~2 s pe replică pe procesorul nostru (OmniVoice cere 30–80 s pentru o încercare); 5 voci de femeie × 8 replici: cu F3 și F5 Whisper le înțelege pe toate 8, cu F1 și F2 câte 7, cu F4 6; F2 ridicată aproape de înălțimea lui Blup (~310 Hz, față de 331 Hz acum): „Nu eu!” iese bine doar o dată din trei încercări (se aude „Nu iau”), celelalte patru replici mereu, deci și aici se fac mai multe încercări și alege Whisper; mostră 1/2/3 trimisă proprietarului, alegerea e a lui; [proiectul e arhivat](https://github.com/supertone-inc/supertonic) din septembrie 2026, fără reparații |
 | 2026-12-23 | Vocea lui Blup de la Meta: [MMS-TTS în română](https://huggingface.co/facebook/mms-tts-ron/tree/main) și [Muse Realtime Voice](https://www.marktechpost.com/2026/12/18/meta-muse-realtime-voice-speech-to-speech/) | MMS: CC BY-NC 4.0; Muse: plătit, 0,02 $ pe minut, doar prin API-ul Meta | — | **nu**: MMS are aceeași interdicție comercială ca vocea de acum; Muse e pentru conversații (voce la voce), iar româna nu e între cele 11 limbi verificate |
+| 2026-12-23 | [Remotion 4.0.550](https://releasealert.dev/github/remotion-dev/remotion) (14 dec.): bibliotecă de LUT-uri de culoare și export WebVTT | gratuit la mărimea noastră | subtitrări separate, pe care YouTube le poate citi | de urmărit: filmele din Blender nu trec prin Remotion, iar versiunea are nouă zile |
+| 2026-12-23 | Studiul zilnic aduce singur clipurile care au sărit (`kids_study._sarite`): cele din ultimele cinci zile, de peste trei ori mediana contului lor | al nostru, gratuit | până azi veneau doar cele mai apreciate din tot profilul, deci tocmai noutățile lipseau | **adoptat**; prima citire cu ele: 24 decembrie |
 
 ## 6. Jurnal de studiu
 
@@ -778,4 +787,23 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - Ce mai au în comun cele două de sub 30%: **ceva se întâmplă deja din primul cadru** (o bilă în aer spre gura deschisă, un glob care îndoaie
     creanga), lumină de zi sau caldă, fața mare și veselă. „Cadourile” începe pe întuneric, cu o față tristă. Filmul 17 pornește de aici: zi,
     culori, mișcare din primul cadru.
+- **2026-12-23 (12:00): ce aduce urmăritori, nu doar aprecieri.** 50 de creatori de animație, fiecare comparat cu citirea de ieri.
 
+  | Fel de clip | Conturi | Urmăritori noi la mia de aprecieri, contul din mijloc | Toate la un loc | Fără contul cel mai mare |
+  |---|---|---|---|---|
+  | lecții | 4 | **144** | 161 | 29 |
+  | glume și povești | 45 | 3 | 52 | 9 |
+  | „pune degetul pe ecran” | 1 | 12 | 12 | – |
+
+  - **O lecție bună aduce mai mulți urmăritori la fiecare apreciere**, de vreo trei ori și după ce scoatem contul cel mai mare din fiecare grup.
+    Sunt însă doar patru conturi cu lecții, deci e un semn, nu o dovadă. Contul care crește cel mai repede dintre cele cu lecții (+8.841
+    pe zi) are 96 de clipuri în total și postează unul pe zi, mereu la fel: zece prieteni dintr-o temă, care se prezintă pe rând.
+  - **Coperta lui arată toți prietenii deodată**, la rând, spre fund, cu primul foarte mare și un titlu de două-trei cuvinte: vezi dintr-o
+    privire câți vin și ce înveți. Ce le-a mers cel mai bine: fructe (220.834), numărat 1–10 cu animale (119.613), animale de la fermă
+    (85.775), culori (29.890), tacâmuri (29.376).
+  - **Clipul zilei rămâne „mic pe uriaș”** (6,4 milioane de aprecieri, de 1.096 de ori mediana contului): un pui abia ieșit din ou stă pe capul
+    unui uriaș posomorât și îi pune o floare.
+  - **Celelalte care au sărit** (de 6–22 de ori peste mediană) încep cu un moment liniștit pe care îl știe oricine: cineva doarme la soare,
+    cineva se piaptănă. În prima secundă, **buclucul intră din marginea cadrului**, iar tu îl vezi înaintea personajului.
+  - **Aplicat la filmul 19**, „Nu lăsa turnul să cadă!”: lecție de culori cu șase prieteni care se prezintă pe rând; în primul cadru se văd toți
+    deodată, unul peste altul pe capul lui Blup; la final, copilul vede fulgul care se așază pe turn înaintea lor.
