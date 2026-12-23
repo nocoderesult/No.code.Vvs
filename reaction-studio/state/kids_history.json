@@ -750,6 +750,7 @@
    "series": "film",
    "film": "numara-oile",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -763,6 +764,26 @@
     "film": "numara-oile"
    },
    "time": "2026-12-23T05:54:36+00:00"
+  },
+  {
+   "id": "film-nu-vreau-la-baie",
+   "format": "film",
+   "series": "film",
+   "film": "nu-vreau-la-baie",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "baie",
+    "spumă",
+    "baloane de săpun",
+    "rățușcă"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "nu-vreau-la-baie"
+   },
+   "time": "2026-12-23T19:42:50+00:00"
   }
  ]
 }

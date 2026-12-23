@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-23T05:55:49+00:00"
+  "thumb_try": "2026-12-23T19:45:33+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-23T05:55:49+00:00",
+  "thumb_try": "2026-12-23T19:45:33+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2568,7 +2568,7 @@
   },
   "id": "c1oKloD-n0E",
   "privacy": "public",
-  "thumb_try": "2026-12-23T05:55:49+00:00",
+  "thumb_try": "2026-12-23T19:45:33+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2590,7 +2590,7 @@
   },
   "id": "kYUow1rte18",
   "privacy": "public",
-  "thumb_try": "2026-12-23T05:55:49+00:00",
+  "thumb_try": "2026-12-23T19:45:33+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -3003,6 +3003,132 @@
    "rand": "avertisment"
   },
   "id": "1881422256615964",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T19:42:50+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "numara-oile-en-rezultat.mp4",
+  "episode": "film-numara-oile",
+  "objects": [
+   "numere",
+   "numărat",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "numara-oile",
+   "ecran": "rezultat"
+  },
+  "id": "t6FBgugbb8g",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T19:42:52+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "numara-oile-en-rezultat.mp4",
+  "episode": "film-numara-oile",
+  "objects": [
+   "numere",
+   "numărat",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "numara-oile",
+   "ecran": "rezultat"
+  },
+  "id": "18503663317108004",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T19:43:56+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "numara-oile-en-rezultat.mp4",
+  "episode": "film-numara-oile",
+  "objects": [
+   "numere",
+   "numărat",
+   "oițe",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "numara-oile",
+   "ecran": "rezultat"
+  },
+  "id": "1218117997836734",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T19:44:05+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "nu-vreau-la-baie-ro-rezultat.mp4",
+  "episode": "film-nu-vreau-la-baie",
+  "objects": [
+   "baie",
+   "spumă",
+   "baloane de săpun",
+   "rățușcă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-vreau-la-baie",
+   "ecran": "rezultat"
+  },
+  "id": "qA6bPYFQtP4",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T19:44:06+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "nu-vreau-la-baie-ro-rezultat.mp4",
+  "episode": "film-nu-vreau-la-baie",
+  "objects": [
+   "baie",
+   "spumă",
+   "baloane de săpun",
+   "rățușcă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-vreau-la-baie",
+   "ecran": "rezultat"
+  },
+  "id": "17939058600418167",
+  "grila": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-23T19:45:24+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "nu-vreau-la-baie-ro-rezultat.mp4",
+  "episode": "film-nu-vreau-la-baie",
+  "objects": [
+   "baie",
+   "spumă",
+   "baloane de săpun",
+   "rățușcă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-vreau-la-baie",
+   "ecran": "rezultat"
+  },
+  "id": "3341160199428474",
   "ok": true
  }
 ]
