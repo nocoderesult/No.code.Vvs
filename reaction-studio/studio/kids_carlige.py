@@ -42,6 +42,7 @@ FILM = {
     "nu-l-trezi-pe-blup": {"modul": "trezi", "n": 408, "y": 1470, "pana": 43, "yv": 1530, "capat": 388},
     "nu-clipi": {"modul": "clipit", "n": 408, "y": 470, "pana": 43, "yv": 1590, "capat": 388},
     "cand-se-opreste-muzica": {"modul": "dans", "n": 408, "y": 370, "pana": 43, "yv": 1590, "capat": 392},
+    "cine-a-mancat-capsuna": {"modul": "cine", "n": 468, "y": 470, "pana": 46, "yv": 1560, "capat": 447},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -85,6 +86,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "nu-clipi": {
         "ro": {"avertisment": ("NU CLIPI", "PÂNĂ LA 10!"), "rezultat": ("N-A CLIPIT", "DELOC!"), "curiozitate": ("DE CE NU", "CLIPEȘTE?")},
         "en": {"avertisment": ("DON'T BLINK", "UNTIL 10!"), "rezultat": ("HE NEVER", "BLINKED!"), "curiozitate": ("WHY WON'T", "HE BLINK?")}},
+    "cine-a-mancat-capsuna": {
+        "ro": {"avertisment": ("UITĂ-TE BINE,", "DISPARE CEVA!"), "rezultat": ("MINCIUNA SE", "VEDE ÎN BURTĂ!"), "curiozitate": ("CINE A MÂNCAT", "CĂPȘUNA?")},
+        "en": {"avertisment": ("LOOK CLOSELY,", "ONE VANISHES!"), "rezultat": ("THE LIE SHOWS", "IN HIS BELLY!"), "curiozitate": ("WHO ATE THE", "STRAWBERRY?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -162,6 +166,13 @@ VORBE: dict[str, dict[str, tuple]] = {
     "nu-clipi": {  # cifra e pe tablă, în 3D; vorbele cheamă copilul să numere și să nu clipească
         "ro": ((50, 94, "NUMĂRĂ ȘI TU!", "alb"), (218, 262, "NU CLIPI…", "galben"), (282, 290, "POC!", "galben"), ("vocea", "clipit", "amclipit", 290, "AM CLIPIT!", ("alb",)), (318, 334, "SFORRR…", "azur"), ("vocea", "clipit", "castigat", 353, "AM CÂȘTIGAT?", ("galben",))),
         "en": ((50, 94, "COUNT WITH HIM!", "alb"), (218, 262, "DON'T BLINK…", "galben"), (282, 290, "POP!", "galben"), ("vocea", "clipit", "amclipit", 290, "I BLINKED!", ("alb",)), (318, 334, "ZZZZZ…", "azur"), ("vocea", "clipit", "castigat", 353, "DID I WIN?", ("galben",)))},
+    "cine-a-mancat-capsuna": {  # întrebarea rămâne scrisă cât se gândește copilul; „Nu eu!” e în culoarea celui care o spune; în prim-plan, vorbele stau pe iarbă, lângă burtă: pe farfuria roșie sau verde nu se citesc
+        "ro": ((83, 119, "CE LIPSEȘTE?", "alb"), ("vocea", "cine", "ecapsuna", 120, "CĂPȘUNA!", ("rosu",)), ("vocea", "cine", "nueu", 141, "NU EU!", ("galben",), 1400), (162, 180, "HÂC!", "rosu", 1400),
+               (221, 245, "ȘI ACUM?", "alb"), ("vocea", "cine", "eportocala", 246, "PORTOCALA!", ("portocaliu",)), (273, 281, "NU E…", "galben", 1400), (282, 300, "HÂC!", "portocaliu", 1400),
+               (344, 381, "CE LIPSEȘTE?", "alb"), ("vocea", "cine", "epepenele", 382, "PEPENELE!", ("verde",)), ("vocea", "cine", "nueu", 405, "NU EU!", ("roz",)), (426, 444, "HÂC!", "rosu", 1385)),
+        "en": ((83, 119, "WHAT'S MISSING?", "alb"), ("vocea", "cine", "ecapsuna", 120, "STRAWBERRY!", ("rosu",)), ("vocea", "cine", "nueu", 141, "NOT ME!", ("galben",), 1400), (162, 180, "HIC!", "rosu", 1400),
+               (221, 245, "AND NOW?", "alb"), ("vocea", "cine", "eportocala", 246, "ORANGE!", ("portocaliu",)), (273, 281, "NOT M…", "galben", 1400), (282, 300, "HIC!", "portocaliu", 1400),
+               (344, 381, "WHAT'S MISSING?", "alb"), ("vocea", "cine", "epepenele", 382, "WATERMELON!", ("verde",)), ("vocea", "cine", "nueu", 405, "NOT ME!", ("roz",)), (426, 444, "HIC!", "rosu", 1385))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
@@ -288,6 +299,7 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "zidul-cu-forme": ((338, 346, "cel mic trece prin spatele lui Blup cel pătrat"),),
     "nu-l-trezi-pe-blup": ((80, 200, "îi pictează fața, asta e gluma"), (298, 308, "îi pune nasul roșu"), (348, 358, "„Pleosc!”: cade pe fața lui")),
     "nu-clipi": ((98, 372, "cel mic îi flutură mâna prin fața ochilor, ca să-l facă să clipească"),),
+    "cati-sunt-in-pat": ((60, 284, "zece săritori în același pat trec unii prin fața altora, asta e gluma; cel nou se vede întreg când i se spune numărul"),),
     "cine-a-mancat-capsuna": ((66, 76, "scoate capul de după capac, lângă cotul lui Blup"), (204, 214, "la fel"), (314, 340, "se uită pe furiș de după Blup")),
 }
 

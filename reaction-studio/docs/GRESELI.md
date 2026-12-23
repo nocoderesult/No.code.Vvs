@@ -142,6 +142,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.70 | Portocala din burta celui mic era un disc portocaliu, de nerecunoscut. | Ce se vede printr-un geam se întoarce cu semnul lui spre cameră: frunza portocalei, coaja pepenelui, semințele căpșunei. | cu ochiul, un cadru mărit |
 | 2.71 | Fereastra din burtă avea o margine violet: stratul lucios oglindea cerul întunecat dinadins (2.66). | Un geam din jeleu e doar străveziu, iar luciul se desenează. | cu ochiul, un cadru mărit |
 | 2.72 | Blup trăgea cu ochiul din spatele mâinilor, dar se deschidea ochiul acoperit, nu cel liber. | `lidL` e ochiul din stânga privitorului; ochiul deschis și mâna lăsată sunt pe aceeași parte. | cu ochiul, un cadru mărit |
+| 2.73 | Când doi eroi stau lipiți, mâna unuia intra prin corpul celuilalt: ieșea o secundă prin fața lui (ca o limbă roz) și se vedea prin burta străvezie (filmul „Cine a mâncat căpșuna?”, cadrele 316 și 410–420). | Cât stau lipiți, brațul dinspre celălalt se trage înăuntru (`Pose.brate = (stâng, drept)`) sau stă la spate (`fL`/`fR` negativ). Prin partea străvezie a unuia, corpul celuilalt nu se arată (nodul „TREC” din `cine.fereastra`). O excepție de la „față acoperită” se scrie numai după ce s-a văzut fiecare cadru din ea, mărit. | previzualizarea, mărită la locurile unde se ating |
 
 ## 3. Randarea
 
@@ -163,6 +164,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.14 | La „Nu vreau la baie!”, marginea căzii era neagră în 11 cadre, toate de pe aceeași mașină, de la un moment dat până la capăt. Blender păstra date între cadre și le încurca. | Datele nu se mai păstrează între cadre (`use_persistent_data` oprit în `lume.setup`): cel mult o secundă în plus pe cadru. Cadrele stricate se refac separat, în `peste/`. | automat: `kids_film_check` caută bucăți de negru pur pe care cadrele vecine nu le au |
 | 3.15 | Blender nu găsea dosarul în care să scrie cadrul. | Calea dosarului se dă întreagă, de la rădăcină. | se oprește singur |
 | 3.16 | Fața de masă în carouri a ieșit albă: culoarea era citită dintr-un atribut numit „uv”, iar Cycles păstrează numele acesta pentru el. | Atributele noastre au nume proprii („carou”), niciodată „uv”. | cu ochiul, la prima probă |
+| 3.17 | Previzualizarea filmului 18 a căzut pe șase mașini din douăsprezece, înainte de primul cadru („Segmentation fault”): aripile fluturilor foloseau puncte care nu existau. Pe calculatorul de lucru mergea din întâmplare. | Fiecare plasă verifică la construire că fețele ei folosesc doar puncte care există. | automat: `lume.mesh` și `blup.set_mesh` se opresc și spun ce plasă e; `randare.py` scrie linia la care a căzut |
+| 3.18 | Bulinele de pe capacul din filmul 18 au marginea zimțată la mărime mare: culoarea era pusă pe punctele plasei, mai rare decât pixelii. | Buline, carouri, dungi: se desenează în material, din coordonate, nu pe punctele plasei. | trei cadre la calitatea finală, mărite |
 
 ## 4. Vocea
 
@@ -228,6 +231,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 6.11 | „?” peste urechile animalului, săgeți peste cuvinte. | Semnele se așază după lățimile măsurate. | cu ochiul |
 | 6.12 | Scrisul nu semăna cu ce prinde la alții. | Titlu lat, un rând alb și unul colorat, în primele două secunde; apoi 1–3 cuvinte la fiecare replică. | cu ochiul |
 | 6.13 | „POLKA DOTS!” rămânea pe ecran când apărea ultima vorbă, „AND JUST LIKE THAT…”: două scrise unul peste altul. | Pe ecran e un singur scris o dată. | automat: `kids_carlige.vorbe` taie vorba când vine următoarea, iar `kids_check` caută suprapuneri cu titlul și cu ultima vorbă |
+| 6.14 | Un cuvânt scris peste un obiect de aceeași culoare nu se citește („HÂC!” roșu peste farfuria roșie, verde peste farfuria verde). | Vorba stă pe un fond de altă culoare, cât mai aproape de locul unde se petrece acțiunea; dacă nu e loc, se schimbă culoarea vorbei. | vorbele puse peste previzualizare, privite mari |
 
 ## 7. Coperta și profilul
 
@@ -287,6 +291,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.15 | Ziua se numără după ora publicului, nu după UTC. | România începe la 22:00 UTC, New York la 05:00 UTC. | automat |
 | 10.16 | O postare înlocuită de mână pe Instagram („Hap-ciu!”) a oprit cifrele tuturor postărilor de pe contul RO: Meta spune „missing permissions” și când postarea nu mai există. | O postare lipsă rămâne doar ea fără cifre. | automat: test în `kids_check` |
 | 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. | Când se termină o așteptare, urmează imediat pasul promis. Așteptările se leagă una de alta, ca sesiunea să rămână trează. | ora din raport, comparată cu ora planificată |
+| 10.18 | Din 16 noiembrie, YouTube nu mai consideră de la sine că un clip urcat prin API e fără reclamă plătită; noi nu declaram nimic, fiindcă nu citisem istoricul schimbărilor. | Fiecare urcare declară „fără reclamă plătită” și „pentru copii”. Istoricul schimbărilor API-ului YouTube se citește săptămânal, ca pagina de reguli. | automat: „încărcarea pe YouTube” din `kids_check`; sursa e în `rules/sources.json` |
 
 ## 11. Studiul și cifrele
 
@@ -318,6 +323,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.10 | Pachete nepotrivite între ele sau prea noi. | Versiuni fixate, vechi de cel puțin două săptămâni. | — |
 | 12.11 | Whisper mare și trei randări Blender, pornite deodată, au oprit calculatorul (memoria). | Ascultarea cu Whisper mare rulează singură. | — |
 | 12.12 | O unealtă copiată cu `sed` a rămas fără linia în care era definită o variabilă. | După o copiere: pyflakes sau `bash -n`, apoi o probă de un cadru. | — |
+| 12.13 | Disc plin a doua oară (prima: 3.11): cadrele filmelor vechi și clipurile de studiu ocupaseră tot, iar o citire a creatorilor și un montaj au rămas tăiate la jumătate. | Cadrele unui film se scot după ce filmul e postat; o descărcare criptată se scoate după ce e deschisă. | automat: `kids_film_check` și uneltele de descărcare se opresc sub 2 GB liberi |
 
 ## 13. Lucrul cu proprietarul
 

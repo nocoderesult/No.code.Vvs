@@ -3,9 +3,9 @@
   "instagram": [
     {"name": "Instagram Community Guidelines", "url": "https://help.instagram.com/477434105621119", "last": "2026-12-16", "note": "conținut original, fără spam; conturile pentru copii sunt administrate de adulți"},
     {"name": "Instagram: ce e recomandat (Recommendations Guidelines)", "url": "https://help.instagram.com/313829416281232", "last": "2026-12-21", "note": "conținutul neoriginal/reîncărcat nu e recomandat; 2 dec. 2026: conținutul AI realist neetichetat iese din recomandări (noi: desene în cod, nu realiste)"},
-    {"name": "Instagram Platform changelog", "url": "https://developers.facebook.com/documentation/instagram-platform/changelog", "last": "2026-12-22", "note": "28 sept. 2026: sondaj sub postare prin API („caption add-ons”); nicio limită nouă pentru Reels"},
-    {"name": "Content Publishing (limite API)", "url": "https://developers.facebook.com/docs/instagram-platform/content-publishing/", "last": "2026-12-22", "note": "100 postări API / 24 h; nicio schimbare găsită"},
-    {"name": "Caption add-ons (sondajul de sub Reel, prin API)", "url": "https://developers.facebook.com/documentation/instagram-platform/content-publishing/caption-add-ons", "last": "2026-12-22", "note": "2–4 răspunsuri de cel mult 25 de caractere; întrebarea e textul postării; doar cu token de Pagină Facebook; se pune la publicare, nu se poate schimba după"},
+    {"name": "Instagram Platform changelog", "url": "https://developers.facebook.com/documentation/instagram-platform/changelog", "last": "2026-12-23", "note": "28 sept. 2026: sondaj sub postare prin API („caption add-ons”); nicio limită nouă pentru Reels"},
+    {"name": "Content Publishing (limite API)", "url": "https://developers.facebook.com/docs/instagram-platform/content-publishing/", "last": "2026-12-23", "note": "100 postări API / 24 h; nicio schimbare găsită"},
+    {"name": "Caption add-ons (sondajul de sub Reel, prin API)", "url": "https://developers.facebook.com/documentation/instagram-platform/content-publishing/caption-add-ons", "last": "2026-12-23", "note": "2–4 răspunsuri de cel mult 25 de caractere; întrebarea e textul postării; doar cu token de Pagină Facebook; se pune la publicare, nu se poate schimba după"},
     {"name": "Instagram: cum faci Reels (ghidul oficial)", "url": "https://about.instagram.com/blog/tips-and-tricks/how-to-make-instagram-reels", "last": "2026-12-22", "note": "text puternic în primul cadru; întrebare în primul cadru și răspunsul câteva secunde mai târziu; conturile noi: în jur de 15 secunde"}
   ],
   "facebook": [
@@ -13,10 +13,11 @@
     {"name": "Meta Platform Terms / Developer Policies", "url": "https://developers.facebook.com/devpolicy/", "last": "2026-12-16", "note": ""}
   ],
   "youtube": [
-    {"name": "YouTube: conținut pentru copii (made for kids)", "url": "https://support.google.com/youtube/answer/9528076", "last": "2026-12-22", "note": "marcăm toate videoclipurile made for kids; nicio schimbare găsită în decembrie 2026"},
-    {"name": "YouTube Partner Program: conținut inautentic/repetitiv", "url": "https://support.google.com/youtube/answer/1311392", "last": "2026-12-16", "note": "iulie 2026: șabloane generice/repetitive neeligibile → variație reală de la episod la episod"},
-    {"name": "YouTube: principiile de calitate pentru copii", "url": "https://support.google.com/youtube/answer/10774223", "last": "2026-12-16", "note": "educativ, creativ, fără presiune comercială asupra copiilor"},
-    {"name": "YouTube API Services: politici și audit", "url": "https://developers.google.com/youtube/terms/developer-policies", "last": "2026-12-16", "note": "proiectele neauditate încarcă privat"}
+    {"name": "YouTube: conținut pentru copii (made for kids)", "url": "https://support.google.com/youtube/answer/9528076", "last": "2026-12-23", "note": "marcăm toate videoclipurile made for kids; nicio schimbare găsită în decembrie 2026"},
+    {"name": "YouTube Partner Program: conținut inautentic/repetitiv", "url": "https://support.google.com/youtube/answer/1311392", "last": "2026-12-23", "note": "șabloane generice/repetitive (numite „inautentice” din iulie 2025) neeligibile → variație reală de la episod la episod; nicio schimbare în decembrie 2026"},
+    {"name": "YouTube: principiile de calitate pentru copii", "url": "https://support.google.com/youtube/answer/10774223", "last": "2026-12-23", "note": "educativ, creativ, fără presiune comercială asupra copiilor; slab = greu de urmărit, făcut în serie; nicio schimbare găsită"},
+    {"name": "YouTube API Services: politici și audit", "url": "https://developers.google.com/youtube/terms/developer-policies", "last": "2026-12-23", "note": "din 2 nov. 2026 proiectele neverificate pot încărca și public"},
+    {"name": "YouTube Data API: istoricul schimbărilor", "url": "https://developers.google.com/youtube/v3/revision_history", "last": "2026-12-23", "note": "16 nov. 2026: „fără reclamă plătită” nu se mai presupune, se declară la fiecare încărcare (hasPaidProductPlacement = false); 21 dec.: doar cifre noi la postări"}
   ],
   "tiktok": [
     {"name": "TikTok Community Guidelines", "url": "https://www.tiktok.com/community-guidelines", "last": "2026-12-16", "note": ""},

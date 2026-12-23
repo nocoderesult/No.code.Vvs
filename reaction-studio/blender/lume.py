@@ -40,7 +40,8 @@ def obj(coll, name, me, loc=(0, 0, 0), rot=(0, 0, 0), sc=(1, 1, 1)):
 
 
 def mesh(name, v, f, m=None, attr=None, smooth=True):
-    me = bpy.data.meshes.new(name); me.from_pydata([tuple(map(float, q)) for q in v], [], [tuple(map(int, q)) for q in f]); me.update()
+    f = [tuple(map(int, q)) for q in f]; assert not f or (max(map(max, f)) < len(v) and min(map(min, f)) >= 0), f"{name}: o față folosește un punct care nu există; Blender cade la întâmplare (docs/GRESELI.md, 3.17)"
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(map(float, q)) for q in v], [], f); me.update()
     if smooth: me.shade_smooth()
     if attr is not None: a = me.attributes.new("v", "FLOAT", "POINT"); a.data.foreach_set("value", np.asarray(attr, F))
     if m: me.materials.append(m)

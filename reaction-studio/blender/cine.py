@@ -65,8 +65,8 @@ def runda(g): return max((i for i, a in enumerate(CADE) if g >= a), default=3)
 
 
 # ---------------------------------------------------------------- camera
-_CAM = ((-12, (.03, -8.05, 2.68), (.03, 0, 1.05)), (0, (.03, -7.65, 2.58), (.03, 0, 1.03)), (14, (.03, -8.05, 2.68), (.03, 0, 1.05)), (44, (.03, -7.95, 2.65), (.03, 0, 1.04)), (54, (.03, -8.20, 2.74), (.03, 0, 1.03)), (76, (.06, -7.90, 2.66), (.06, 0, 1.01)), (86, (.03, -8.15, 2.72), (.03, 0, 1.03)), (118, (.06, -7.75, 2.60), (.06, 0, 1.00)), (129, (.08, -7.75, 2.58), (.08, 0, 1.00)),
-        (142, (1.22, -5.55, 1.80), (1.20, 0, .70)), (158, (1.22, -5.45, 1.76), (1.20, 0, .69)), (167, (1.20, -5.10, 1.58), (1.18, 0, .62)), (183, (1.20, -5.20, 1.60), (1.18, 0, .63)), (195, (.05, -8.10, 2.71), (.05, 0, 1.03)), (212, (.05, -7.95, 2.67), (.05, 0, 1.01)), (224, (.03, -8.15, 2.72), (.03, 0, 1.03)), (245, (.06, -7.75, 2.60), (.06, 0, 1.00)), (257, (.08, -7.75, 2.58), (.08, 0, 1.00)),
+_CAM = ((-12, (.03, -8.05, 2.68), (.03, 0, 1.05)), (0, (.03, -7.65, 2.58), (.03, 0, 1.03)), (14, (.03, -8.05, 2.68), (.03, 0, 1.05)), (44, (.03, -7.95, 2.65), (.03, 0, 1.04)), (54, (.03, -8.20, 2.74), (.03, 0, 1.03)), (76, (.06, -7.90, 2.66), (.06, 0, 1.01)), (86, (.03, -8.15, 2.72), (.03, 0, 1.03)), (118, (.06, -7.75, 2.60), (.06, 0, 1.00)), (131, (.08, -7.75, 2.58), (.08, 0, 1.00)),
+        (141, (1.22, -5.55, 1.80), (1.20, 0, .70)), (158, (1.22, -5.45, 1.76), (1.20, 0, .69)), (167, (1.20, -5.10, 1.58), (1.18, 0, .62)), (183, (1.20, -5.20, 1.60), (1.18, 0, .63)), (195, (.05, -8.10, 2.71), (.05, 0, 1.03)), (212, (.05, -7.95, 2.67), (.05, 0, 1.01)), (224, (.03, -8.15, 2.72), (.03, 0, 1.03)), (245, (.06, -7.75, 2.60), (.06, 0, 1.00)), (257, (.08, -7.75, 2.58), (.08, 0, 1.00)),
         (271, (1.24, -5.55, 1.80), (1.20, 0, .72)), (280, (1.24, -5.45, 1.76), (1.20, 0, .71)), (287, (1.22, -5.10, 1.58), (1.18, 0, .65)), (303, (1.22, -5.20, 1.60), (1.18, 0, .66)), (315, (.03, -8.05, 2.71), (.03, 0, 1.03)), (333, (.0, -7.90, 2.66), (.0, 0, 1.02)), (345, (.03, -8.10, 2.70), (.03, 0, 1.03)), (380, (.08, -7.65, 2.56), (.08, 0, 1.00)), (391, (.14, -7.55, 2.52), (.07, 0, .99)),
         (408, (.42, -7.10, 2.30), (.04, 0, .93)), (424, (.58, -7.00, 2.24), (.02, 0, .92)), (432, (.72, -6.70, 2.08), (-.02, 0, .86)), (450, (.70, -6.85, 2.14), (.0, 0, .88)), (459, (.03, -8.05, 2.68), (.03, 0, 1.05)), (FINAL, (.03, -7.65, 2.58), (.03, 0, 1.03)), (FINAL + 14, (.03, -8.05, 2.68), (.03, 0, 1.05)))
 _CT = [tr(*((f, (*a, *b)[i]) for f, a, b in _CAM)) for i in range(6)]
@@ -204,6 +204,7 @@ def mare(t):
     k = bump(g, 314, 338, 3); q["lid"] = max(q["lid"], k); q["brow"] += .5 * k; sz *= 1 - .20 * k; q["wob"] = .02 * k * math.sin(g * .9)
     for h in RONT[2]: y = g - h; sz *= 1 - .07 * math.exp(-max(y, 0) / 2.2) * math.cos(y * 1.3) * (0 <= y < 8); q["rx"] += .10 * bump(g, h - 2, h + 1, 2)
     sz *= _mestecat(q, g, 320, 377)
+    q["drept"] = 1 - bump(g, 310, 346, 3)  # în spatele capacului, brațul din dreapta se trage înăuntru: altfel trece prin fața celui mic
     k = bump(g, 337, 384, 3); q["armL"], q["armR"] = q["armL"] * (1 - k) + .20 * k, q["armR"] * (1 - k) + .10 * k; q["fL"], q["fR"] = -.9 * k, -1.5 * k  # nevinovat, cu mâinile la spate: brațul din dreapta nu mai trece prin fața celui mic
     k = bump(g, 383, 424, 2.5); q["wide"] = max(q["wide"], .85 * k); q["pupil"] -= .18 * k; q["open"] = q["open"] * (1 - k) + .05 * k; q["brow"] += .4 * k; q["cheek"] = max(q["cheek"], .10 * k); q["armL"], q["armR"] = q["armL"] * (1 - k) + .12 * k, q["armR"] * (1 - k) + .12 * k
     _nega(q, g, NUEU[2], NUEU[2] + 16, .26)
@@ -288,7 +289,7 @@ class Scene(Z.Scene):
         import lume as L
         from mathutils import Matrix, Vector
         bpy.ops.wm.read_factory_settings(use_empty=True); s.B, s.L, s.T, s.bpy, s.M, s.V = B, L, T, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = T.construieste(sc, dens); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22
-        sc.cycles.transparent_max_bounces = 6
+        sc.cycles.transparent_max_bounces = 10
         s.b = B.Blup(c); s.b.colour("roz"); s.m1 = B.Blup(c, "micul"); s.m1.colour(GALBEN); s.cu, s.bu = {}, {}
         for n, b, c0, c1, pl, te in (("M", s.b, (1.0, .62, .72), (.96, .16, .34), (.80, .030, .12), (1.0, .93, .95)), ("m", s.m1, (1.0, .95, .66), (1.0, .66, .10), (.92, .36, .004), (1.0, .99, .95))): s.fereastra(b.mat, pl, te); s.cu[n] = s.cupa(c, b, c0, c1); s.bu[n] = s.bule(c, b)
         s.inb = {n: [(*T.fruct(c, fr, (s.b if n == "M" else s.m1).root), *x) for fr, *x in IN[n]] for n in IN}
@@ -327,7 +328,9 @@ class Scene(Z.Scene):
         k = m("MULTIPLY", lin(e, 1.0, .90), fata); buza = m("MULTIPLY", m("MULTIPLY", banda(e, .84, .97, .99, 1.16), fata), .62)
         luciu = m("MULTIPLY", m("MULTIPLY", banda(e, .66, .77, .80, .89), banda(fi, 2.15, 2.60, 2.62, 3.10)), .62)
         clar = N.new("ShaderNodeBsdfTransparent"); clar.inputs[0].default_value = (*tenta, 1); inel = N.new("ShaderNodeBsdfDiffuse"); inel.inputs[0].default_value = (*plin, 1)
-        K.new(mix(buza, mix(k, pr, mix(luciu, clar.outputs[0], em((1.0, .97, .92), .95))), mix(m("ADD", v.outputs[0], -.55), inel.outputs[0], em(plin, .55))), out.inputs[0])
+        # „TREC” = 1: privit prin burta celuilalt, corpul acesta nu se vede (mâna lui Blup stă în jeleul celui mic când sunt lipiți)
+        tr = N.new("ShaderNodeValue"); tr.name = "TREC"; tr.outputs[0].default_value = 0.0; lp = N.new("ShaderNodeLightPath"); gol = N.new("ShaderNodeBsdfTransparent")
+        K.new(mix(m("MULTIPLY", tr.outputs[0], m("GREATER_THAN", lp.outputs["Transparent Depth"], .5)), mix(buza, mix(k, pr, mix(luciu, clar.outputs[0], em((1.0, .97, .92), .95))), mix(m("ADD", v.outputs[0], -.55), inel.outputs[0], em(plin, .55))), gol.outputs[0]), out.inputs[0])
 
     def cupa(s, c, b, c0, c1):
         """Înăuntrul burții: un castron de jeleu luminos, prins cu marginea de piele, exact în spatele ferestrei. Se mișcă odată cu corpul."""
@@ -396,6 +399,7 @@ class Scene(Z.Scene):
         p, pm = s.poza_mica(q), s.poza_mica(qm)
         if v:
             vo, vw, vr, k = v[1]; x = p if v[0] == "M" else pm; x.open += (vo - x.open) * k; x.width += (vw - x.width) * k; x.round += (vr - x.round) * k; x.open, x.round = float(np.clip(x.open, 0, 1.6)), float(np.clip(x.round, 0, 1)); x.cheek *= 1 - k
+        p.brate = (1.0, q["drept"]) if q["drept"] < .99 else 1.0; s.b.mat.node_tree.nodes["TREC"].outputs[0].default_value = float(qm["vede"] > .01 and q["vede"] < .01)
         s.maini_la_ochi(p, q); s.maini_la_ochi(pm, qm); p.post, pm.post = umfla(q["burta"], p.sz), umfla(qm["burta"], pm.sz)
         s.pune(s.b, f, mare, p, h); s.pune(s.m1, f, mic, pm, max(h * 1.25, .024)); s.in_burta("M", f, p, q); s.in_burta("m", f, pm, qm)
         # capacul, tava, semnul întrebării

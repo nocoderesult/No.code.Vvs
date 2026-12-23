@@ -1,6 +1,6 @@
 {
-  "film": "dans",
-  "cadre": "0:408:1",
+  "film": "cine",
+  "cadre": "0:468:1",
   "w": 1080,
   "h": 1920,
   "spp": 12,
@@ -11,5 +11,5 @@
     "en"
   ],
   "fps": 24,
-  "scop": "Filmul 17, „Când se oprește muzica”, calitatea finală, ambele limbi"
+  "scop": "Filmul 18, „Cine a mâncat căpșuna?”, randarea finală, română și engleză"
 }

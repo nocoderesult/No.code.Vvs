@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import importlib
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -26,9 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
           "jucarie": "studio.kids_film_jucarie", "revelion": "studio.kids_film_revelion", "stranut": "studio.kids_film_stranut",
           "contrarii": "studio.kids_film_contrarii", "ploaie": "studio.kids_film_ploaie",
-          "ascuns": "studio.kids_film_ascuns", "pat": "studio.kids_film_pat", "oite": "studio.kids_film_oite", "trei": "studio.kids_film_trei", "cada": "studio.kids_film_cada", "zid": "studio.kids_film_zid",
+          "ascuns": "studio.kids_film_ascuns", "pat": "studio.kids_film_pat", "oite": "studio.kids_film_oite", "trei": "studio.kids_film_trei", "cada": "studio.kids_film_cada", "zid": "studio.kids_film_zid", "cine": "studio.kids_film_cine",
           "trezi": "studio.kids_film_trezi", "clipit": "studio.kids_film_clipit", "dans": "studio.kids_film_dans"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
+GB_LIBER = 2.0  # sub atât, un montaj sau o descărcare rămâne tăiată la jumătate (docs/GRESELI.md, 12.13)
 
 
 def montaj(film: str):
@@ -159,6 +161,9 @@ def main() -> int:
         rau_ = texte(film, langs)
         print("\n".join(rau_[:12]) or f"textele filmului „{film}” se desenează pe toate cadrele ({', '.join(langs)})")
         return 1 if rau_ else 0
+    if (gb := shutil.disk_usage(d).free / 1e9) < GB_LIBER:
+        print(f"✗ discul e aproape plin ({gb:.1f} GB liberi, trebuie {GB_LIBER:.0f}): fă loc, apoi pornește din nou verificarea")
+        return 1
     M, rau, model = montaj(film), 0, None
     cuts = sorted({*taieturi(film), *getattr(M, "CLIPIRI", ())})  # și cadrele în care lumina pâlpâie sau se aprinde voit
     if "--asculta" in sys.argv:
