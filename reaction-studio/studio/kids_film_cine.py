@@ -87,7 +87,7 @@ def music(path: Path):
         for j, x in enumerate(("G4", "A4", "B4", "D5")): f = r - 12 + 3 * j; add(f, CT, x, 58 + 8 * j, .25, up); add(f, PZ, x, 46 + 8 * j, .16, up)
         # răspunsul
         for m, x in enumerate(("C5", "E5", "G5", "C6")): add(r + .8 * m, GL, x, 82, .8, up); add(r + .8 * m, MR, x, 74, .3, up)
-        for x in AC_["C"]: add(r, UK, x, 88, .8, up); add(r, AC, x, 52, 1.0, up)
+        for x in AC_["C"]: add(r, UK, x, 74, .8, up); add(r, AC, x, 40, 1.0, up)
         add(r, BS, "C3", 96, .8, up); drum(r, 36, 88); drum(r + 6, 39, 62)
         if i < 2: add(u - 11, FG, "D#3", 86, .30, up); add(u - 5, FG, "D3", 88, .34, up); add(u - 11, PZ, "D#3", 84, .25, up); add(u - 5, PZ, "D3", 86, .25, up)
         else: add(u - 5, TU, "D3", 80, .3, up - 5)
@@ -155,6 +155,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for a, b, h, p1 in F.HOPM:
         if p1: put(X, S.boing(190, .30, 1.0), a, .24, .42); put(X, S.thump(.36), b, .62, .42); put(X, S.boing(130, .32, 1.0), b + 1, .16, .42)
         elif h > .15: put(X, S.boing(230, .18, .8), a, .13, .36); put(X, S.thump(.24), b, .36, .36)
+    for a, b in F.SCOATE: put(X, S.bloop(430, 1050, .11), a, .17, .62); put(X, S.bloop(900, 420, .09), b, .10, .62)  # scoate capul de după capac și se ascunde la loc
     for f in (50, 194): put(X, poc(330, .06, 1), f, .20, .38); put(X, poc(300, .06, 2), f + 1.2, .20, .38)  # mâinile la ochi
     put(X, S.bloop(500, 900, .09), 202, .14, .34); put(X, scartiit(420, 640, .18, 4), 203, .05, .34)  # trage cu ochiul
     for f, a, b in ((107, 1500, 1950), (112, 1950, 1560), (238, 1600, 2100)): put(X, S.whistle(a, b, .16, 5, 1.0), f, .075, .70)  # fluieră nevinovat
@@ -178,6 +179,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
         x = glas(x, .97, 1.04 * q) if cine == "M" else glas(x, 1.26, q); x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b); put(V, x, f, G.get(k, 1.0), .44 if cine == "M" else .58)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .70
+    for r in F.RASP: a, b = int((r - 1) / FPS * S.SR), int((r + 20) / FPS * S.SR); e[a:b] = np.minimum(.80, e[a:b] * 1.14)  # numele fructului e lecția: muzica și efectele coboară și mai mult sub el
     Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
 
 

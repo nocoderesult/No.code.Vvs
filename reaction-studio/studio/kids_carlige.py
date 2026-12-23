@@ -281,6 +281,27 @@ def fete_taiate(film: str) -> list[str]:
     return [f"{s[0][0]}–{s[-1][0]} ({max(q for _, q in s):.0%})" for s in S if len(s) * J["pas"] > TAIATA_MAX]
 
 
+ACOPERITA_MAX = 4     # un braț care trece în zbor peste o față, atâtea cadre, nu deranjează
+ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de la, până la, de ce e în regulă), după ce bucata a fost privită
+    "numara-oile": ((0, 384, "oile sar peste cei doi, apoi se așază pe pat, în fața lor"),),
+    "nu-vreau-la-baie": ((92, 106, "cel mic întinde mâna după bulă"), (230, 250, "sare din cadă prin fața lui Blup")),
+    "zidul-cu-forme": ((338, 346, "cel mic trece prin spatele lui Blup cel pătrat"),),
+    "nu-l-trezi-pe-blup": ((80, 200, "îi pictează fața, asta e gluma"), (298, 308, "îi pune nasul roșu"), (348, 358, "„Pleosc!”: cade pe fața lui")),
+    "nu-clipi": ((98, 372, "cel mic îi flutură mâna prin fața ochilor, ca să-l facă să clipească"),),
+    "cine-a-mancat-capsuna": ((66, 76, "scoate capul de după capac, lângă cotul lui Blup"), (204, 214, "la fel"), (314, 340, "se uită pe furiș de după Blup")),
+}
+
+
+def fete_acoperite(film: str) -> list[str]:
+    """Bucățile în care brațul sau trupul unui personaj trece prin fața ochilor ori a gurii altuia: „339–375”. O listă veche, fără aceste cadre, nu spune nimic."""
+    J = fete(FILM[film]["modul"]); S = []
+    for f in sorted(map(int, J.get("acoperite") or {})):
+        if any(a <= f <= b for a, b, _ in ACOPERITA_VOIT.get(film, ())): continue
+        if S and f - S[-1][-1] <= 2 * J["pas"]: S[-1].append(f)
+        else: S.append([f])
+    return [f"{s[0]}–{s[-1]}" for s in S if s[-1] - s[0] + J["pas"] > ACOPERITA_MAX]
+
+
 def _cit(src: Path, extra: str = ""):
     return subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"{extra}scale={W}:{H}:flags=lanczos:in_color_matrix=bt709:in_range=tv", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
 
@@ -331,6 +352,6 @@ if __name__ == "__main__":
         sunet_ = lambda k, q: v if (v := ROOT / "filme" / f"{k}-{q}.mp4").exists() else Path(src[k].format(q))  # un film nou își are sunetul în sursă  # noqa: E731
         for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else ("ro", "en"))]
     elif c == "fete":
-        for k_ in sys.argv[2:] or list(FILM): [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for q in ("ro", "en")]; print(k_, "fețe tăiate de marginea ecranului:", *(fete_taiate(k_) or ["niciuna"]))
+        for k_ in sys.argv[2:] or list(FILM): [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for q in ("ro", "en")]; print(k_, "fețe tăiate de marginea ecranului:", *(fete_taiate(k_) or ["niciuna"])); print(k_, "fețe acoperite de un braț sau de un trup:", *(fete_acoperite(k_) or ["niciuna"]))
     elif c == "foaie": foaie(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:7])
     elif c == "compune": print(compune(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], Path(sys.argv[6])))

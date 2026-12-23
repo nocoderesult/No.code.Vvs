@@ -29,6 +29,7 @@ FINAL, BAT = 468, 12
 CADE = (48, 192, 312, 456)  # capacul lovește masa
 RIDICA = (78, 216, 336, 462)  # capacul zboară (șase cadre)
 RONT = ((63, 69, 75), (201, 207, 213), (321, 327, 333))  # mușcăturile
+SCOATE = ((65, 73.5), (203, 211.5))  # cel mic scoate capul de după capac, chiar la a doua mușcătură
 INTREB, RASP, NUEU, HAC = (83, 221, 344), (120, 246, 382), (141, 273, 405), (162, 282, 426)
 VOCI = ("cine", "ascuns")
 SAY = (("uite", "M", 3), ("lipseste", "M", INTREB[0]), ("ecapsuna", "M", RASP[0]), ("nueu", "m", NUEU[0]), ("siacum", "M", INTREB[1]), ("eportocala", "M", RASP[1]), ("nueu", "m", NUEU[1]), ("lipseste", "m", INTREB[2]), ("epepenele", "m", RASP[2]), ("nueu", "M", NUEU[2]))
@@ -203,10 +204,11 @@ def mare(t):
     k = bump(g, 314, 338, 3); q["lid"] = max(q["lid"], k); q["brow"] += .5 * k; sz *= 1 - .20 * k; q["wob"] = .02 * k * math.sin(g * .9)
     for h in RONT[2]: y = g - h; sz *= 1 - .07 * math.exp(-max(y, 0) / 2.2) * math.cos(y * 1.3) * (0 <= y < 8); q["rx"] += .10 * bump(g, h - 2, h + 1, 2)
     sz *= _mestecat(q, g, 320, 377)
+    k = bump(g, 337, 384, 3); q["armL"], q["armR"] = q["armL"] * (1 - k) + .20 * k, q["armR"] * (1 - k) + .10 * k; q["fL"], q["fR"] = -.9 * k, -1.5 * k  # nevinovat, cu mâinile la spate: brațul din dreapta nu mai trece prin fața celui mic
     k = bump(g, 383, 424, 2.5); q["wide"] = max(q["wide"], .85 * k); q["pupil"] -= .18 * k; q["open"] = q["open"] * (1 - k) + .05 * k; q["brow"] += .4 * k; q["cheek"] = max(q["cheek"], .10 * k); q["armL"], q["armR"] = q["armL"] * (1 - k) + .12 * k, q["armR"] * (1 - k) + .12 * k
     _nega(q, g, NUEU[2], NUEU[2] + 16, .26)
     k = bump(g, HAC[2] - .5, HAC[2] + 15, 2); q["armL"], q["armR"] = q["armL"] * (1 - k) + 1.0 * k, q["armR"] * (1 - k) + 1.0 * k; q["wide"] = max(q["wide"], k); q["open"] = q["open"] * (1 - k) + .42 * k; q["round"] = max(q["round"], .9 * k); q["brow"] += .5 * k; q["rx"] += .05 * bump(g, HAC[2] + 6, HAC[2] + 15, 3)
-    k = bump(g, 443, 455, 3); q["happy"] = max(q["happy"], k); q["open"] = q["open"] * (1 - k) + .85 * k; q["ry"] += .06 * k * math.sin(g * .9); q["armL"], q["armR"] = q["armL"] * (1 - k) + .55 * k, q["armR"] * (1 - k) + .55 * k; sz *= 1 + .025 * k * math.sin(g * 1.5)  # „bine, eu am fost!”
+    k = bump(g, 443, 455, 3); q["happy"] = max(q["happy"], k); q["open"] = q["open"] * (1 - k) + .56 * k; q["ry"] += .06 * k * math.sin(g * .9); q["armL"], q["armR"] = q["armL"] * (1 - k) + .55 * k, q["armR"] * (1 - k) + .55 * k; sz *= 1 + .025 * k * math.sin(g * 1.5)  # „bine, eu am fost!”
     q["burta"] = .85 * _creste(g, RONT[2]) * _gata(g); q["vede"] = ne((g - HAC[2] + .5) / 2.0) * (g < CADE[3] + 3)
     if q["happy"] < .1 and q["lid"] < .3: q["lid"] = max(q["lid"], *(float(np.clip(1.25 - abs(g - e) / 1.6, 0, 1)) for e in CLIP))
     q["sz"] = sz; return q
@@ -228,6 +230,7 @@ def mic(t):
     k = bump(g, 8, 43, 4); q["armL"], q["armR"] = q["armL"] * (1 - k) + (.55 + .25 * math.sin(g * .52)) * k, q["armR"] * (1 - k) + (.55 - .25 * math.sin(g * .52)) * k; q["wide"] = max(q["wide"], .45 * k); q["open"] += .15 * k; q["rx"] += .10 * k; q["pupil"] += .10 * k  # poftă
     k = bump(g, 49, 57, 2); q["tilt"] -= .50 * k; q["lid"] = max(q["lid"], .28 * k); q["lidlow"] = .3 * k; q["open"] = q["open"] * (1 - k) + .22 * k; q["width"] = 1 + .15 * k  # are un plan
     for a, b in ((60, 77), (198, 215)): k = bump(g, a, b, 2); sz *= 1 - .22 * k; q["open"] = q["open"] * (1 - k) + .1 * k
+    for a, b in SCOATE: k = bump(g, a, b, 2.2); q["z"] += .70 * k; q["wide"] = max(q["wide"], .55 * k); q["ry"] += .10 * k * math.sin((g - a) * .95); sz *= 1 + .10 * k  # scoate capul de după capac, cu obrajii plini: copilul îl vede, Blup nu
     sz *= _mestecat(q, g, 64, 97) * _mestecat(q, g, 202, 229); _fluiera(q, g, 107, 118); _fluiera(q, g, 238, 244)
     for a, b in ((121, 139), (247, 271)): k = bump(g, a, b, 2); q["wide"] = max(q["wide"], .95 * k); q["pupil"] -= .28 * k; q["open"] = q["open"] * (1 - k) + .06 * k; q["smile"] = q["smile"] * (1 - k) - .1 * k; q["brow"] += .4 * k; q["tilt"] += .3 * k  # prins!
     for a, d in ((NUEU[0], 15), (NUEU[1], 7)): k = _nega(q, g, a, a + d); q["armL"], q["armR"] = q["armL"] * (1 - k) + (.45 + .3 * math.sin((g - a) * .82)) * k, q["armR"] * (1 - k) + (.45 - .3 * math.sin((g - a) * .82)) * k
@@ -238,7 +241,7 @@ def mic(t):
     k = bump(g, 326, 343, 2); q["wide"] = max(q["wide"], k); q["open"] = q["open"] * (1 - k) + .85 * k; q["round"] = max(q["round"], .55 * k); q["brow"] += .5 * k; q["tilt"] += .2 * k; q["pupil"] -= .15 * k
     k = bump(g, 346, 425, 3); q["tilt"] -= .55 * k; q["brow"] = q["brow"] * (1 - k) + .20 * k; q["lid"] = max(q["lid"], .22 * k); q["open"] = q["open"] * (1 - k) + .08 * k; q["smile"] = q["smile"] * (1 - k) + .05 * k; q["armL"], q["armR"] = q["armL"] * (1 - k) + .30 * k, q["armR"] * (1 - k) + .30 * k; q["ry"] += .05 * k * math.sin((g - 346) * .26)
     k = bump(g, RASP[2], RASP[2] + 16, 2); q["armL"] = q["armL"] * (1 - k) + .95 * k; q["open"] = max(q["open"], .6 * k); q["lid"] *= 1 - k
-    k = bump(g, 427, 455, 3); q["happy"] = max(q["happy"], bump(g, 433, 455, 3)); q["open"] = q["open"] * (1 - k) + 1.0 * k; q["wide"] *= 1 - k; q["armL"], q["armR"] = q["armL"] * (1 - k) + (.75 + .2 * math.sin(g * .9)) * k, q["armR"] * (1 - k) + (.75 - .2 * math.sin(g * .9)) * k; sz *= 1 + .035 * k * math.sin(g * 1.7)  # râde
+    k = bump(g, 427, 455, 3); q["happy"] = max(q["happy"], bump(g, 433, 455, 3)); q["open"] = q["open"] * (1 - k) + .58 * k; q["wide"] *= 1 - k; q["armL"], q["armR"] = q["armL"] * (1 - k) + (.75 + .2 * math.sin(g * .9)) * k, q["armR"] * (1 - k) + (.75 - .2 * math.sin(g * .9)) * k; sz *= 1 + .035 * k * math.sin(g * 1.7)  # râde
     q["burta"] = (.62 * _creste(g, RONT[0]) + .50 * _creste(g, RONT[1])) * _gata(g); q["vede"] = ne((g - HAC[0] + .5) / 2.0) * (g < CADE[3] + 3)
     if q["happy"] < .1 and q["lid"] < .3: q["lid"] = max(q["lid"], *(float(np.clip(1.25 - abs(g - e) / 1.6, 0, 1)) for e in CLIPm))
     q["sz"] = sz; return q

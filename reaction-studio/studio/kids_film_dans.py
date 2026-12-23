@@ -138,8 +138,8 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(X, S.boing(420, .2, 1.1), F.PLEACA, .20, .56); put(X, S.whistle(1300, 520, .46, 6, 1.0), F.PLEACA + 1, .10, .60); put(X, S.thump(.24), F.VINE, .44, .66); put(X, S.boing(300, .18, 1.0), F.VINE + 1, .14, .66)
     for a, b, h in F.SALTR: put(X, S.boing(430, .15, .9), a, .13, .66); put(X, S.thump(.18), b, .30, .66)
     # mâna lui Blup pe la spate, „clic!”
-    put(X, S.whistle(300, 760, .42, 4, 1.4), 338, .09, .46); put(X, C.scartiit(260, 420, .24, 9), 340, .05, .48); put(X, S.clack(rng, .9), F.APASA, .62); put(X, poc(190, .14, 3), F.APASA, .60); put(X, C.clic(), F.APASA, .30)
-    put(X, S.boing(240, .45, 1.2), F.APASA + 1, .26, .66); put(X, S.bloop(520, 1150, .10), 357, .16, .66)
+    put(X, S.whistle(300, 760, .42, 4, 1.4), 338, .09, .46); put(X, C.scartiit(260, 420, .24, 9), 340, .05, .48); put(X, S.clack(rng, .9), F.APASA, .40); put(X, poc(190, .14, 3), F.APASA, .42); put(X, C.clic(), F.APASA, .22)
+    put(X, S.boing(240, .45, 1.2), F.APASA + 1, .18, .66); put(X, S.bloop(520, 1150, .10), 357, .11, .66)  # „Stop!” se spune chiar atunci: sunetele îi fac loc
     for i in range(len(F.BUL)): put(X, S.bloop(300 + 45 * i, 760 + 70 * i, .09), F.pop(i), .24, .62 + .012 * (i % 5)); put(X, fx["pop"], F.pop(i), .10, .64)
     y = R.trece_banda(glas(hihi, .84, 1.0), 120, 1700); put(X, y / np.abs(y).max(), 383, .40, .40)
     # înapoi pe buton: zboară și cade fix pe prima bătaie
@@ -154,6 +154,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
         x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b); put(V, x, f + .4, G.get(k, 1.0), .48 if cine == "M" else .54)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .72
+    e[at(348):at(362)] *= 1.07  # al patrulea „Stop!” cade pe ropotul și pe lovitura cu care se oprește cântecul
     Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
 
 
