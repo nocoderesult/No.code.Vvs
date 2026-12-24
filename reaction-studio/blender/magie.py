@@ -304,7 +304,7 @@ def brate(j, t, q):
         spre(bump(t, ACASA[0], CAD, 4), .80 + .14 * w, .84 - .10 * w, .2)
     elif j == MIC:
         spre(bump(t, 14, 42, 4), None, .60, .5); spre(bump(t, 44, 65, 4), None, .72, .5); spre(bump(t, GURA, 80, 3), None, .95); spre(bump(t, ABRA, PUF1, 4), None, .62, .6); spre(bump(t, PUF1, 120, 3), None, .97); spre(bump(t, 120, 132, 3), None, .10, .8); spre(bump(t, 138, 150, 2), None, .80, .5); spre(bump(t, 152, 178, 4), None, .72, .5); spre(bump(t, MAINI, 192, 3), None, .95); spre(bump(t, PUF2, 222, 3), None, .92 + .05 * w)
-        spre(bump(t, DISP, 262, 4), None, .30, .7); spre(bump(t, PUF3, 297, 3), None, .97); spre(bump(t, 299, COB[0], 2), None, .75, .6); spre(bump(t, UNDE - 2, 358, 4), None, .78, .55); spre(bump(t, SPATE[0] + 24, SPATE[1] + 8, 4), None, .74, .6); spre(bump(t, ZB[0] - 4, ZB[1] + 4, 2), .98, .98, .1); spre(bump(t, ZB[1] + 5, CAD, 4), .62, .62, .8); spre(bump(t, CAD - 6, PAL, 3), .97, .97, .2); spre(bump(t, PAL + 1, 474, 2), .60, .62, .2); spre(bump(t, PAL + 1, 467, 2), None, .44 + .34 * math.sin((t - PAL) * 1.05), .45)  # nu mai vede nimic: pipăie prin aer
+        spre(bump(t, DISP, 262, 4), None, .30, .7); spre(bump(t, PUF3, 297, 3), None, .97); spre(bump(t, 299, COB[0], 2), None, .75, .6); spre(bump(t, UNDE - 2, 358, 4), None, .78, .55); spre(bump(t, SPATE[0] + 24, SPATE[1] + 8, 4), None, .74, .6); spre(bump(t, SPATE[1] + 4, ZB[0], 4), None, .70, .55); spre(bump(t, ZB[0] - 4, ZB[1] + 4, 2), .98, .98, .1); spre(bump(t, ZB[1] + 5, CAD, 4), .62, .62, .8); spre(bump(t, CAD - 6, PAL, 3), .97, .97, .2); spre(bump(t, PAL + 1, 474, 2), .60, .62, .2); spre(bump(t, PAL + 1, 467, 2), None, .44 + .34 * math.sin((t - PAL) * 1.05), .45)  # nu mai vede nimic: pipăie prin aer
     else: spre(bump(t, 296, 312, 3), .12, .12, .1); spre(bump(t, SUIE[0], SUIE[1], 3), .9, .9); spre(bump(t, SUIE[1] + 2, SPATE[0] - 3, 4), .15, .15, .2); spre(bump(t, BU, PLEC[1], 3), .55 + .10 * w, .55 - .10 * w, .7)
     q.update(armL=float(L), armR=float(R), fL=float(fL), fR=float(fR))
 
@@ -415,6 +415,7 @@ class Scene(Z.Scene):
             if not viz[j]: b.root.animation_data_clear(); b.root.location = (0, 0, -60); continue
             chip(j, t, q); brate(j, t, q); q["lx"], q["lz"] = Z.privire(q, UITE[j], t, lambda n: fata[n[1]] if isinstance(n, tuple) else tin[n]); p = s.poza_mica(q); p.cheek = q["cheek"]
             if v and v[0] == j: vo, vw, vr, k = v[1]; p.open += (vo - p.open) * k; p.width += (vw - p.width) * k; p.round += (vr - p.round) * k; p.open, p.round = float(np.clip(p.open, 0, 1.6)), float(np.clip(p.round, 0, 1))
+            if j == BLUP and BU <= t < BU + 9: k = bump(t, BU, BU + 6, 1.5); p.open, p.round = max(p.open, 1.10 * k), p.round + (.55 - p.round) * k  # „BAU!”: gura e larg deschisă de cum țâșnește
             if j == BLUP: p.fata = (1.0, 1.0, gura(t)); p.brate = (brat_(t, 1), brat_(t, 0))
             if j == MIC and PAL + .6 <= t < 470.5: p.fata = (0.0, 0.0, 1.0)  # sub joben: ochii ar ieși prin bor
             if j == IEPURE: vz = corp(j, t + .5)["z"] - corp(j, t - .5)["z"]; [setattr(p, k, x) for k, x in urechi(t, vz).items()]

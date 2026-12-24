@@ -229,7 +229,7 @@ VORBE: dict[str, dict[str, tuple]] = {
         "en": ((44, 65, "WHAT'S MISSING?", "galben"), ("vocea", "magie", "gura", 66, "HIS MOUTH!", ("alb",)), ("vocea", "magie", "abra", 82, "ABRACADABRA!", ("curcubeu",)), ("vocea", "magie", "bravo", 120, "BRAVO!", ("alb",)),
                ("vocea", "ascuns", "siacum", 149, "AND NOW?", ("alb",)), (166, 179, "WHAT'S MISSING?", "galben"), ("vocea", "magie", "maini", 180, "HIS HANDS!", ("alb",)), ("vocea", "magie", "dispare", 226, "AND NOW…|BLUP DISAPPEARS!", ("alb", "galben")),
                (302, 323, "A BUNNY?!", "alb"), ("vocea", "magie", "unde", 324, "WHERE'S BLUP?", ("galben",)), (344, 361, "WHERE'S BLUP?", "galben"), ("vocea", "magie", "spate", 362, "BEHIND YOU!", ("alb",)), ("vocea", "magie", "spate", 389, "BEHIND YOU!", ("galben",)),
-               ("vocea", "magie", "bau", 416, "BOO!", ("galben",), 400), (461, 480, "MMM?!", "roz"))},
+               ("vocea", "magie", "bau", 416, "PEEKABOO!", ("galben",), 400), (461, 480, "MMM?!", "roz"))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
@@ -370,6 +370,7 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "nu-i-lasa-sa-se-imbratiseze": ((82, 108, "galbenul zboară cu tumba pe capul lui Blup, albastrul sare de sub portocaliu: chiar asta se privește"), (198, 208, "movul și verdele sar în grup, unul prin fața celuilalt"), (370, 380, "Blup ridică mâna: atinge doar marginea ochiului vecinului"), (424, 431, "roșu și galben intră din aer, de la marginile ecranului")),
     "cine-e-la-usa": ((338, 348, "elefantul îl strânge pe Blup de perete, apoi Blup țâșnește: chiar asta e poanta"),),
     "pisica-face-muu": ((40, 46, "vaca apare de după gard, din spatele pisicii"), (88, 96, "pisica sare de bucurie: urechea ei atinge doar marginea gurii vacii"), (112, 166, "vaca se ascunde după gard, apoi se uită peste el cu amândoi ochii"), (184, 214, "la fel, la „Ham!”"), (226, 244, "urechea pisicii atinge doar marginea gurii vacii, zâmbetul se vede"), (452, 468, "vaca se lasă după gard, ca să se lege sfârșitul de început")),
+    "ce-lipseste": ((372, 394, "Blup se pitește în spatele magicianului: chiar asta e gluma"), (400, 414, "la fel, a doua oară")),
     "nu-lasa-turnul-sa-cada": ((0, 144, "cei care așteaptă sunt îngropați în zăpadă până la ochi: gura nu se vede, ochii se văd la toți șase"),),
 }
 
