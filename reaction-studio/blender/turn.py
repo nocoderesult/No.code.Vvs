@@ -2,9 +2,9 @@
 până la ochi și râd. „Încă o dată!”: sar pe rând unul pe capul altuia și fiecare își spune culoarea. Apoi vine spre ei un fulg mare:
 „Suflă!” Copilul suflă, vântul îl duce, turnul se leagănă. Când toți răsuflă ușurați, cu ochii închiși, fulgul se așază chiar în vârf:
 îl vede numai copilul. „Hopa!” și turnul cade iar: ultimul cadru se leagă de primul.
-18,5 s la 24 cadre/s, pe tact de 120 de bătăi pe minut (12 cadre). După fiecare „Suflă!” e o pauză, ca să apuce copilul să sufle.
+19,5 s la 24 cadre/s, pe tact de 120 de bătăi pe minut (12 cadre). După fiecare „Suflă!” e o pauză, ca să apuce copilul să sufle.
 
-  python turn.py cadre - DIR 0:444:24+3 [--w 1080 --h 1920 --spp 12 --lang x|ro|en --voci DIR]"""
+  python turn.py cadre - DIR 0:468:24+3 [--w 1080 --h 1920 --spp 12 --lang x|ro|en --voci DIR]"""
 from __future__ import annotations
 
 import argparse
@@ -26,7 +26,7 @@ from pat import ne, turtire  # noqa: E402
 from tobogan import D, frames, spune, tr  # noqa: E402
 from trezi import bump, lume_din, rot  # noqa: E402
 
-FINAL = 444
+FINAL = 468
 NUME = ("mov", "albastru", "verde", "galben", "portocaliu", "rosu")  # curcubeul, de jos în sus (Blup, roz, e dedesubt)
 K = (1.0, .57, .55, .53, .51, .49, .47)  # mărimile: Blup, apoi prietenii
 AF = .27  # cât se lasă fiecare pe capul celui de dedesubt (din mărimea lui)
@@ -39,18 +39,26 @@ CACIULA, SCUTURA = 20, 28  # pe Blup îi cade zăpadă în cap; se scutură
 ZBOR = (14, 15, 16, 16, 17, 18)  # cât ține săritura până în vârf
 SUS = tuple(64 + 24 * i for i in range(6))  # 64 … 184: aterizează în vârf
 SAR = tuple(a - z for a, z in zip(SUS, ZBOR))
-CURC, URA, VINE, SUFLA, TIC, OH, LEAN = 203, 208, 220, (280, 340), 388, 408, 422  # curcubeul; bucuria; fulgul; cele două suflări; se așază; „Hopa!”; se apleacă
+CURC, URA, VINE, SUFLA, TIC, OH, LEAN = 203, 208, 220, (280, 340), 388, 430, 446  # curcubeul; bucuria; fulgul; cele două suflări; se așază; „Hopa!”; se apleacă
 VOCI = ("culori", "amestec", "turn")
 TOTI = 9
-SAY = (("again", 0, 27), ("purple", 1, 65), ("blue", 2, 89), ("green", 3, 113), ("yellow", 4, 137), ("orange", 5, 161), ("red", 6, 185), ("rainbow", TOTI, 211), ("sufla1", 0, 235), ("sufla2", TOTI, 302), ("oops", 0, OH))
+RITM = {("orange", "ro"): 1.12, ("orange", "en"): 1.06}  # cea mai lungă culoare: se termină înainte să aterizeze următorul
+SAY = (("again", 0, 27), ("purple", 1, 66), ("blue", 2, 91), ("green", 3, 115), ("yellow", 4, 139), ("orange", 5, 163), ("red", 6, 187), ("rainbow", TOTI, 211), ("sufla1", 0, 235), ("sufla2", TOTI, 302), ("oops", 0, OH))
 _NUL = np.zeros(3)
+
+
+def la_ritm(k, tk):
+    """Replica, spusă puțin mai repede acolo unde spune RITM: aceleași guri, pe timpii noi."""
+    q = RITM.get((k, tk.get("lang")), 1.0)
+    if q == 1: return tk
+    n = max(2, round(len(tk["amp"]) / q)); return {**tk, "duration": tk["duration"] / q, "visemes": [{**x, "t": x["t"] / q} for x in tk["visemes"]], "amp": list(np.interp(np.linspace(0, len(tk["amp"]) - 1, n), range(len(tk["amp"])), tk["amp"]))}
 
 
 def talk(tracks):
     """Gura care vorbește: f → (cine, forma gurii). 0 = Blup, 1…6 = prietenii, 9 = toți odată."""
     out = {}
     for k, cine, f in SAY:
-        if k in tracks: o = {}; spune(o, tracks[k], f); out.update({n % FINAL: (cine, v) for n, v in o.items()})
+        if k in tracks: o = {}; spune(o, la_ritm(k, tracks[k]), f); out.update({n % FINAL: (cine, v) for n, v in o.items()})
     return out
 
 
@@ -188,7 +196,11 @@ def fulgul(t):
 
 
 # ---------------------------------------------------------------- camera
-_CAM = ((-26, (0, -10.9, 3.62), (0, 0, 2.90)), (-8, (0, -12.6, 3.80), (0, 0, 3.22)), (0, (0, -13.3, 3.90), (0, 0, 3.46)), (9, (0, -12.0, 3.62), (0, 0, 2.95)), (21, (0, -9.95, 3.20), (0, 0, 2.16)), (60, (0, -9.85, 3.20), (0, 0, 2.15)), (112, (0, -10.0, 3.20), (0, 0, 2.17)), (136, (0, -10.7, 3.30), (0, 0, 2.36)), (160, (0, -11.5, 3.42), (0, 0, 2.56)), (186, (0, -11.9, 3.48), (0, 0, 2.68)), (218, (0, -11.8, 3.48), (0, 0, 2.68)), (_A - 1, (0, -11.1, 3.52), (0, 0, 2.72)), (_A + 8, (0, -12.3, 3.58), (0, 0, 2.80)), (_A + 17, (0, -12.1, 3.55), (0, 0, 2.76)), (_B - 1, (0, -11.1, 3.52), (0, 0, 2.72)), (_B + 9, (0, -12.5, 3.60), (0, 0, 2.82)), (_B + 25, (0, -12.2, 3.58), (0, 0, 2.80)), (TIC - 2, (0, -10.9, 3.62), (0, 0, 2.92)), (FINAL - 26, (0, -10.9, 3.62), (0, 0, 2.90)))
+_CAM = ((-26, (0, -7.35, 1.70), (0, 0, 1.94)), (-20, (0, -7.8, 1.90), (0, 0, 2.12)), (-8, (0, -12.4, 3.60), (0, 0, 3.22)), (0, (0, -13.3, 3.90), (0, 0, 3.46)), (9, (0, -12.0, 3.62), (0, 0, 2.95)), (21, (0, -9.95, 3.20), (0, 0, 2.16)), (60, (0, -9.85, 3.20), (0, 0, 2.15)),  # cade; se apropie de Blup
+        (112, (0, -10.0, 3.20), (0, 0, 2.17)), (136, (0, -10.7, 3.30), (0, 0, 2.36)), (160, (0, -11.5, 3.42), (0, 0, 2.56)), (186, (0, -11.9, 3.48), (0, 0, 2.68)), (214, (0, -11.9, 3.40), (0, 0, 2.68)),  # se dă înapoi cât crește turnul; curcubeul
+        (_A - 40, (.75, -10.5, 1.02), (-.06, 0, 2.84)), (_A - 1, (.80, -10.0, .95), (-.06, 0, 2.86)), (_A + 9, (.45, -11.6, 1.55), (0, 0, 2.92)), (_A + 18, (0, -11.5, 1.60), (0, 0, 2.84)),  # de jos: turnul uriaș, fulgul pe cerul curat; tresare la suflare
+        (_A + 32, (-.75, -10.4, 1.02), (.06, 0, 2.85)), (_B - 1, (-.80, -9.8, .95), (.06, 0, 2.87)), (_B + 10, (-.35, -12.4, 1.90), (0, 0, 2.96)), (_B + 27, (0, -12.0, 2.30), (0, 0, 2.86)),
+        (TIC - 5, (0, -7.0, 4.20), (0, 0, 5.20)), (TIC + 11, (0, -6.75, 4.20), (0, 0, 5.25)), (OH - 3, (0, -7.4, 1.76), (0, 0, 1.93)), (FINAL - 26, (0, -7.35, 1.70), (0, 0, 1.94)))  # aproape, sus: fulgul se așază; apoi coboară pe turn odată cu ochii care se deschid, până la Blup
 _CT = [tr(*((f, (a if w == 0 else b)[i]) for f, a, b in _CAM)) for w in (0, 1) for i in range(3)]
 
 
@@ -209,7 +221,7 @@ def uite(j):
     return tuple(sorted(o))
 
 
-def domino(j): return TIC + 5 + 2.3 * (6 - j)  # își dau seama pe rând, de sus în jos
+def domino(j): return TIC + 12 + 4 * (6 - j)  # își dau seama pe rând, de sus în jos, pe trioletele muzicii; până atunci (½ s) știe doar copilul
 
 
 UITE = [uite(j) for j in range(7)]
@@ -313,7 +325,7 @@ def curbe():
     o = []
     for g, l in zip(SUFLA, (1, -1)):
         for dx, dt, r, v in ((0.0, 0.0, .090, sus), (.42, 2.2, .062, drept(.62)), (-.42, 3.4, .052, drept(-.10))):
-            P = [(-1.75 + .3 * dx, -4.6, -.6), (-2.05 + dx * .6, -3.0, 1.6), (-1.95 + dx * .5, -1.8, 3.7), (-1.80 + dx * .35, -1.1, 5.4), *v]; o.append((g - 2 + dt, np.array(neted([(l * x, y, z) for x, y, z in P], 9)), r))
+            P = [(-1.45 + .3 * dx, -3.5, -.5), (-2.15 + dx * .6, -2.6, 1.5), (-1.70 + dx * .5, -1.8, 3.5), (-2.00 + dx * .35, -1.1, 5.3), *v]; o.append((g - 2 + dt, np.array(neted([(l * x, y, z) for x, y, z in P], 9)), r))
     return o
 
 
@@ -403,7 +415,11 @@ class Scene(Z.Scene):
         if fu is None: r["fulg"].animation_data_clear(); r["fulg"].location = (0, 0, -60)
         else: s.misca(r["fulg"], lambda y: (lambda a: dict(location=tuple(a[0]), rotation_euler=a[1], scale=(a[2],) * 3))(fulgul(y) or fu), f, ("location", "rotation_euler", "scale"))
         o, rev, put = r["curcubeu"]; a, b = curcubeul(ta); o.hide_render = b < .01; rev.default_value, put.default_value = a, b; s.dara(ta); s.I.sclipeste(r["sclipici"], t, FINAL)
-        c = np.array((.4 * T[0], 0, 1.0 + .34 * T[2])); L.aim(s.key, tuple(c + np.array((-4.2, -7.0, 4.2))), tuple(c)); L.aim(s.plin, tuple(c + np.array((5.4, -6.6, .8))), tuple(c)); L.camera(s.sc, *cm, (0, -.6, 2.0), 5.6); s.sc.frame_set(f)
+        c = np.array((.4 * T[0], 0, 1.0 + .34 * T[2])); L.aim(s.key, tuple(c + np.array((-4.2, -7.0, 4.2))), tuple(c)); L.aim(s.plin, tuple(c + np.array((5.4, -6.6, .8))), tuple(c)); L.camera(s.sc, *cm, (0, -.6, 2.0), 5.6)
+        if s.blur:  # și camera are neclaritatea ei: coborârea pe turn ar fi sacadată fără ea
+            k = s.sc.camera; k.animation_data_clear()
+            for d in (-.25, .25, 0): x = cam(t + d); L.aim(k, x[0], x[1]); [k.keyframe_insert(y, frame=f + d) for y in ("location", "rotation_euler")]
+        s.sc.frame_set(f)
 
 
 if __name__ == "__main__":

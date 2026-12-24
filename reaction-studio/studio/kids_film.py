@@ -564,7 +564,7 @@ FILMS: dict[str, dict] = {
         "sha256": {"ro": "", "en": ""},
         "sondaj": {"ro": ("Fulgul", "Blup", "Eu, n-am suflat!"), "en": ("The snowflake", "Blup", "Me, I didn't blow!")},
         "objects": ["culori", "curcubeu", "turn", "fulg de nea"],
-        "secunde": 18.5,
+        "secunde": 19.5,
         "cover_ms": 9000,  # coperta: turnul gata, cu toți șapte râzând sub curcubeu
         "coperta_ms": 1500,  # cu titlu: toți sunt înfipți în zăpadă, în jurul lui Blup, și râd
         "texte": {

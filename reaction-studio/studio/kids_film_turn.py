@@ -101,7 +101,7 @@ def music(path: Path):
         add(f, PZ, b, 84, .4)
     for d, x in ((-24, "A5"), (-21, "C6"), (-18, "B5"), (-15, "D6"), (-12, "C6")): add(F.TIC + d, MB, x, 78, .5 if d < -12 else 1.0)
     del TIN
-    # „tic”: un singur clopoțel. Apoi gama coboară, pe rând, cum își dau seama
+    # „tic”: un singur clopoțel, apoi liniște (doar o pasăre): fulgul stă în vârf și numai copilul știe. Gama coboară pe triolete, cum își dau seama
     add(F.TIC, GL, "C7", 104, 1.0); add(F.TIC, MB, "C7", 90, .8)
     for j in range(6, -1, -1): f = F.domino(j); add(f, PZ, f"{GAMA[j]}4" if j else "C3", 100, .2); add(f, XY, f"{GAMA[j]}5" if j else "C4", 88, .15)
     # se apleacă: ropot; se rupe: gama cade cu ei cu tot
@@ -123,7 +123,7 @@ def leagana(f0: float, f1: float, dur: float) -> np.ndarray:
     t = np.arange(int(S.SR * dur)) / S.SR; u = t / dur; f = f0 * (f1 / f0) ** np.sin(np.pi * u) * (1 + .018 * np.sin(2 * np.pi * 9 * t)); ph = 2 * np.pi * np.cumsum(f) / S.SR; return (np.sin(ph) + .30 * np.sin(2 * ph) + .14 * np.sin(3 * ph)) * np.sin(np.pi * u) ** .8 * .5
 
 
-TON = (1.0, 1.04, 1.10, 1.16, 1.22, 1.29, 1.36)  # fiecare prieten vorbește puțin mai subțire decât cel de dedesubt
+TON = (1.0, 1.0, 1.04, 1.07, 1.10, 1.14, 1.18)  # fiecare prieten vorbește puțin mai subțire decât cel de dedesubt (mai mult de atât, „Mov” se auzea „Moți”)
 
 
 def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
@@ -145,7 +145,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i, (f, k, g, p) in enumerate(((23, 1.42, .16, .30), (26, 1.24, .15, .70), (30, 1.55, .13, .62))): put(X, glas(hihi, k, 1.15), f, g, p)
     # săriturile: din zăpadă, pe lângă turn, pe capul celui de dedesubt; fiecare „boing” e pe nota lui
     for i, (a, b) in enumerate(zip(F.SAR, F.SUS)):
-        h = 440 * 2 ** ((n(f"{GAMA[i + 1]}4") - 69) / 12); p = LOC[i]; put(X, S.boing(h * .55, .16, .8), a - 9, .07, p); put(X, zapada(.34, 40 + i), a, .34, p); put(X, S.boing(h * .6, .30, 1.3), a, .24, p); put(X, S.whistle(h, h * 2.1, (b - a) / FPS * .72, 6, .7), a + 1, .075, p); put(X, S.swish(.30, 400, 3600, 50 + i), a + 1, .10, p)
+        h = 440 * 2 ** ((n(f"{GAMA[i + 1]}4") - 69) / 12); p = LOC[i]; put(X, S.boing(h * .55, .16, .8), a - 9, .07, p); w = .5 if i else 1.0; put(X, zapada(.34, 40 + i), a, .34 * w, p); put(X, S.boing(h * .6, .30, 1.3), a, .24 * w, p); put(X, S.whistle(h, h * 2.1, (b - a) / FPS * .72, 6, .7), a + 1, .075, p); put(X, S.swish(.30, 400, 3600, 50 + i), a + 1, .10 * w, p)  # cel dinainte încă își spune culoarea
         put(X, S.thump(.20), b, .50); put(X, S.boing(h, .40, .35), b, .30); put(X, poc(h, .08, i), b, .26)
         for q in range(i): put(X, S.boing(h * .8 - 18 * q, .14, .5), b + 1.4 * (q + 1), .055 * .85 ** q)  # valul coboară prin turn
     for j in range(3): put(X, leagana(300 + 20 * j, 420, .28), F.SUS[4] + 3 + 5 * j, .06 * .7 ** j, .62)  # portocaliul nimerește strâmb
@@ -163,19 +163,21 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i, (d, k) in enumerate(((11, 1.36), (13, 1.2))): put(X, glas(hihi, k, 1.2), F.SUFLA[0] + d, .13, (.4, .6)[i])
     # răsuflă ușurați; fulgul se așază: „tic”; o pasăre, cât nimeni nu bagă de seamă
     for j in range(4): put(X, glas(fuu(.62, 90 + j), 1.0 - .07 * j), F.TIC - 14 + 1.6 * j, .13, .40 + .07 * j)
-    put(X, clinchet(3520, .9), F.TIC, .30); put(X, clinchet(5280, .6), F.TIC + .6, .14); put(X, pasare(3), F.TIC - 6, .035, .85)
+    put(X, clinchet(3520, .9), F.TIC, .30); put(X, clinchet(5280, .6), F.TIC + .6, .14); [put(X, pasare(q), F.TIC + d, g, .85) for q, d, g in ((3, -6, .035), (5, 5, .075))]
     for j in range(6, -1, -1): put(X, S.bloop(380 + 46 * j, 760 + 90 * j, .07), F.domino(j), .15, .5)  # ochii se deschid pe rând
 
     # vocile
-    G = dict(rainbow=1.04, sufla1=1.12, sufla2=1.10, oops=1.08, purple=1.05)
+    G = dict(rainbow=1.04, sufla1=1.12, sufla2=1.10, oops=1.08, purple=1.15)
     for (k, cine, f) in F.SAY:
         x = S.load(P / tracks[k]["audio"]); culoare = 1 <= cine <= 6
-        if culoare: x = glas(x, TON[cine], 1.0, True)
+        if culoare: x = glas(x, TON[cine], F.RITM.get((k, lang), 1.0), True)
         y = x if not culoare else atac(x, 1.5); y = y / (np.sqrt((y[np.abs(y) > .15 * np.abs(y).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); y[:a] *= np.linspace(0, 1, a); y[-b:] *= np.linspace(1, 0, b); put(V, y, f, G.get(k, 1.0), .5 if cine in (0, F.TOTI) else .5 + .5 * (LOC[cine - 1] - .5))
         if cine == F.TOTI:  # toți odată: glasul lui Blup rămâne în față, prietenii îl însoțesc
             for q, (t, d, p) in enumerate(((1.20, .30, .30), (1.36, .55, .70), (1.12, .85, .5))): z = glas(x, t); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); put(V, z, f + d, (.34, .28, .24)[q], p)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .74
+    for k, cine, f in F.SAY:  # numele culorii e lecția: muzica și efectele coboară și mai mult sub el
+        if 1 <= cine <= 6: a, b = int((f - 1) / FPS * S.SR), int((f + 19) / FPS * S.SR); e[a:b] = np.minimum(.84, e[a:b] * 1.14)
     Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
 
 

@@ -1,6 +1,6 @@
 {
   "film": "turn",
-  "cadre": "0:444:1",
+  "cadre": "0:468:1",
   "w": 360,
   "h": 640,
   "spp": 4,
@@ -10,5 +10,5 @@
     "ro"
   ],
   "fps": 24,
-  "scop": "previzualizare: nu lăsa turnul să cadă"
+  "scop": "previzualizare 2: camera de jos la „Suflă!”, coborârea pe turn la final"
 }
