@@ -184,7 +184,7 @@ def umbra(j, t):
     if j == ELEF:
         if not 234 <= t < DESCH[3] + 4: return None
         x = 2.95 - .95 * ne((t - 234) / 6) - .95 * ne((t - 246) / 6) - .95 * ne((t - 258) / 6); h = sum(math.sin(math.pi * float(np.clip((t - b + 6) / 6, 0, 1))) for b in BATE[ELEF]); return x + .28, .46 + .14 * h, (.93, 1.12)  # în trei pași, întâi se vede trompa
-    return (.02, corp(BLUP, t)["z"], 1.0) if t >= 389 else None
+    return (.02, corp(BLUP, t)["z"] - 2.3 * (1 - ne((t - 388) / 7)), 1.0) if t >= 388 else None  # se ridică de jos: apărută dintr-un cadru în altul, părea o greșeală
 
 
 # ---------------------------------------------------------------- camera
@@ -366,7 +366,7 @@ class Scene(Z.Scene):
 
     def frame(s, f, balls=None, say=None, h=.02):
         L, r = s.L, s.r; t = float(f % FINAL); v = say.get(f % FINAL) if say else None; cm = cam(t); Q = [corp(j, t) for j in range(5)]; fata = [lume_din(q, A3(0, -.95, 1.15)) for q in Q]; g = usa(t); N = len(Q)
-        viz = [t < AFARA + 14 or t >= 389, t >= DESCH[0] - 1, t >= DESCH[1] - 1, t >= DESCH[2] - 1, t >= DESCH[3] - 1]; A = atingeri(Q, [bool(x) and Q[j]["y"] < YW - .2 for j, x in enumerate(viz)])
+        viz = [t < AFARA + 14 or t >= 388, t >= DESCH[0] - 1, t >= DESCH[1] - 1, t >= DESCH[2] - 1, t >= DESCH[3] - 1]; A = atingeri(Q, [bool(x) and Q[j]["y"] < YW - .2 for j, x in enumerate(viz)])
         tin = dict(cam=A3(*cm[0]), geam=A3(UX, YW, 1.9), clanta=clanta(t), afara=A3(UX, YW + 3, 2.0), jos=A3(0, -1.5, .5))
         for j, (b, q) in enumerate(zip(s.toti, Q)):
             um = umbra(j, t); se = viz[j]; ob = [*b.parts.values(), *b.eyes, *(x for x, _ in getattr(b, "mic", []))]; e, U = s.umbre[j]

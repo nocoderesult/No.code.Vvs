@@ -154,7 +154,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     def deschide(f, k=1.0):
         put(X, cauciuc(.30, 180, 420, int(f) % 7), f - 7, .10 * k, .42); put(X, C.clic(), f, .40 * k, .62); put(X, scart(.36, 26, 84, (380, 720, 1240), int(f) % 5 + 1), f + 1, .17 * k, .66); put(X, S.swish(.4, 300, 2600, 11), f + 2, .10 * k, .62)
 
-    def inchide(f, k=1.0): put(X, scart(.26, 80, 30, (380, 720, 1240), int(f) % 5 + 2), f + 1, .10 * k, .64); put(X, C.clic(), f + 8, .46 * k, .60); put(X, S.thump(.14), f + 8, .36 * k, .60); put(X, lemn(330, 3), f + 8, .26 * k, .60)
+    def inchide(f, k=1.0): put(X, scart(.26, 80, 30, (380, 720, 1240), int(f) % 5 + 2), f + 1, .10 * k, .64); put(X, C.clic(), f + 8, .27 * k, .60); put(X, S.thump(.14), f + 8, .36 * k, .60); put(X, lemn(330, 3), f + 8, .26 * k, .60)
     # cine cum bate la ușă
     for b in F.BATE[P_]: put(X, lemn(560, 1 + b), b, .62, .60); put(X, S.thump(.10), b, .30, .60)
     for b in F.BATE[I_]: put(X, lemn(820, 1 + b), b, .50, .60); put(X, S.thump(.08), b, .18, .60)
@@ -205,7 +205,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
         for q, (t, d, p, g) in enumerate(((1.06, 0, .36, .95), (1.24, .35, .70, .42), (.74, .20, .5, .40), (1.42, .60, .44, .26))): z = glas(x, t); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); put(V, z, f + d, g, p)  # toți deodată: pisica, iepurașul, elefantul, cel mic
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .76
-    Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
+    Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V, .86)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
 
 
 def clear(parts: dict, tracks: dict) -> dict: return {f"{k} {f}": B.clear(parts, tracks, {k: f})[k] for k, f in SAY}

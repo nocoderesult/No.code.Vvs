@@ -643,7 +643,7 @@ FILMS: dict[str, dict] = {
                          "cartoon for kids", "Blup"])},
     },
     "cine-e-la-usa": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "354ec50888df43e12e7d0cc6c561087504354d6828a3ba9f27192aae2bb9ed55", "en": "b109b8c5d3b22158af95d5d03ac51ed7278cf445fec7c74dfd1031415813697b"},
         "sondaj": {"ro": ("Pisica", "Iepurașul", "Elefantul"), "en": ("The cat", "The bunny", "The elephant")},
         "objects": ["pisică", "iepuraș", "elefant", "umbre", "ușă"],
         "secunde": 20.0,

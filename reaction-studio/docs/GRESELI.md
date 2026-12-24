@@ -166,6 +166,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.89 | Filmul 21: când țâșnea afară, Blup trecea pe după capul elefantului și opt cadre nu i se vedea fața; în plus, în aer cobora și urca, fiindcă se rostogolea în jurul picioarelor. | Zborul care e poanta trece pe unde se vede fața tot timpul. Ce se rostogolește se învârte în jurul mijlocului. | zborul, cadru cu cadru |
 | 2.90 | Filmul 21: umbra rămânea pe geam și după ce ușa trecea de muchie, ca o semilună albastră lângă elefant. | Ce stă pe un obiect care se întoarce piere când obiectul ajunge pe muchie. | cadrele în care se deschide ușa, unul câte unul |
 | 2.91 | Filmul 21: beculețele și lampa păreau pete plate, iar inima din tablou avea țepi. | Ce strălucește e mai deschis la mijloc și mai colorat pe margine, altfel nu mai e bilă. Un contur cu colț ascuțit se rotunjește înainte să fie teșit. | cu ochiul, trei cadre la mărimea finală |
+| 2.92 | Filmul 21: umbra lui Blup apărea în geam dintr-un cadru în altul, ca o tăietură greșită. | Nimic nu apare de-odată în mijlocul unui plan: vine de la marginea a ceva (de sub prag, de după ramă) în cel puțin 6 cadre. | automat: `kids_film_check` („sărituri în mijlocul unui plan”) |
 
 ## 3. Randarea
 
@@ -239,6 +240,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 5.10 | Muzica prea încet între replici. | Baza la .55, coborâtă la .16 sub voce. | automat: tăria |
 | 5.11 | Primele 14 cadre erau aproape mute, tocmai când omul hotărăște dacă rămâne. | Muzica, un râs sau un efect pornesc din primul cadru, aproape la fel de tare ca restul. | automat: `kids_film_check` compară prima jumătate de secundă cu restul filmului |
 | 5.12 | În șoaptă, silabele slabe se pierdeau sub efecte: programul de transcriere auzea „Alba!” în loc de „Albastru!”. | Șoapta păstrează o treime din glas, silabele slabe se ridică, iar efectul de după replică începe când cuvântul s-a terminat. | automat: `kids_film_check --asculta` |
+| 5.13 | Filmul 21: clicul clanței ieșea din rest cu 1,5 dB și împingea vârful la −0,2 dBFS în română, deși tăria medie era bună. | Un clic scurt stă la cel mult .30, iar amestecul întreg trece prin `limita(…, .86)` înainte de salvare. | automat: `kids_film_check` (vârful cel mult −0,8 dBFS) |
 
 ## 6. Scrisul de pe ecran
 
