@@ -177,6 +177,9 @@ class Pose:
         s.post = None  # încă o deformare, după toate: funcție(puncte) → puncte (corpul strâns într-o cutie, turtit de un perete)
         s.fata = (1.0, 1.0, 1.0)  # cât se vede din față: (ochiul stâng, ochiul drept, gura). 0 = neted, ca un fruct; 1 = întreagă
         s.spr = 1.0  # sprâncenele: 0 = ascunse (sub lână, sub căciulă)
+        s.plus = ()  # forme topite în corp înainte de ochi și gură (urechi, coadă): (funcție(X, Y, Z) → distanță, cât de moale)
+        s.dupa = ()  # la fel, dar după ce s-a săpat gura (trompa care trece prin fața ei)
+        s.loc = None  # cât spațiu în plus cer formele astea: ((x0, x1), (y0, y1), (z0, z1))
         s.brate = 1.0  # brațele scurte: 0 = trase înăuntru (corpul e o formă geometrică); (stâng, drept) = fiecare cu cât iese
         s.__dict__.update(k)
 
@@ -236,6 +239,7 @@ def build_body(p: Pose, h=.02):
     lim = [(-1.76, 1.76), (-1.35, 1.12 if not ALT else 1.35), (-.08, 2.16 if not KF else 2.80)]  # până la 1,76: brațul întins drept în lateral nu se mai taie
     lungi = [] if not p.brat else (p.brat if isinstance(p.brat, list) else [p.brat])
     for w in lungi: q = np.asarray(w[1], F); lim = [(min(a, float(q[:, k].min()) - .45), max(b, float(q[:, k].max()) + .45)) for k, (a, b) in enumerate(lim)]  # loc și pentru brațul lung
+    if p.loc: lim = [(min(a, c), max(b, d)) for (a, b), (c, d) in zip(lim, p.loc)]
     ax = [np.arange(a, b, h, dtype=F) for a, b in lim]
     X, Y, Z = np.meshgrid(*ax, indexing="ij", sparse=False)
     d = sd_body(X, Y, Z)
@@ -253,6 +257,7 @@ def build_body(p: Pose, h=.02):
         e = p.brate[(s + 1) // 2] if isinstance(p.brate, (tuple, list)) else p.brate  # un singur număr = amândouă brațele
         if e < .06: continue
         a, b = arm_pts(s, l, ff); a = a * np.array([.55 + .45 * e, 1, 1]); d = smin(d, sd_caps(X, Y, Z, a, a + (b - a) * e, .125 * (.4 + .6 * e), .175 * (.4 + .6 * e)), .13)
+    for g, k in p.plus: d = smin(d, g(X, Y, Z), k)
     for s, e in zip((-1, 1), p.fata):  # orbitele, ca ochii să stea în jeleu
         if e < .02: continue
         q, n = front(s * EYE["x"], EYE["z"]); r = [v * 1.10 * e for v in EYE["r"]]
@@ -262,10 +267,12 @@ def build_body(p: Pose, h=.02):
     d = smax(base, -carve, .028)
     for w in lungi if p.brat_fata else ():  # brațul care trece prin fața gurii: se adaugă după ce s-a săpat gura, altfel îl taie și pe el
         P = np.asarray(w[1], F); q = tuple(slice(int(np.clip((P[:, k].min() - .75 - ax[k][0]) / h, 0, len(ax[k]) - 2)), int(np.clip((P[:, k].max() + .75 - ax[k][0]) / h, 2, len(ax[k])))) for k in range(3)); k = .13 if p.lipire is None else p.lipire + (.13 - p.lipire) * np.clip(1 - (np.sqrt((X[q] - P[0, 0]) ** 2 + (Y[q] - P[0, 1]) ** 2 + (Z[q] - P[0, 2]) ** 2) - .30) / .25, 0, 1); d[q] = smin(d[q], sd_brat(X[q], Y[q], Z[q], *w[1:]), k)
+    for g, k in p.dupa: d = smin(d, g(X, Y, Z), k)
     v, f = polygonise(d, np.array([a[0] for a in ax], F), h)
     mm = np.where(v[:, 1] < -.30, gura2d(v[:, 0], v[:, 2], p), 1.0)
     pe_brat = np.zeros(len(v), bool)
     for w in lungi if p.brat_fata else (): pe_brat |= sd_brat(v[:, 0], v[:, 1], v[:, 2], *w[1:]) < .012
+    for g, _ in p.dupa: pe_brat |= g(v[:, 0], v[:, 1], v[:, 2]) < .012
     mm = np.where(pe_brat, 1.0, mm)  # pe mână nu se desenează gura
     inside = sd_body(v[:, 0], v[:, 1], v[:, 2])
     # pereții gurii: după adâncime, nu după conturul văzut din față. Altfel, la capul întors, peretele rămâne de culoarea pielii și se rupe zimțat
