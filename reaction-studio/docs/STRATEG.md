@@ -66,14 +66,16 @@ tale și greșelile de evitat azi.
   - apoi `gh api repos/nocoderesult/No.code.Vvs/actions/jobs/<job>/logs | tail -80`
 - `python -m studio.kids_report` arată starea fiecărui canal: postări, erori, postări private, pauze și motivul lor.
 - **Programarea GitHub e neregulată.** Pe 17–18 dec., din ~20 de porniri programate („cron” la 15 minute) au venit doar
-  câteva, mai ales în orele după o schimbare a fișierului workflow. Dacă ultima rulare `schedule` e mai veche de 4 ore,
+  câteva, mai ales în orele după o schimbare a fișierului workflow. Din 24 dec., o oră bună sărită o recuperează singură
+  următoarea rulare (rules: `slot_devreme_h`, `ore_de_zi`). Dacă ultima rulare `schedule` e mai veche de 4 ore,
   pornește una cu mâna, „ca programată” (`acum = 0`: paza decide singură dacă e o oră bună, deci o pornire în plus nu
   strică nimic):
   `gh api -X POST repos/nocoderesult/No.code.Vvs/actions/workflows/blup-autopost.yml/dispatches -f ref=main -f "inputs[acum]=0"`.
   Nu schimba workflow-ul doar ca să „repornești” programarea: fiecare schimbare o resetează.
 - **Blup cel mare de pe Instagram** (șase coperte puse de mână de proprietar): `state/kids_mozaic.json` spune ce bucată e pe fiecare
   loc al profilului. „a_fost” adevărat și „intreg” fals înseamnă că o postare a intrat în grilă și l-a mutat: găsește care e
-  (`grila` în `state/kids_posts.json`) și spune-i proprietarului ce să scoată din grilă, din aplicație.
+  (`grila` în `state/kids_posts.json`) și spune-i proprietarului ce să scoată din grilă, din aplicație. Pe contul fără nicio bucată,
+  postările noi apar și pe profil; de la prima bucată pusă, doar în fila Reels.
 
 Gata când:
 - fiecare dintre cele 8 canale are o stare explicată;

@@ -202,7 +202,7 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Ultimele vorbe din clip nu termină propoziția („DE ASTA…”): titlul de la început o termină, deci clipul se reia firesc | același studiu | `kids_carlige.LEGA` |
 | Același film revine pe Instagram cu alt titlu, la cel puțin 24 de ore, doar când nu mai e niciun film nou; se oprește singur dacă aduce sub 40% din vizualizări | același studiu: 33 de clipuri diferite în 150 de postări | `kids_film.reluari`, `reluarile_merg` |
 | 3 hashtag-uri peste tot | același studiu: 135 din 150 de postări; în nișa noastră datele se bat cap în cap (1,25× și −0,31) | `kids_film.FILMS[…]["texte"]` |
-| Profilul de Instagram: șase coperte la rând fac un Blup mare; le pune proprietarul, de mână, iar postările noi apar doar în fila Reels | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
+| Profilul de Instagram: șase coperte la rând fac un Blup mare; le pune proprietarul, de mână, iar de la prima bucată postările noi apar doar în fila Reels (pe contul fără nicio bucată apar și pe profil) | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
 | Promisiunea din primul cadru se ține în clip: întrebarea primește răspuns, „fii atent la creangă” chiar se întâmplă | momeala cinstită ține omul până la capăt; cea falsă îl pierde | `studio/kids_film.py` |
 
 ## 3. Ce evităm

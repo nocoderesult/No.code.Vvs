@@ -48,6 +48,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.15 | Poanta de la sfârșit (cel mic rămâne cu desenul pe față) se vedea o treime de secundă, apoi o acoperea trecerea spre început. | Ce e amuzant se vede întreg, cu fața spre cameră, cel puțin o secundă înainte de orice trecere. Dacă nu încape, filmul se lungește cu o jumătate de măsură. | cu ochiul, în previzualizarea mică: se numără cadrele în care se vede poanta |
 | 1.16 | La „Când se oprește muzica”, pătratul pe care încremenea Blup era ascuns sub el, iar în față se vedea altul, mov: copilul ar fi spus „mov”, nu „albastru”. | Ce trebuie să citească copilul se vede în fața personajului, iar restul se stinge cât ține întrebarea. | cu ochiul, pe cadrul în care se pune întrebarea: ce culoare spui prima dată? |
 | 1.17 | În „Cine a mâncat căpșuna?”, cât ronțăia cel mic după capac, o secundă întreagă se clătina doar capacul: nu se vedea nici hoțul, nici fapta. Firimiturile puse întâi ca indiciu se pierdeau printre fructe și cădeau pe fața lui Blup. | Fapta se vede: cel mic scoate capul de după capac, cu obrajii plini. Copilul știe ceva ce personajul nu știe, de aceea are ce răspunde. | cu ochiul, pe previzualizare |
+| 1.18 | La „Nu lăsa turnul să cadă!”, între „Suflă!” și vânt rămâneau cinci cadre: copilul nu apuca să sufle, filmul o făcea singur. | După ce i se cere copilului să facă ceva (suflă, arată, spune), urmează cel puțin o jumătate de secundă în care doar așteptăm, cu cuvântul scris; abia apoi se întâmplă urmarea. | înainte de randare, pe lungimile vocii din ambele limbi |
+| 1.19 | Filmul 19: fulgul se așeza în vârful turnului și toți deschideau ochii aproape imediat. Copilul n-apuca să știe ceva ce personajele nu știu, deci gluma nu exista. | Între clipa în care copilul vede buclucul și clipa în care îl află personajele stă cel puțin o jumătate de secundă de liniște. Apoi află pe rând, la cel puțin 4 cadre unul de altul. | cu ochiul, la numărat de cadre |
 
 ## 2. Scena în Blender
 
@@ -143,6 +145,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.71 | Fereastra din burtă avea o margine violet: stratul lucios oglindea cerul întunecat dinadins (2.66). | Un geam din jeleu e doar străveziu, iar luciul se desenează. | cu ochiul, un cadru mărit |
 | 2.72 | Blup trăgea cu ochiul din spatele mâinilor, dar se deschidea ochiul acoperit, nu cel liber. | `lidL` e ochiul din stânga privitorului; ochiul deschis și mâna lăsată sunt pe aceeași parte. | cu ochiul, un cadru mărit |
 | 2.73 | Când doi eroi stau lipiți, mâna unuia intra prin corpul celuilalt: ieșea o secundă prin fața lui (ca o limbă roz) și se vedea prin burta străvezie (filmul „Cine a mâncat căpșuna?”, cadrele 316 și 410–420). | Cât stau lipiți, brațul dinspre celălalt se trage înăuntru (`Pose.brate = (stâng, drept)`) sau stă la spate (`fL`/`fR` negativ). Prin partea străvezie a unuia, corpul celuilalt nu se arată (nodul „TREC” din `cine.fereastra`). O excepție de la „față acoperită” se scrie numai după ce s-a văzut fiecare cadru din ea, mărit. | previzualizarea, mărită la locurile unde se ating |
+| 2.74 | Filmul 19: opt secunde pe aceeași încadrare în a doua jumătate. Se mișcau personajele, dar imaginea părea oprită. | Cel mult 4 secunde pe aceeași încadrare: camera coboară, se apropie sau urcă pe acțiune. La o mișcare repede de cameră se pune și neclaritatea de mișcare a camerei, altfel sare. | cu ochiul, foaia cu toate cadrele |
+| 2.75 | Filmul 19: prietenii care așteptau la rând stăteau unul în spatele altuia și sub mâinile lui Blup: galbenul nu se vedea deloc până sărea. | Cine urmează să fie numit se vede dinainte: cei care așteaptă stau răsfirați, iar mâinile personajului mare sunt sus. | automat: 2.67 (fețele acoperite); ce e voit se scrie în `ACOPERITA_VOIT` |
 
 ## 3. Randarea
 
@@ -166,6 +170,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.16 | Fața de masă în carouri a ieșit albă: culoarea era citită dintr-un atribut numit „uv”, iar Cycles păstrează numele acesta pentru el. | Atributele noastre au nume proprii („carou”), niciodată „uv”. | cu ochiul, la prima probă |
 | 3.17 | Previzualizarea filmului 18 a căzut pe șase mașini din douăsprezece, înainte de primul cadru („Segmentation fault”): aripile fluturilor foloseau puncte care nu existau. Pe calculatorul de lucru mergea din întâmplare. | Fiecare plasă verifică la construire că fețele ei folosesc doar puncte care există. | automat: `lume.mesh` și `blup.set_mesh` se opresc și spun ce plasă e; `randare.py` scrie linia la care a căzut |
 | 3.18 | Bulinele de pe capacul din filmul 18 au marginea zimțată la mărime mare: culoarea era pusă pe punctele plasei, mai rare decât pixelii. | Buline, carouri, dungi: se desenează în material, din coordonate, nu pe punctele plasei. | trei cadre la calitatea finală, mărite |
+| 3.19 | Parcul de iarnă părea plat și gol: discul de zăpadă „de departe” trecea cu 55 cm pe deasupra terenului adevărat și îngropa sania și omul de zăpadă. | Un plan „de departe” începe abia unde se termină terenul. Când un obiect pus la nivelul solului pare îngropat, se caută al doilea sol. | cu ochiul, pe decorul gol, înainte de personaje |
 
 ## 4. Vocea
 
@@ -196,6 +201,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.23 | La „Ce culoare iese?”, ultimul cuvânt se pierdea sub efectele de jeleu și sub marimbă. | Cât ține o întrebare, efectele și instrumentele cu note înalte coboară. Efectul mare vine după ea. | Whisper, pe bucata fiecărei întrebări |
 | 4.24 | Al patrulea „Stop!” din „Când se oprește muzica” era acoperit de buton și de tobă: 10 dB peste fundal în loc de 12. Montajul spusese, dar avertismentul nu fusese citit. | Un film nu e gata cât timp montajul mai scrie o replică sub 12 dB. | automat: montajul scrie fiecare replică acoperită; se citește tot jurnalul |
 | 4.25 | Vocea în română era notată „Apache 2.0”. Așa e doar codul; modelul OmniVoice e CC BY-NC, adică fără folos comercial. | La o unealtă se citește licența modelului, nu doar a codului. Vocea în română se schimbă înainte ca Blup să aducă bani. | la fiecare unealtă nouă, pagina modelului |
+| 4.26 | Filmul 19: „Mov!” nu se auzea: o vorbă scurtă pornită odată cu bufnitura aterizării. | O vorbă de o silabă începe la 2–3 cadre după lovitură, iar efectele coboară la jumătate cât vorbește cineva. | Whisper, pe montajul întreg |
 
 ## 5. Sunetul și muzica
 
@@ -232,6 +238,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 6.12 | Scrisul nu semăna cu ce prinde la alții. | Titlu lat, un rând alb și unul colorat, în primele două secunde; apoi 1–3 cuvinte la fiecare replică. | cu ochiul |
 | 6.13 | „POLKA DOTS!” rămânea pe ecran când apărea ultima vorbă, „AND JUST LIKE THAT…”: două scrise unul peste altul. | Pe ecran e un singur scris o dată. | automat: `kids_carlige.vorbe` taie vorba când vine următoarea, iar `kids_check` caută suprapuneri cu titlul și cu ultima vorbă |
 | 6.14 | Un cuvânt scris peste un obiect de aceeași culoare nu se citește („HÂC!” roșu peste farfuria roșie, verde peste farfuria verde). | Vorba stă pe un fond de altă culoare, cât mai aproape de locul unde se petrece acțiunea; dacă nu e loc, se schimbă culoarea vorbei. | vorbele puse peste previzualizare, privite mari |
+| 6.15 | Filmul 19: vorba neterminată de la final stătea pe fețele din vârful turnului. | Dacă sus sunt fețe, ultima vorbă stă jos (`yc` în `kids_carlige.FILM`). | automat: 6.1 |
+| 6.16 | Titlurile aveau 948 px din 1080. Pe telefoanele înalte, Instagram mărește clipul până umple ecranul și taie cam 56 px din fiecare parte: titlul ajungea lipit de margine (măsurat pe înregistrarea de ecran a proprietarului, telefon de 1320×2868). | Ce scriem are cel mult 900 px, iar fețele se verifică față de marginea tăiată (`kids_scris.MARGINE`), nu față de cadrul întreg. | automat: `kids_check` |
 
 ## 7. Coperta și profilul
 
@@ -242,6 +250,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 7.3 | YouTube refuză coperta (403) până la verificarea canalului prin telefon. | Clipul iese oricum, iar coperta se încearcă din nou singură. | automat |
 | 7.4 | Coperta și locul în grilă nu se mai pot schimba prin API după publicare. | Se trimit bine de la încărcare. | automat: `is_shared_to_feed` |
 | 7.5 | Blup cel mare se rupea când intrau în grilă una sau două postări. | În grilă intră fie zero, fie trei postări deodată (un rând întreg). | automat: raportul conturilor |
+| 7.6 | Două zile, clipurile engleze au ieșit doar în fila Reels, ca să nu miște un Blup mare care pe profilul englez nici nu era pus: vizualizări pierdute degeaba. | „Doar în fila Reels” numai pe contul pe care e deja cel puțin o bucată. | automat: `kids_mozaic.loc`, `check_mozaic` |
 
 ## 8. Montajul și verificarea
 
@@ -290,8 +299,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.14 | Munca zilnică pierdută cinci zile: ramura ei era refuzată. | Rutina lucrează în sesiunea principală și urcă pe `main` în aceeași zi. | raportul zilei |
 | 10.15 | Ziua se numără după ora publicului, nu după UTC. | România începe la 22:00 UTC, New York la 05:00 UTC. | automat |
 | 10.16 | O postare înlocuită de mână pe Instagram („Hap-ciu!”) a oprit cifrele tuturor postărilor de pe contul RO: Meta spune „missing permissions” și când postarea nu mai există. | O postare lipsă rămâne doar ea fără cifre. | automat: test în `kids_check` |
-| 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. | Când se termină o așteptare, urmează imediat pasul promis. Așteptările se leagă una de alta, ca sesiunea să rămână trează. | ora din raport, comparată cu ora planificată |
+| 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54, iar seara, a doua oară, două din șase postări n-au mai ieșit deloc: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. Automatizarea se baza pe porniri făcute de mână la oră. | Când se termină o așteptare, urmează imediat pasul promis. Iar postarea nu mai depinde de asta: o oră bună sărită o recuperează singură următoarea rulare pornită de GitHub, cât e zi la public. | automat: `kids_check` rejoacă ziua de 23 decembrie cu orele la care a pornit GitHub de fapt și cere 3 + 3 postări |
 | 10.18 | Din 16 noiembrie, YouTube nu mai consideră de la sine că un clip urcat prin API e fără reclamă plătită; noi nu declaram nimic, fiindcă nu citisem istoricul schimbărilor. | Fiecare urcare declară „fără reclamă plătită” și „pentru copii”. Istoricul schimbărilor API-ului YouTube se citește săptămânal, ca pagina de reguli. | automat: „încărcarea pe YouTube” din `kids_check`; sursa e în `rules/sources.json` |
+| 10.19 | Studiul celor 50 de creatori a umplut limita pe oră a aplicației Meta („Application request limit reached”), aceeași aplicație cu care postăm. | Studiul pornește cu cel puțin două ore înainte de o postare, iar după el nu se mai cere nimic de la Meta o oră. | cu ochiul, la rutina zilnică |
 
 ## 11. Studiul și cifrele
 
@@ -324,6 +334,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.11 | Whisper mare și trei randări Blender, pornite deodată, au oprit calculatorul (memoria). | Ascultarea cu Whisper mare rulează singură. | — |
 | 12.12 | O unealtă copiată cu `sed` a rămas fără linia în care era definită o variabilă. | După o copiere: pyflakes sau `bash -n`, apoi o probă de un cadru. | — |
 | 12.13 | Disc plin a doua oară (prima: 3.11): cadrele filmelor vechi și clipurile de studiu ocupaseră tot, iar o citire a creatorilor și un montaj au rămas tăiate la jumătate. | Cadrele unui film se scot după ce filmul e postat; o descărcare criptată se scoate după ce e deschisă. | automat: `kids_film_check` și uneltele de descărcare se opresc sub 2 GB liberi |
+| 12.14 | O listă de cadre amestecată (interval și virgule) a oprit pe tăcute două din trei randări de probă. | Lista de cadre e fie un interval, fie numere cu virgulă. După o probă se numără cadrele ieșite. | — |
 
 ## 13. Lucrul cu proprietarul
 

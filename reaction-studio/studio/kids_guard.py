@@ -3,7 +3,8 @@
 - regulile vin din rules/platforms.json (le actualizează strategul din sursele oficiale);
 - conturile noi pornesc cu puține postări pe zi și cresc treptat (ramp), cu o pauză minimă între postări;
 - automatizarea rulează la fiecare oră, dar postează doar la cele mai bune ore ale publicului fiecărei limbi
-  (slots_utc, câte o postare pe oră bună, în fereastra slot_window_h), câte permite limita zilei locale a publicului;
+  (slots_utc, câte o postare pe oră bună; una sărită o recuperează următoarea rulare, cât e zi la public), câte permite
+  limita zilei locale a publicului;
 - textul e potrivit pe fiecare platformă (câte hashtag-uri, ce lungime);
 - o eroare de la platformă (limită, spam, politică, token) oprește doar acel canal, pentru un timp care crește dacă
   eroarea se repetă; restul canalelor merg mai departe. Starea: state/kids_guard.json.
@@ -73,22 +74,24 @@ def best_hours(lang: str, cap: int) -> list[int]:
     return out
 
 
-def due_slot(lang: str, cap: int, now: dt.datetime) -> dt.datetime | None:
-    """Ora bună (UTC) în a cărei fereastră suntem acum, sau None. Fereastra (slot_window_h, 3 h) acoperă întârzierile
-    rulărilor programate de GitHub, care pornesc uneori cu una–două ore mai târziu decât scrie în cron."""
-    win = dt.timedelta(hours=float(rules().get("slot_window_h", 3)))
-    for h in best_hours(lang, cap):
-        s = now.replace(hour=h, minute=0, second=0, microsecond=0)
-        if s > now:
-            s -= dt.timedelta(days=1)
-        if now - s < win:
-            return s
-    return None
-
-
 def local_day(t: dt.datetime, lang: str) -> dt.date:
     """Ziua calendaristică a publicului limbii (RO: București, EN: New York): limita zilnică se numără pe ea."""
     return t.astimezone(ZoneInfo(rules().get("day_tz", {}).get(lang, "UTC"))).date()
+
+
+def ore_deschise(lang: str, cap: int, now: dt.datetime) -> list[dt.datetime]:
+    """Orele bune din ziua publicului care s-au deschis până acum. O oră bună se deschide cu slot_devreme_h înainte și rămâne
+    bună până la sfârșitul zilei: rulările programate de GitHub vin de 4–6 ori pe zi, când apucă, deci o oră sărită o ia
+    următoarea rulare (altfel, pe 23 decembrie, două din șase postări n-au mai ieșit)."""
+    dev = dt.timedelta(hours=float(rules().get("slot_devreme_h", 0)))
+    ore = [now.replace(hour=h, minute=0, second=0, microsecond=0) + dt.timedelta(days=d) for h in best_hours(lang, cap) for d in (-1, 0, 1)]
+    return sorted(s for s in ore if local_day(s, lang) == local_day(now, lang) and s - dev <= now)
+
+
+def e_zi(lang: str, now: dt.datetime) -> bool:
+    """E zi la public (rules: ore_de_zi, ora locală)? Noaptea nu recuperăm nimic."""
+    t = now.astimezone(ZoneInfo(rules().get("day_tz", {}).get(lang, "UTC"))); a, b = rules().get("ore_de_zi", {}).get(lang, (0, 24))
+    return a <= t.hour + t.minute / 60 < b
 
 
 def _fereastra(b: dict, now: dt.datetime) -> bool:
@@ -136,11 +139,13 @@ def allowed(platform: str, lang: str, posts: list[dict], forced: bool = False, n
         if gap < R["min_gap_h"]:
             return False, f"ultima postare acum {gap:.1f} h (minim {R['min_gap_h']} h)"
     if not forced:
-        slot = due_slot(lang, cap, now)
-        if slot is None:
-            return False, f"acum nu e o oră bună pentru {lang.upper()} (orele bune, UTC: {best_hours(lang, cap)})"
-        if any(_t(p["time"]) >= slot - dt.timedelta(hours=1) for p in mine):
-            return False, f"ora bună de la {slot:%H}:00 UTC a avut deja postarea ei"
+        ore = best_hours(lang, cap); des = ore_deschise(lang, cap, now)
+        if not e_zi(lang, now):
+            return False, f"la publicul {lang.upper()} e noapte (orele bune, UTC: {ore})"
+        if len(today) >= len(des):
+            return False, f"orele bune de până acum au avut fiecare postarea ei ({len(today)}/{len(des)}; orele bune, UTC: {ore})"
+        if now - des[-1] > dt.timedelta(hours=3) or len(today) < len(des) - 1:
+            return True, f"recuperează o oră bună sărită (azi {len(today)} postări la {len(des)} ore bune)"
     return True, "ok"
 
 

@@ -4,8 +4,9 @@ prima ajunge jos în dreapta, a șasea sus în stânga).
 
 Coperțile le pune proprietarul, de mână, din aplicație, pe primele șase postări de pe profil (cererea lui din 22 dec.: API-ul nu
 poate schimba coperta unei postări deja ieșite). Ca imaginea să rămână întreagă, orice postare nouă iese doar în fila Reels, nu și
-în grila profilului (`share_to_feed=false`): altfel ar împinge bucățile cu câte un loc. La fiecare rulare, `verifica` se uită pe
-profil dacă bucățile sunt la locul lor (state/kids_mozaic.json).
+în grila profilului (`share_to_feed=false`): altfel ar împinge bucățile cu câte un loc. La fiecare rulare, înainte de postare,
+`verifica` se uită pe profil dacă bucățile sunt la locul lor (state/kids_mozaic.json). Pe contul pe care nu e încă nicio bucată,
+postările ies ca de obicei, și pe profil: „doar în fila Reels” adună mai puține vizualizări (kids_report, ultimul rând al filmelor).
 
 Cu DE_MANA = False, postarea automată pune ea bucățile, pe următoarele șase filme care merg tot anul (cele de sărbători ies în
 Reels); ce s-a postat stă în state/kids_posts.json: `choices.bucata` și `grila`."""
@@ -37,8 +38,9 @@ def puse(posts: list[dict], lang: str) -> int:
 
 def loc(posts: list[dict], lang: str, film: str | None = None, vesnic: bool = False, de_mana: bool = DE_MANA) -> tuple[int | None, bool]:
     """(ce bucată primește postarea asta ca imagine de copertă, apare și în grila profilului?)."""
-    if de_mana:
-        return None, False
+    if de_mana:  # cât timp pe profilul limbii nu e nicio bucată, postările ies ca de obicei: și pe profil, nu doar în fila Reels
+        st = (json.loads(STARE.read_text()) if STARE.exists() else {}).get(lang)
+        return None, bool(st) and not st.get("a_fost") and not any(st.get("locuri") or [])
     n = puse(posts, lang)
     if vesnic and n < BUCATI:
         return n + 1, True

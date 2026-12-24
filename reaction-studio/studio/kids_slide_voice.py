@@ -91,6 +91,10 @@ LINES = {
                "epepenele": "The watermelon!", "nueu": "Not me!"},
         "ro": {"uite": "Uită-te bine!", "lipseste": "Ce lipsește?", "ecapsuna": "Căpșuna!", "eportocala": "Portocala!",
                "epepenele": "Pepenele!", "nueu": "Nu eu!"}}),
+    # „Nu lăsa turnul să cadă!” (blender/turn.py): culorile vin din seturile „culori” și „amestec”
+    "turn": ("l", {
+        "en": {"sufla1": "Blow it away!", "sufla2": "One more time!"},
+        "ro": {"sufla1": "Suflă!", "sufla2": "Mai tare!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

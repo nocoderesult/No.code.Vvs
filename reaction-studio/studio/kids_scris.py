@@ -1,6 +1,6 @@
 """Scrisul de pe ecran, la fel în toate filmele: titlu mare pe două rânduri din primul cadru, apoi vorbele, una câte una.
 
-- Titlul: litere late și foarte groase, un rând alb și unul aprins (roșu, luminos), pe toată lățimea, lipite unul de altul;
+- Titlul: litere late și foarte groase, un rând alb și unul aprins (roșu, luminos), aproape cât ecranul de lat, lipite unul de altul;
   intră puțin mai mare și se așază în opt cadre, apoi pleacă dintr-odată, când vine prima vorbă.
 - Vorbele: una până la trei pe ecran, albe; cuvântul care contează e mai mare, colorat și luminos. Se schimbă odată cu vocea.
 - Eticheta: scris negru pe alb, colțuri drepte, pentru întrebările care rămân mai mult timp.
@@ -20,6 +20,8 @@ FONT = Path(__file__).resolve().parent.parent / "remotion" / "public" / "fonts" 
 W, H, FPS = 1080, 1920, 24
 CAP = .675      # înălțimea literelor mari față de corp
 STRANS = .012   # literele stau mai strâns decât le lasă fontul
+MARGINE = 56    # cât taie Instagram din fiecare parte pe telefoanele înalte, unde mărește clipul până umple ecranul (măsurat pe un telefon de 1320×2868)
+LAT = 900       # cât de lat e cel mult ce scriem pe ecran: rămâne aer până la marginea tăiată
 CEATA = (12, 4, 32)
 # fel: (culoarea din stânga, culoarea din dreapta, marginea luminată, lumina din jur, cât de tare)
 FEL = {
@@ -108,19 +110,19 @@ def lipeste(im: Image.Image, z: Image.Image, x: float, y: float):
     if q.width > 0 and q.height > 0: im.alpha_composite(q, (a + u, b + v))
 
 
-def masuri(sus: str, jos: str, aprins: int = 1, latime: int = 948) -> tuple:
+def masuri(sus: str, jos: str, aprins: int = 1, latime: int = LAT) -> tuple:
     """Titlul în cifre: mărimea literelor pe cele două rânduri, înălțimea lor, golul dintre rânduri, înălțimea și lățimea totală."""
     t = (sus, jos); mare = incape(t[aprins], latime, 188); mic = min(incape(t[1 - aprins], latime * .86, 150), max(72, int(mare * .80))); M = [0, 0]; M[aprins], M[1 - aprins] = mare, mic
     c = [int(m * CAP) for m in M]; gol = int(max(M) * (.13 + .17 * any(x in "ĂÂÎȘȚ" for x in jos) * any(x in "ĂÂÎ" for x in jos))); return M, c, gol, c[0] + gol + c[1], max(lat(t[i], M[i]) for i in (0, 1))
 
 
-def masuri_vorba(t: str, fel: str = "alb", latime: int = 900) -> tuple[int, float, float]:
+def masuri_vorba(t: str, fel: str = "alb", latime: int = LAT) -> tuple[int, float, float]:
     """Mărimea literelor unei vorbe, lățimea și înălțimea ei, în pixeli."""
     m = incape(t, latime, 100 if fel == "alb" else 124); return m, lat(t, m), m * CAP
 
 
 @lru_cache(None)
-def titlu(sus: str, jos: str, aprins: int = 1, cul: str = "rosu", umbra: float = .64, latime: int = 948) -> Image.Image:
+def titlu(sus: str, jos: str, aprins: int = 1, cul: str = "rosu", umbra: float = .64, latime: int = LAT) -> Image.Image:
     """Cele două rânduri lipite: cel aprins pe toată lățimea, cel alb mai mic. „aprins” = care rând e colorat (0 sau 1);
     „umbra” = cât de întunecat e fondul din spate (mai mult unde sunt lucruri roșii)."""
     t = (sus, jos); M, c, gol, T, lung = masuri(sus, jos, aprins, latime); Z = [linie(t[i], M[i], cul if i == aprins else "alb") for i in (0, 1)]
@@ -139,7 +141,7 @@ def pune_titlu(im: Image.Image, z: Image.Image, f: int, y: float, pana: int = 48
 
 
 @lru_cache(None)
-def vorba(t: str, fel: str = "alb", latime: int = 900) -> Image.Image:
+def vorba(t: str, fel: str = "alb", latime: int = LAT) -> Image.Image:
     """O vorbă (una până la trei cuvinte): albă și mai mică sau, dacă e cuvântul care contează, mai mare și colorată."""
     m = masuri_vorba(t, fel, latime)[0]; z = linie(t, m, fel); u = ceata(int(lat(t, m)) + 20, int(m * CAP) + 36, .46)
     im = Image.new("RGBA", (max(z.width + 40, u.width), max(z.height + 40, u.height)), (0, 0, 0, 0)); lipeste(im, u, im.width / 2, im.height / 2); lipeste(im, z, im.width / 2, im.height / 2); return im
