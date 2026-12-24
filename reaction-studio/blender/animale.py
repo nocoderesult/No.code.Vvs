@@ -14,9 +14,10 @@ import numpy as np
 import blup as B
 
 F = np.float32
-CUL = dict(pisica=(1.0, .30, .035), iepure=(.86, .80, .84), elefant=(.17, .30, .80), pinguin=(.012, .075, .36))
-PATA = dict(pisica=(1.0, .80, .58), iepure=(1.0, .93, .93), elefant=(.45, .60, 1.0), pinguin=(.97, .95, .98))
-FATA = dict(elefant=dict(x=.40, z=1.42, gura=.64))  # unde stau ochii și gura când nu e loc ca la Blup
+CUL = dict(pisica=(1.0, .30, .035), iepure=(.86, .80, .84), elefant=(.17, .30, .80), pinguin=(.012, .075, .36), caine=(1.0, .60, .27), vaca=(.92, .86, .82))
+PATA = dict(pisica=(1.0, .80, .58), iepure=(1.0, .93, .93), elefant=(.45, .60, 1.0), pinguin=(.97, .95, .98), caine=(.33, .095, .018), vaca=(.085, .028, .020))
+ROZ = dict(caine=(1.0, .87, .70), vaca=(1.0, .37, .38))  # a treia culoare: rozul din ureche; la câine, botul și burta mai deschise; la vacă, botul
+FATA = dict(elefant=dict(x=.40, z=1.42, gura=.64), vaca=dict(x=.37, z=1.34, gura=.67, spr=.55))  # unde stau ochii și gura când nu e loc ca la Blup
 
 
 def lant(P, r, plat=1.0, mijloc=0.0):
@@ -44,6 +45,15 @@ def ureche_pisica(l, a, s): return np.array([(l * .50, .02, 1.50), (l * (.66 + .
 def ureche_iepure(l, a, s): return np.array([(l * .30, .02, 1.70), (l * (.37 + .22 * a), .03 + .12 * s, 2.18 - .04 * a), (l * (.41 + .72 * a), .04 + .30 * s, 2.62 - .34 * a), (l * (.40 + 1.12 * a), .02 + .52 * s, 2.96 - .98 * a)])
 
 
+def ureche_caine(l, a, s):
+    """Ureche lungă, căzută pe lângă obraz (a = 0); la mirare se ridică în lături ca o aripă (a = 1)."""
+    J = np.array([(l * .44, .04, 1.72), (l * .82, .02 + .06 * s, 1.73), (l * 1.07, -.08 + .16 * s, 1.40), (l * 1.13, -.16 + .26 * s, .94)]); U = np.array([(l * .46, .04, 1.70), (l * .86, .06, 1.98), (l * 1.26, .08, 2.08), (l * 1.62, .08, 1.94)])
+    return J * (1 - a) + U * a
+
+
+def ureche_vaca(l, a, s): return np.array([(l * .62, .06, 1.66), (l * .98, .08 + .06 * s, 1.72 + .10 * a), (l * 1.30, .08 + .14 * s, 1.62 + .34 * a), (l * 1.52, .06 + .20 * s, 1.44 + .62 * a)])
+
+
 def trompa(u, leg=0.0, jos=0.0, aer=0.0):
     """De la mijlocul feței în jos și în lături; la 1 se ridică sus, ca un trâmbițat. Nu trece peste gură și nici peste ochi. „jos” = se odihnește, cu
     vârful aproape de podea: când în fața lui stă cineva, vârful nu mai iese printre urechile lui. „aer” = în zbor, trasă pe lângă obraz."""
@@ -69,6 +79,14 @@ def forme(fel, p):
             def ur(X, Y, Z, l=l, c=c, sn=sn): x, y = X - l * .84, Y - .10; u, v = c * x + sn * y, -sn * x + c * y; return B.sd_ell(u - l * .52, v, Z - 1.24 + .10 * np.abs(u), (.66, .15, .72))
             plus.append((ur, .10))
         P = trompa(getattr(p, "trompa", 0.0), getattr(p, "leg", 0.0), getattr(p, "tr_jos", 0.0), getattr(p, "tr_aer", 0.0)); dupa.append((lant(P, raze((.27, .23, .20, .175, .165, .19), len(P))), .10)); loc = ((-2.3, 2.3), (-2.0, 1.12), (0, 2.4))
+    if fel == "caine":
+        for l, q in ((-1, a), (1, b)): P = curba(ureche_caine(l, q, s), 5); plus.append((lant(P, raze((.14, .185, .235, .215), len(P)), 1.55, 0.0), .09))
+        k = getattr(p, "coada", 0.0); P = curba(np.array([(.42, .66, .26), (.86, .86, .52), (1.10 + .10 * k, .86, .92), (1.06 + .34 * k, .82, 1.28)]), 6); plus.append((lant(P, raze((.17, .15, .13, .10), len(P))), .10)); loc = ((-1.95, 1.95), (-1.35, 1.25), (0, 2.42))
+    if fel == "vaca":
+        for l, q in ((-1, a), (1, b)): P = curba(ureche_vaca(l, q, s), 5); plus.append((lant(P, raze((.12, .18, .19, .07), len(P)), 1.5, .07), .07))
+        plus.append((lambda X, Y, Z: B.sd_ell(X, Y + .74, Z - .86, (.60, .34, .36)), .16))  # botul, puțin ieșit în față
+        for x, y, z, r in ((-.17, -.40, 1.98, .85), (.00, -.52, 1.90, 1.1), (.19, -.36, 2.03, .85)): P = curba(np.array([(x * .5, .10, 1.84), (x * .8 + .03, -.14, 2.09), (x * 1.3 + .06, y, z)]), 5); plus.append((lant(P, r * raze((.17, .15, .045), len(P))), .10))  # moțul: trei șuvițe topite una în alta
+        k = getattr(p, "coada", 0.0); P = curba(np.array([(.50, .70, .60), (.98, .92, .82), (1.34 + .10 * k, .90, .58), (1.46 + .30 * k, .84, .20)]), 6); plus.append((lant(P, raze((.09, .075, .07, .13), len(P))), .07)); loc = ((-1.85, 1.85), (-1.42, 1.25), (0, 2.42))
     return plus, dupa, loc
 
 
@@ -103,15 +121,25 @@ def pete(fel, v, p):
         for l, q in ((-1, a), (1, b)):  # numai pe fața urechii, oricum ar bate ea: un braț ridicat prin dreptul ei rămâne albastru
             t = l * (.30 + .9 * q + .4 * s); X, Y = x - l * .84, y - .10; u, w = math.cos(t) * X + math.sin(t) * Y, -math.sin(t) * X + math.cos(t) * Y; zu = z - 1.24 + .10 * np.abs(u)
             roz = np.maximum(roz, moale(elipsa(u, zu, (l * .60, 0), (.42, .50)), .035) * moale(np.abs(B.sd_ell(u - l * .52, w, zu, (.66, .15, .72))) - .055, .03) * (w < -.02))
+    if fel == "caine":
+        roz = moale(np.minimum(elipsa(x, z, (0, .83), (.52, .30)), elipsa(x, z, (0, .16), (.64, .40)))) * fata
+        for l, q in ((-1, a), (1, b)): P = curba(ureche_caine(l, q, s), 5)[2:]; pata = np.maximum(pata, moale(B.sd_brat(x, y / 1.3, z, P * (1, 1 / 1.3, 1), raze((.20, .26, .28, .24), len(P))) - .01, .03) * (np.abs(x) > .50))
+        pata = np.maximum(pata, moale(elipsa(x, z, (.34, 1.30), (.375, .43)) + .03 * np.sin(4 * x + 6 * z), .03) * fata * (1 - roz))
+    if fel == "vaca":
+        roz = moale(elipsa(x, z, (0, .85), (.60, .36)), .045) * fata; val = .05 * np.sin(5.2 * x + 1.3) * np.sin(4.1 * z + .6) + .03 * np.sin(8.3 * z - 3 * x)
+        for c, r in (((.50, -.50, 1.50), (.47, .60, .47)), ((-1.02, -.10, .56), (.46, .62, .44)), ((-.52, .40, 1.66), (.40, .52, .34)), ((.86, -.30, .16), (.44, .52, .24)), ((.30, .95, .9), (.55, .5, .5))): pata = np.maximum(pata, moale(B.sd_ell(x - c[0], y - c[1], z - c[2], r) + val, .035))
+        for l, q in ((-1, a), (1, b)):
+            P = curba(ureche_vaca(l, q, s), 5); u = moale(B.sd_brat(x, y, z, P[1:], raze((.24, .30, .27, .16), len(P) - 1)), .03) * np.clip((np.abs(x) - .62) / .06, 0, 1); pata = np.maximum(pata, u); Q = P[4:-1]; roz = np.maximum(roz, moale(B.sd_brat(x, np.zeros_like(y), z, Q * (1, 0, 1), raze((.05, .11, .10, .03), len(Q))), .025) * (y < .02) * (np.abs(x) > .86))
+        pata = np.maximum(pata, moale(B.sd_ell(x, y + .16, z - 2.04, (.40, .52, .22)), .03) * (z > 1.84)); pata = np.maximum(pata, moale(np.sqrt((x - 1.46) ** 2 + (y - .84) ** 2 + (z - .20) ** 2) - .24, .03) * (x > 1.15)); pata = pata * (1 - roz)
     if fel == "pinguin":
         pata = moale(np.minimum(np.minimum(elipsa(x, z, (-.30, 1.24), (.42, .46)), elipsa(x, z, (.30, 1.24), (.42, .46))), elipsa(x, z, (0, .52), (.66, .66)))) * fata
     return pata.astype(F), roz.astype(F)
 
 
-def cu_pata(mat, cul):
+def cu_pata(mat, cul, roz=(1.0, .20, .32)):
     """A doua culoare, unde spune atributul „pata”; urechea roz, unde spune „roz”."""
     N, L = mat.node_tree.nodes, mat.node_tree.links; sus = N["CUL"].outputs[0]; dst = [q.to_socket for q in sus.links]
-    for nume, c in (("pata", cul), ("roz", (1.0, .20, .32))):
+    for nume, c in (("pata", cul), ("roz", roz)):
         at = N.new("ShaderNodeAttribute"); at.attribute_name = nume; m = N.new("ShaderNodeMix"); m.data_type = "RGBA"; m.name = "M_" + nume; m.inputs[7].default_value = (*c, 1); L.new(at.outputs["Fac"], m.inputs[0]); L.new(sus, m.inputs[6]); sus = m.outputs[2]
     for q in dst: L.new(sus, q)
 
@@ -120,9 +148,10 @@ class Animal(B.Blup):
     def __init__(s, coll, fel, name=None):
         s.fel = fel; s.loc_fata = FATA.get(fel, {}); nm = name or fel
         with s: super().__init__(coll, nm)
-        cu_pata(s.mat, PATA[fel]); s.colour(CUL[fel]); nas = dict(pisica=(1.0, .16, .22), iepure=(1.0, .22, .32), pinguin=(1.0, .30, .01)).get(fel); s.mic = []
+        cu_pata(s.mat, PATA[fel], *([ROZ[fel]] if fel in ROZ else [])); s.colour(CUL[fel]); nas = dict(pisica=(1.0, .16, .22), iepure=(1.0, .22, .32), pinguin=(1.0, .30, .01), caine=(.045, .016, .014)).get(fel); s.mic = []
         if nas: s.mic.append(s._ob(coll, nm + "nas", B.simple(nm + "nas", nas, .28, .7, .4, .05), s._nas()))
         if fel == "pisica": s.mic.append(s._ob(coll, nm + "mustati", B.simple(nm + "mustati", (.16, .03, .02), .5), s._mustati()))
+        if fel == "vaca": s.mic += [s._ob(coll, nm + "coarne", B.simple(nm + "coarne", (1.0, .80, .52), .34, .4, .15, .05), s._coarne()), s._ob(coll, nm + "nari", B.simple(nm + "nari", (.42, .045, .07), .45, .2), s._nari())]
 
     def __enter__(s): s._v = dict(B.EYE), B.MOUTH_Z; B.EYE.update(x=s.loc_fata.get("x", B.EYE["x"]), z=s.loc_fata.get("z", B.EYE["z"])); B.MOUTH_Z = s.loc_fata.get("gura", B.MOUTH_Z)
     def __exit__(s, *_): B.EYE.update(s._v[0]); B.MOUTH_Z = s._v[1]
@@ -131,8 +160,20 @@ class Animal(B.Blup):
 
     def _nas(s):
         """Nasul: o pernuță rotunjită, mai lată sus (la pinguin, un cioc scurt)."""
-        q, n = B.front(0, 1.00); h = .016; r = (.105, .07, .07) if s.fel != "pinguin" else (.15, .24, .085); ax = [np.arange(-.34, .34, h, dtype=F)] * 3; X, Y, Z = np.meshgrid(*ax, indexing="ij"); k = 1 - .9 * np.clip(-Z / r[2], 0, 1) * .45
+        q, n = B.front(0, 1.00); h = .016; r = dict(pinguin=(.15, .24, .085), caine=(.155, .10, .105)).get(s.fel, (.105, .07, .07)); ax = [np.arange(-.34, .34, h, dtype=F)] * 3; X, Y, Z = np.meshgrid(*ax, indexing="ij"); k = 1 - .9 * np.clip(-Z / r[2], 0, 1) * .45
         d = B.sd_ell(X / k, Y, Z, r); v, f = B.polygonise(d, np.array([a[0] for a in ax], F), h); return v + q + n * .012, f
+
+    def _coarne(s):
+        """Două cornițe scurte, curbate spre interior, din care se vede numai ce iese din cap."""
+        h = .02; ax = [np.arange(a, b, h, dtype=F) for a, b in ((-.75, .75), (-.25, .30), (1.62, 2.50))]; X, Y, Z = np.meshgrid(*ax, indexing="ij"); d = np.full(X.shape, 9.0, F)
+        for l in (-1, 1): P = curba(np.array([(l * .40, .04, 1.70), (l * .56, .03, 1.93), (l * .60, .01, 2.10), (l * .52, -.03, 2.26)]), 6); d = np.minimum(d, B.sd_brat(X, Y, Z, P.astype(F), raze((.15, .135, .105, .05), len(P))))
+        return B.polygonise(d, np.array([a[0] for a in ax], F), h)
+
+    def _nari(s):
+        """Nările, pe botul ieșit în față."""
+        h = .014; ax = [np.arange(a, b, h, dtype=F) for a, b in ((-.36, .36), (-1.24, -.80), (.86, 1.20))]; X, Y, Z = np.meshgrid(*ax, indexing="ij"); d = np.full(X.shape, 9.0, F)
+        for l in (-1, 1): d = np.minimum(d, B.sd_ell(X - l * .20, Y + 1.035, Z - 1.035, (.062, .035, .048)))
+        return B.polygonise(d, np.array([a[0] for a in ax], F), h)
 
     def _mustati(s):
         V, Fc, off = [], [], 0
@@ -144,7 +185,7 @@ class Animal(B.Blup):
         return np.vstack(V), np.vstack(Fc)
 
     def pose(s, p, h=.02):
-        p.plus, p.dupa, p.loc = forme(s.fel, p); p.brow += (s.loc_fata.get("z", B.EYE["z"]) - B.EYE["z"]) * 10  # sprâncenele urcă odată cu ochii
+        p.plus, p.dupa, p.loc = forme(s.fel, p); p.brow += (s.loc_fata.get("z", B.EYE["z"]) - B.EYE["z"]) * 10 * s.loc_fata.get("spr", 1.0)  # sprâncenele urcă odată cu ochii
         with s: super().pose(p, h)
         for k in ("corp", "ple"):
             me = s.parts[k].data; n = len(me.vertices)
