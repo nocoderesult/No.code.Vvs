@@ -373,3 +373,4 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 13.6 | La o întrebare de confirmare am dat explicații. | Întâi „da” sau „nu”, apoi treaba. |
 | 13.7 | Clipuri postate fără să fie văzute. | Filmul nou i se trimite înainte de postare. |
 | 13.8 | Nimic de văzut după ore de lucru. | O imagine sau un clip la fiecare etapă. |
+| 13.9 | I-am spus că filmul 21 iese pe 28 decembrie; coada îl scotea pe 26. | Data unei postări se citește din coadă, după ce filmul e trecut în listă: `python -m studio.kids_coada`. |
