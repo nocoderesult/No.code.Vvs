@@ -30,7 +30,7 @@ from trezi import bump, lume_din, rot  # noqa: E402
 
 FINAL = 480
 BLUP, MIC, PISICA, CAINE, VACA = range(5)
-K = (1.0, .42, .70, .82, 1.35)
+K = (1.0, .42, .70, .82, 1.42)
 ZICE = (0, 108, 216)  # „Pisica face…”, „Câinele face…”, „Vaca face…”
 GRESIT, OPRIT = (25, 133, 241), (46, 147, 255)  # iese glasul altcuiva; își dă seama
 NU, ASC, BUN = (60, 160, 268), (70, 170, 277), (86, 184, 290)  # „Nu!”; ascultă (răspunde copilul); glasul bun
@@ -58,7 +58,7 @@ def _n(v): return np.asarray(v, float) / (np.linalg.norm(v) + 1e-9)
 
 
 # ---------------------------------------------------------------- locurile
-B0, P0, C0, V0 = A3(-.10, .15, 0), A3(BALOT[0], BALOT[1], BALOT[2] + .03), A3(CAPITA[0], CAPITA[1], .42), A3(1.50, 3.05, .55)
+B0, P0, C0, V0 = A3(-.10, .15, 0), A3(BALOT[0], BALOT[1], BALOT[2] + .03), A3(CAPITA[0], CAPITA[1], .42), A3(1.50, 3.05, .92)
 VANT = _n((-.42, -.90, .06))  # încotro suflă vaca
 HOP = {BLUP: ((26, 34, .13), (60, 68, .05), (87, 97, .16), (119, 128, .17), (160, 168, .06), (205, 214, .12), (268, 276, .08), (459, 468, .13)),
        MIC: ((26, 36, .16), (60, 69, .20), (88, 98, .20), (120, 129, .15), (160, 169, .20), (206, 215, .16), (268, 277, .22), (459, 468, .12)),
@@ -89,8 +89,8 @@ def corp(j, t):
     t = float(t) % FINAL; b2 = math.sin(2 * math.pi * t / 24 + 1.3 * j); leg = math.sin(2 * math.pi * t / 48 + .8 * j); st = furt(t); rd = bump(t, RAD, 452, 5); trem = math.sin(t * 2.45 + j)
     q = _q(j, sz=1 + .016 * b2, ry=D(1.7) * leg)
     if j == BLUP:
-        g = umflat(t); p = B0.copy(); q["k"] = 1 + .20 * g; q["bulge"] = .09 * g
-        q["rz"] = D(26) * bump(t, 8, 50, 5) + D(20) * bump(t, 82, 100, 4) - D(27) * bump(t, 113, 149, 5) - D(22) * bump(t, 180, 204, 4) + D(24) * bump(t, 222, 257, 5) + D(18) * bump(t, 284, 292, 4) + D(24) * bump(t, 460, 473, 4)
+        g = umflat(t); tr_ = bump(t, 385, BLP, 3); p = B0 + A3(.018 * tr_ * math.sin(t * 2.9), -.34 * g, 0); q["k"] = 1 + .27 * g; q["bulge"] = .045 * g; q["ry"] = q["ry"] * (1 - .8 * g) + D(1.3) * tr_ * math.sin(t * 2.5)
+        q["rz"] = D(26) * bump(t, 8, 50, 5) + D(20) * bump(t, 82, 100, 4) - D(12) * bump(t, 113, 149, 5) - D(13) * bump(t, 180, 204, 4) + D(24) * bump(t, 222, 257, 5) + D(18) * bump(t, 284, 292, 4) + D(24) * bump(t, 460, 473, 4)
         q["ry"] += -D(8) * bump(t, MU[0], MU[1], 3) - D(7) * bump(t, 222, 292, 6) - D(9) * st + D(1.5) * trem * st + D(3) * math.sin(2 * math.pi * t / 12) * rd - D(5) * bump(t, *IAR, 3); q["rx"] = D(6) * st + D(5) * bump(t, 71, 84, 4) + D(5) * bump(t, 171, 182, 4) - D(6) * bump(t, 283, 291, 4) - D(5) * bump(t, 348, 359, 4)
         for a in HAM: k = lat(t, a); p[0] += .30 * k; q["ry"] += D(13) * k; q["sz"] *= 1 - .09 * k
         p += st * A3(-.20, -.26, 0); q["sz"] *= 1 - .05 * abs(math.sin(math.pi * t / 6)) * rd
@@ -103,18 +103,18 @@ def corp(j, t):
         for a in NU: q["rz"] += D(25) * math.sin(2 * math.pi * (t - a) / 7) * bump(t, a, a + 13, 2)
         q["rz"] += D(24) * bump(t, 28, 56, 5) - D(24) * bump(t, 121, 156, 5) + D(22) * bump(t, 226, 262, 5) + D(22) * bump(t, 460, 472, 4); q["rx"] = D(5) * bump(t, 71, 84, 4) + D(5) * bump(t, 171, 182, 4) + D(9) * bump(t, 362, 394, 6); _pune(q, p)
     elif j == PISICA:
-        p = P0.copy(); i1, m1, m2 = bump(t, 10, 24, 6), bump(t, MU[0], MU[1], 2), bump(t, IAR[0], IAR[1], 2); q["bulge"] = .10 * i1 * (1 - m1) + .05 * bump(t, 450, 456, 3); q["sz"] *= 1 + .05 * i1 - .03 * (m1 + m2); p[1] -= .12 * (m1 + m2); q["rx"] = D(9) * (m1 + m2) + D(6) * bump(t, 71, 84, 4) - D(5) * i1 * (1 - m1); p[0] += .012 * trem * (m1 + m2)
-        q["rz"] = -D(8) - D(26) * bump(t, 122, 158, 5) - D(24) * bump(t, 180, 202, 4) - D(10) * bump(t, 226, 262, 5) - D(22) * bump(t, 350, 420, 6) + D(4) * bump(t, MU[0], MU[1], 3) + D(8) * bump(t, 70, 104, 4) + D(8) * bump(t, *IAR, 3); q["ry"] += D(11) * bump(t, ASC[0], 84, 4) + D(6) * lat(t, HAM[0]) + D(6) * lat(t, HAM[1]) + D(3) * math.sin(2 * math.pi * t / 12 + 1) * rd + D(6) * bump(t, 376, 398, 5)
+        p = P0.copy(); i1, m1, m2 = bump(t, 10, 24, 6), bump(t, MU[0], MU[1], 2), bump(t, IAR[0], IAR[1], 2); q["bulge"] = .10 * i1 * (1 - m1) + .05 * bump(t, 450, 456, 3); q["sz"] *= 1 + .05 * i1 - .03 * (m1 + m2); p[1] -= .12 * (m1 + m2); q["rx"] = D(9) * (m1 + m2) + D(6) * bump(t, 71, 84, 4) - D(5) * i1 * (1 - m1); p[0] += .012 * trem * (m1 + m2) + .24 * umflat(t)
+        q["rz"] = -D(8) - D(26) * bump(t, 122, 158, 5) - D(24) * bump(t, 180, 202, 4) - D(10) * bump(t, 226, 262, 5) - D(22) * bump(t, 350, 420, 6) + D(4) * bump(t, MU[0], MU[1], 3) + D(8) * bump(t, 70, 104, 4) + D(8) * bump(t, *IAR, 3); q["ry"] += D(15) * bump(t, ASC[0], 84, 4) + D(6) * lat(t, HAM[0]) + D(6) * lat(t, HAM[1]) + D(3) * math.sin(2 * math.pi * t / 12 + 1) * rd + D(9) * umflat(t)
         p += st * A3(-.05, -.14, 0); q["rx"] += D(8) * st; q["ry"] += -D(8) * st + D(2) * trem * st; q["sz"] *= 1 - .05 * abs(math.sin(math.pi * t / 6 + 1)) * rd; _pune(q, p)
     elif j == CAINE:
         p, sz, air = caine_loc(t); q["sz"] *= sz; q["air"] = air; q["rz"] = D(10) + D(24) * bump(t, 148, 158, 4) + D(20) * bump(t, 226, 262, 5) + D(20) * bump(t, 350, 420, 6) + D(22) * bump(t, 455, 461, 3)
-        i2 = bump(t, 126, 132, 4); q["sz"] *= 1 + .05 * i2; q["bulge"] = .08 * i2; q["ry"] += -D(10) * bump(t, ASC[1], 182, 4) - D(13) * bump(t, 256, 266, 4) - D(6) * bump(t, 376, 398, 5) + D(3) * math.sin(2 * math.pi * t / 12 + 2) * rd; q["rx"] = D(6) * bump(t, MIU[0], MIU[1], 3) + D(5) * bump(t, 171, 182, 4)
-        for a in HAM: k = math.exp(-max(0, t - a) / 2.2) * (t >= a - .5); q["rx"] += D(15) * k; q["sz"] *= 1 + .10 * k; p[1] -= .16 * k; p[0] += .07 * k; q["rx"] -= D(8) * bump(t, a - 4, a - 1, 2)
+        p[0] -= .32 * umflat(t); i2 = bump(t, 126, 132, 4); q["sz"] *= 1 + .05 * i2; q["bulge"] = .08 * i2; q["ry"] += -D(15) * bump(t, ASC[1], 182, 4) - D(13) * bump(t, 256, 266, 4) - D(9) * umflat(t) + D(3) * math.sin(2 * math.pi * t / 12 + 2) * rd; q["rx"] = D(6) * bump(t, MIU[0], MIU[1], 3) + D(5) * bump(t, 171, 182, 4)
+        for a in HAM: k = math.exp(-max(0, t - a) / 2.2) * (t >= a - .5); q["rx"] += D(15) * k; q["sz"] *= 1 + .10 * k; p[1] -= .16 * k; p[0] += .04 * k; q["rx"] -= D(8) * bump(t, a - 4, a - 1, 2)
         p += st * A3(-.08, -.16, 0); q["rx"] += D(8) * st; q["ry"] += -D(9) * st + D(2) * trem * st; q["sz"] *= 1 - .05 * abs(math.sin(math.pi * t / 6 + 2)) * rd; _pune(q, p)
     else:
-        u = ne((t - APARE) / 6) * (1 - ne((t - FUGE + 1) / 9)); p = V0 + A3(0, 0, -2.75 * (1 - u) + .18 * math.exp(-max(0, t - APARE - 6) / 3.5) * math.sin(max(0, t - APARE - 6) * .9)); i3 = bump(t, 278, 290, 9); m3 = bump(t, FURT[0], FURT[1] - 2, 3)
+        u = ne((t - APARE) / 6) * (1 - ne((t - FUGE + 1) / 9)); p = V0 + A3(0, 0, -3.35 * (1 - u) + .18 * math.exp(-max(0, t - APARE - 6) / 3.5) * math.sin(max(0, t - APARE - 6) * .9)); p[0] -= .46 * (bump(t, 112, 157, 8) + bump(t, 180, 205, 6)); i3 = bump(t, 278, 290, 9); m3 = bump(t, FURT[0], FURT[1] - 2, 3)
         q["rz"] = -D(20) + D(34) * bump(t, 44, 66, 4) + D(12) * bump(t, 70, 84, 4) + D(26) * bump(t, 86, 104, 4) - D(6) * bump(t, 122, 206, 6) - D(14) * bump(t, 256, 267, 4) + D(8) * bump(t, 276, 326, 6) + D(26) * bump(t, 456, 462, 3); q["ry"] += -D(6) * bump(t, 256, 266, 4) + D(3) * math.sin(2 * math.pi * t / 12 + 3) * rd
-        q["bulge"] = .13 * i3 * (1 - m3) + .05 * bump(t, 226, 240, 6); q["sz"] *= 1 + .07 * i3 * (1 - m3) - .05 * m3; q["rx"] = -D(8) * i3 * (1 - m3) + D(12) * m3; p[1] += .10 * i3 * (1 - m3) - .10 * m3; p[0] += .016 * trem * m3
+        q["bulge"] = .13 * i3 * (1 - m3) + .05 * bump(t, 226, 240, 6); q["sz"] *= 1 + .07 * i3 * (1 - m3) - .05 * m3; q["rx"] = -D(8) * i3 * (1 - m3) + D(15) * m3; p += A3(-.10, .10, .22) * i3 * (1 - m3) + A3(-.16, -.42, .62) * m3; q["ry"] += D(12) * bump(t, ASC[2] - 2, 287, 4); p[0] += .016 * trem * m3
         for a in HAMIC: k = math.exp(-max(0, t - a) / 2.0) * (t >= a - .5); q["rx"] += D(5) * k; q["sz"] *= 1 + .03 * k
         q["sz"] *= 1 - .05 * abs(math.sin(math.pi * t / 6 + 3)) * rd; _pune(q, p)
     for a, b, h in HOP[j]:
@@ -135,7 +135,7 @@ def mic_loc(t):
 def palarie(t):
     """Pălăria față de cel mic: (cât coboară peste ochi, cât e dată pe spate)."""
     jos = 1.0 * bump(t, CADE - 1, 345, 3) + .95 * bump(t, 383, 404, 5) + .9 * bump(t, 462, 471, 4); sar_ = sum(.20 * h * 4 * u * (1 - u) for a, b, h in HOP[MIC] for u in (float(np.clip((t - a - 2) / (b - a + 2), 0, 1)),)); fl = furt(t) * (t < IA + 6)
-    return jos, sar_ + .10 * bump(t, IA, CADE - 4, 4), -.26 + .20 * jos + .25 * fl * math.sin(t * 2.0)
+    return jos, sar_ + .10 * bump(t, IA, CADE - 4, 4), -.26 + .10 * jos + .25 * fl * math.sin(t * 2.0)
 
 
 def caine_loc(t):
@@ -148,10 +148,10 @@ def caine_loc(t):
 
 
 # ---------------------------------------------------------------- camera
-_CAM = ((0, (.98, -8.10, 3.40), (.90, .5, 2.12)), (24, (1.02, -7.85, 3.36), (.94, .5, 2.10)), (44, (.94, -8.25, 3.45), (.84, .6, 2.16)), (62, (.84, -8.75, 3.55), (.74, .6, 2.20)), (84, (.90, -8.45, 3.50), (.80, .6, 2.18)), (104, (.55, -9.1, 3.62), (.50, .5, 2.20)),
-        (120, (-.72, -8.9, 3.55), (-.72, .4, 2.14)), (146, (-.70, -8.55, 3.48), (-.72, .4, 2.12)), (158, (-.20, -10.2, 3.80), (-.16, .5, 2.24)), (180, (-.50, -9.3, 3.60), (-.50, .4, 2.16)), (203, (-.20, -10.0, 3.75), (-.16, .5, 2.22)),
-        (218, (.55, -9.4, 3.65), (.58, .8, 2.24)), (238, (.95, -7.9, 3.42), (1.02, 1.2, 2.28)), (256, (.90, -8.3, 3.48), (.94, 1.0, 2.26)), (276, (.70, -9.0, 3.58), (.74, .8, 2.24)), (289, (.92, -8.1, 3.46), (.98, 1.1, 2.30)),
-        (300, (.10, -10.4, 3.85), (.14, .5, 2.30)), (326, (.0, -10.9, 3.92), (.04, .5, 2.32)), (344, (.0, -9.6, 3.68), (.0, .4, 2.24)), (384, (-.06, -8.6, 3.50), (-.06, .3, 2.10)), (398, (-.06, -8.9, 3.54), (-.06, .3, 2.12)), (420, (.0, -9.5, 3.66), (.0, .4, 2.22)), (448, (.16, -9.9, 3.72), (.16, .4, 2.24)), (460, (.84, -8.5, 3.48), (.78, .5, 2.16)), (479, (.98, -8.10, 3.40), (.90, .5, 2.12)))
+_CAM = ((0, (.98, -8.10, 3.40), (.90, .5, 2.12)), (20, (1.04, -7.85, 3.35), (.96, .5, 2.09)), (31, (.86, -7.45, 3.24), (.80, .4, 2.01)), (45, (.88, -8.40, 3.46), (.79, .6, 2.17)), (62, (.64, -9.40, 3.66), (.55, .6, 2.24)), (77, (1.06, -8.95, 3.58), (.99, .6, 2.21)), (93, (.94, -7.85, 3.38), (.86, .5, 2.10)), (106, (.50, -9.1, 3.62), (.45, .5, 2.20)),
+        (120, (-.84, -8.8, 3.54), (-.83, .4, 2.14)), (138, (-.88, -7.85, 3.34), (-.88, .4, 2.01)), (150, (-.88, -8.40, 3.46), (-.87, .4, 2.09)), (162, (-.46, -10.6, 3.87), (-.43, .5, 2.28)), (178, (-.38, -10.8, 3.89), (-.36, .5, 2.29)), (188, (-.88, -8.1, 3.40), (-.88, .4, 2.05)), (203, (-.20, -10.0, 3.75), (-.16, .5, 2.22)),
+        (218, (.55, -9.4, 3.65), (.58, .8, 2.24)), (234, (.95, -8.1, 3.48), (1.02, 1.2, 2.36)), (244, (1.08, -7.35, 3.40), (1.20, 1.4, 2.40)), (256, (.92, -8.3, 3.52), (.98, 1.0, 2.34)), (276, (1.20, -9.3, 3.68), (1.25, .8, 2.36)), (289, (1.08, -8.3, 3.54), (1.14, 1.1, 2.42)),
+        (300, (-.04, -10.7, 3.90), (.0, .5, 2.42)), (326, (-.08, -11.2, 3.98), (-.05, .5, 2.44)), (344, (-.02, -9.7, 3.70), (-.02, .4, 2.26)), (360, (-.04, -9.5, 3.64), (-.04, .3, 2.20)), (386, (-.14, -10.8, 3.90), (-.13, .3, 2.32)), (398, (-.08, -8.7, 3.50), (-.08, .3, 2.10)), (420, (.0, -9.5, 3.66), (.0, .4, 2.22)), (448, (.16, -9.9, 3.72), (.16, .4, 2.24)), (460, (.84, -8.5, 3.48), (.78, .5, 2.16)), (479, (.98, -8.10, 3.40), (.90, .5, 2.12)))
 _CT = [tr(*((f, (a if w == 0 else b)[i]) for f, a, b in _CAM)) for w in (0, 1) for i in range(3)]
 
 
@@ -174,16 +174,16 @@ def ecran(p, cm):
 
 
 # ---------------------------------------------------------------- jeleul: apăsat de vecini, fluturat de vânt
-def atingeri(Q, viz):
+def atingeri(Q, viz, t):
     """Pentru fiecare corp, cu cine se atinge (ca în „strans”): normala, distanța până la perete, cât ține vecinul în înălțime."""
-    o = [[] for _ in Q]; C = [lume_din(q, A3(0, 0, .85)) for q in Q]
+    o = [[] for _ in Q]; g = min(1.0, max(0.0, umflat(t)) * 1.6); C = [lume_din(q, A3(0, 0, .85)) for q in Q]
     for i in range(len(Q)):
         for j in range(i + 1, len(Q)):
             if not (viz[i] and viz[j]) or MIC in (i, j): continue
             d = C[j] - C[i]; ri, rj = 1.06 * Q[i]["k"] * (1 + Q[i]["bulge"]), 1.06 * Q[j]["k"]; n_ = math.hypot(d[0], d[1])
             if abs(d[2]) > .80 * max(Q[i]["k"], Q[j]["k"]) or n_ < 1e-3 or n_ >= ri + rj: continue
-            n = A3(d[0], d[1], 0) / n_; a = ri - (ri + rj - n_) * (.30 if ri > rj * 1.3 else .70 if rj > ri * 1.3 else .5)
-            for m, x, nn, dd in ((i, j, n, a), (j, i, -n, n_ - a)): k = Q[m]["k"]; N_ = rot(Q[m]).T @ nn; o[m].append((N_, dd / k + .85 * N_[2] + .06, (Q[x]["z"] - Q[m]["z"]) / k, (Q[x]["z"] + 1.95 * Q[x]["k"] - Q[m]["z"]) / k))
+            n = A3(d[0], d[1], 0) / n_; a = ri - (ri + rj - n_) * (.30 if ri > rj * 1.3 else .70 if rj > ri * 1.3 else .5) * (1 - g if i == BLUP else 1)
+            for m, x, nn, dd in ((i, j, n, a), (j, i, -n, n_ - a)): k = Q[m]["k"]; N_ = rot(Q[m]).T @ nn; w = 1 - g if m == BLUP else 1.0; o[m].append((N_, dd / k + .85 * N_[2] + .06 + .30 * (1 - w), (Q[x]["z"] - Q[m]["z"]) / k, (Q[x]["z"] + 1.95 * Q[x]["k"] - Q[m]["z"]) / k, max(.24 * w, .03), .15 * w))
     return o
 
 
@@ -192,7 +192,7 @@ def vant(q, a, t, j):
     d = rot(q).T @ VANT
 
     def f(v):
-        s = v @ d; w = ne_((s + .15) / .9) * ne_((v[:, 2] - .10) / .4); u = a * w * (np.sin(7.5 * v[:, 2] + 4.0 * v[:, 0] - 2.3 * t + j) + .5 * np.sin(12 * v[:, 2] - 6 * v[:, 0] - 3.1 * t)); return v + np.outer(u, d) + np.stack([a * .7 * w * np.sin(9 * v[:, 2] - 2.0 * t + j), 0 * s, 0 * s], 1)
+        s = v @ d; w = ne_((s + .15) / .9) * ne_((v[:, 2] - .10) / .4) * (1 - .75 * np.exp(-(((np.abs(v[:, 0]) - .315) / .34) ** 2 + ((v[:, 2] - 1.25) / .36) ** 2)) * (v[:, 1] < 0)); u = a * w * (np.sin(7.5 * v[:, 2] + 4.0 * v[:, 0] - 2.3 * t + j) + .5 * np.sin(12 * v[:, 2] - 6 * v[:, 0] - 3.1 * t)); return v + np.outer(u, d) + np.stack([a * .7 * w * np.sin(9 * v[:, 2] - 2.0 * t + j), 0 * s, 0 * s], 1)
     return f
 
 
@@ -233,17 +233,17 @@ def chip(j, t, q):
     if j == BLUP:
         pune(bump(t, 208, 218, 3), op=.4, br=.8)
         for a in HAM: pune(bump(t, a, a + 5, 1.5), lid=1, op=.42, rnd=.35, sm=.25, br=.2, w=0, hap=0)
-        pune(bump(t, 282, 291, 3), w=1, op=.36, rnd=.45, sm=.2, br=1.1, tilt=.65, lid=0); pune(st, lid=1, op=.62, sm=.25, br=.1, tilt=.35, w=0, rnd=.15); pune(bump(t, 328, 341, 2), w=.9, op=.10, sm=.30, br=1.05, tilt=.2, rnd=0)
+        pune(bump(t, 282, 291, 3), w=1, op=.36, rnd=.45, sm=.2, br=1.1, tilt=.65, lid=0); q["gura_o"] = (1 + .50 * st, 1 + .10 * st, .10 * st); pune(st, lid=1, op=1.0 + 2 * trem, sm=0, br=.15, tilt=.85, w=0, rnd=.92); pune(bump(t, 328, 341, 2), w=.9, op=.10, sm=.30, br=1.05, tilt=.2, rnd=0)
         pune(bump(t, 343, 351, 3), op=.26, w=.3, br=.9); pune(bump(t, 351, 358, 2), w=.85, op=.16, sm=.55, br=1.1, lid=0)
-        k = bump(t, PUF[0], BLP - 2, 4); pune(k, op=.05, sm=.35, rnd=.55, w=0, br=.75, tilt=-.22, ob=1.0, lid=.12); pune(bump(t, 386, BLP - 2, 3), w=.85, br=1.1, tilt=.25, lid=0)
-        for a in PUF: pune(bump(t, a - 1, a + 3, 2), op=.30, rnd=.95, sm=.2, lid=.55, ob=.5, br=.4)
+        k = bump(t, PUF[0], BLP - 2, 4); pune(k, op=.05, sm=.35, rnd=.60, w=.50, br=1.0, tilt=-.20, ob=.50, lid=0); pune(bump(t, 384, BLP - 2, 3), w=1, br=1.15, tilt=.40, lid=0)
+        for a in PUF: pune(bump(t, a - 1, a + 3, 2), op=.34, rnd=.95, sm=.2, lid=.18, ob=.30, br=.7, w=.2)
         pune(bump(t, BLP - 1, BLP + 5, 1.5), op=.20, rnd=1, sm=.3, w=.45, br=.9, ob=0, lid=0); pune(bump(t, 404, 420, 3), op=.18, sm=.85, w=.4, br=.95, rnd=.2)
     elif j == MIC:
         for a in HAM: pune(bump(t, a, a + 5, 1.5), lid=1, op=.4, rnd=.3, sm=.3, br=.2, w=0, hap=0)
         pune(bump(t, 282, 291, 3), w=1, op=.36, rnd=.45, sm=.2, br=1.1, tilt=.65, lid=0); pune(bump(t, 291, IA + 6, 3), lid=1, op=.55, sm=.2, w=0); pune(bump(t, IA + 4, CADE - 2, 4), w=1, rnd=.35, op=.80, sm=.8, br=1.1, lid=0)
         pune(bump(t, 345, 359, 2), w=.45, br=1.0, lid=0); pune(bump(t, 361, 384, 3), w=.9, op=.30, rnd=.5, sm=.3, br=1.1, tilt=.6); pune(bump(t, 404, 419, 3), op=.18, w=.5, br=1.0, sm=.8); pune(bump(t, POC, POC + 6, 1.5), w=1, rnd=.8, op=.4, br=1.15, lid=0)
     elif j == PISICA:
-        pune(bump(t, 10, 23, 5), op=.14, rnd=.95, sm=.2, br=.95, w=.35, ob=.4); m = max(bump(t, MU[0], MU[1] - 1, 1.6), bump(t, IAR[0], IAR[1] - 1, 1.6)); pune(m, op=1.10 + trem, rnd=.85, sm=.25, w=.70, br=1.05, lid=0, tilt=.15, ob=0, hap=0)
+        pune(bump(t, 10, 23, 5), op=.14, rnd=.95, sm=.2, br=.95, w=.35, ob=.4); m = max(bump(t, MU[0], MU[1] - 1, 1.6), bump(t, IAR[0], IAR[1] - 1, 1.6)); q["gura_o"] = (1 + .55 * m, 1 + .32 * m, .175 * m); pune(m, op=1.10 + trem, rnd=.96, sm=.25, w=.70, br=1.05, lid=0, tilt=.15, ob=0, hap=0)
         pune(bump(t, OPRIT[0], 68, 2), w=1, op=.10, rnd=.5, sm=.2, br=1.15, tilt=.45, lid=0); pune(bump(t, ASC[0], 84, 3), op=.12, sm=.5, br=.85, w=.25, tilt=.30, lid=0)
         k = t - BUN[0]; pune(bump(t, BUN[0], BUN[0] + 5, 1.5), op=.80, rnd=.15, sm=1, w=.1, br=.95, hap=0); pune(bump(t, BUN[0] + 7, BUN[0] + 12, 2), op=.30, rnd=.8, sm=.6); pune(bump(t, BUN[0] + 12, 106, 3), hap=1, op=.55, sm=1)
         pune(bump(t, MIU[0] + 3, 157, 2), w=.9, op=.16, sm=.15, br=1.0, tilt=.10, rnd=.3)
@@ -259,13 +259,13 @@ def chip(j, t, q):
         pune(bump(t, 206, 216, 3), op=.55, br=.95, w=.2); pune(bump(t, 226, 240, 5), op=.10, sm=.75, lid=.45, br=.85, tilt=-.10, ob=.5)
         for a in HAMIC: pune(bump(t, a - .5, a + 2, 1), op=.34, rnd=.25, sm=.8, w=.3, br=.9, lid=0, ob=0, hap=0)
         pune(bump(t, 252, 266, 2), w=1, op=.13, rnd=.55, sm=.15, br=1.15, tilt=.45, lid=0); pune(bump(t, 267, 276, 2), w=.5, op=.12, sm=.35, br=.8, tilt=.45); pune(bump(t, 279, 289, 4), op=.10, rnd=.9, sm=.2, br=1.0, w=.25, ob=1.0, lid=0)
-        m = bump(t, FURT[0], FURT[1] - 1, 2.5); pune(m, op=1.42 + trem, rnd=.80, sm=.25, w=.25, br=.55, tilt=.05, lid=.10, ob=0); pune(bump(t, 329, 342, 3), hap=1, op=.30, sm=1, w=0, ob=0)
+        m = bump(t, FURT[0], FURT[1] - 1, 2.5); q["gura_o"] = (1 + .60 * m, 1 + .22 * m, .065 * m); pune(m, op=1.42 + trem, rnd=.96, sm=.25, w=.25, br=.55, tilt=.05, lid=.10, ob=0); pune(bump(t, 329, 342, 3), hap=1, op=.30, sm=1, w=0, ob=0)
     if j in (PISICA, CAINE):
-        pune(bump(t, 280, 291, 3), w=1, op=.34, rnd=.5, sm=.2, br=1.1, tilt=.65, lid=0); pune(st, lid=1, op=.50, sm=.2, br=.1, tilt=.35, w=0, rnd=.15); pune(bump(t, 328, 342, 2), w=.9, op=.10, sm=.25, br=1.05, tilt=.2, rnd=0)
+        pune(bump(t, 280, 291, 3), w=1, op=.34, rnd=.5, sm=.2, br=1.1, tilt=.65, lid=0); (pune(st, lid=0, hap=1, op=.80 + trem, sm=1, br=.7, tilt=0, w=0, rnd=0) if j == CAINE else pune(st, lid=1, op=.62 + trem, sm=0, br=.15, tilt=.85, w=0, rnd=.90)); pune(bump(t, 328, 342, 2), w=.9, op=.10, sm=.25, br=1.05, tilt=.2, rnd=0)
     if j in (PISICA, CAINE, VACA):  # Blup se umflă: tot mai speriați, apoi ochii strânși
         pune(bump(t, 345, 359, 3), op=.26, w=.3, br=.9); pune(bump(t, 361, 377, 3), w=.8, op=.24, rnd=.4, sm=.3, br=1.05, tilt=.5, lid=0); pune(bump(t, 378 + j, 399 + j, 3), lid=1, op=.12, sm=.10, w=0, br=.1, tilt=.40, rnd=0); pune(bump(t, 404 + j, 420, 3), op=.14, sm=.55, w=.65, br=1.0, rnd=.3)
     pune(bump(t, RAD - 2 + j, 453, 3), hap=1, op=.62 + .22 * abs(math.sin(math.pi * t / 6 + j)), sm=1, w=0, rnd=0, lid=0, br=.7, tilt=0)
-    if j == PISICA: m = bump(t, IAR[0], IAR[1] - 1, 1.6); pune(m, op=1.10 + trem, rnd=.85, sm=.25, w=.70, br=1.05, lid=0, tilt=.15, hap=0); pune(bump(t, IAR[1] + 1, 476, 2), w=1, op=.10, rnd=.4, sm=.35, br=1.15, tilt=.35, lid=0)
+    if j == PISICA: m = bump(t, IAR[0], IAR[1] - 1, 1.6); pune(m, op=1.10 + trem, rnd=.96, sm=.25, w=.70, br=1.05, lid=0, tilt=.15, hap=0); pune(bump(t, IAR[1] + 1, 476, 2), w=1, op=.10, rnd=.4, sm=.35, br=1.15, tilt=.35, lid=0)
     elif t > 454: pune(bump(t, IAR[0] + 1, 471, 2), w=.95, rnd=.7, op=.42, sm=.35, br=1.1, lid=0, hap=0)
     q.update(open=float(op), smile=float(np.clip(sm, 0, 1)), round=float(np.clip(rnd, 0, 1)), lid=float(np.clip(lid, 0, 1)), happy=float(np.clip(hap, 0, 1)), wide=float(np.clip(w * (1 - lid) * (1 - hap), 0, 1)), iris=1 - .14 * w, brow=float(np.clip(br, 0, 1.15)), tilt=tilt, cheek=ob)
 
@@ -281,19 +281,19 @@ def brate(j, t, q):
         if f is not None: fL += (f - fL) * k; fR += (f - fR) * k
     st = furt(t)
     if j == BLUP:
-        spre(bump(t, 3, 24, 4), .30, .84, .55); spre(bump(t, MU[0] + 1, 44, 2), .92, .92, .1); spre(bump(t, ASC[0], 84, 4), .62, .62, .7); spre(bump(t, 87, 102, 3), .92 + .06 * w, .92 - .06 * w)
+        spre(bump(t, 3, 24, 4), .30, .84, .55); spre(bump(t, MU[0] + 1, 44, 2), .92, .80, .65); spre(bump(t, ASC[0], 84, 4), .20, .62, .7); spre(bump(t, 87, 102, 3), .30, .92 - .06 * w)
         spre(bump(t, 110, 131, 4), .84, .30, .55); spre(bump(t, ASC[1], 182, 4), .62, .62, .7)
         for h in HAM: spre(bump(t, h, h + 6, 2), .85, .95, .3)
         spre(bump(t, 205, 215, 3), .9, .9); spre(bump(t, 218, 239, 4), .30, .98, .2); spre(bump(t, ASC[2], 284, 3), .62, .62, .7); spre(bump(t, 284, 291, 3), .80, .86, .8); spre(st, .80 + .10 * w, .62 - .10 * w, .9); spre(bump(t, 351, 359, 3), .55, .55, .8); spre(bump(t, PUF[0], BLP + 2, 5), .52, .52, 0); spre(bump(t, RAD, 453, 4), .45 + .10 * w, .45 - .10 * w, .7)
     elif j == MIC:
         for a_ in NU: spre(bump(t, a_ - 1, a_ + 13, 3), .75 + .20 * w, .75 - .20 * w, .3)
-        spre(bump(t, 26, 46, 2), .95, .95); spre(bump(t, 88, 102, 3), .95, .95); spre(bump(t, ASC[0], 84, 3), .70, .70, .6); spre(bump(t, ASC[1], 182, 3), .70, .70, .6); spre(bump(t, 283, CADE + 10, 4), 1.0, 1.0, .15); spre(bump(t, SI_B, 358, 3), .40, .92); spre(bump(t, 372, 404, 5), .98, .98, .1); spre(bump(t, RAD, 453, 4), .85 + .1 * w, .85 - .1 * w); spre(bump(t, 461, 472, 3), .98, .98, .1)
+        spre(bump(t, 26, 46, 2), .95, .95); spre(bump(t, 88, 102, 3), .95, .95); spre(bump(t, ASC[0], 84, 3), .70, .70, .6); spre(bump(t, ASC[1], 182, 3), .70, .70, .6); spre(bump(t, 283, CADE + 10, 4), 1.0, 1.0, .15); spre(bump(t, SI_B, 358, 3), .40, .92); spre(bump(t, RAD, 453, 4), .85 + .1 * w, .85 - .1 * w)
     elif j == PISICA:
         spre(bump(t, ASC[0] - 1, 84, 4), .25, .97, .35); spre(bump(t, BUN[0], 104, 3), .92 + .06 * w, .92 - .06 * w); spre(bump(t, MIU[0] + 6, 156, 4), .70, .30, .9)
         for h in HAM: spre(bump(t, h, h + 6, 2), .85, .95, .3)
     elif j == CAINE:
         spre(bump(t, SARE, SARE + 13, 2), .97, .97); spre(bump(t, MIU[0], 144, 3), .60, .60, .5); spre(bump(t, OPRIT[1], 158, 2), .80, .80, .6); spre(bump(t, ASC[1] - 1, 181, 4), .97, .25, .35)
-        for h in HAM: spre(bump(t, h, h + 4, 1.5), .30, .30, .9)
+        for h in HAM: spre(bump(t, h, h + 4, 1.5), .16, .13, .20)
         spre(bump(t, 203, 216, 3), .92 + .06 * w, .92 - .06 * w)
     else: spre(bump(t, APARE + 3, 66, 3), .85, .85, .4); spre(bump(t, 200, 218, 3), .45, .97 + .03 * w, .3); spre(bump(t, OPRIT[2], 266, 3), .75, .75, .6); spre(bump(t, FURT[0], FURT[1], 3), .55, .55, .8)
     if j in (PISICA, CAINE): spre(bump(t, 283, 291, 3), .9, .9, .3); spre(st, .85 + .10 * w, .70 - .10 * w, .8)
@@ -301,21 +301,51 @@ def brate(j, t, q):
     q.update(armL=float(L), armR=float(R), fL=float(fL), fR=float(fR))
 
 
+def gesturi(j, t):
+    """Brațele lungi: [(partea, ținta pe corp, cât a ajuns, cât de desfăcute degetele, evantaiul, încotro arată degetele)]."""
+    o = []
+    if j in (PISICA, CAINE):
+        i = j - PISICA
+        if i: k = bump(t, OPRIT[1], 161, 4); o += [(l, (l * .20, -1.20, .60), k, .62, 1.10, (-l * .38, -.06, .92)) for l in (-1, 1)]  # câinele își acoperă gura: „Ce-a fost asta?!”
+        k = bump(t, ASC[i] - 1, BUN[i] - 1, 4); o.append((1, (1.06, -.20, 1.58), k, .85, .75, (.06, -.22, .97)) if i == 0 else (-1, (-1.06, -.34, 1.34), k, .85, .85, (-.10, -.22, .97)))  # mâna pâlnie la ureche
+        k = bump(t, 372 + 2 * i, 403 + i, 5); o += [(l, (l * (.78 if i == 0 else .98), -.44, 1.66 if i == 0 else 1.24), k, .62, 1.25, (-l * .40, -.10, .90)) for l in (-1, 1)]  # își astupă urechile
+    if j == VACA:
+        k = bump(t, ASC[2] - 2, 288, 4); o.append((1, (1.30, -.42, 1.62), k, 0.0, 1.0, (.06, -.16, .98))); k = bump(t, 376, 405, 5); o += [(l, (l * 1.02, -.42, 1.52), k, 0.0, 1.0, (-l * .30, -.05, .95)) for l in (-1, 1)]
+    return [x for x in o if x[2] > .03]
+
+
+def in_palarie(q, H, R):
+    """Capul celui mic intră în calota pălăriei: ce e deasupra borului se strânge până la peretele ei, ca să nu iasă prin paie."""
+    M = np.asarray(R).T @ rot(q) * q["k"]; c = np.asarray(R).T @ (A3(q["x"], q["y"], q["z"]) - H)
+
+    def f(v):
+        w = v @ M.T + c; r = np.hypot(w[:, 0], w[:, 1]) + 1e-9; u = ne_((w[:, 2] + .015) / .045); rm = np.interp(w[:, 2], (0, .16, .27, .34), (.345, .325, .25, .12)); e = r * (1 - u) + np.minimum(r, rm) * u; w = np.stack([w[:, 0] * e / r, w[:, 1] * e / r, w[:, 2] * (1 - u) + np.minimum(w[:, 2], .315) * u], 1); return (w - c) @ np.linalg.inv(M).T
+    return f
+
+
 def urechi(j, t, vz):
     """Urechile și coada: rămân în urmă când sare, ciulite când ascultă, date de vânt în furtună, lipite de cap când Blup se umflă."""
     s = float(np.clip(vz * 2.6, -.6, .8)); w = math.sin(2 * math.pi * t / 24 + j); st = furt(t); fl = .5 + .5 * math.sin(t * 2.3 + j); fric = bump(t, 376, 400, 5); mir = max(bump(t, OPRIT[i], OPRIT[i] + 13, 2) for i in range(3))
-    if j == PISICA: a = .12 + .05 * w + .25 * fl * st + .85 * fric - .08 * mir; asc = bump(t, ASC[0], 84, 3); return dict(ur=(a, a + .55 * asc, s * (1 - st) - .9 * st), coada=math.sin(2 * math.pi * t / 24) * (1 - st) + st * math.sin(t * 2.1), coada_jos=0.0, coada_sus=0.0)
+    if j == PISICA: a = .12 + .05 * w + .25 * fl * st + .85 * fric - .08 * mir; asc = bump(t, ASC[0], 84, 3); return dict(ur=(a, a * (1 - asc) - .10 * asc, s * (1 - st) - .9 * st), ur_k=(1.0, 1 + .50 * asc), coada=math.sin(2 * math.pi * t / 24) * (1 - st) + st * math.sin(t * 2.1), coada_jos=bump(t, ASC[0] - 5, BUN[0], 6), coada_sus=0.0)
     if j == CAINE:
-        m = bump(t, OPRIT[1], 166, 2); asc = bump(t, ASC[1], 181, 3); lt = sum(math.exp(-max(0, t - h) / 3) * abs(math.sin((t - h) * 1.2)) * (t >= h) for h in HAM); zb = bump(t, SARE, SARE + 10, 2); a = float(np.clip(.04 + .04 * w + .92 * m + .55 * lt + .80 * zb + .30 * bump(t, 256, 266, 3) + (.55 + .40 * fl) * st, 0, 1.05)) * (1 - fric); return dict(ur=(max(a, .95 * asc), a, s * (1 - st) - .9 * st), coada=math.sin(2 * math.pi * t / 12))
-    if j == VACA: a = float(np.clip(.10 + .08 * w + .75 * bump(t, APARE, 66, 3) + .55 * bump(t, 200, 218, 3) - .25 * bump(t, OPRIT[2], 276, 3) + .30 * st * fl, -.3, 1)) * (1 - fric) - .3 * fric; asc = bump(t, ASC[2] - 4, 286, 3); return dict(ur=(a + .8 * asc, a, s), coada=w)
+        m = bump(t, OPRIT[1], 166, 2); asc = bump(t, ASC[1], 181, 3); lt = sum(math.exp(-max(0, t - h) / 3) * abs(math.sin((t - h) * 1.2)) * (t >= h) for h in HAM); zb = bump(t, SARE, SARE + 10, 2); a = float(np.clip(.04 + .04 * w + .92 * m + .55 * lt + .80 * zb + .30 * bump(t, 256, 266, 3) + (.55 + .40 * fl) * st, 0, 1.05)) * (1 - fric); return dict(ur=(max(a, .74 * asc), a, s * (1 - st) - .9 * st), ur_k=(1 + .16 * asc, 1.0), coada=math.sin(2 * math.pi * t / 12))
+    if j == VACA: a = float(np.clip(.10 + .08 * w + .75 * bump(t, APARE, 66, 3) + .55 * bump(t, 200, 218, 3) - .25 * bump(t, OPRIT[2], 276, 3) + .30 * st * fl, -.3, 1)) * (1 - fric) - .3 * fric; asc = bump(t, ASC[2] - 4, 286, 3); return dict(ur=(a, a + .8 * asc, s), ur_k=(1.0, 1 + .45 * asc), coada=w)
     return {}
 
 
+def pal(y):
+    """Pălăria mult prea mare a celui mic: (locul, rotirea, mărimea)."""
+    y = max(y, 0.0); q = corp(MIC, y); jos, sus, sp = palarie(y); R = rot(q); X = np.array([[1, 0, 0], [0, math.cos(sp), -math.sin(sp)], [0, math.sin(sp), math.cos(sp)]]); return lume_din(q, A3(0, .05, 1.62 - .60 * jos)) + R @ A3(0, 0, sus), R @ X, 1.08
+
+
 # ---------------------------------------------------------------- lucrurile care zboară
+_BULA = (tr((0, 0), (.16, -.50), (.34, -1.02), (.62, -1.16), (.84, -1.02), (1, -.84)), tr((0, 0), (.16, -.16), (.34, .10), (.62, .36), (1, .40)), tr((0, 0), (.16, -.02), (.34, .26), (.62, 1.16), (.84, 1.86), (1, 2.10)))  # drumul bulei față de gură
+
+
 def bula(t):
     """Bula de la „Blup.”: (locul, raza) sau None. Iese rotundă din gură, ocolește ochii și urcă până la cel mic."""
-    if not BLP + 1 <= t < POC: return None
-    u = (t - BLP - 1) / (POC - BLP - 1); q = corp(BLUP, t); g = lume_din(q, A3(.02, -1.02, .82)); m = lume_din(corp(MIC, t), A3(.55, -1.25, 1.05)); k = ne(u / .9); p = g + (m - g) * k + A3(1.02 * math.sin(math.pi * k) ** .8, -.35 * math.sin(math.pi * u), .05 * math.sin(t * .6)); return p, .045 + .150 * ne(u / .30) + .008 * math.sin(t * 1.3)
+    if not BLP + 3 <= t < POC: return None
+    u = (t - BLP - 3) / (POC - BLP - 3); q = corp(BLUP, t); g = lume_din(q, A3(-.06, -1.10, .80)); return g + A3(*(k(u) for k in _BULA)) + A3(.025 * math.sin(t * .9), 0, 0), .05 + .165 * ne(u / .42) + .008 * math.sin(t * 1.3)
 
 
 def _gurile(f):
@@ -327,7 +357,7 @@ def _gurile(f):
     return o
 
 
-def _zboruri(n=110):
+def _zboruri(n=140):
     """Drumurile paielor: [listă de (t0, t1, funcția locului, rotirea)] pentru fiecare; cele care ar trece prin dreptul unei guri nu se fac (docs/GRESELI.md, 2.60)."""
     r = np.random.default_rng(12); G = {f: _gurile(f) for f in (*range(24, 48), *range(116, 146), *range(288, 346))}; o = [[] for _ in range(n)]
 
@@ -376,7 +406,7 @@ _AR = None
 
 
 class Scene(Z.Scene):
-    pune = T.Scene.pune
+    pune, duce = T.Scene.pune, T.Scene.duce
 
     def __init__(s, w, h, spp, dens=1.0, full=True, look="Khronos PBR Neutral", blur=True):
         import animale as A
@@ -387,7 +417,7 @@ class Scene(Z.Scene):
         import lume as L
         from mathutils import Matrix, Vector
         bpy.ops.wm.read_factory_settings(use_empty=True); s.A, s.B, s.L, s.F, s.bpy, s.M, s.V = A, B, L, F, bpy, Matrix, Vector; s.sc = sc = bpy.context.scene; c = sc.collection; s.r = F.construieste(sc, dens); L.setup(sc, w, h, spp, look); s.blur = blur; sc.render.use_motion_blur = blur; sc.render.motion_blur_shutter = .22; sc.cycles.transparent_max_bounces = 10
-        s.b = B.Blup(c); s.b.colour("roz"); m = B.Blup(c, "micul"); m.colour("galben"); s.toti = [s.b, m, A.Animal(c, "pisica"), A.Animal(c, "caine"), A.Animal(c, "vaca")]; s.ai = [o for b in s.toti for o in (*b.parts.values(), *b.eyes, *(x for x, _ in getattr(b, "mic", [])))]
+        s.b = B.Blup(c); s.b.colour("roz"); m = B.Blup(c, "micul"); m.colour("galben"); s.toti = [s.b, m, *(A.Animal(c, x, labe=True) for x in ("pisica", "caine", "vaca"))]; s.ai = [o for b in s.toti for o in (*b.parts.values(), *b.eyes, *(x for x, _ in getattr(b, "mic", [])))]
         pl = [o for o in sc.objects if o.name.startswith("palarie") and o.type == "MESH"]; s.coada = L.obj(c, "coada_c", L.tube([(0, 0, -.35), (.03, 0, 0), (.09, 0, .22), (.05, 0, .44), (-.09, 0, .60)], .088, L.mat("coada_c", A.CUL["caine"], .34, .6, .25, .06), "coada_c", 16)); s.ai += [s.coada, *pl]
         s.key = L.key(sc, c, s.ai, 235); s.key.data.size = 3.8; s.plin = L.key(sc, c, s.ai, 95); s.plin.data.size = 4.2; s.plin.data.color = (1.0, .84, .62); s.plin.visible_glossy = False
         for o in sc.objects:
@@ -400,16 +430,9 @@ class Scene(Z.Scene):
         for k, x in (("From Min", .15), ("From Max", .85), ("To Min", .10), ("To Max", .85)): r.inputs[k].default_value = x
         Q.new(w.outputs["Facing"], r.inputs["Value"]); g = N.new("ShaderNodeBsdfGlossy"); g.inputs["Roughness"].default_value = .03; x1, x2 = N.new("ShaderNodeMixShader"), N.new("ShaderNodeMixShader"); Q.new(r.outputs[0], x1.inputs[0]); Q.new(t.outputs[0], x1.inputs[1]); Q.new(e.outputs[0], x1.inputs[2]); x2.inputs[0].default_value = .14; Q.new(x1.outputs[0], x2.inputs[1]); Q.new(g.outputs[0], x2.inputs[2]); Q.new(x2.outputs[0], N["Material Output"].inputs[0]); o = s.L.obj(c, "bula", s.L.ball_mesh("bula", 1.0, m, 40), (0, 0, -60)); o.visible_shadow = False; return o
 
-    def duce(s, o, fel, f):
-        """Mută un obiect cu tot cu neclaritatea de mișcare; rotirea vine ca matrice."""
-        o.animation_data_clear(); o.rotation_mode = "QUATERNION"; p0, R0, k0 = fel(f); q0 = s.M(np.asarray(R0).tolist()).to_quaternion()
-        for d in ((-.25, .25, 0) if s.blur else (0,)):
-            p, R, k = fel(f + d) if d else (p0, R0, k0); q = s.M(np.asarray(R).tolist()).to_quaternion(); q = q if q.dot(q0) >= 0 else -q; o.location, o.rotation_quaternion, o.scale = tuple(p), q, k if hasattr(k, "__len__") else (k,) * 3
-            if s.blur: [o.keyframe_insert(x, frame=f + d) for x in ("location", "rotation_quaternion")]
-
     def frame(s, f, balls=None, say=None, h=.02):
         L, r = s.L, s.r; t = float(f % FINAL); v = say.get(f % FINAL) if say else None; cm = cam(t); Q = [corp(j, t) for j in range(5)]; fata = [lume_din(q, A3(0, -.95, 1.15)) for q in Q]; st = furt(t)
-        viz = [True, True, True, SARE <= t < FUGE + 9, APARE <= t < FUGE + 9]; A = atingeri(Q, viz); bl = bula(t); tin = dict(cam=A3(*cm[0]), bula=bl[0] if bl else fata[MIC])
+        viz = [True, True, True, SARE <= t < FUGE + 9, APARE <= t < FUGE + 9]; A = atingeri(Q, viz, t); bl = bula(t); tin = dict(cam=A3(*cm[0]), bula=bl[0] if bl else fata[MIC])
         for j, (b, q) in enumerate(zip(s.toti, Q)):
             ob = [*b.parts.values(), *b.eyes, *(x for x, _ in getattr(b, "mic", []))]
             for o in ob: o.hide_render = not viz[j]
@@ -418,30 +441,29 @@ class Scene(Z.Scene):
             if v and v[0] in (j, TOTI) and (v[0] != TOTI or j != VACA) and not (v[0] == TOTI and NU[1] <= t < NU[1] + 20 and j == CAINE): vo, vw, vr, k = v[1]; p.open += (vo - p.open) * k; p.width += (vw - p.width) * k; p.round += (vr - p.round) * k; p.open, p.round = float(np.clip(p.open, 0, 1.6)), float(np.clip(p.round, 0, 1))
             vz = corp(j, t + .5)["z"] - corp(j, t - .5)["z"] if 1 < t < FINAL - 1 else 0.0; [setattr(p, k, x) for k, x in urechi(j, t, vz).items()]; post = [lipit(*x) for x in A[j]]
             if j == MIC and (t < IA or t >= CADE): post.append(T.lasat(.17))
-            if st > .02 and j != VACA: post.append(vant(q, {BLUP: .050, MIC: .06}.get(j, .055) * st, t, j))
-            p.post = lant(*post)
-            if j == PISICA:  # își pune labele la gură: „Ce-a fost asta?!”
-                k = bump(t, OPRIT[0], 60, 4)
-                if k > .03: p.brat = [s.brat(l, lume_din(q, A3(l * .20, -1.17, .76)), q, p, k, .55, 1.25, (-l * .80, -.10, .42)) for l in (-1, 1)]; p.brat_fata = True; p.lipire = .03; p.brate = (0.0, 0.0)
+            if st > .02 and j != VACA: post.append(vant(q, {BLUP: .078, MIC: .06}.get(j, .072) * st, t, j))
+            if j == MIC:  # pălăria trasă peste ochi: ochii dispar sub bor, nu ies prin calotă
+                hp, hr, _ = pal(t); post.append(in_palarie(q, hp, hr)); e = float(np.clip((1.62 - .60 * palarie(t)[0] - 1.22) / .24, 0, 1)); p.fata = (e, e, 1.0); p.lid = max(p.lid, float(np.clip(1.6 * palarie(t)[0], 0, 1)))
+                if p.lid > .05: p.lidL = p.lidR = None
+            if j == BLUP and umflat(t) > 0: p.brate = 1 - .92 * float(ne(umflat(t) * 1.5))
+            p.post = lant(*post); p.gura_o = q.get("gura_o", p.gura_o); ge = gesturi(j, t)
+            if ge: p.brat = [s.brat(l, lume_din(q, A3(*W)), q, p, k, pu * k, de, T_) for l, W, k, pu, de, T_ in ge]; p.brat_fata = True; p.lipire = .03
             s.pune(b, f, lambda y, j=j: corp(j, max(y, 0.0)), p, h if j in (BLUP, VACA) else max(h * 1.35, .027))
-        # pălăria mult prea mare a celui mic
-        def pal(y):
-            y = max(y, 0.0); q = corp(MIC, y); jos, sus, sp = palarie(y); R = rot(q); X = np.array([[1, 0, 0], [0, math.cos(sp), -math.sin(sp)], [0, math.sin(sp), math.cos(sp)]]); return lume_din(q, A3(0, .05, 1.62 - .52 * jos)) + R @ A3(0, 0, sus), R @ X, 1.08
-        s.duce(r["palarie"], pal, f)
+        s.duce(r["palarie"], pal, f)  # pălăria mult prea mare a celui mic
         # coada câinelui, ieșită din fân
-        k = 1 - ne((t - SARE + 3) / 4) if t < 300 else ne((t - COADA) / 5); viu = 1 + .5 * bump(t, 88, 118, 4); s.coada.hide_render = k < .02
-        def dat(y): a = D(26) * viu * math.sin(2 * math.pi * y / 12) + .12; c, n = math.cos(a), math.sin(a); return A3(CAPITA[0] + .46, CAPITA[1] - .22, .66 - .62 * (1 - k)), np.array([[c, 0, n], [0, 1, 0], [-n, 0, c]]), 1.0
+        k = 1 - ne((t - SARE + 3) / 4) if t < 300 else ne((t - COADA) / 5); viu = 1 + .4 * bump(t, 60, 118, 4); s.coada.hide_render = k < .02
+        def dat(y): a = D(26) * viu * math.sin(2 * math.pi * y / 12) + .12; c, n = math.cos(a), math.sin(a); return A3(CAPITA[0] + .40, CAPITA[1] - .30, .86 - .80 * (1 - k)), np.array([[c, 0, n], [0, 1, 0], [-n, 0, c]]), 1.0
         s.duce(s.coada, dat, f)
         x = max(bump(t, 98, 106, 3), bump(t, 110, SARE, 3)); z = 1 + .035 * x * math.sin(t * 2.2) - .16 * bump(t, SARE + 9, SARE + 12, 2) + .10 * bump(t, SARE - 1, SARE + 4, 2) + .06 * bump(t, FUGE + 5, FUGE + 9, 3); r["capita"].scale = (1 + .5 * (1 - z), 1 + .5 * (1 - z), z)
         # paiele: în aer și, după furtună, pe capete
         for i, o in enumerate(r["zbor"]):
             z = next((x for x in s.zb[i] if x[0] <= t < x[1]), None); o.hide_render = z is None
-            if i < len(CAP) and 324 <= t < 446:
+            if i < len(CAP) and 324 <= t < 446 and not (300 <= t < 330 and z is not None):
                 j, p0, a = CAP[i]; o.hide_render = False; x = max(0, t - RAD - 3 * i % 7) / 24; w = lume_din(Q[j], A3(*p0)) + A3(.5 * x * (1 if p0[0] > 0 else -1), -.5 * x, -4 * x * x); o.animation_data_clear(); o.location = tuple(w); o.rotation_mode = "XYZ"; o.rotation_euler = (.3, a + 3 * x, a); o.scale = (.95,) * 3; continue
             if z is None: continue
             t0, _, fe, w = z
 
-            def fel(y, fe=fe, w=w, t0=t0, i=i): e = w * (y - t0) / 24 + i; return fe(max(y, t0)), np.array(s.M.Rotation(e[0], 3, "X") @ s.M.Rotation(e[1], 3, "Y") @ s.M.Rotation(e[2], 3, "Z")), 1.0
+            def fel(y, fe=fe, w=w, t0=t0, i=i): e = w * (y - t0) / 24 + i; return fe(max(y, t0)), np.array(s.M.Rotation(e[0], 3, "X") @ s.M.Rotation(e[1], 3, "Y") @ s.M.Rotation(e[2], 3, "Z")), 1.0 if t0 < FURT[0] else 2.0
             s.duce(o, fel, f)
         o = s.bul; o.animation_data_clear(); o.location = (0, 0, -60)
         if bl: o.location = tuple(bl[0]); k = 1 + .05 * math.sin(t * 1.1); o.scale = (bl[1] * k, bl[1], bl[1] / k)
@@ -451,7 +473,7 @@ class Scene(Z.Scene):
         for g, u in zip((-1, 1), r["usi"]): u.rotation_euler = (0, 0, g * (.05 + st * (.55 + .30 * math.sin(t * 1.15 + g))))
         for i, e in enumerate(r["fs"]): e.rotation_euler.y = .16 * (i < 0) + .07 * math.sin(2 * math.pi * t / 24 + .9 * i) - st * (.34 + .16 * math.sin(t * 1.9 + i))
         for i, (e, a, b) in enumerate(r["fluturi"]):
-            w = 2 * math.pi * (t / FINAL + .37 * i); du = ne((t - 292) / 9) * (1 - ne((t - 350) / 26)); e.location = ((-1.35, 2.55)[i] + .55 * math.sin(2 * w) - 5 * du, 1.0 + .5 * math.cos(w), (2.95, 3.05)[i] + .24 * math.sin(3 * w) + 2.2 * du); e.rotation_euler = (.5, 0, math.atan2(-1.5 * math.cos(2 * w), .3) * .35 + (-.5, .5)[i]); k = .25 + .95 * abs(math.sin(math.pi * (t + 3 * i) / 6)); a.rotation_euler = (0, k, 0); b.rotation_euler = (0, -k, 0)
+            w = 2 * math.pi * (t / FINAL + .37 * i); du = ne((t - 292) / 9) * (1 - ne((t - 350) / 26)); e.location = ((-1.35, 3.05)[i] + .55 * math.sin(2 * w) - 5 * du, (1.0, 5.6)[i] + .5 * math.cos(w), (2.95, 4.55)[i] + .24 * math.sin(3 * w) + 2.2 * du); e.rotation_euler = (.5, 0, math.atan2(-1.5 * math.cos(2 * w), .3) * .35 + (-.5, .5)[i]); k = .25 + .95 * abs(math.sin(math.pi * (t + 3 * i) / 6)); a.rotation_euler = (0, k, 0); b.rotation_euler = (0, -k, 0)
         c = A3(.3, .1, 1.0); L.aim(s.key, tuple(c + A3(-3.7, -6.5, 3.8)), tuple(c)); L.aim(s.plin, tuple(c + A3(4.1, -5.7, 1.2)), tuple(c)); fo = max(bump(t, 226, 258, 6), bump(t, 278, 300, 5)); L.camera(s.sc, *cm, (.3, -.6 + 2.2 * fo, 1.3), 9)
         if s.blur:
             k = s.sc.camera; k.animation_data_clear()

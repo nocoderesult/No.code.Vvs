@@ -341,6 +341,12 @@ def fir(d, t):
 
 
 # ---------------------------------------------------------------- scena
+def lin(nume, f, d, grade):
+    """Oprește o neclaritate de mișcare ruptă: la primul sau la ultimul cadru, un drum care nu se leagă sare la celălalt capăt al filmului
+    și obiectul se vede ca o elice (docs/GRESELI.md, 2.94)."""
+    assert d < 1.6 and grade < 80, f"cadrul {f}: „{nume}” sare {d:.2f} unități și {grade:.0f} grade într-un sfert de cadru (docs/GRESELI.md, 2.94)"
+
+
 def lasat(k):
     """Poalele jeleului se lasă moale peste capul celui de dedesubt."""
     def f(v): u = np.clip(1 - v[:, 2] / .80, 0, 1); d = k * u * u * (3 - 2 * u) * np.clip(v[:, 0] ** 2 + v[:, 1] ** 2, 0, 1.1); return np.stack([v[:, 0], v[:, 1], v[:, 2] - d], 1)
@@ -378,8 +384,17 @@ class Scene(Z.Scene):
         """Ca în „pat”, dar unghiurile se iau de lângă cele de acum: o tumbă întreagă nu se vede ca o elice la trecerea dintre mișcări."""
         b.pose(p, h); r = b.root; r.rotation_mode = "ZYX"; r.animation_data_clear(); q0 = fel(f); a0 = (q0["rx"], q0["ry"], q0["rz"])
         for d in ((-.25, .25, 0) if s.blur else (0,)):
-            k = fel(f + d) if d else q0; r.location = (k["x"], k["y"], k["z"]); r.rotation_euler = tuple(a - 2 * math.pi * round((a - b_) / (2 * math.pi)) for a, b_ in zip((k["rx"], k["ry"], k["rz"]), a0)); r.scale = (k["k"],) * 3
+            k = fel(f + d) if d else q0; lin(b.root.name, f, math.dist([k[i] for i in "xyz"], [q0[i] for i in "xyz"]), max(abs(math.degrees((k[i] - q0[i] + math.pi) % (2 * math.pi) - math.pi)) for i in ("rx", "ry", "rz"))); r.location = (k["x"], k["y"], k["z"]); r.rotation_euler = tuple(a - 2 * math.pi * round((a - b_) / (2 * math.pi)) for a, b_ in zip((k["rx"], k["ry"], k["rz"]), a0)); r.scale = (k["k"],) * 3
             if s.blur: [r.keyframe_insert(x, frame=f + d) for x in ("location", "rotation_euler", "scale")]
+
+    def duce(s, o, fel, f):
+        """Mută un obiect cu tot cu neclaritatea de mișcare; „fel” dă (locul, matricea rotirii, mărimea). Drumul trebuie să fie întreg și cu un
+        sfert de cadru înainte de 0 și după capătul filmului."""
+        from mathutils import Matrix
+        o.animation_data_clear(); o.rotation_mode = "QUATERNION"; p0, R0, k0 = fel(f); q0 = Matrix(np.asarray(R0).tolist()).to_quaternion()
+        for d in ((-.25, .25, 0) if s.blur else (0,)):
+            p, R, k = fel(f + d) if d else (p0, R0, k0); q = Matrix(np.asarray(R).tolist()).to_quaternion(); q = q if q.dot(q0) >= 0 else -q; lin(o.name, f, math.dist(tuple(p), tuple(p0)), math.degrees(2 * math.acos(min(1.0, abs(q.dot(q0)))))); o.location, o.rotation_quaternion, o.scale = tuple(p), q, k if hasattr(k, "__len__") else (k,) * 3
+            if s.blur: [o.keyframe_insert(x, frame=f + d) for x in ("location", "rotation_quaternion")]
 
     def dara(s, t):
         """Dârele de vânt: fereastra care aleargă pe curbă, subțiată la capete."""
