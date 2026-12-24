@@ -805,6 +805,25 @@
     "film": "zidul-cu-forme"
    },
    "time": "2026-12-24T11:19:47+00:00"
+  },
+  {
+   "id": "film-nu-l-trezi-pe-blup",
+   "format": "film",
+   "series": "film",
+   "film": "nu-l-trezi-pe-blup",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "albastru",
+    "verde",
+    "roșu"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "nu-l-trezi-pe-blup"
+   },
+   "time": "2026-12-24T14:07:19+00:00"
   }
  ]
 }
