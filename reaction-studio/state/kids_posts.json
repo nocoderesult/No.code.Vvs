@@ -3324,5 +3324,136 @@
   },
   "id": "1164682706534760",
   "ok": true
+ },
+ {
+  "time": "2026-12-24T17:09:05+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "zidul-cu-forme-en-avertisment.mp4",
+  "episode": "film-zidul-cu-forme",
+  "objects": [
+   "pătrat",
+   "triunghi",
+   "inimă",
+   "cerc"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "zidul-cu-forme",
+   "ecran": "avertisment"
+  },
+  "id": "GG89VRxM45Q",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-24T17:09:07+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "zidul-cu-forme-en-avertisment.mp4",
+  "episode": "film-zidul-cu-forme",
+  "objects": [
+   "pătrat",
+   "triunghi",
+   "inimă",
+   "cerc"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "zidul-cu-forme",
+   "ecran": "avertisment"
+  },
+  "id": "18042178886662944",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-24T17:11:01+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "zidul-cu-forme-en-avertisment.mp4",
+  "episode": "film-zidul-cu-forme",
+  "objects": [
+   "pătrat",
+   "triunghi",
+   "inimă",
+   "cerc"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "zidul-cu-forme",
+   "ecran": "avertisment"
+  },
+  "id": "1539934694709849",
+  "ok": true
+ },
+ {
+  "time": "2026-12-24T17:11:09+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "nu-clipi-ro.mp4",
+  "episode": "film-nu-clipi",
+  "objects": [
+   "numere",
+   "numărat",
+   "balon",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-clipi",
+   "ecran": "curat",
+   "rand": "rezultat"
+  },
+  "id": "c5cO5TK2a1I",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-24T17:11:11+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "nu-clipi-ro.mp4",
+  "episode": "film-nu-clipi",
+  "objects": [
+   "numere",
+   "numărat",
+   "balon",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-clipi",
+   "ecran": "curat",
+   "rand": "rezultat"
+  },
+  "id": "18135347188886490",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-24T17:12:29+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "nu-clipi-ro.mp4",
+  "episode": "film-nu-clipi",
+  "objects": [
+   "numere",
+   "numărat",
+   "balon",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-clipi",
+   "ecran": "curat",
+   "rand": "rezultat"
+  },
+  "id": "1192701830027041",
+  "ok": true
  }
 ]

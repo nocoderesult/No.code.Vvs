@@ -792,6 +792,7 @@
    "series": "film",
    "film": "zidul-cu-forme",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -824,6 +825,26 @@
     "film": "nu-l-trezi-pe-blup"
    },
    "time": "2026-12-24T14:07:19+00:00"
+  },
+  {
+   "id": "film-nu-clipi",
+   "format": "film",
+   "series": "film",
+   "film": "nu-clipi",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "numere",
+    "numărat",
+    "balon",
+    "confetti"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "nu-clipi"
+   },
+   "time": "2026-12-24T17:09:05+00:00"
   }
  ]
 }
