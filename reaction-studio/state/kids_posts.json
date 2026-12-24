@@ -3263,5 +3263,66 @@
   },
   "id": "2087402928563494",
   "ok": true
+ },
+ {
+  "time": "2026-12-24T14:07:19+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "nu-l-trezi-pe-blup-ro-avertisment.mp4",
+  "episode": "film-nu-l-trezi-pe-blup",
+  "objects": [
+   "albastru",
+   "verde",
+   "roșu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-l-trezi-pe-blup",
+   "ecran": "avertisment"
+  },
+  "id": "0OI1V-DS3Ds",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-24T14:07:21+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "nu-l-trezi-pe-blup-ro-avertisment.mp4",
+  "episode": "film-nu-l-trezi-pe-blup",
+  "objects": [
+   "albastru",
+   "verde",
+   "roșu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-l-trezi-pe-blup",
+   "ecran": "avertisment"
+  },
+  "id": "18109193222457609",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-24T14:08:30+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "nu-l-trezi-pe-blup-ro-avertisment.mp4",
+  "episode": "film-nu-l-trezi-pe-blup",
+  "objects": [
+   "albastru",
+   "verde",
+   "roșu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-l-trezi-pe-blup",
+   "ecran": "avertisment"
+  },
+  "id": "1164682706534760",
+  "ok": true
  }
 ]
