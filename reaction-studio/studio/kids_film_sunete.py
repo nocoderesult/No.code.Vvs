@@ -148,6 +148,9 @@ def parasuta(dur: float) -> np.ndarray:
     t = np.arange(int(S.SR * dur)) / S.SR; r = np.random.default_rng(4); return R.trece_banda(r.standard_normal(len(t)), 260, 1500) * np.clip(np.sin(2 * np.pi * 15 * t), 0, 1) ** 2 * np.hanning(len(t)) * .8
 
 
+def _tar(x, e=.80): return x * (e / (np.sqrt((x ** 2).sum() / (.22 * S.SR)) + 1e-9))  # un strigăt scurt: aceeași energie, oricât de scurt e cuvântul („Ham!” e mai scurt decât „Woof!”)
+
+
 def _val(x, prag=.15): return x / (np.sqrt((x[np.abs(x) > prag * np.abs(x).max()] ** 2).mean()) + 1e-9)
 
 
@@ -175,14 +178,14 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     def vac(dur, f0, seed): y = muu(dur, f0, seed); z = vaca[:len(y)]; z = np.pad(z, (0, len(y) - len(z))) * np.clip((len(y) - np.arange(len(y))) / (.2 * S.SR), 0, 1); return _val(y) + .55 * _val(z)
     a, b = F.MU; put(G, vac((b - a + 2) / FPS, 108, 1), a, 1.22, LOC[PISICA]); a, b = F.IAR; put(G, vac((b - a + 1) / FPS, 118, 5), a, 1.12, LOC[PISICA])
     put(G, _val(glas(mi, 1.10, .92)), F.BUN[0], 1.05, LOC[PISICA]); put(G, _val(glas(mi, 1.34, 1.08)), F.MIU[0], 1.0, LOC[CAINE])
-    for q, h in enumerate(F.HAM): put(G, _val(glas(ha1, .66, 1.0)), h, .95, LOC[CAINE]); put(G, _val(latrat(3 + q, .86 + .06 * q)), h, .75, LOC[CAINE])
-    for q, h in enumerate(F.HAMIC): put(G, _val(glas(ha1, 1.72, 1.30)), h, (.72, .62)[q], LOC[VACA])
-    a, b = F.FURT; put(G, vac((b - a + 1) / FPS, 84, 9), a, 1.42, .62)
+    for q, h in enumerate(F.HAM): put(G, _tar(glas(ha1, .66, 1.0)), h, 1.25, LOC[CAINE]); put(G, _val(latrat(3 + q, .86 + .06 * q)), h, .85, LOC[CAINE])
+    for q, h in enumerate(F.HAMIC): put(G, _tar(glas(ha1, 1.72, 1.30), .62), h, (.76, .66)[q], LOC[VACA])
+    a, b = F.FURT; put(G, vac((b - a + 1) / FPS, 84, 9), a, 1.50, .62)
     # ---------------- ce se întâmplă în jur
     put(X, rasuflare(.5, 2, 1.1), 10, .16, LOC[PISICA])  # pisica ia aer
     a, b = F.MU; put(X, S.thump(.4), a, .34, .7); fir(.5, 3, .16, a + 1, .75); put(X, S.boing(150, .4, 1.0), a, .08, .5); hop(26, 330, .46); jos(35, 300, .46, .7)
     put(X, S.swish(.4, 200, 1500, 5), F.APARE - 1, .22, .66); put(X, S.boing(120, .5, .8), F.APARE, .16, .66); put(X, S.bloop(260, 700, .14), F.APARE + 4, .10, .66)  # vaca se ridică de după gard
-    put(X, S.boing(430, .18, 1.2), F.OPRIT[0], .11, .80); put(X, S.thump(.08), F.OPRIT[0] + 2, .16, .80)  # își duce labele la gură
+    put(X, S.boing(430, .18, 1.2), F.OPRIT[0], .11, .80)  # se miră de ce i-a ieșit din gură
     for q, u in enumerate(F.ASC): put(X, S.bloop(420, 980, .13), u - 1, .12, (LOC[PISICA], LOC[CAINE], LOC[VACA])[q]); put(X, cauciuc(.22, 300, 520, 3 + q), u - 1, .05, (LOC[PISICA], LOC[CAINE], LOC[VACA])[q])  # se întinde urechea
     for q, u in enumerate(F.BUN[:2]): put(X, B.clinchet(2350 + 260 * q), u + 2, .06, .5)
     put(X, glas(hihi, 1.30, 1.1), 94, .10, LOC[PISICA]); put(X, glas(hihi, 1.50, 1.15), 96, .07, .44); hop(87, 260, .8); jos(98, 260, .8, .8); jos(128, 240, .46, .5)
@@ -191,12 +194,16 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(X, S.swish(.45, 300, 3600, 4), F.SARE - 1, .30, LOC[CAINE]); put(X, S.whistle(500, 1500, .30, 0, .8), F.SARE, .07, LOC[CAINE]); fir(.7, 9, .30, F.SARE, LOC[CAINE]); put(X, puf(3), F.SARE + 10, .34, LOC[CAINE]); jos(F.SARE + 10, 200, LOC[CAINE], 1.1)
     put(X, rasuflare(.3, 5, 1.2), 126, .13, LOC[CAINE]); put(X, S.boing(380, .18, 1.2), F.OPRIT[1], .11, LOC[CAINE]); put(X, S.thump(.08), F.OPRIT[1] + 2, .14, LOC[CAINE])
     for q, h in enumerate(F.HAM):
-        put(X, S.thump(.30), h, .50, .40); put(X, S.swish(.24, 200, 1700, 8 + q), h, .16, .45); put(X, S.boing(160, .26, .9), h + 1, .12, .46); fir(.25, 14 + q, .10, h + 1, .3)
+        put(X, S.thump(.30), h, .26, .40); put(X, S.swish(.24, 200, 1700, 8 + q), h + 2, .10, .45);  # lătratul e mai tare decât vântul lui
+        put(X, S.boing(160, .26, .9), h + 1, .12, .46); fir(.25, 14 + q, .10, h + 1, .3)
     put(X, glas(hihi, 1.08, 1.1), 200, .11, LOC[CAINE]); put(X, glas(hihi, 1.50, 1.2), 203, .07, .44); hop(205, 240, .3); jos(214, 230, .4, .8)
+    # vaca e mare, dar fricoasă: se ascunde la foșnetul din fân și la „Ham!”, apoi scoate ochii peste gard
+    for u, g in ((113, 1.0), (189, .30)): put(X, S.swish(.26, 1500, 240, 40 + u), u, .13 * g, LOC[VACA]); put(X, S.bloop(760, 300, .13), u, .07 * g, LOC[VACA]); put(X, S.thump(.12), u + (4 if u < 150 else 11), .12 * g, LOC[VACA])  # la „Ham!” foarte încet: câinele se aude primul
+    for q, u in enumerate((148, 203)): put(X, S.bloop(300, 560, .16), u, .06, LOC[VACA]); put(X, S.boing(300, .18, .9), u + (10 if q == 0 else 9), .06, LOC[VACA])
     # vaca: se laudă, i se subțiază glasul, apoi trage aer cât pentru toată ferma
     put(X, rasuflare(.45, 7, .7), 227, .16, LOC[VACA]); put(X, S.boing(250, .20, 1.1), F.OPRIT[2], .10, LOC[VACA])
     put(X, vant(.62, 1.6, 6)[::-1], 277, .22, .66); put(X, rasuflare(.55, 8, .55), 277, .22, .70); put(X, cauciuc(.5, 90, 190, 6), 278, .10, .70)
-    a, b = F.FURT; z = vant((b - a) / FPS + .5, 1.5, 3); put(X, z, a - 1, .52, .5); put(X, vant((b - a) / FPS + .3, 2.2, 8), a, .22, .3); put(X, S.thump(.6), a, .60, .5); put(X, R.bum(4, .9, .8), a, .20, .6)
+    a, b = F.FURT; z = vant((b - a) / FPS + .5, 1.5, 3); put(X, z, a - 1, .44, .5); put(X, vant((b - a) / FPS + .3, 2.2, 8), a, .19, .3); put(X, S.thump(.6), a, .60, .5); put(X, R.bum(4, .9, .8), a, .20, .6)
     for q in range(7): fir(.30, 20 + q, .10, a + 2 + 5 * q, (.25, .7, .4, .8, .3, .6, .5)[q])
     for q, u in enumerate((a + 6, a + 15, a + 23, a + 31)): put(X, S.clack(np.random.default_rng(q), 1.0), u, .11, .62)  # ușile șurii
     for q in range(15): put(X, lemn(980 - 14 * q, q), a + 2 + 2.3 * q, .045, .58)  # moara vâjâie

@@ -39,6 +39,7 @@ FILM = {
     "nu-lasa-turnul-sa-cada": (434, ("NU LĂSA TURNUL", "SĂ CADĂ!"), ("DON'T LET THE", "TOWER FALL!"), "rosu", None),
     "nu-i-lasa-sa-se-imbratiseze": (11, ("NU-I LĂSA SĂ SE", "ÎMBRĂȚIȘEZE!"), ("DON'T LET", "THEM HUG!"), "rosu", None),
     "cine-e-la-usa": (288, ("CIOC-CIOC!", "CINE E?"), ("KNOCK KNOCK!", "WHO'S THERE?"), "galben", None),
+    "pisica-face-muu": (39, ("PISICA FACE", "MUUU?!"), ("THE CAT SAYS", "MOOO?!"), "galben", None),
     "cea-mai-tare-jucarie": (232, ("CEA MAI TARE", "JUCĂRIE!"), ("THE BEST TOY", "EVER!"), "galben", None),
     "treaz-pana-la-miezul-noptii": (205, ("TREAZ PÂNĂ LA", "MIEZUL NOPȚII"), ("AWAKE UNTIL", "MIDNIGHT"), "galben", 1500),
     "si-a-pierdut-culoarea": (66, ("ȘI-A PIERDUT", "CULOAREA!"), ("HE LOST", "HIS COLOR!"), "rosu", None),

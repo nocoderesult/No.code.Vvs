@@ -185,7 +185,7 @@ def palarie(c):
 def natura(c, rng, dens=1.0):
     n = 64; X = [(r * math.cos(2 * math.pi * i / n), 20 + r * math.sin(2 * math.pi * i / n), 0) for r in (.01, 12, 40, 150) for i in range(n)]; L.obj(c, "sol", L.mesh("sol", X, [(a * n + i, (a + 1) * n + i, (a + 1) * n + (i + 1) % n, a * n + (i + 1) % n) for a in range(3) for i in range(n)], L.mat("sol", (.15, .42, .040), .9, 0)), (0, 0, -.01))
     L.hills(c); L.clouds(c, ((6.8, 58, 17.5, 4.4), (-11, 62, 24.5, 4.6), (1.0, 66, 28.5, 4.0), (17, 62, 24.0, 4.6), (-24, 66, 17, 4.8), (12.5, 70, 13.0, 3.6), (-3, 74, 38, 5.0))); L.PIT = (999.0, 999.0)
-    L.grass(c, rng, dens, ((-3.9, 4.0, -3.1, 8.0, .30),), lambda x, y: (abs(x + .1) < .95 and -.75 < y < .95) or math.hypot(x - CAPITA[0], y - CAPITA[1]) < .85 or (abs(x - BALOT[0]) < .80 and abs(y - BALOT[1]) < .50)); L.flowers(c, rng, (-3.6, 3.6, 1.8, 8.0), 90, lambda x, y: False); L.flowers(c, rng, (-2.2, 2.4, -3.0, -1.5), 16, lambda x, y: False)
+    L.grass(c, rng, dens, ((-3.9, 4.0, -3.1, 8.0, .30), (-2.7, 2.7, -5.3, -3.1, .30)), lambda x, y: (abs(x + .1) < .95 and -.75 < y < .95) or math.hypot(x - CAPITA[0], y - CAPITA[1]) < .85 or (abs(x - BALOT[0]) < .80 and abs(y - BALOT[1]) < .50)); L.flowers(c, rng, (-3.6, 3.6, 1.8, 8.0), 90, lambda x, y: False); L.flowers(c, rng, (-2.2, 2.4, -3.0, -1.5), 16, lambda x, y: False); L.flowers(c, np.random.default_rng(8), (-1.9, 1.9, -4.5, -3.1), 9, lambda x, y: False)
     return L.light(bpy.context.scene, c, "SUN", 4.0, (-5.5, -7.0, 9.0), (0, 0, 0), col=(1, .92, .79))
 
 
@@ -198,6 +198,8 @@ def construieste(sc, dens=1.0):
     c = sc.collection; rng = np.random.default_rng(31); L.sky(sc); r = dict(soare=natura(c, rng, dens)); copaci(c, rng); r["girueta"], r["usi"] = sura(c, -3.05, 12.6, .20, 1.0); siloz(c, -7.9, 17.5, 1.05); r["aripi"] = moara(c, 5.0, 24.0, -.16, 1.15); gard(c, rng)
     r["capita"] = capita(c, rng, *CAPITA); r["balot"] = balot(c, rng, *BALOT); bidon(c, 2.86, 1.98, 1.05)
     for x, y, rz, s in ((3.4, 9.4, .5, .95), (.95, 13.4, -.4, 1.0), (6.4, 16.5, .3, 1.05), (3.2, 20.5, .9, 1.1)): balot_rotund(c, x, y, rz, s)
-    r["fs"] = [V.soare(c, x, y, h, rx, rz, s) for x, y, h, rx, rz, s in ((-2.55, 2.05, 2.15, -.12, .16, .98), (-3.25, 2.55, 2.75, -.10, .05, 1.08), (-1.92, 2.75, 2.50, -.14, .06, .92), (3.55, 2.45, 2.55, -.12, -.16, 1.02))]; r["fluturi"] = [V.fluture(c, q, f"fl{i}") for i, q in enumerate(((.98, .30, .50), (.12, .42, .95)))]
+    r["fs"] = [V.soare(c, x, y, h, rx, rz, s) for x, y, h, rx, rz, s in ((-2.55, 2.05, 2.15, -.12, .16, .98), (-3.25, 2.55, 2.75, -.10, .05, 1.08), (-1.92, 2.75, 2.50, -.14, .06, .92), (3.98, 2.60, 2.30, -.12, -.16, .98))]; r["fluturi"] = [V.fluture(c, q, f"fl{i}") for i, q in enumerate(((.98, .30, .50), (.12, .42, .95)))]
     fire = [(fir(rng, (rng.normal(0, 1.7), rng.uniform(-2.6, 1.2), .03 + rng.uniform(0, .05)), (*rng.normal(size=2), rng.uniform(-.1, .25)), rng.uniform(.16, .36), .010, .05), rng.uniform(0, .6)) for _ in range(260)]; L.obj(c, "paie_jos", snop("paie_jos", fire, paie_mat())); r["palarie"] = palarie(c)
-    zb = [snop(f"zbor{i}", [(fir(rng, rng.normal(0, .035, 3), rng.normal(size=3), rng.uniform(.18, .34), .010, .14), rng.uniform(0, .6)) for _ in range(1 + i)], paie_mat()) for i in range(3)]; r["zbor"] = [L.obj(c, "zbor", zb[i % 3], (0, 0, -60)) for i in range(110)]; return r
+    zb = [snop(f"zbor{i}", [(fir(rng, rng.normal(0, .035, 3), rng.normal(size=3), rng.uniform(.18, .34), .010, .14), rng.uniform(0, .6)) for _ in range(1 + i)], paie_mat()) for i in range(3)]
+    for nume, col, lu, la in (("zbor_fr", (.16, .55, .035), .20, .075), ("zbor_pt", (1.0, .56, .010), .22, .060)): v, f = V.frunza(0, lu, la, .035, .02, 8, 5, r0=-lu / 2); zb.append(L.mesh(nume, v, f, L.mat(nume, col, .45, .2, .2, .03)))  # frunze și petale, luate de furtună
+    r["zbor"] = [L.obj(c, "zbor", zb[(0, 3, 1, 4, 2)[i % 5]] if i >= 60 else zb[i % 3], (0, 0, -60)) for i in range(140)]; return r
