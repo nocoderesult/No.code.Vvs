@@ -55,17 +55,17 @@ def talk(tracks):
 
 # ---------------------------------------------------------------- locurile
 MOV0 = np.array((0, .45, .55))  # Blup, pe movilă
-ST, DR = np.array((-1.60, .95, .48)), np.array((1.60, .95, .48))  # cei care așteaptă, câte doi unul peste altul
+ST, DR = np.array((-1.70, .95, .56)), np.array((1.70, .95, .56))  # cei care așteaptă, câte doi unul peste altul
 PS, PD = np.array((-.60, -1.50, 0)), np.array((.60, -1.50, 0))  # doi care se îmbrățișează
 CAP = np.array((0, .47, 0))  # pe capul lui Blup (înălțimea se socotește)
-GRUP = {k: np.array(v, float) for k, v in {MOV: (-1.15, -1.32, 0), ROSU: (0, -1.58, 0), ALBASTRU: (1.15, -1.32, 0), VERDE: (-1.52, .15, .55), PORT: (1.52, .15, .55)}.items()}
+GRUP = {k: np.array(v, float) for k, v in {MOV: (-1.15, -1.32, 0), ROSU: (0, -1.58, 0), ALBASTRU: (1.15, -1.32, 0), VERDE: (-1.54, .15, .72), PORT: (1.54, .15, .72)}.items()}
 BLUP_G = np.array((0, .12, .55))
 AF = .27
 
 
 def grup(t):
     """Cât de strânși sunt toți: 1 = se ating, sub 1 = se strâng, peste 1 = s-au desfăcut."""
-    c = 1.06 - .15 * ne((t - STRANS + 4) / 6) if t < SCH1 else 1.10 - .19 * ne((t - STRANS2 + 5) / 6)
+    c = 1.06 - .15 * ne((t - STRANS + 4) / 6) if t < SCH1 else 1.14 - .23 * ne((t - STRANS2 + 5) / 6)
     v = bump(t, STRANS + 6, SCH1, 6) + bump(t, STRANS2 + 1, SCH2, 2); return c + .012 * v * math.sin(t * 2.6)
 
 
@@ -128,7 +128,7 @@ def corp(j, t):
     q["ry"] = rs + (D(-10) * np.sign(dx) * air if not rs else 0.0)
     st = stransi(j, t)
     if st:  # obraz lângă obraz, se leagănă împreună
-        l, w = st; q["rz"] += l * D(20) * w; q["ry"] += l * D(6) * w + D(4.5) * w * math.sin(2 * math.pi * (t - 12) / 48)
+        l, w = st; q["rz"] += l * D(20) * w; v = ne((t - (12 if t < 100 else 116)) / 12) * w; q["ry"] += l * D(6) * w + D(7) * v * math.sin(2 * math.pi * (t - 12) / 24); q["sz"] *= 1 + .022 * v * math.cos(2 * math.pi * (t - 12) / 12)
     elif j in (ROSU, GALBEN) and t < ATINS1: l = 1 if j == ROSU else -1; q["rz"] = l * D(34); q["ry"] = l * D(12)
     elif j == ROSU and LASA1 < t < ATINS2: q["rz"] = D(26) * ne((t - 92) / 8)  # îl vede pe albastru venind
     if j == ALBASTRU and ATINS2 - 14 <= t < ATINS2: q["rz"] = -D(30) * ne((t - ATINS2 + 14) / 8)
@@ -319,10 +319,10 @@ def brate(j, t, q):
 def mana_sus(j, t):
     """Mâinile lungi, care se văd printre vecini: (partea, locul în lume, cât e ridicată, încotro) sau None."""
     if j == ROSU and SCH1 < t < 392:  # cel mic, roz acum: își vede mâna, apoi face „eu, eu!” cu ea
-        w = bump(t, INTREB + 17, EU - 6, 4); k = max(bump(t, TREZ[j], HOPA + 13, 4), w); a = math.sin((t - INTREB) * .80) * w; sus = np.array((-.50 - .10 * w + .10 * a, -1.80 - .08 * w, 1.40 + .06 * w - .03 * abs(a)))
+        w = bump(t, INTREB + 17, EU - 6, 4); k = max(bump(t, TREZ[j], HOPA + 13, 4), w); a = math.sin((t - INTREB) * .80) * w; sus = np.array((-.46 - .05 * w + .08 * a, -1.72 - .04 * w, 1.46 + .06 * w - .03 * abs(a)))
         return -1, np.array((-.40, -1.42, .88)) * (1 - k) + sus * k, k, (-.10 + .50 * a, -.10, 1.0)
     if j == 0 and SCH1 < t < 392:  # Blup, albastru acum: își vede mâna; la „Eu!” o ridică sus de tot
-        w = ne((t - EU + 2) / 4) * (1 - ne((t - RAD - 12) / 5)); return 1, np.array((1.12 + .22 * w, -.62 + .15 * w, 2.36 + .50 * w + .05 * math.sin(t * .9) * w)), max(bump(t, TREZ[0], HOPA + 13, 3), w), (.10, -.10, 1.0)
+        w = ne((t - EU + 2) / 4) * (1 - ne((t - RAD - 12) / 5)); return 1, np.array((1.03 + .09 * w, -.60 + .15 * w, 2.40 + .52 * w + .05 * math.sin(t * .9) * w)), max(bump(t, TREZ[0], HOPA + 13, 3), w), (.10, -.10, 1.0)
     return None
 
 
@@ -337,7 +337,7 @@ def nor(n, t):
     for a, sch in ((PUF1, SCH1), (PUF2 - FINAL, SCH2 - FINAL), (PUF2, SCH2)):
         u = t - a - .35 * d
         if u < 0 or t > a + 28: continue
-        v = float(np.clip((t - sch - 1 - .5 * (2.0 - d)) / 13, 0, 1)); e = 1 - math.exp(-u / 1.7); k = r * (1 - math.exp(-u / 1.15)) * (1 - ne((v - .30) / .70)); o = 1 - (1 - v) ** 2.2
+        v = float(np.clip((t - sch - 1 - .5 * (2.0 - d)) / 13, 0, 1)); e = 1 - math.exp(-u / 1.7); k = r * (1 - math.exp(-u / 1.15)) * (.93 + .013 * min(u, 14)) * (1 - ne((v - .30) / .70)); o = 1 - (1 - v) ** 2.2
         if k < .02: continue
         dx, dz = x + (.35 if x == 0 and i % 2 else -.35 if x == 0 else 0), z - 1.55; m = math.hypot(dx, dz) + .25; return np.array((x * (.2 + .8 * e) + 3.3 * o * dx / m, -2.55 + .12 * math.sin(2.1 * n), 1.55 + (z - 1.55) * (.2 + .8 * e) + 2.6 * o * dz / m)), k
     return None
@@ -373,7 +373,7 @@ def strop(d, t):
 def movila_z(x, y):
     """Movila de zăpadă pe care stau Blup și cei din spate."""
     P = lambda cx, cy, a, b: 1 - ne_((np.hypot(x - cx, (y - cy) * 1.05) - a) / (b - a))  # noqa: E731
-    H = [.58 * P(0, .42, .60, 1.18), .575 * P(-1.50, .17, .30, .86), .575 * P(1.50, .17, .30, .86), .505 * P(-1.60, .97, .46, 1.10), .505 * P(1.60, .97, .46, 1.10), .45 * P(0, 1.5, .8, 2.2)]; h = sum(np.exp(9 * a) - 1 for a in H); return np.log1p(h) / 9 - .035 + .012 * np.sin(3.1 * x + 1.7 * y) * np.sin(2.3 * y - x)
+    H = [.58 * P(0, .42, .60, 1.18), .745 * P(-1.52, .17, .30, .90), .745 * P(1.52, .17, .30, .90), .585 * P(-1.70, .97, .46, 1.10), .585 * P(1.70, .97, .46, 1.10), .45 * P(0, 1.5, .8, 2.2)]; h = sum(np.exp(9 * a) - 1 for a in H); return np.log1p(h) / 9 - .035 + .012 * np.sin(3.1 * x + 1.7 * y) * np.sin(2.3 * y - x)
 
 
 class Scene(Z.Scene):
@@ -406,7 +406,8 @@ class Scene(Z.Scene):
             if v and v[0] in (j, TOTI): vo, vw, vr, k = v[1]; p.open += (vo - p.open) * k; p.width += (vw - p.width) * k; p.round += (vr - p.round) * k; p.open, p.round = float(np.clip(p.open, 0, 1.6)), float(np.clip(p.round, 0, 1))
             post = [lipit(*x) for x in A[j]]; st = stransi(j, ta)
             if st: p.brat = [imbratisare(s, q, p, st[0], st[1])]; p.brat_fata = False; p.lipire = .04; p.brate = (0.0, 0.0)
-            if ta > 200: g = ne((ta - 205) / 5); li, lr = {0: (0, 0), MOV: (1, 0), ROSU: (0, 0), ALBASTRU: (0, 1), VERDE: (1, 0), PORT: (0, 1), GALBEN: (1, 1)}[j]; p.brate = (1 - g * (1 - li), 1 - g * (1 - lr))
+            if ta > 200: g = ne((ta - 205) / 5); li, lr = {0: (0, 0), MOV: (1, 0), ROSU: (0, 0), ALBASTRU: (0, 1), VERDE: (1, 0), PORT: (0, 1), GALBEN: (1, 1)}[j]; p.brate = (1 - g * (1 - li), 1 - g * (1 - lr)) if j else (.5 * (1 - g),) * 2
+            elif j == 0: p.brate = (.5, .5)
             m = mana_sus(j, ta)
             if m and m[2] > .02: l, W, k, T_ = m; p.brat = [s.brat(l, W, q, p, k, 1.0, 1.6, T_)]; p.brat_fata = False; x = list(p.brate); x[0 if l < 0 else 1] = 0.0; p.brate = tuple(x)
             pe_cap = j == PORT and ta < ATINS2 - 13 or j == VERDE and ta < 199 or j == GALBEN and ta >= LASA1 + 15

@@ -167,6 +167,8 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     # cel mic, roz, face cu mâna; Blup o ridică pe a lui, mare
     for j in range(5): put(X, S.whistle(1500, 2100, .10, 0, 1.0), 337 + 4 * j, .045, .42)
     put(X, S.swish(.24, 300, 2600, 31), F.EU - 2, .22, .6); put(X, S.boing(170, .34, 1.0), F.EU - 1, .22, .55); put(X, fx["sparkle"], F.EU + 1, .10, .6)
+    put(X, S.whistle(700, 1700, .24, 5, .7), F.EU + 4, .09, .55); f = F.EU + 15; put(X, S.thump(.18), f, .34); put(X, S.boing(250, .30, .6), f, .22); put(X, poc(470, .07, 4), f, .16)  # cel de pe capul lui sare și aterizează la loc
+    put(X, S.boing(185, .26, 1.0), F.EU + 18, .20); put(X, S.thump(.16), F.EU + 27, .28)
     for i, (f, k, g, p) in enumerate(((373, 1.0, .16, .5), (376, 1.30, .13, .30), (378, 1.46, .12, .70), (381, 1.18, .11, .4))): put(X, glas(hihi, k, 1.15), f, g, p)
     strange(F.STRANS2, .5, 1.0); nor(F.PUF2, .9)
 
