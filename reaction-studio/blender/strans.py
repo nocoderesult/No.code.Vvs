@@ -128,12 +128,12 @@ def corp(j, t):
     q["ry"] = rs + (D(-10) * np.sign(dx) * air if not rs else 0.0)
     st = stransi(j, t)
     if st:  # obraz lângă obraz, se leagănă împreună
-        l, w, _ = st; q["rz"] += l * D(20) * w; v = ne((t - (12 if t < 100 else 116)) / 12) * w; q["ry"] += l * D(6) * w + D(7) * v * math.sin(2 * math.pi * (t - 12) / 24); q["sz"] *= 1 + .022 * v * math.cos(2 * math.pi * (t - 12) / 12)
+        l, w, _ = st; q["rz"] += l * D(7) * w; v = ne((t - (12 if t < 100 else 116)) / 12) * w; q["ry"] += l * D(6) * w + D(7) * v * math.sin(2 * math.pi * (t - 12) / 24); q["sz"] *= 1 + .022 * v * math.cos(2 * math.pi * (t - 12) / 12)
     elif j in (ROSU, GALBEN) and t < ATINS1: l = 1 if j == ROSU else -1; q["rz"] = l * D(34); q["ry"] = l * D(12)
     elif j == ROSU and LASA1 < t < ATINS2: q["rz"] = D(26) * ne((t - 92) / 8)  # îl vede pe albastru venind
     if j == ALBASTRU and ATINS2 - 14 <= t < ATINS2: q["rz"] = -D(30) * ne((t - ATINS2 + 14) / 8)
     g = ne((t - 204) / 8) if t > 196 else 0.0; q["rx"] -= D(9) * g  # privesc în sus, spre cameră
-    if t >= 196 and j in GRUP: q["rz"] += g * {ALBASTRU: -D(16), ROSU: 0.0, PORT: -D(20), MOV: D(16), VERDE: D(20)}[j]; q["ry"] += g * {ALBASTRU: -D(6), ROSU: 0.0, PORT: -D(8), MOV: D(6), VERDE: D(8)}[j]
+    if t >= 196 and j in GRUP: q["rz"] += g * {ALBASTRU: -D(8), ROSU: 0.0, PORT: -D(10), MOV: D(8), VERDE: D(10)}[j]; q["ry"] += g * {ALBASTRU: -D(6), ROSU: 0.0, PORT: -D(8), MOV: D(6), VERDE: D(8)}[j]
     if j in (ALBASTRU, PORT) and t < ATINS2 - 14 or j == PORT and t < 203 or j in (MOV, VERDE) and t < 198: q["rz"] += (1 if q["x"] < 0 else -1) * D(12)
     return q
 
@@ -213,7 +213,7 @@ def atingeri(Q):
             L = math.hypot(d[0], d[1]); ri, rj = 1.06 * Q[i]["k"], 1.06 * Q[j]["k"]
             if L < 1e-3 or L >= ri + rj: continue
             n = np.array((d[0], d[1], 0)) / L; a = ri - (ri + rj - L) * (.30 if ri > rj * 1.3 else .70 if rj > ri * 1.3 else .5)  # cel mare se turtește mai puțin
-            for m, x, nn, dd in ((i, j, n, a), (j, i, -n, L - a)): k = Q[m]["k"]; o[m].append((rot(Q[m]).T @ nn, dd / k, (Q[x]["z"] - Q[m]["z"]) / k, (Q[x]["z"] + 1.95 * Q[x]["k"] - Q[m]["z"]) / k))
+            for m, x, nn, dd in ((i, j, n, a), (j, i, -n, L - a)): k = Q[m]["k"]; N_ = rot(Q[m]).T @ nn; o[m].append((N_, dd / k + .85 * N_[2] + .06, (Q[x]["z"] - Q[m]["z"]) / k, (Q[x]["z"] + 1.95 * Q[x]["k"] - Q[m]["z"]) / k))
     return o
 
 
@@ -242,7 +242,7 @@ def imbratisare(s, q, p, l, k=1.0):
     from cadou import palma
     from livada import neted
     c = np.array((q["x"], q["y"], q["z"])); g = q["k"]
-    P = [(-l * .93, -.02, .72), (-l * 1.10, -.52, .58)] + ([(-l * .62, -1.12, .46), (l * .10, -1.20, .36), (l * .72, -1.14, .34), (l * 1.36, -1.10, .39)] if l > 0 else [(-l * .72, -1.10, .36), (-l * .16, -1.38, .22), (l * .26, -1.46, .26), (l * .50, -1.45, .36)])
+    P = [(-l * .93, -.02, .72), (-l * 1.10, -.52, .58)] + ([(-l * .62, -1.12, .46), (l * .10, -1.20, .32), (l * .72, -1.16, .28), (l * 1.36, -1.14, .30)] if l > 0 else [(-l * .72, -1.10, .36), (-l * .16, -1.38, .20), (l * .26, -1.47, .21), (l * .52, -1.47, .28)])
     W = np.array([s.in_corp(c + g * np.array(x), q, p) for x in P[1:]]); a0, _ = s.B.arm_pts(-l, p.armL if l > 0 else p.armR, 0.0); H = neted(np.vstack([np.asarray(a0)[None], W]), 40); n = max(6, int(round(8 + (len(H) - 8) * k))); H = H[:n]; T_ = H[-1] - H[-4]; T_ /= np.linalg.norm(T_)
     return -l, H, np.linspace(.135, .150, len(H)), palma(H[-1], T_, (0, 1.0, 0), k, l, 1.35)
 
