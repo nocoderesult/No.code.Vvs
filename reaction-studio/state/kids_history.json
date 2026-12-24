@@ -785,6 +785,26 @@
     "film": "nu-vreau-la-baie"
    },
    "time": "2026-12-23T19:42:50+00:00"
+  },
+  {
+   "id": "film-zidul-cu-forme",
+   "format": "film",
+   "series": "film",
+   "film": "zidul-cu-forme",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "pătrat",
+    "triunghi",
+    "inimă",
+    "cerc"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "zidul-cu-forme"
+   },
+   "time": "2026-12-24T11:19:47+00:00"
   }
  ]
 }
