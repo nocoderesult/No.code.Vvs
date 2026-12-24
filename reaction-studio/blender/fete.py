@@ -56,7 +56,7 @@ def fete(modul: str, pas: int = 2) -> dict:
         px = lambda p: (lambda q: (q.x * 1080, (1 - q.y) * 1920, q.z))(world_to_camera_view(sc, cam, p))  # noqa: E731
         for b in B:
             if b.root.hide_render or b.parts["corp"].hide_render or all(e.hide_render for e in b.eyes): continue
-            M = b.root.matrix_world; R = M.to_3x3(); s = sum(M.to_scale()) / 3; E = [e.matrix_world.translation.copy() for e in b.eyes]; m = (E[0] + E[1]) / 2; g = m + R @ Vector((0, 0, -.445)); fata = R @ Vector((0, -1, 0)); v = C - m
+            M = b.root.matrix_world; R = M.to_3x3(); s = sum(M.to_scale()) / 3; E = [e.matrix_world.translation.copy() for e in b.eyes]; m = (E[0] + E[1]) / 2; lf = getattr(b, "loc_fata", {}); g = m + R @ Vector((0, 0, lf.get("gura", .80) - lf.get("z", 1.245))); fata = R @ Vector((0, -1, 0)); v = C - m
             if s < .02 or fata.dot(v) <= .12 * fata.length * v.length: continue  # e cu spatele
             ale = {b.root, *b.parts.values(), *b.eyes}; ale |= {o for o in sc.objects if o.parent in ale}
             x, y, z = px(m); u = px(m + dr); k = abs(u[0] - x) * s

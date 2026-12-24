@@ -154,7 +154,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     def deschide(f, k=1.0):
         put(X, cauciuc(.30, 180, 420, int(f) % 7), f - 7, .10 * k, .42); put(X, C.clic(), f, .40 * k, .62); put(X, scart(.36, 26, 84, (380, 720, 1240), int(f) % 5 + 1), f + 1, .17 * k, .66); put(X, S.swish(.4, 300, 2600, 11), f + 2, .10 * k, .62)
 
-    def inchide(f, k=1.0): put(X, scart(.26, 80, 30, (380, 720, 1240), int(f) % 5 + 2), f + 1, .10 * k, .64); put(X, C.clic(), f + 8, .46 * k, .60); put(X, S.thump(.14), f + 8, .36 * k, .60); put(X, lemn(330, 3), f + 8, .26 * k, .60)
+    def inchide(f, k=1.0): put(X, scart(.26, 80, 30, (380, 720, 1240), int(f) % 5 + 2), f + 1, .10 * k, .64); put(X, C.clic(), f + 8, .27 * k, .60); put(X, S.thump(.14), f + 8, .36 * k, .60); put(X, lemn(330, 3), f + 8, .26 * k, .60)
     # cine cum bate la ușă
     for b in F.BATE[P_]: put(X, lemn(560, 1 + b), b, .62, .60); put(X, S.thump(.10), b, .30, .60)
     for b in F.BATE[I_]: put(X, lemn(820, 1 + b), b, .50, .60); put(X, S.thump(.08), b, .18, .60)
@@ -175,7 +175,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(X, R.trece_banda(np.random.default_rng(3).standard_normal(int(.8 * S.SR)), 300, 1100) * np.hanning(int(.8 * S.SR)) / 3, 201, .10, .62)  # vântul de afară
     (a, b, *_), (a2, b2, *_) = F.SARI[M_][:2]; put(X, S.whistle(700, 2300, .42, 8, .8), a, .10, .5); put(X, glas(whee, 1.50, 1.3), a + 1, .09, .45); put(X, fx["pop"], b, .22, .32); put(X, S.boing(430, .24, .7), b, .16, .32); put(X, glas(hihi, 1.45, 1.1), b + 2, .10, .32)
     # elefantul se înțepenește: tocul scârțâie, jeleul se freacă, POC!
-    put(X, cauciuc(.34, 120, 170, 2), 309, .16, .60); put(X, S.thump(.24), 311, .40, .60)
+    put(X, cauciuc(.34, 120, 170, 2), 311, .16, .60); put(X, S.thump(.24), 313, .40, .60)
     for f, d, g in ((315, .30, .8), (325, .40, 1.0)): put(X, cauciuc(d, 130, 330, 5), f, .20 * g, .58); put(X, scart(d, 16, 46, (240, 460, 900), 4), f, .20 * g, .64); put(X, rasuflare(d, 3, .8), f, .10 * g, .58)
     put(X, poc_mare(3), F.POC, .62, .56); put(X, fx["pop"], F.POC, .30, .56); put(X, tromba(.42, 270, 2), F.POC + 1, .15, .5); put(X, S.swish(.4, 200, 2400, 7), F.POC, .24, .5)
     put(X, bubuit(1.1, 9), F.BUF, .85); put(X, S.boing(95, .6, 1.0), F.BUF, .36); put(X, S.clack(np.random.default_rng(9), 1.4), F.BUF + 1, .12, .7)
@@ -192,6 +192,8 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(X, pleosc_sticla(2), F.FATA, .34, .60); put(X, chit(1.15), F.FATA + 6, .10, .60)
     for f, a, b, d in ((446, 1500, 1180, .30), (455, 1320, 1010, .28), (464, 1180, 860, .34)): put(X, cauciuc(d, a, b, int(f)), f, .055, .60)
     put(X, pasare(2), 389, .03, .82)
+    put(X, S.bloop(620, 1700, .11), F.VEDE + 3, .11, .42)  # cel mic îl vede pe Blup și îl arată
+    for q, a in enumerate((F.VEDE + 13, F.VEDE + 21)): put(X, S.boing(500 + 60 * q, .20, 1.1), a, .11, .42); put(X, S.thump(.08), a + 7, .10, .42)
 
     # vocile
     G = dict(miau=1.0, eu=1.08, nimeni=1.04)
@@ -203,7 +205,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
         for q, (t, d, p, g) in enumerate(((1.06, 0, .36, .95), (1.24, .35, .70, .42), (.74, .20, .5, .40), (1.42, .60, .44, .26))): z = glas(x, t); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); put(V, z, f + d, g, p)  # toți deodată: pisica, iepurașul, elefantul, cel mic
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .76
-    Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
+    Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V, .86)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
 
 
 def clear(parts: dict, tracks: dict) -> dict: return {f"{k} {f}": B.clear(parts, tracks, {k: f})[k] for k, f in SAY}

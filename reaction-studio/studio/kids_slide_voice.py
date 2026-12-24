@@ -103,6 +103,10 @@ LINES = {
     "usa": ("v", {
         "en": {"cine": "Who's there?", "pisica": "A cat!", "miau": "Meow!", "iepure": "A bunny!", "nimeni": "Nobody?", "eu": "It's me!", "elefant": "An elephant!"},
         "ro": {"cine": "Cine e?", "pisica": "Pisica!", "miau": "Miau!", "iepure": "Iepurașul!", "nimeni": "Nimeni?", "eu": "Eu!", "elefant": "Elefantul!"}}),
+    # „Pisica face MUUU?!” (blender/sunete.py): „Nu!” vine din „contrarii”, glasurile animalelor din „tracks” (s_cat, s_dog, s_cow)
+    "sunete": ("x", {
+        "en": {"p_face": "The cat says…", "c_face": "The dog says…", "v_face": "The cow says…", "si_blup": "And Blup?", "blup": "Blup!"},
+        "ro": {"p_face": "Pisica face…", "c_face": "Câinele face…", "v_face": "Vaca face…", "si_blup": "Și Blup?", "blup": "Blup!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

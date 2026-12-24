@@ -52,6 +52,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.19 | Filmul 19: fulgul se așeza în vârful turnului și toți deschideau ochii aproape imediat. Copilul n-apuca să știe ceva ce personajele nu știu, deci gluma nu exista. | Între clipa în care copilul vede buclucul și clipa în care îl află personajele stă cel puțin o jumătate de secundă de liniște. Apoi află pe rând, la cel puțin 4 cadre unul de altul. | cu ochiul, la numărat de cadre |
 | 1.20 | Filmul 20: două îmbrățișări lungi (3 secunde fiecare) în care se schimba numai fața, iar norul stătea nemișcat jumătate de secundă. | Cât se așteaptă, corpurile se leagănă pe ritmul muzicii, iar orice acoperă ecranul crește sau se mișcă mereu. | cu ochiul, foaia cu toate cadrele |
 | 1.21 | Filmul 21: umbra elefantului, văzută din față, semăna cu trei movile. Copilul n-avea ce ghici. | O umbră de ghicit se probează singură, fără restul cadrului. Animalul se vede din partea din care îl știu copiii din cărți (elefantul, din profil, cu trompa sus), iar urechile stau desprinse de corp. | cu ochiul, umbra mărită |
+| 1.22 | Filmul 21: cât se gândea copilul la prima umbră, două secunde, pisica din geam stătea ca o poză. | Umbra sau obiectul de ghicit se mișcă pe ritm cât ține gândirea (o ureche, coada, un legănat), iar mișcarea arată încă un indiciu. | cu ochiul: cadrele din pauza de gândire, unul lângă altul |
 
 ## 2. Scena în Blender
 
@@ -157,8 +158,15 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.81 | Filmul 20: galbenul se lăsa jos înainte de săritură, iar mâna roșului, rămasă pe loc, îi trecea peste gură. | Îmbrățișarea se desface înainte de elan: brațele lungi se trag în 6 cadre, apoi cresc la loc cele scurte. | clipele rapide, cadru cu cadru |
 | 2.82 | Filmul 20: mânuțele scurte ale lui Blup acopereau gura celor doi din spatele lui, la 8 din 10 cadre. Nu se vedea în foaia mică. | Când harta fețelor spune „acoperit”, se află cine pe cine acoperă înainte de a scrie bucata ca voită. Vecinii din spate stau mai sus și mai în lături, iar brațele scurte se trag pe jumătate. | automat: 2.67 (fețele acoperite) |
 | 2.83 | Filmul 21: în primul cadru Blup era o dâră pe tot ecranul. Umbra mișcării se uita și la clipa dinainte de cadrul 0, adică la sfârșitul filmului, unde el e în altă parte. | Când filmul se reia printr-o tăietură, mișcarea dinaintea cadrului 0 nu se ia de la coadă. Primul cadru se privește mare. | cu ochiul, primul cadru |
-| 2.84 | Filmul 21: cu fața lipită de geam, Blup avea gura albastră. Pielea, limba și golul gurii ajunseseră în același plan, iar geamul se vedea prin ele. | Ce se turtește pe un perete păstrează o zecime din relief, iar peretele stă în spatele lui. | cu ochiul, gura mărită |
+| 2.84 | Filmul 21: cu fața lipită de geam, Blup avea gura albastră. Fundul gurii rămăsese în spatele geamului, iar umbra se vedea prin ea. | Ce se turtește pe un perete păstrează o zecime din relief. În dreptul gurii vine în față și fundul ei, nu numai pielea. | cu ochiul, gura mărită, la mărimea finală |
 | 2.85 | Filmul 21: elefantul ateriza peste pisică și iepuraș, iar săritura lor îi acoperea fața tocmai la impact. | Cine stă în calea unui personaj mare se ferește înainte ca el să atingă podeaua; după impact sare pe loc. | clipele rapide, cadru cu cadru |
+| 2.86 | Filmul 21: trompa elefantului ieșea prin ușa închisă, cu șapte cadre înainte să se deschidă. | Cine așteaptă după o ușă sau un perete stă destul de departe ca să încapă și părțile lui lungi (trompă, coadă, urechi, brațe). Pasul în prag vine abia după ce s-a dat ușa la o parte. | toate cadrele din previzualizare, din două în două |
+| 2.87 | Filmul 21: elefantul avea palmele roz. Rozul din urechi era legat de un loc din spațiu, iar brațele ridicate treceau pe acolo. | O pată de culoare se leagă de partea ei (fața urechii) și se mișcă odată cu ea. Se verifică și cu brațele sus. | cu ochiul, un cadru cu brațele ridicate |
+| 2.88 | Filmul 21: pe geam se vedeau bucățele roz prin rama ușii: mâinile ridicate ale lui Blup. | Când un corp se lipește de un geam, brațele stau pe lângă el ori încap întregi în geam. | cu ochiul, marginea geamului mărită |
+| 2.89 | Filmul 21: când țâșnea afară, Blup trecea pe după capul elefantului și opt cadre nu i se vedea fața; în plus, în aer cobora și urca, fiindcă se rostogolea în jurul picioarelor. | Zborul care e poanta trece pe unde se vede fața tot timpul. Ce se rostogolește se învârte în jurul mijlocului. | zborul, cadru cu cadru |
+| 2.90 | Filmul 21: umbra rămânea pe geam și după ce ușa trecea de muchie, ca o semilună albastră lângă elefant. | Ce stă pe un obiect care se întoarce piere când obiectul ajunge pe muchie. | cadrele în care se deschide ușa, unul câte unul |
+| 2.91 | Filmul 21: beculețele și lampa păreau pete plate, iar inima din tablou avea țepi. | Ce strălucește e mai deschis la mijloc și mai colorat pe margine, altfel nu mai e bilă. Un contur cu colț ascuțit se rotunjește înainte să fie teșit. | cu ochiul, trei cadre la mărimea finală |
+| 2.92 | Filmul 21: umbra lui Blup apărea în geam dintr-un cadru în altul, ca o tăietură greșită. | Nimic nu apare de-odată în mijlocul unui plan: vine de la marginea a ceva (de sub prag, de după ramă) în cel puțin 6 cadre. | automat: `kids_film_check` („sărituri în mijlocul unui plan”) |
 
 ## 3. Randarea
 
@@ -232,6 +240,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 5.10 | Muzica prea încet între replici. | Baza la .55, coborâtă la .16 sub voce. | automat: tăria |
 | 5.11 | Primele 14 cadre erau aproape mute, tocmai când omul hotărăște dacă rămâne. | Muzica, un râs sau un efect pornesc din primul cadru, aproape la fel de tare ca restul. | automat: `kids_film_check` compară prima jumătate de secundă cu restul filmului |
 | 5.12 | În șoaptă, silabele slabe se pierdeau sub efecte: programul de transcriere auzea „Alba!” în loc de „Albastru!”. | Șoapta păstrează o treime din glas, silabele slabe se ridică, iar efectul de după replică începe când cuvântul s-a terminat. | automat: `kids_film_check --asculta` |
+| 5.13 | Filmul 21: clicul clanței ieșea din rest cu 1,5 dB și împingea vârful la −0,2 dBFS în română, deși tăria medie era bună. | Un clic scurt stă la cel mult .30, iar amestecul întreg trece prin `limita(…, .86)` înainte de salvare. | automat: `kids_film_check` (vârful cel mult −0,8 dBFS) |
 
 ## 6. Scrisul de pe ecran
 
@@ -364,3 +373,4 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 13.6 | La o întrebare de confirmare am dat explicații. | Întâi „da” sau „nu”, apoi treaba. |
 | 13.7 | Clipuri postate fără să fie văzute. | Filmul nou i se trimite înainte de postare. |
 | 13.8 | Nimic de văzut după ore de lucru. | O imagine sau un clip la fiecare etapă. |
+| 13.9 | I-am spus că filmul 21 iese pe 28 decembrie; coada îl scotea pe 26. | Data unei postări se citește din coadă, după ce filmul e trecut în listă: `python -m studio.kids_coada`. |

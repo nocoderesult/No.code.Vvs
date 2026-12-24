@@ -50,6 +50,7 @@ cd reaction-studio && pip install -q requests numpy pillow pyflakes librosa
 command -v ffmpeg || (apt-get update -qq && apt-get install -y -qq ffmpeg)
 (cd remotion && npm ci --no-audit --no-fund)
 python -m studio.kids_check
+python -m studio.kids_coada          # ce film iese, când, pe ce limbă (ora României): de aici spui datele proprietarului
 ```
 
 Citești `docs/GRESELI.md`, cel puțin lista scurtă și secțiunea la care lucrezi azi.

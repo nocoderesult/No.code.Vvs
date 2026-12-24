@@ -122,7 +122,7 @@ def _cetina(coll, P, nume, rng, des=120, l=.20, pas=2, bec=.062):
     for i in range(len(P) - 1): q = O.ace(P[i], P[i + 1], des, rng, l=l, w=.015, a0=70, a1=46); V.append(q[0]); C.append(q[1])
     V, C = np.vstack(V), np.concatenate(C); L.obj(coll, nume, O.retea(nume, V, np.arange(len(V)).reshape(-1, 3), O.mat_brad(), C))
     for k, i in enumerate(range(1, len(P) - 1, pas)):
-        c = ((1.0, .60, .12), (1.0, .10, .07), (.10, .62, 1.0), (1.0, .28, .62))[k % 4]; mt = O.lumina_proprie(f"bec_{k % 4}", c, 1.6); d = rng.uniform(-.07, .07, 3); o = L.obj(coll, "beculet", L.ball_mesh(f"beculet{k % 4}", 1.0, mt, 16), (P[i][0] + d[0], P[i][1] - .18, P[i][2] + d[2]), (0, 0, 0), bec); o["k"] = k; B.append(o)
+        c = ((1.0, .60, .12), (1.0, .10, .07), (.10, .62, 1.0), (1.0, .28, .62))[k % 4]; mt = bombat(O.lumina_proprie(f"bec_{k % 4}", c, 1.25), [.45 * x + .55 for x in c], [.80 * x for x in c]); d = rng.uniform(-.07, .07, 3); o = L.obj(coll, "beculet", L.ball_mesh(f"beculet{k % 4}", 1.0, mt, 16), (P[i][0] + d[0], P[i][1] - .18, P[i][2] + d[2]), (0, 0, 0), bec); o["k"] = k; B.append(o)
     return B
 
 
@@ -162,7 +162,41 @@ def rotunda(coll):
 
 
 def lampa(coll):
-    aur = L.mat("alama", (1.0, .52, .09), .22, .9); x, z = -1.16, 2.95; L.obj(coll, "brat_l", L.tube([(x, YW, z - .25), (x, YW - .30, z - .30), (x, YW - .38, z - .05)], .04, aur)); L.obj(coll, "bec", L.ball_mesh("bec", .20, O.lumina_proprie("bec_cald", (1.0, .70, .30), 2.2), 32), (x, YW - .38, z + .15))
+    aur = L.mat("alama", (1.0, .52, .09), .22, .9); x, z = -1.16, 2.95; L.obj(coll, "brat_l", L.tube([(x, YW, z - .25), (x, YW - .30, z - .30), (x, YW - .38, z - .05)], .04, aur)); L.obj(coll, "bec", L.ball_mesh("bec", .20, bombat(O.lumina_proprie("bec_cald", (1.0, .70, .30), 1.35), (1.0, .93, .70), (1.0, .50, .12)), 32), (x, YW - .38, z + .15)); L.obj(coll, "bec_c", L.ball_mesh("bec_c", 1.0, aur, 24), (x, YW - .38, z - .03), (0, 0, 0), (.13, .13, .07))
+
+
+def inima(cx, cz, s, n=96):
+    """Inimă cu colțurile rotunjite: cu ele ascuțite, muchia teșită scoate țepi."""
+    a = np.linspace(0, 2 * math.pi, n, endpoint=False); P = np.stack([np.sin(a) ** 3, (13 * np.cos(a) - 5 * np.cos(2 * a) - 2 * np.cos(3 * a) - np.cos(4 * a)) / 16], 1)
+    for _ in range(9): P = (np.roll(P, 1, 0) + 2 * P + np.roll(P, -1, 0)) / 4
+    return [(cx + s * x, cz + s * z) for x, z in P]
+
+
+def bombat(m, centru, margine):
+    """Un beculeț strălucește, dar rămâne o bilă: deschis la mijloc, cu toată culoarea pe margine. Cu o singură culoare pare o pată plată."""
+    N, K = m.node_tree.nodes, m.node_tree.links
+    if "BOMBAT" in N: return m
+    lw = N.new("ShaderNodeLayerWeight"); lw.name = "BOMBAT"; lw.inputs[0].default_value = .40; ra = N.new("ShaderNodeValToRGB"); q = ra.color_ramp.elements; q[0].position, q[0].color = .0, (*centru, 1); q[1].position, q[1].color = .80, (*margine, 1); K.new(lw.outputs["Facing"], ra.inputs[0]); K.new(ra.outputs[0], N["EM"].inputs[0]); return m
+
+
+def cutie(cx, cz, w, h, r=.06, n=5): return [(cx + l * (w / 2 - r) + r * math.cos(a), cz + v * (h / 2 - r) + r * math.sin(a)) for l, v, a0 in ((1, 1, 0), (-1, 1, .5), (-1, -1, 1), (1, -1, 1.5)) for a in np.linspace(a0 * math.pi, (a0 + .5) * math.pi, n)]
+
+
+def tablouri(coll):
+    """Peretele de deasupra ușii: două tablouri și un ceas cu pendul care bate pe ritmul muzicii. Pendulul se întoarce, ca scena să-l miște."""
+    toc = L.mat("rama_tablou", (.80, .46, .14), .35, .7); alb = L.mat("toc_usa", (.92, .87, .76), .35, .6); aur = L.mat("alama", (1.0, .52, .09), .22, .9)
+
+    def tablou(x, z, w, h, fond, rot): e = bpy.data.objects.new("tablou", None); coll.objects.link(e); e.location = (x, YW, z); e.rotation_euler = (0, math.radians(rot), 0); pune(coll, "tablou_r", cutie(0, 0, w, h, .08), -.13, .0, toc, cutie(0, 0, w - .22, h - .22, .04), e, netezit=.035); pune(coll, "tablou_f", cutie(0, 0, w - .18, h - .18, .04), -.03, .0, L.mat("tablou_" + fond[0], fond[1], .6, .2), None, e, netezit=.004); return e
+    a = tablou(-.58, 5.28, 1.02, 1.16, ("galben", (1.0, .80, .42)), -5); pune(coll, "tablou_i", inima(0, .03, .31), -.075, -.03, L.mat("tablou_inima", (.90, .045, .10), .35, .8), None, a, netezit=.012)
+    b = tablou(1.02, 5.36, 1.72, 1.06, ("cer", (.38, .72, 1.0)), 2); W, H = .72, .40
+    for k, (c, h, f, p, q) in enumerate((((.22, .62, .20), -.02, 2.2, .4, .10), ((.09, .42, .10), -.16, 3.0, 2.2, .08))): X = np.linspace(-W, W, 30); pune(coll, f"tablou_d{k}", [(-W, -H)] + [(x, h + q * math.sin(f * x + p)) for x in X] + [(W, -H)], -.05 - .02 * k, -.03, L.mat(f"tablou_deal{k}", c, .7, .1), None, b, netezit=.004)
+    pune(coll, "tablou_s", cerc(.40, .20, .13, 32), -.055, -.03, L.mat("tablou_soare", (1.0, .62, .04), .5, .3), None, b, netezit=.006)
+    c = bpy.data.objects.new("ceas", None); coll.objects.link(c); c.location = (2.58, YW, 5.22); lemn = L.mat("ceas_lemn", (.50, .17, .055), .35, .7)
+    pune(coll, "ceas_c", [(-.42, -.52), (-.42, .34), (0, .74), (.42, .34), (.42, -.52)], -.30, .0, lemn, None, c, netezit=.05); L.obj(coll, "ceas_a", L.tube([(-.60, -.33, .28), (0, -.33, .86), (.60, -.33, .28)], .065, L.mat("ceas_acoperis", (.10, .42, .36), .4, .6))).parent = c
+    pune(coll, "ceas_f", cerc(0, .06, .30), -.35, -.28, alb, None, c, netezit=.02); L.obj(coll, "ceas_i", L.torus(.30, .045, aur, "ceas_i"), (0, -.33, .06), (math.pi / 2, 0, 0)).parent = c; neg = L.mat("ceas_ac", (.16, .03, .05), .4, .5)
+    for u, l, g in ((math.radians(-60), .15, .028), (0, .22, .022)): L.obj(coll, "ceas_ac", L.tube([(0, -.375, .06), (l * math.sin(-u), -.375, .06 + l * math.cos(u))], g, neg)).parent = c
+    d = bpy.data.objects.new("pendul", None); coll.objects.link(d); d.parent = c; d.location = (0, -.12, -.44); L.obj(coll, "pendul_t", L.tube([(0, 0, 0), (0, 0, -.52)], .022, aur)).parent = d; L.obj(coll, "pendul_b", L.ball_mesh("pendul_b", 1.0, aur, 28), (0, 0, -.60), (0, 0, 0), (.135, .05, .135)).parent = d
+    return [d]
 
 
 def lumini(sc, coll):
@@ -176,5 +210,5 @@ def lumini(sc, coll):
 
 
 def construieste(sc):
-    c = sc.collection; O.podea(c); perete(c); r = usa(c); afara(c); rotunda(c); cuier(c); lampa(c); r["bec"] = ghirlanda(c); cizme(c); O.covor(c, .1, -.55, ((.36, .20, .52), (.80, .70, .60), (.50, .32, .62), (.80, .70, .60), (.42, .24, .56))); r["lumini"] = lumini(sc, c)
+    c = sc.collection; O.podea(c); perete(c); r = usa(c); afara(c); rotunda(c); cuier(c); lampa(c); r["pendul"] = tablouri(c); r["bec"] = ghirlanda(c); cizme(c); O.covor(c, .1, -.55, ((.36, .20, .52), (.80, .70, .60), (.50, .32, .62), (.80, .70, .60), (.42, .24, .56))); r["lumini"] = lumini(sc, c)
     fer, O.FER = O.FER, (RX, 1, 1, 2); r["fulgi"] = O.ninsoare(c, 60); O.FER = (UX, 1, 1, 2); r["fulgi"] += O.ninsoare(c, 50); O.FER = fer; return r

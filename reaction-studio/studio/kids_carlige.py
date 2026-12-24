@@ -45,6 +45,7 @@ FILM = {
     "cine-a-mancat-capsuna": {"modul": "cine", "n": 468, "y": 470, "pana": 46, "yv": 1560, "capat": 447},
     "nu-lasa-turnul-sa-cada": {"modul": "turn", "n": 468, "y": 430, "pana": 46, "yv": 1630, "capat": 448, "yc": 1630},  # vorba neterminată stă jos: sus e vârful turnului
     "nu-i-lasa-sa-se-imbratiseze": {"modul": "strans", "n": 432, "y": 430, "pana": 46, "yv": 1615, "capat": 410, "yc": 1615},
+    "cine-e-la-usa": {"modul": "usa", "n": 480, "y": 430, "pana": 43, "yv": 355, "capat": 0},  # vorbele stau sus: fețele sunt jos, iar geamul la mijloc
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -97,6 +98,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "nu-i-lasa-sa-se-imbratiseze": {
         "ro": {"avertisment": ("NU-I LĂSA SĂ SE", "ÎMBRĂȚIȘEZE!"), "rezultat": ("2 ÎMBRĂȚIȘĂRI,", "2 CULORI NOI"), "curiozitate": ("LA FINAL,", "CARE E BLUP?")},
         "en": {"avertisment": ("DON'T LET", "THEM HUG!"), "rezultat": ("2 HUGS,", "2 NEW COLORS"), "curiozitate": ("AT THE END,", "WHO IS BLUP?")}},
+    "cine-e-la-usa": {
+        "ro": {"avertisment": ("NU DESCHIDE", "UȘA ÎNCĂ!"), "rezultat": ("BLUP RĂMÂNE", "PE DINAFARĂ!"), "curiozitate": ("CIOC-CIOC!", "CINE E?")},
+        "en": {"avertisment": ("DON'T OPEN", "IT YET!"), "rezultat": ("BLUP GETS", "LOCKED OUT!"), "curiozitate": ("KNOCK KNOCK!", "WHO'S THERE?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -193,6 +197,13 @@ VORBE: dict[str, dict[str, tuple]] = {
                ("vocea", "strans", "toti", 190, "TOȚI ODATĂ!", ("curcubeu",)), (294, 311, "HOPA!", "alb"), (313, 361, "CARE E BLUP?", "galben"), ("vocea", "strans", "eu", 362, "EU SUNT|BLUP!", ("alb", "azur"))),
         "en": (("vocea", "amestec", "orange", 60, "ORANGE!", ("portocaliu",)), ("vocea", "strans", "rb", 95, "RED AND|BLUE!", ("rosu", "albastru")), ("vocea", "amestec", "purple", 156, "PURPLE!", ("mov",)),
                ("vocea", "strans", "toti", 190, "GROUP HUG!", ("curcubeu",)), (294, 311, "OOPS!", "alb"), (313, 361, "WHO'S BLUP?", "galben"), ("vocea", "strans", "eu", 362, "I'M|BLUP!", ("alb", "azur")))},
+    "cine-e-la-usa": {  # întrebarea rămâne scrisă cât se gândește copilul; ultima rămâne fără răspuns: numai el știe cine e afară
+        "ro": (("vocea", "usa", "pisica", 44, "PISICA!", ("portocaliu",), 420), (95, 121, "CINE E?", "galben"), ("vocea", "usa", "iepure", 122, "IEPURAȘUL!", ("alb",)), (169, 189, "CINE E?", "galben"),
+               ("vocea", "usa", "nimeni", 190, "NIMENI?", ("alb",)), ("vocea", "usa", "eu", 212, "EU!", ("galben",)), (269, 297, "CINE E?", "galben"), ("vocea", "usa", "elefant", 298, "ELEFANTUL!", ("azur",)),
+               (410, 480, "CINE E?", "galben")),
+        "en": (("vocea", "usa", "pisica", 44, "A CAT!", ("portocaliu",), 420), (95, 121, "WHO'S THERE?", "galben"), ("vocea", "usa", "iepure", 122, "A BUNNY!", ("alb",)), (169, 189, "WHO'S THERE?", "galben"),
+               ("vocea", "usa", "nimeni", 190, "NOBODY?", ("alb",)), ("vocea", "usa", "eu", 212, "IT'S ME!", ("galben",)), (269, 297, "WHO'S THERE?", "galben"), ("vocea", "usa", "elefant", 298, "AN ELEPHANT!", ("azur",)),
+               (410, 480, "WHO'S THERE?", "galben"))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
@@ -325,6 +336,7 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "cati-sunt-in-pat": ((60, 284, "zece săritori în același pat trec unii prin fața altora, asta e gluma; cel nou se vede întreg când i se spune numărul"),),
     "cine-a-mancat-capsuna": ((66, 76, "scoate capul de după capac, lângă cotul lui Blup"), (204, 214, "la fel"), (314, 340, "se uită pe furiș de după Blup")),
     "nu-i-lasa-sa-se-imbratiseze": ((82, 108, "galbenul zboară cu tumba pe capul lui Blup, albastrul sare de sub portocaliu: chiar asta se privește"), (198, 208, "movul și verdele sar în grup, unul prin fața celuilalt"), (370, 380, "Blup ridică mâna: atinge doar marginea ochiului vecinului"), (424, 431, "roșu și galben intră din aer, de la marginile ecranului")),
+    "cine-e-la-usa": ((338, 348, "elefantul îl strânge pe Blup de perete, apoi Blup țâșnește: chiar asta e poanta"),),
     "nu-lasa-turnul-sa-cada": ((0, 144, "cei care așteaptă sunt îngropați în zăpadă până la ochi: gura nu se vede, ochii se văd la toți șase"),),
 }
 
