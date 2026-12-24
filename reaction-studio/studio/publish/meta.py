@@ -141,7 +141,7 @@ def _ig_resumable(uid: str, tok: str, video: Path, caption: str, sondaj=None, **
                                     "Content-Type": "application/octet-stream"}, data=f, timeout=1800)
     if not up.ok:  # starea containerului spune uneori motivul exact (codul 2207xxx)
         st = requests.get(f"{G}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60)
-        raise RuntimeError(f"Instagram a refuzat încărcarea directă ({up.status_code}): {up.text[:300]} | container: {st.text[:200]}")
+        raise RuntimeError(f"Instagram a refuzat încărcarea directă ({up.status_code}): {up.text[:600]} | container: {st.text[:200]}")
     _ig_wait(cid, tok)
     return c
 
@@ -181,7 +181,7 @@ def _ig_urca(uid: str, tok: str, video: Path, caption: str, sondaj=None, **loc) 
     except Exception as e:  # noqa: BLE001
         if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
             raise
-        print(f"Instagram: încărcarea directă n-a mers ({str(e)[:160]}); încerc prin video_url")
+        print(f"Instagram: încărcarea directă n-a mers ({str(e)[:800]}); încerc prin video_url")  # motivul întreg: încă nu știm de ce răspunde mereu 500
         url, cleanup = _public_copy(video)
         try:
             c = _ig_container(uid, tok, caption, sondaj, video_url=url, **loc)
