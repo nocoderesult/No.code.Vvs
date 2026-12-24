@@ -602,7 +602,7 @@ FILMS: dict[str, dict] = {
                          "cartoon for kids", "Blup"])},
     },
     "nu-i-lasa-sa-se-imbratiseze": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "b6acc30a9192f75061be89fd8b7a441d34aa33185e6eb0cfe8ffaf3060fe2fa5", "en": "d5e28be9d7d66e37800d1eb5c04a908e3334310d58ce2df8392b8daaf3387207"},
         "sondaj": {"ro": ("Cel roz", "Cel albastru", "Nu mai știu!"), "en": ("The pink one", "The blue one", "I'm lost!")},
         "objects": ["culori", "amestec de culori", "prieteni", "zăpadă"],
         "secunde": 18.0,
@@ -998,12 +998,13 @@ def in_season(film: str, lang: str, now: dt.datetime | None = None) -> bool:
 
 def pending(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime | None = None) -> dict[str, tuple[str, list[str]]]:
     """Pentru fiecare limbă care postează acum: primul film încă nepostat (și încă de sezon) și canalele pe care lipsește.
+    Un film cu ziua lui („de_la”) trece înaintea celorlalte cât e de sezon: cel cu cadourile iese în dimineața de Crăciun, nu când îi vine rândul.
     Întâi cele care lipsesc pe Instagram sau Facebook: unul rămas în urmă doar pe YouTube (acolo a ieșit atunci clipul lung)
     nu ține ocupat locul zilei de pe celelalte."""
     done = {(p.get("lang"), p.get("platform"), (p.get("choices") or {}).get("film")) for p in posts if p.get("ok") and p.get("id") != "dry-run"}
     out: dict[str, tuple[str, list[str]]] = {}
     for lang, plats in plan.items():
-        lipsa = [(film, miss) for film in FILMS if ready(film, lang) and in_season(film, lang, now)
+        lipsa = [(film, miss) for film in sorted(FILMS, key=lambda f: not FILMS[f].get("de_la")) if ready(film, lang) and in_season(film, lang, now)
                  and (miss := [pl for pl in plats if (lang, pl, film) not in done])]
         if lipsa:
             out[lang] = next((x for x in lipsa if {"instagram", "facebook"} & set(x[1])), lipsa[0])
