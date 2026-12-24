@@ -244,7 +244,7 @@ def chip(j, t, q):
     elif j == MIC:
         for a in HAM: pune(bump(t, a, a + 5, 1.5), lid=1, op=.4, rnd=.3, sm=.3, br=.2, w=0, hap=0)
         pune(bump(t, 282, 291, 3), w=1, op=.36, rnd=.45, sm=.2, br=1.1, tilt=.65, lid=0); pune(bump(t, 291, IA + 6, 3), lid=1, op=.55, sm=.2, w=0); pune(bump(t, IA + 4, CADE - 2, 4), w=1, rnd=.35, op=.80, sm=.8, br=1.1, lid=0)
-        pune(bump(t, 345, 359, 2), w=.45, br=1.0, lid=0); pune(bump(t, 361, 384, 3), w=.9, op=.30, rnd=.5, sm=.3, br=1.1, tilt=.6); pune(bump(t, 404, 419, 3), op=.18, w=.5, br=1.0, sm=.8); pune(bump(t, POC, POC + 6, 1.5), w=1, rnd=.8, op=.4, br=1.15, lid=0)
+        pune(bump(t, 345, 359, 2), w=.45, br=1.0, lid=0); pune(bump(t, 361, 384, 3), w=.9, op=.30, rnd=.5, sm=.3, br=1.1, tilt=.6); pune(bump(t, 383, 406, 3), op=.24, rnd=.92, sm=.15, w=0, br=1.0, tilt=.5); pune(bump(t, 404, 419, 3), op=.18, w=.5, br=1.0, sm=.8); pune(bump(t, POC, POC + 6, 1.5), w=1, rnd=.8, op=.4, br=1.15, lid=0)
     elif j == PISICA:
         pune(bump(t, 10, 23, 5), op=.14, rnd=.95, sm=.2, br=.95, w=.35, ob=.4); m = max(bump(t, MU[0], MU[1] - 1, 1.6), bump(t, IAR[0], IAR[1] - 1, 1.6)); q["gura_o"] = (1 + .55 * m, 1 + .32 * m, .175 * m); pune(m, op=1.10 + trem, rnd=.96, sm=.25, w=.70, br=1.05, lid=0, tilt=.15, ob=0, hap=0)
         pune(bump(t, OPRIT[0], 68, 2), w=1, op=.10, rnd=.5, sm=.2, br=1.15, tilt=.45, lid=0); pune(bump(t, ASC[0], 84, 3), op=.12, sm=.5, br=.85, w=.25, tilt=.30, lid=0)
@@ -291,7 +291,7 @@ def brate(j, t, q):
         spre(bump(t, 205, 215, 3), .9, .9); spre(bump(t, 218, 239, 4), .30, .98, .2); spre(bump(t, ASC[2], 284, 3), .62, .62, .7); spre(bump(t, 284, 291, 3), .80, .86, .8); spre(st, .80 + .10 * w, .62 - .10 * w, .9); spre(bump(t, 351, 359, 3), .55, .55, .8); spre(bump(t, PUF[0], BLP + 2, 5), .52, .52, 0); spre(bump(t, RAD, 453, 4), .45 + .10 * w, .45 - .10 * w, .7)
     elif j == MIC:
         for a_ in NU: spre(bump(t, a_ - 1, a_ + 13, 3), .75 + .20 * w, .75 - .20 * w, .3)
-        spre(bump(t, 26, 46, 2), .95, .95); spre(bump(t, 88, 102, 3), .95, .95); spre(bump(t, ASC[0], 84, 3), .70, .70, .6); spre(bump(t, ASC[1], 182, 3), .70, .70, .6); spre(bump(t, 283, CADE + 10, 4), 1.0, 1.0, .15); spre(bump(t, SI_B, 358, 3), .40, .92); spre(bump(t, RAD, 453, 4), .85 + .1 * w, .85 - .1 * w)
+        spre(bump(t, 26, 46, 2), .95, .95); spre(bump(t, 88, 102, 3), .95, .95); spre(bump(t, ASC[0], 84, 3), .70, .70, .6); spre(bump(t, ASC[1], 182, 3), .70, .70, .6); spre(bump(t, 283, CADE + 10, 4), 1.0, 1.0, .15); spre(bump(t, SI_B, 358, 3), .40, .92); spre(bump(t, 384, 407, 4), .62, .62, .55); spre(bump(t, RAD, 453, 4), .85 + .1 * w, .85 - .1 * w)
     elif j == PISICA:
         spre(bump(t, ASC[0] - 1, 84, 4), .25, .97, .35); spre(bump(t, BUN[0], 104, 3), .92 + .06 * w, .92 - .06 * w); spre(bump(t, MIU[0] + 6, 156, 4), .70, .30, .9)
         for h in HAM: spre(bump(t, h, h + 6, 2), .85, .95, .3)
