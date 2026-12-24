@@ -1017,8 +1017,9 @@ def check_poll():
                 raise RuntimeError(self.text)
 
     cereri: list[tuple[str, dict]] = []
-    refuza_coperta = False
+    refuza_coperta = refuza_direct = False
     refuza, publicat, citit = False, {"id": "9"}, R(200, {"option_a": "Da", "option_b": "Nu", "option_a_votes_percentage": 0.25, "option_b_votes_percentage": 0.75, "total_votes": 8})
+    bun = citit
 
     def post(url, data=None, **_):
         cereri.append((url, data if isinstance(data, dict) else {}))
@@ -1028,16 +1029,16 @@ def check_poll():
             if refuza_coperta and "cover_url" in data:
                 return R(400, {"error": {"code": 100, "error_subcode": 2207052}})
             return R(400, {"error": {"code": 100, "error_subcode": 2207103}}) if refuza and "poll_attachment" in data else R(200, {"id": "7", "uri": "https://rupload/x"})
-        return R(200, {})
+        return R(500, {"debug_info": {"type": "ProcessingFailedError"}}) if refuza_direct and "rupload" in url else R(200, {})
 
     def get(url, **_):
         return citit if url.endswith("/poll_attachment") else R(200, {"status_code": "FINISHED", "is_shared_to_feed": True})
 
     v = Path(tempfile.mkdtemp()) / "x.mp4"
     v.write_bytes(b"0")
-    keep, env = (m.requests.post, m.requests.get, m.ig_ready), {k: os.environ.pop(k, None) for k in ("IG_T_USER_ID", "IG_T_TOKEN", "GITHUB_TOKEN")}
+    keep, env = (m.requests.post, m.requests.get, m.ig_ready, m._public_copy), {k: os.environ.pop(k, None) for k in ("IG_T_USER_ID", "IG_T_TOKEN", "GITHUB_TOKEN", "GITHUB_REPOSITORY")}
     os.environ.update({"IG_T_USER_ID": "1", "IG_T_TOKEN": "t"})
-    m.requests.post, m.requests.get, m.ig_ready = post, get, lambda p: p
+    m.requests.post, m.requests.get, m.ig_ready, m._public_copy = post, get, lambda p: p, lambda p: ("https://x/clip.mp4", lambda: None)
     try:
         a = m.instagram_reel("IG_T", v, "Da sau nu?", ("Da", "Nu, „mai”"))
         c = next(d for u, d in cereri if u.endswith("/media"))
@@ -1074,16 +1075,49 @@ def check_poll():
             bad(f"grilă: cererea „doar în Reels” e greșită ({c})")
         cereri.clear()
         refuza_coperta = True
-        x = m.instagram_reel("IG_T", v, "x", coperta="https://x/1.jpg", in_grila=True)
+        for doar in (True, False):  # o bucată din Blup cel mare nu intră în grilă fără copertă; un film obișnuit, da
+            cereri.clear()
+            x = m.instagram_reel("IG_T", v, "x", coperta="https://x/1.jpg", in_grila=True, doar_cu_coperta=doar)
+            c, pub = [d for u, d in cereri if u.endswith("/media")], [u for u, _ in cereri if u.endswith("/media_publish")]
+            if x["coperta"] or len(pub) != 1 or "cover_url" in c[-1] or (c[-1].get("share_to_feed") == "false") != doar:
+                bad(f"copertă: la refuz, clipul nu iese o singură dată, fără ea și {'doar în Reels' if doar else 'tot pe profil'} ({x}, {c}, {len(pub)} publicări)")
+        refuza_coperta, refuza_direct, citit = False, True, bun  # serverul de încărcare directă răspunde 500: coperta merge și pe a doua cale
+        os.environ.update({"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "a/b"})
+        cereri.clear()
+        x = m.instagram_reel("IG_T", v, "x", ("Da", "Nu"), coperta="https://x/1.jpg", in_grila=False)
         c, pub = [d for u, d in cereri if u.endswith("/media")], [u for u, _ in cereri if u.endswith("/media_publish")]
-        if x["coperta"] or len(pub) != 1 or "cover_url" in c[-1] or c[-1].get("share_to_feed") != "false":
-            bad(f"copertă: la refuz, clipul nu iese o singură dată, fără ea și doar în Reels ({x}, {c}, {len(pub)} publicări)")
+        if not x["coperta"] or x["sondaj"] != "da" or len(pub) != 1 or {k: c[-1].get(k) for k in ("cover_url", "video_url", "share_to_feed")} != {"cover_url": "https://x/1.jpg", "video_url": "https://x/clip.mp4", "share_to_feed": "false"}:
+            bad(f"copertă: la încărcarea prin video_url se pierde coperta, sondajul sau locul ({x}, {c[-1]}, {len(pub)} publicări)")
     finally:
-        m.requests.post, m.requests.get, m.ig_ready = keep
+        m.requests.post, m.requests.get, m.ig_ready, m._public_copy = keep
         for k, val in env.items():
             os.environ.pop(k, None)
             if val is not None:
                 os.environ[k] = val
+
+
+def check_coperti():
+    """Fiecare film are coperta lui în ambele limbi, la mărimea bună, cu titlul în partea care se vede pe profil și fără fețe acoperite."""
+    from PIL import Image
+
+    from . import kids_coperti as K
+    from . import kids_film as F
+    fara = {"impodobim-bradul", "cadourile-abia-maine", "trei-oite"}  # ieșite deja cu un cadru din ele, nu mai vin
+    for film in F.FILMS:
+        if film not in K.FILM:
+            if film not in fara and F.ready(film, "ro"):  # la un film neterminat, coperta vine odată cu randarea finală
+                bad(f"copertă: {film} nu are una (studio/kids_coperti.py)")
+            continue
+        for lang in ("ro", "en"):
+            f = K.fisier(film, lang)
+            if not f.exists() or f.stat().st_size > 8_000_000 or Image.open(f).size != (1080, 1920):
+                bad(f"copertă: {f.name} lipsește, e prea mare sau nu e 1080×1920")
+            elif not (K.adresa(film, lang) or "").endswith(f"/main/reaction-studio/brand/coperte/{f.name}"):
+                bad(f"copertă: adresa pentru {f.name} e greșită")
+            for x in K.peste_fete(film, lang):
+                bad(f"copertă: {film} {lang}: {x}")
+    if K.adresa(None, "ro") or K.adresa("nu-exista", "ro"):
+        bad("copertă: un film fără copertă primește o adresă")
 
 
 def check_mozaic_profil(M):
@@ -1161,6 +1195,7 @@ def check_mozaic():
     finally:
         M.STARE = vechi
     check_mozaic_profil(M)
+    check_coperti()
     for n in range(1, M.BUCATI + 1):
         f = ROOT / "brand" / "mozaic" / f"{n}.jpg"
         if not f.exists() or f.stat().st_size > 8_000_000 or __import__("PIL.Image", fromlist=["Image"]).open(f).size != (1080, 1920):

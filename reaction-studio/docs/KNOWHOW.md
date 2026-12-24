@@ -124,6 +124,17 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
     pentru „Series”, Reels-urile cu episoade ([Geekout](https://geekout.mattnavarra.com/instagram-updates);
     [TechCrunch](https://techcrunch.com/2026/06/02/meta-tests-series-for-episodic-reels-on-instagram-and-facebook/)). La noi: când „Series”
     apare pe conturile noastre, „Zidul cu forme” și lecțiile de culori intră acolo ca episoade.
+  - **Citit pe 24 dec.**: între 10 și 24 decembrie, nimic nou despre lungimea Reels-urilor, clipurile de probă, sondaje, coperte sau
+    postarea prin API. Ce s-a văzut: un aviz înainte de publicare când fișierul are urme de AI
+    ([Social Media Today](https://www.socialmediatoday.com/news/instagram-expands-enforcement-of-ai-content-labels/876230/); n-am putut
+    verifica cui îi apare), abonamentul Edits Plus, 4,99 dolari pe lună, cu 10 GB gratuiți pentru toți
+    ([Instagram Edits](https://edits.instagram.com/blog/edits-cloud-edits-plus/)), și Instagram pentru televizor în încă șapte țări, fără
+    România ([Geekout](https://geekout.mattnavarra.com/instagram-updates)). Filmele noastre sunt desenate în Blender, din cod: nu au urme de AI.
+  - **Telefoanele înalte taie marginile** (măsurat pe o înregistrare de ecran a proprietarului, 1320×2868): clipul e mărit cât să umple
+    înălțimea, deci se pierd cam 56 din cei 1080 de pixeli pe fiecare parte. Același lucru îl spun și ghidurile neoficiale
+    ([adsap](https://adsap.ai/blog/instagram-reels-stories-safe-zones),
+    [zyntaflow](https://www.zyntaflow.com/blog/instagram-reels-size-dimensions)); Meta nu publică margini pentru Reels. La noi: scrisul are
+    cel mult 900 px lățime, iar fețele se verifică față de marginea aceea (`kids_scris.MARGINE`, `docs/GRESELI.md` 6.16).
   - Hashtag-urile nu aduc vizualizări; ele spun doar despre ce e clipul.
   - 3–5 postări pe săptămână cresc urmăritorii cam de două ori mai repede decât 1–2, iar răspunsul la comentarii vine cu 21% mai
     multă implicare ([Buffer](https://buffer.com/resources/grow-on-instagram/), 52 de milioane de postări).
@@ -203,6 +214,7 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Același film revine pe Instagram cu alt titlu, la cel puțin 24 de ore, doar când nu mai e niciun film nou; se oprește singur dacă aduce sub 40% din vizualizări | același studiu: 33 de clipuri diferite în 150 de postări | `kids_film.reluari`, `reluarile_merg` |
 | 3 hashtag-uri peste tot | același studiu: 135 din 150 de postări; în nișa noastră datele se bat cap în cap (1,25× și −0,31) | `kids_film.FILMS[…]["texte"]` |
 | Profilul de Instagram: șase coperte la rând fac un Blup mare; le pune proprietarul, de mână, iar de la prima bucată postările noi apar doar în fila Reels (pe contul fără nicio bucată apar și pe profil) | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
+| Coperta de Instagram a fiecărui film: numele jocului pe două rânduri, în același loc, și cel mai bun cadru dedesubt; profilul arată ca o colecție | studiul creatorilor, 24 dec.: conturile care fac urmăritori din aprecieri arată așa | `kids_coperti.py`, `brand/coperte/` |
 | Promisiunea din primul cadru se ține în clip: întrebarea primește răspuns, „fii atent la creangă” chiar se întâmplă | momeala cinstită ține omul până la capăt; cea falsă îl pierde | `studio/kids_film.py` |
 
 ## 3. Ce evităm
@@ -278,6 +290,9 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-23 | Vocea lui Blup de la Meta: [MMS-TTS în română](https://huggingface.co/facebook/mms-tts-ron/tree/main) și [Muse Realtime Voice](https://www.marktechpost.com/2026/12/18/meta-muse-realtime-voice-speech-to-speech/) | MMS: CC BY-NC 4.0; Muse: plătit, 0,02 $ pe minut, doar prin API-ul Meta | — | **nu**: MMS are aceeași interdicție comercială ca vocea de acum; Muse e pentru conversații (voce la voce), iar româna nu e între cele 11 limbi verificate |
 | 2026-12-23 | [Remotion 4.0.550](https://releasealert.dev/github/remotion-dev/remotion) (14 dec.): bibliotecă de LUT-uri de culoare și export WebVTT | gratuit la mărimea noastră | subtitrări separate, pe care YouTube le poate citi | de urmărit: filmele din Blender nu trec prin Remotion, iar versiunea are nouă zile |
 | 2026-12-23 | Studiul zilnic aduce singur clipurile care au sărit (`kids_study._sarite`): cele din ultimele cinci zile, de peste trei ori mediana contului lor | al nostru, gratuit | până azi veneau doar cele mai apreciate din tot profilul, deci tocmai noutățile lipseau | **adoptat**; prima citire cu ele: 24 decembrie |
+| 2026-12-24 | [OpenFaceFX](https://github.com/OpenFaceFX/OpenFaceFX) 0.24 ([PyPI](https://pypi.org/project/openfacefx/)): din sunet și text scoate 15 forme ale gurii ca niște curbe, cu treceri line între ele | MIT, gratuit, doar numpy | buzele urmează vocea, nu literele | de încercat odată cu vocea nouă: pentru timpi exacți cere un aliniator, iar româna nu apare în documentație |
+| 2026-12-24 | [Montreal Forced Aligner](https://mfa-models.readthedocs.io/en/latest/dictionary/Romanian/Romanian%20CV%20dictionary%20v2_0_0.html): spune la ce milisecundă începe fiecare sunet; are model și dicționar pentru română („romanian_cv”) | modelul de sunet CC-0; licența dicționarului neverificată | timpii pentru buze la orice voce, și la una care nu îi dă singură | de încercat împreună cu rândul de mai sus |
+| 2026-12-24 | Paza postărilor numără orele bune, nu ferestrele (`kids_guard.ore_deschise`) | al nostru, gratuit | GitHub pornește rulările la ore neregulate; o oră bună sărită o ia următoarea rulare | **adoptat**: simulat cu orele reale din 18–24 dec. |
 
 ## 6. Jurnal de studiu
 
@@ -807,3 +822,28 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     cineva se piaptănă. În prima secundă, **buclucul intră din marginea cadrului**, iar tu îl vezi înaintea personajului.
   - **Aplicat la filmul 19**, „Nu lăsa turnul să cadă!”: lecție de culori cu șase prieteni care se prezintă pe rând; în primul cadru se văd toți
     deodată, unul peste altul pe capul lui Blup; la final, copilul vede fulgul care se așază pe turn înaintea lor.
+- **2026-12-24: o singură promisiune, repetată la fiecare clip.** 47 de creatori de animație, fiecare comparat cu citirea de ieri (ceilalți trei
+  n-au putut fi citiți: limita Meta, `docs/GRESELI.md` 10.19).
+
+  | Urmăritori noi la mia de aprecieri noi | |
+  |---|---|
+  | contul din mijloc, dintre toate | 7 |
+  | „zece prieteni se prezintă pe rând”, lecții | 237 |
+  | „copilul învață ceva”, lecții | 213 |
+  | „maimuța salvează un pui de animal”, povești | 73 |
+
+  - **Cele trei conturi au un lucru în comun: același fel de clip de fiecare dată.** Cine a văzut unul știe ce primește dacă urmărește
+    contul. Într-o zi, cel mai apreciat cont a strâns 823.254 de aprecieri și 5.220 de urmăritori, iar cel cu „zece prieteni” 36.147 de
+    aprecieri și 8.573 de urmăritori. Tot în primele cinci mai sunt două personaje-brand cu jucării, pe care nu le-am numărat. Trei conturi
+    sunt un semn, nu o dovadă.
+  - **Profilul lor arată ca o colecție**: fiecare copertă are un titlu de două-trei cuvinte sus și toți prietenii într-un turn sau la rând, de la
+    mare la mic. Coperțile noastre sunt cadre din clip, unele cu titlu, altele fără.
+  - **Ce a sărit de ieri până azi**: un cadou de Crăciun cu „Trage de panglică în 3…” (708.345 de aprecieri, de 10 ori mediana contului); un
+    pisoi care intră în spiritul Crăciunului (97.025, 6×); cel mic adormit pe un uriaș, în ploaie (12.089, 13×); „Bine ai venit în lumea
+    lucrurilor din bucătărie” (11.786, 26×).
+  - **Culisele au prins cel mai tare**: un animator a arătat cât se muncește la un clip scurt și a strâns 983.354 de aprecieri, cel mai mult din
+    tot ce a postat anul acesta.
+  - **Aplicat în aceeași zi, coperte de colecție**: fiecare film are acum coperta lui, în română și în engleză, cu numele jocului pe două rânduri,
+    mereu în același loc, și cel mai bun cadru dedesubt (`studio/kids_coperti.py`, 34 de imagini în `brand/coperte/`). Se văd pe profil și în fila
+    Reels; clipul rămâne neschimbat, deci proba titlului nu e atinsă. Efectul se citește pe conturi la urmăritori, nu la vizualizările unui clip.
+  - **Filmul 19** e chiar turnul, cu o culoare pe rând. **Idee de testat**: „Cum e făcut Blup” (bilă gri, apoi culoare, lumină, jeleu).

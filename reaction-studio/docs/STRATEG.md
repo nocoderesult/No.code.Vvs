@@ -442,6 +442,9 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    rezultat, curiozitate), fiecare adevărat în clip. În `filme/` stă filmul cu vorbe și sunet, fără titlu; titlul se pune la postare.
    `python -m studio.kids_carlige fete film` spune ce vorbă sau ce titlu ar acoperi o față, iar
    `python -m studio.kids_carlige foaie OUT.jpg FILM.mp4 film ro avertisment` arată clipul cu un titlu.
+   **Coperta de Instagram** (`studio/kids_coperti.py`): o intrare în `FILM` cu cel mai bun cadru din film, fără scris pe el, și numele jocului pe
+   două rânduri, în ambele limbi; `python -m studio.kids_coperti SURSE.json film` scrie imaginile în `brand/coperte/` și spune dacă titlul acoperă
+   o față. Te uiți la ele la mărimea grilei. Trebuie să fie pe `main` înainte de postare: Instagram le ia de acolo.
 8. **Postarea**: fișierele intră în `filme/`, iar titlul, textele și amprenta lor în `studio/kids_film.py`: trei prime rânduri, de același fel
    cu titlurile, și răspunsurile sondajului de sub Reel (`sondaj`). Textul are o singură întrebare, în primul paragraf, iar răspunsurile te
    fac să ghicești finalul. Felul titlului se alege singur la postare (`kids_film.alege_tip`), altul în română decât în engleză.
@@ -460,6 +463,7 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 | Regulile și sursele lor | `rules/platforms.json`, `rules/sources.json` |
 | Filmele: textele, ce film și ce titlu iese, reluările | `studio/kids_film.py` |
 | Scrisul de pe ecran la filme (litere, titluri, vorbe) | `studio/kids_scris.py`, `studio/kids_carlige.py` |
+| Coperta de Instagram a fiecărui film (numele jocului și cel mai bun cadru) | `studio/kids_coperti.py`, `brand/coperte/` |
 | Blup mare din șase coperte de Instagram | `blender/mozaic.py`, `brand/mozaic/`, `studio/kids_mozaic.py` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul „Cine se ascunde?” (primele cuvinte), în 3D | `studio/kids_words.py`, `remotion/src/kids/three/` |

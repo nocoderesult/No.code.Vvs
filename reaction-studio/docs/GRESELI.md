@@ -251,6 +251,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 7.4 | Coperta și locul în grilă nu se mai pot schimba prin API după publicare. | Se trimit bine de la încărcare. | automat: `is_shared_to_feed` |
 | 7.5 | Blup cel mare se rupea când intrau în grilă una sau două postări. | În grilă intră fie zero, fie trei postări deodată (un rând întreg). | automat: raportul conturilor |
 | 7.6 | Două zile, clipurile engleze au ieșit doar în fila Reels, ca să nu miște un Blup mare care pe profilul englez nici nu era pus: vizualizări pierdute degeaba. | „Doar în fila Reels” numai pe contul pe care e deja cel puțin o bucată. | automat: `kids_mozaic.loc`, `check_mozaic` |
+| 7.7 | O copertă dată de noi s-ar fi pierdut în tăcere: mergea doar cu încărcarea directă, pe care Instagram o refuză de fiecare dată (500). | Coperta pleacă și cu a doua cale (`video_url`); refuzată, clipul iese fără ea, tot pe profil (numai o bucată din Blup cel mare rămâne în Reels). | automat: `publish/meta.py`, `check_poll` |
 
 ## 8. Montajul și verificarea
 

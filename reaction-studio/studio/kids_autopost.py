@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_film, kids_learn, kids_match, kids_metrics, kids_mozaic, kids_parade, kids_tv, kids_words
+from . import kids_coperti, kids_film, kids_learn, kids_match, kids_metrics, kids_mozaic, kids_parade, kids_tv, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -290,13 +290,13 @@ def _run(dry: bool) -> int:
                 elif plat == "instagram":
                     # Blup mare din șase coperte (studio/kids_mozaic.py): cât timp stă pe profil, postările noi apar doar în fila Reels
                     bucata, in_grila = kids_mozaic.loc(posts, lang, rec["choices"].get("film"), bool(m.get("vesnic")))
-                    r = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m), m.get("sondaj"),
-                                            coperta=kids_mozaic.coperta(bucata) if bucata else None, in_grila=in_grila)
-                    rec.update(id=r["id"], grila=r["grila"])
-                    if r["coperta"]:
+                    cop = kids_mozaic.coperta(bucata) if bucata else kids_coperti.adresa(rec["choices"].get("film"), lang)
+                    r = meta.instagram_reel(f"IG_{L}", video, guard.caption_for(plat, m), m.get("sondaj"), coperta=cop, in_grila=in_grila, doar_cu_coperta=bool(bucata))
+                    rec.update(id=r["id"], grila=r["grila"], coperta=r["coperta"])
+                    if r["coperta"] and bucata:
                         rec["choices"] = {**rec["choices"], "bucata": bucata}
                         print(f"[{lang}] instagram: bucata {bucata} din {kids_mozaic.BUCATI} a lui Blup cel mare")
-                    print(f"[{lang}] instagram: în grila profilului → {r['grila']} (cerut: {in_grila and (not bucata or r['coperta'])})")
+                    print(f"[{lang}] instagram: coperta filmului → {r['coperta']} (cerută: {bool(cop)}); în grila profilului → {r['grila']} (cerut: {in_grila and (not bucata or r['coperta'])})")
                     if r["sondaj"]:
                         rec["sondaj"] = r["sondaj"]
                         print(f"[{lang}] instagram: sondajul de sub clip → {r['sondaj']}")
