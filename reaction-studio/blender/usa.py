@@ -37,6 +37,7 @@ PIS, MIAU, IEP, NIM, EU, ELE = 44, 76, 122, 190, 212, 298  # răspunsurile
 DESCH, INCH = (48, 126, 200, 302), (70, 147, 224, 371)  # ușa: începe să se deschidă, începe să se închidă
 POC, BUF, IESE, AFARA = 334, 343, 346, 365  # elefantul trece prin ușă, aterizează; Blup țâșnește și cade în zăpadă
 FATA = 432  # Blup își lipește fața de geam
+VEDE = 453  # cel mic e singurul care se întoarce și îl vede; îl arată cu mâna, dar filmul se reia
 VOCI = ("usa",)
 TOTI = 9
 SAY = (("cine", BLUP, INTREB[0]), ("pisica", BLUP, PIS), ("miau", PISICA, MIAU), ("cine", BLUP, INTREB[1]), ("iepure", BLUP, IEP), ("cine", BLUP, INTREB[2]), ("nimeni", BLUP, NIM), ("eu", MIC, EU), ("cine", BLUP, INTREB[3]), ("elefant", BLUP, ELE), ("cine", TOTI, INTREB[4]))
@@ -77,7 +78,7 @@ PRISPA, PRAG = A3(UX, YW + 1.05, 0), A3(UX - .10, YW + .62, 0)
 LOC = {PISICA: A3(-.03, -1.66, 0), IEPURE: A3(1.30, -1.04, 0), ELEF: A3(.0, .32, 0)}
 LOC2 = {PISICA: A3(-.93, -1.76, 0), IEPURE: A3(1.26, -1.46, 0)}  # se feresc în ultima clipă din calea elefantului
 AF = .27
-SARI = {PISICA: ((58, 66, PRISPA, A3(UX - .38, 1.45, 0), .50), (68, 77, A3(UX - .38, 1.45, 0), LOC[PISICA], .70), (POC + 1, BUF - 1, LOC[PISICA], LOC2[PISICA], .22), (BUF + 1, BUF + 10, LOC2[PISICA], LOC2[PISICA], .24)),
+SARI = {PISICA: ((58, 66, PRISPA, A3(UX - .38, 1.45, 0), .50), (68, 77, A3(UX - .38, 1.45, 0), LOC[PISICA], .70), (POC + 1, BUF - 1, LOC[PISICA], LOC2[PISICA], .10), (BUF + 1, BUF + 10, LOC2[PISICA], LOC2[PISICA], .24)),
         IEPURE: ((135, 142, PRISPA, A3(UX - .05, 1.30, 0), .85), (144, 153, A3(UX - .05, 1.30, 0), LOC[IEPURE], 1.0), (POC + 1, BUF - 1, LOC[IEPURE], LOC2[IEPURE], .50), (BUF + 1, BUF + 12, LOC2[IEPURE], LOC2[IEPURE], .60)),
         MIC: ((220, 231, PRAG, "blup", 1.15), (347, 358, "aer", "elef", .30))}
 HOP = {BLUP: ((-3, 6, .34), (84, 92, .16), (160, 167, .08)), PISICA: ((84, 91, .07),), IEPURE: ((160, 167, .10),), MIC: (), ELEF: ()}  # tresar la ciocănit
@@ -116,10 +117,10 @@ def elef(t):
 
 def zbor(t):
     """Blup, scăpat dintre elefant și perete: sus, peste toți, afară pe ușă. (locul, cât s-a rostogolit)"""
-    a, b, c = IESE, IESE + 9.5, AFARA; P0, P1, P2 = B0 + (-.62, .06, 0), A3(UX + .24, YW + .10, .98), A3(UX + .60, YW + 3.7, .02)
+    a, b, c = IESE, IESE + 9.5, AFARA; P0, P1, P2 = B0 + (-.62, .06, 0), A3(UX + .10, YW + .10, 1.50), A3(UX + .60, YW + 3.7, .02)
     if t < b: u = (t - a) / (b - a); p = P0 + (P1 - P0) * np.array((u, u ** 1.35, u)); p[2] += 4 * 1.05 * u * (1 - u)
     else: u = min((t - b) / (c - b), 1.0); p = P1 + (P2 - P1) * u; p[2] = P1[2] + .30 * u - (P1[2] + .30 - P2[2]) * u * u
-    return p, 2 * math.pi * ne((t - a - 1) / (c - a - 1))
+    r = 2 * math.pi * ne((t - a - 1) / (c - a - 1)); return p + .95 * np.array((-math.sin(r), 0, 1 - math.cos(r))), r  # se rostogolește în jurul mijlocului, nu al picioarelor: altfel ar coborî și ar urca în aer
 
 
 def _q(j, **k):
@@ -146,6 +147,9 @@ def corp(j, t):
         if j == MIC and t < 220:  # sare pe loc, să ajungă la geam; apoi face cu mâna
             q["z"] += sum(.84 * math.sin(math.pi * float(np.clip((t - a) / 8, 0, 1))) for a in (174, 184)); q["y"] -= .0
         if j == MIC and BUF <= t < 347: q["z"] += .10 * math.sin(math.pi * (t - BUF) / 8)
+        if j == MIC and t >= VEDE - 1:
+            q["rz"] = D(40) * bump(t, VEDE, VEDE + 13, 4) + D(12) * ne((t - VEDE - 13) / 4)
+            for a in (VEDE + 13, VEDE + 21): u = float(np.clip((t - a) / 7, 0, 1)); q["z"] += .15 * 4 * u * (1 - u); q["sz"] *= turtire(t - a - 7, 4, .14)
     for a, b, h in HOP[j]:
         if j == BLUP and t >= BUF: continue
         u = float(np.clip((t - a) / (b - a), 0, 1)); q["z"] += h * 4 * u * (1 - u); q["sz"] *= turtire(t - b, 5, .10 + .12 * h)
@@ -169,14 +173,14 @@ def pleosc(t): x = t - FATA; return .13 * math.exp(-x / 2.6) * math.cos(x * 1.05
 
 # ---------------------------------------------------------------- umbrele din geam
 def umbra(j, t):
-    """Umbra lui j pe geam: (dreapta față de mijloc, cât de sus stau picioarele, mărimea) sau None."""
-    if j == PISICA: return (0.0, .50, .98) if t < DESCH[0] + 7 else None
+    """Umbra lui j pe geam: (dreapta față de mijloc, cât de sus stau picioarele, mărimea) sau None. Piere când ușa ajunge pe muchie: de acolo încolo s-ar vedea pe dos."""
+    if j == PISICA: return (0.0, .50, .98) if t < DESCH[0] + 4 else None
     if j == IEPURE:
-        if not 78 <= t < DESCH[1] + 7: return None
+        if not 78 <= t < DESCH[1] + 4: return None
         u = float(np.clip((t - 78) / 6, 0, 1)); return 2.3 * (1 - u), .46 + .30 * abs(math.sin(math.pi * u)) * (u < 1), .90
-    if j == MIC: return (-.05, -.44 + corp(MIC, t)["z"] * .95, .50) if 158 <= t < DESCH[2] + 7 else None
+    if j == MIC: return (-.05, -.44 + corp(MIC, t)["z"] * .95, .50) if 158 <= t < DESCH[2] + 4 else None
     if j == ELEF:
-        if not 234 <= t < DESCH[3] + 7: return None
+        if not 234 <= t < DESCH[3] + 4: return None
         x = 2.95 - .95 * ne((t - 234) / 6) - .95 * ne((t - 246) / 6) - .95 * ne((t - 258) / 6); h = sum(math.sin(math.pi * float(np.clip((t - b + 6) / 6, 0, 1))) for b in BATE[ELEF]); return x + .28, .46 + .14 * h, (.93, 1.12)  # în trei pași, întâi se vede trompa
     return (.02, corp(BLUP, t)["z"], 1.0) if t >= 389 else None
 
@@ -242,7 +246,7 @@ def uite(j):
     if j == BLUP: o = [(-9, "geam"), (25, "cam"), (42, "geam"), (47, "cam"), (56, "clanta"), (60, ("t", PISICA)), (82, "geam"), (109, "cam"), (120, "cam"), (128, "clanta"), (137, ("t", IEPURE)), (158, "geam"), (183, "cam"), (192, "geam"), (202, "afara"), (215, ("t", MIC)), (236, "geam"), (282, "cam"), (294, "geam"), (299, "cam"), (304, "clanta"), (310, ("t", ELEF)), (IESE + 2, "cam"), (AFARA + 10, "cam")]
     elif j == PISICA: o = [(-9, "cam"), (70, "cam"), (86, "geam"), (112, "cam"), (126, "geam"), (138, ("t", IEPURE)), (156, "cam"), (166, "geam"), (186, "cam"), (200, "afara"), (217, ("t", MIC)), (234, "cam"), (240, "geam"), (284, "cam"), (302, "geam"), (312, ("t", ELEF)), (352, ("t", ELEF)), (372, "cam"), (397, "geam"), (426, "cam"), (446, ("t", IEPURE)), (460, "cam")]
     elif j == IEPURE: o = [(-9, "cam"), (150, "cam"), (163, "geam"), (186, "cam"), (200, "afara"), (216, ("t", MIC)), (234, "cam"), (241, "geam"), (286, "cam"), (302, "geam"), (312, ("t", ELEF)), (354, ("t", ELEF)), (374, "cam"), (398, "geam"), (427, "cam"), (448, ("t", PISICA)), (461, "cam")]
-    elif j == MIC: o = [(-9, "cam"), (218, ("t", BLUP)), (232, "cam"), (240, "geam"), (288, "cam"), (302, "geam"), (312, ("t", ELEF)), (347, "jos"), (360, "cam"), (398, "geam"), (428, "cam")]
+    elif j == MIC: o = [(-9, "cam"), (218, ("t", BLUP)), (232, "cam"), (240, "geam"), (288, "cam"), (302, "geam"), (312, ("t", ELEF)), (347, "jos"), (360, "cam"), (398, "geam"), (428, "cam"), (VEDE, "geam"), (VEDE + 13, "cam")]
     else: o = [(-9, "cam"), (314, "cam"), (346, "cam"), (398, "geam"), (425, "cam"), (448, ("t", MIC)), (462, "cam")]
     return tuple(o)
 
@@ -286,6 +290,7 @@ def chip(j, t, q):
     if j and t > 360:  # se așază comod, oftează; apoi ciocănitul
         pune(bump(t, 372 + 2 * (j % 3), 394, 4), hap=1, op=.42, sm=1, w=0, rnd=0, lid=0, br=.6); pune(bump(t, 396, 409, 2), w=.7, rnd=.4, op=.22, br=1.0, hap=0, lid=0); pune(bump(t, 409, 424, 3), op=.45, w=.3, br=.95)
         pune(ne((t - 425 - (j % 3)) / 4), op=.20, sm=.45, w=.25, br=1.0, tilt=.30, rnd=.10); pune(bump(t, 446, 458, 3), op=.12, w=.1, br=.8)
+        if j == MIC: pune(ne((t - VEDE - 3) / 3), op=.62, sm=.8, w=1, br=1.1, tilt=.15, rnd=.75, lid=0)
     q.update(open=float(op), smile=float(np.clip(sm, 0, 1)), round=float(np.clip(rnd, 0, 1)), lid=float(np.clip(lid, 0, 1)), happy=float(np.clip(hap, 0, 1)), wide=float(np.clip(w * (1 - lid) * (1 - hap), 0, 1)), iris=1 - .14 * w, brow=float(np.clip(br, 0, 1.15)), tilt=tilt, cheek=ob)
 
 
@@ -312,8 +317,9 @@ def brate(j, t, q):
         spre(bump(t, 134, 156, 2), .95, .95)
     elif j == MIC: spre(bump(t, 172, 196, 3), .95, .95); spre(bump(t, 196, 221, 3), .55, .85 + .16 * w); spre(bump(t, 221, 232, 2), .95, .95); spre(bump(t, 232, 296, 4), .75 + .08 * w, .75 - .08 * w); spre(bump(t, BUF, 358, 2), 1.0, 1.0); spre(ne((t - 358) / 4), .55, .55)
     else: spre(bump(t, 312, POC, 3), .85, .85, .6); spre(bump(t, POC, BUF, 2), .95, .95)
-    if j in (PISICA, IEPURE) and t > 238: spre(bump(t, 239, 296, 3), .72, .78, .8); spre(bump(t, BUF, 356, 2), *((.95, .30) if j == PISICA else (.30, .95)))
+    if j in (PISICA, IEPURE) and t > 238: spre(bump(t, 239, 296, 3), *((.72, .16) if j == PISICA else (.16, .78)), .8); spre(bump(t, BUF, 356, 2), *((.95, .30) if j == PISICA else (.30, .95)))
     if j and t > 420: k = bump(t, 427 + j % 3, 444 + 2 * (j % 3), 4); spre(k, .74, .74, .15)  # ridică din umeri: „Nu știu!”
+    if j == MIC: spre(ne((t - VEDE - 9) / 4), .30, .96 + .04 * math.sin(t * 1.6), .1)  # „El e!”
     q.update(armL=float(L), armR=float(R), fL=float(fL), fR=float(fR))
 
 

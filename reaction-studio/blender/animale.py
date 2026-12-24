@@ -137,10 +137,9 @@ class Animal(B.Blup):
     def _mustati(s):
         V, Fc, off = [], [], 0
         for l in (-1, 1):
-            for dz, ung in ((.02, .10), (-.09, -.10)):
-                P = []
-                for u in np.linspace(0, 1, 12): x = l * (.52 + .52 * u); q, n = B.front(min(abs(x), .86) * l, .90 + dz + ung * u); P.append(q + n * (.012 + .05 * u) + np.array([l * max(0, abs(x) - .86), 0, 0]))
-                C = np.array(P); T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; A = np.cross(T, (0, 1, 0)); A /= np.linalg.norm(A, axis=1)[:, None]; K = np.cross(T, A); a = np.linspace(0, 2 * math.pi, 8, endpoint=False); r = np.interp(np.linspace(0, 1, 12), (0, 1), (.016, .007))[:, None, None]
+            for dz, ung in ((.03, .17), (-.08, -.10)):
+                q, n = B.front(l * .50, .90 + dz); d = np.array([l * .96, -.12, ung]); u = np.linspace(0, 1, 12)[:, None]; C = q + n * .010 + d / np.linalg.norm(d) * .64 * u + np.array([0, .10, -.08]) * u * u  # drepte, abia curbate: ies din obraz, nu merg pe el
+                T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; A = np.cross(T, (0, 1, 0)); A /= np.linalg.norm(A, axis=1)[:, None]; K = np.cross(T, A); a = np.linspace(0, 2 * math.pi, 8, endpoint=False); r = np.interp(np.linspace(0, 1, 12), (0, 1), (.016, .007))[:, None, None]
                 W = C[:, None] + r * (np.cos(a)[None, :, None] * A[:, None] + np.sin(a)[None, :, None] * K[:, None]); V.append(W.reshape(-1, 3)); Fc.append(B.grid_faces(12, 8, True) + off); off += 96
         return np.vstack(V), np.vstack(Fc)
 

@@ -192,6 +192,8 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(X, pleosc_sticla(2), F.FATA, .34, .60); put(X, chit(1.15), F.FATA + 6, .10, .60)
     for f, a, b, d in ((446, 1500, 1180, .30), (455, 1320, 1010, .28), (464, 1180, 860, .34)): put(X, cauciuc(d, a, b, int(f)), f, .055, .60)
     put(X, pasare(2), 389, .03, .82)
+    put(X, S.bloop(620, 1700, .11), F.VEDE + 3, .11, .42)  # cel mic îl vede pe Blup și îl arată
+    for q, a in enumerate((F.VEDE + 13, F.VEDE + 21)): put(X, S.boing(500 + 60 * q, .20, 1.1), a, .11, .42); put(X, S.thump(.08), a + 7, .10, .42)
 
     # vocile
     G = dict(miau=1.0, eu=1.08, nimeni=1.04)
