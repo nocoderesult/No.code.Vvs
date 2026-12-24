@@ -46,7 +46,7 @@ def _mare(P, k): return P[0] + (P - P[0]) * k if k != 1 else P  # urechea întin
 def ureche_pisica(l, a, s, k=1.0): return _mare(np.array([(l * .50, .02, 1.50), (l * (.66 + .30 * a), .04 + .10 * s, 1.92 - .10 * a), (l * (.80 + .55 * a), .06 + .24 * s, 2.26 - .34 * a)]), k)
 
 
-def ureche_iepure(l, a, s): return np.array([(l * .30, .02, 1.70), (l * (.37 + .22 * a), .03 + .12 * s, 2.18 - .04 * a), (l * (.41 + .72 * a), .04 + .30 * s, 2.62 - .34 * a), (l * (.40 + 1.12 * a), .02 + .52 * s, 2.96 - .98 * a)])
+def ureche_iepure(l, a, s): return np.array([(l * .30, .02, 1.70), (l * (.37 + .22 * a), .03 + .12 * s, 2.18 - .04 * abs(a)), (l * (.41 + .72 * a), .04 + .30 * s, 2.62 - .34 * abs(a)), (l * (.40 + 1.12 * a), .02 + .52 * s, 2.96 - .98 * abs(a))])  # a > 0 în afară, a < 0 peste cap
 
 
 def ureche_caine(l, a, s, k=1.0):

@@ -684,7 +684,7 @@ FILMS: dict[str, dict] = {
                          "cartoon for kids", "Blup"])},
     },
     "pisica-face-muu": {
-        "sha256": {"ro": "", "en": ""},
+        "sha256": {"ro": "c3c2f67301de2e68a92a7b98bb7616bdaab007efdd05ca41b957e3d1de4335c0", "en": "ec2058c139edd25c92931c202aa111e00a3d26259949bcb2d50e2d03b1fbf647"},
         "sondaj": {"ro": ("Miau", "Muuu", "Doarme toată ziua"), "en": ("Meow", "Moo", "She sleeps all day")},
         "objects": ["pisică", "câine", "vacă", "sunetele animalelor", "fermă"],
         "secunde": 20.0,

@@ -107,6 +107,11 @@ LINES = {
     "sunete": ("x", {
         "en": {"p_face": "The cat says…", "c_face": "The dog says…", "v_face": "The cow says…", "si_blup": "And Blup?", "blup": "Blup!"},
         "ro": {"p_face": "Pisica face…", "c_face": "Câinele face…", "v_face": "Vaca face…", "si_blup": "Și Blup?", "blup": "Blup!"}}),
+    # „Ce lipsește?” (blender/magie.py): „Ce lipsește?” vine din „cine”, „Și acum?” din „ascuns”. „Gura!” și „Dispari!” singure sunt vorbe urâte în română,
+    # de aceea „Gurița!” și „dispare Blup!” (docs/GRESELI.md, 4.27)
+    "magie": ("ma", {
+        "en": {"gura": "His mouth!", "abra": "Abracadabra!", "bravo": "Bravo!", "maini": "His hands!", "dispare": "And now… Blup disappears!", "unde": "Where's Blup?", "spate": "Behind you!", "bau": "Boo!"},
+        "ro": {"gura": "Gurița!", "abra": "Abracadabra!", "bravo": "Bravo!", "maini": "Mânuțele!", "dispare": "Și acum… dispare Blup!", "unde": "Unde e Blup?", "spate": "În spate!", "bau": "Bau!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

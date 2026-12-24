@@ -327,6 +327,12 @@ TAIATA_LAT, TAIATA, TAIATA_MAX = 170, .15, 6  # o față lată de cel puțin 170
 
 TAIATE_VECHI = ("numara-oile", "cine-a-mancat-capsuna", "cea-mai-tare-jucarie")  # filme gata dinainte să știm că telefoanele înalte taie marginile
 
+TAIATA_VOIT: dict[str, tuple] = {  # film → (de la, până la, de ce e în regulă), după ce a fost privit filmul gata
+    "pisica-face-muu": ((112, 130, "camera pleacă de la pisică la câine: vorbește câinele, el e întreg"), (148, 156, "camera se întoarce la toți"), (192, 198, "latră câinele, pisica iese pe margine"),
+                        (208, 230, "camera trece la vacă: ea vorbește, câinele iese pe margine"), (294, 300, "camera se dă înapoi cât mugește vaca"), (392, 400, "se apropie de Blup umflat, vecinii ies pe margini"),
+                        (436, 462, "camera se întoarce la pisică, pentru reluare: câinele iese pe margine")),
+}
+
 
 def fete_taiate(film: str) -> list[str]:
     """Fețele mari pe care le taie marginea ecranului mai mult de o clipă: „68–84 (44%)”. Marginea e cea de pe telefoanele înalte (kids_scris.MARGINE)."""
@@ -336,7 +342,7 @@ def fete_taiate(film: str) -> list[str]:
         if q <= TAIATA: continue
         if S and f - S[-1][-1][0] == J["pas"]: S[-1].append((f, q))
         else: S.append([(f, q)])
-    return [f"{s[0][0]}–{s[-1][0]} ({max(q for _, q in s):.0%})" for s in S if len(s) * J["pas"] > TAIATA_MAX]
+    return [f"{s[0][0]}–{s[-1][0]} ({max(q for _, q in s):.0%})" for s in S if len(s) * J["pas"] > TAIATA_MAX and not any(a <= s[0][0] and s[-1][0] <= b for a, b, _ in TAIATA_VOIT.get(film, ()))]
 
 
 ACOPERITA_MAX = 4     # un braț care trece în zbor peste o față, atâtea cadre, nu deranjează
@@ -350,6 +356,7 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "cine-a-mancat-capsuna": ((66, 76, "scoate capul de după capac, lângă cotul lui Blup"), (204, 214, "la fel"), (314, 340, "se uită pe furiș de după Blup")),
     "nu-i-lasa-sa-se-imbratiseze": ((82, 108, "galbenul zboară cu tumba pe capul lui Blup, albastrul sare de sub portocaliu: chiar asta se privește"), (198, 208, "movul și verdele sar în grup, unul prin fața celuilalt"), (370, 380, "Blup ridică mâna: atinge doar marginea ochiului vecinului"), (424, 431, "roșu și galben intră din aer, de la marginile ecranului")),
     "cine-e-la-usa": ((338, 348, "elefantul îl strânge pe Blup de perete, apoi Blup țâșnește: chiar asta e poanta"),),
+    "pisica-face-muu": ((40, 46, "vaca apare de după gard, din spatele pisicii"), (88, 96, "pisica sare de bucurie: urechea ei atinge doar marginea gurii vacii"), (112, 166, "vaca se ascunde după gard, apoi se uită peste el cu amândoi ochii"), (184, 214, "la fel, la „Ham!”"), (226, 244, "urechea pisicii atinge doar marginea gurii vacii, zâmbetul se vede"), (452, 468, "vaca se lasă după gard, ca să se lege sfârșitul de început")),
     "nu-lasa-turnul-sa-cada": ((0, 144, "cei care așteaptă sunt îngropați în zăpadă până la ochi: gura nu se vede, ochii se văd la toți șase"),),
 }
 

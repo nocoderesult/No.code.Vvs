@@ -53,6 +53,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.20 | Filmul 20: două îmbrățișări lungi (3 secunde fiecare) în care se schimba numai fața, iar norul stătea nemișcat jumătate de secundă. | Cât se așteaptă, corpurile se leagănă pe ritmul muzicii, iar orice acoperă ecranul crește sau se mișcă mereu. | cu ochiul, foaia cu toate cadrele |
 | 1.21 | Filmul 21: umbra elefantului, văzută din față, semăna cu trei movile. Copilul n-avea ce ghici. | O umbră de ghicit se probează singură, fără restul cadrului. Animalul se vede din partea din care îl știu copiii din cărți (elefantul, din profil, cu trompa sus), iar urechile stau desprinse de corp. | cu ochiul, umbra mărită |
 | 1.22 | Filmul 21: cât se gândea copilul la prima umbră, două secunde, pisica din geam stătea ca o poză. | Umbra sau obiectul de ghicit se mișcă pe ritm cât ține gândirea (o ureche, coada, un legănat), iar mișcarea arată încă un indiciu. | cu ochiul: cadrele din pauza de gândire, unul lângă altul |
+| 1.23 | Filmul 23: în prima variantă a scenariului, Blup intra într-un cufăr cu capac. Un copil care îl imită se poate sufoca. | Nicio glumă pe care un copil o poate repeta cu pericol: fără cufere, saci și cutii care se închid, fără boabe înghițite întregi, fără lins ceva înghețat. Ce dispare, dispare după o perdea. | pe scenariu, înainte de primul desen |
 
 ## 2. Scena în Blender
 
@@ -102,7 +103,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.30 | Lucrurile cădeau ca niște baloane. | O cădere grea are contact, turtire, val în ce e dedesubt și părți care întârzie (urechi, moț). | cadru cu cadru |
 | 2.31 | Bilele ieșeau din cadru, avalanșa împroșca în lateral. | Viteza are limită, marginile au pereți nevăzuți. | previzualizare |
 | 2.32 | Personaj privit prea departe sau acoperit de obiecte la aterizare. | Fața lui Blup e liberă și mare în fiecare plan. | cu ochiul |
-| 2.33 | Fețe tăiate de marginea ecranului în patru locuri la „Nu vreau la baie!” (a doua oară, după 2.27). | O față mare încape întreagă în cadru sau trece prin margine cel mult 6 cadre. | automat: `kids_check`, din lista fețelor |
+| 2.33 | Fețe tăiate de marginea ecranului în patru locuri la „Nu vreau la baie!” (a doua oară, după 2.27). | O față mare încape întreagă în cadru sau trece prin margine cel mult 6 cadre. Când camera trece de la un prieten la altul, cel care iese pe margine nu e cel care vorbește, iar locul se scrie în `TAIATA_VOIT`. | automat: `kids_check`, din lista fețelor |
 | 2.34 | Marginea căzii acoperea gura celui mic tocmai când vorbea. | La fiecare replică, gura e liberă. | cu ochiul, cadrele cu voce |
 | 2.35 | Palma cu spumă a lui Blup era ascunsă după cel mic și spuma părea pusă pe capul lui. | Gestul care duce povestea se face în față, cu brațul lung și degetele răsfirate. | previzualizare |
 | 2.36 | Blup trecea prin uriaș când sărea din cadă, iar rățușca prin sticlele de pe raft. | Drumul ocolește: întâi spre cameră, apoi pe deasupra. | cu ochiul, fiecare cadru al săriturii |
@@ -172,6 +173,12 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.95 | Filmul 22: pălăria prea mare a celui mic îi tăia ochii pe jumătate, iar fața părea stricată. | O margine (bor de pălărie, val, gard) stă deasupra ochilor sau îi acoperă de tot. Când îi acoperă, gura rămâne la vedere. | cu ochiul, trei cadre mărite |
 | 2.96 | Filmul 22: Blup umflat semăna cu un cartof. Vecinii îi făceau adâncituri, iar obrajii și brațele, umflături. | Când umflatul e poanta, corpul e o minge curată: brațele se trag înăuntru, obrajii scad, iar vecinii sunt împinși, nu el. | cu ochiul, cadrul cel mai umflat |
 | 2.97 | Filmul 22: la fiecare sunet camera se apropia atât de mult, încât fețele din margine erau tăiate. | La un prim-plan, cine se uită la poantă rămâne în cadru cu amândoi ochii sau iese de tot. | cu ochiul și `kids_carlige fete` |
+| 2.98 | Filmul 23: jobenul căzut peste ochii celui mic: ochii ieșeau prin bor, iar brațele ridicate dispăreau în pălărie. | Când ceva acoperă ochii, ei se ascund cât ține acoperirea, iar mâinile rămân la vedere, sub bor. Personajul pipăie prin aer, ca să se înțeleagă că nu vede. | cadrele în care cade și se ridică, unul câte unul |
+| 2.99 | Filmul 23: lui Blup îi dispăreau întâi ochii. Fără ei nu mai e un personaj, e o minge roz cu o gaură. | Ochii rămân mereu. Poate lipsi gura sau pot lipsi mâinile. | cu ochiul, prima probă |
+| 2.100 | Filmul 23: steaua baghetei trecea prin capul lui Blup și părea un corn galben, apoi îi trecea peste față. | Orice lucru ținut în mână sau aruncat are drumul verificat cu cifre înainte de randare, nu doar privit. | automat: `python tinute.py MODUL` (din `blender/`) |
+| 2.101 | Filmul 23: stelele care aduceau gura înapoi o acopereau chiar pe ea. | Efectul unei apariții pornește ca un cerc în jurul lucrului care apare, iar mijlocul rămâne liber din primul cadru. | cu ochiul, primele 6 cadre de după „puf” |
+| 2.102 | Filmul 23: iepurașul alb arăta cu laba lui albă, peste corpul alb: nu se vedea nimic. | Când mâna n-are pe ce fundal să se vadă, arată altă parte a corpului (aici urechea, ca o săgeată). | cu ochiul, gestul mărit |
+| 2.103 | Filmul 23: covorul din fața ferestrei ieșea ars, alb în loc de mov. Am schimbat de două ori lumina greșită. | Când ceva e prea luminat, se stinge pe rând câte o lumină, pe același cadru: așa se vede care e de vină. | același cadru randat cu fiecare lumină stinsă |
 
 ## 3. Randarea
 
@@ -228,6 +235,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.24 | Al patrulea „Stop!” din „Când se oprește muzica” era acoperit de buton și de tobă: 10 dB peste fundal în loc de 12. Montajul spusese, dar avertismentul nu fusese citit. | Un film nu e gata cât timp montajul mai scrie o replică sub 12 dB. | automat: montajul scrie fiecare replică acoperită; se citește tot jurnalul |
 | 4.25 | Vocea în română era notată „Apache 2.0”. Așa e doar codul; modelul OmniVoice e CC BY-NC, adică fără folos comercial. | La o unealtă se citește licența modelului, nu doar a codului. Vocea în română se schimbă înainte ca Blup să aducă bani. | la fiecare unealtă nouă, pagina modelului |
 | 4.26 | Filmul 19: „Mov!” nu se auzea: o vorbă scurtă pornită odată cu bufnitura aterizării. | O vorbă de o silabă începe la 2–3 cadre după lovitură, iar efectele coboară la jumătate cât vorbește cineva. | Whisper, pe montajul întreg |
+| 4.27 | Filmul 23: „Gura!” și „Dispari!”, spuse singure, înseamnă „taci” și „pleacă de aici”. | Fiecare vorbă de un cuvânt se citește și ca și cum ar fi strigată unui copil. În română spunem „Gurița!”, „Mânuțele!”, „Dispare Blup!”. În engleză la fel: fără „Blow harder!”, fără „He turned blue”. | cu voce tare, înainte de înregistrare |
 
 ## 5. Sunetul și muzica
 
@@ -247,6 +255,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 5.12 | În șoaptă, silabele slabe se pierdeau sub efecte: programul de transcriere auzea „Alba!” în loc de „Albastru!”. | Șoapta păstrează o treime din glas, silabele slabe se ridică, iar efectul de după replică începe când cuvântul s-a terminat. | automat: `kids_film_check --asculta` |
 | 5.13 | Filmul 21: clicul clanței ieșea din rest cu 1,5 dB și împingea vârful la −0,2 dBFS în română, deși tăria medie era bună. | Un clic scurt stă la cel mult .30, iar amestecul întreg trece prin `limita(…, .86)` înainte de salvare. | automat: `kids_film_check` (vârful cel mult −0,8 dBFS) |
 | 5.14 | Filmul 22: bufnitura de sub „Ham!” era mai tare decât lătratul, deci se pierdea chiar sunetul pe care îl învață copilul. | Sunetul învățat e cu cel puțin 3 dB peste tot restul (muzică și efecte la un loc). | cu cifre: animalul și fundalul, măsurate separat pe fiecare fereastră |
+| 5.15 | Filmul 22: după măsurare am mai pus un efect (ușa grajdului), iar el a acoperit „Ham!”. | După orice sunet adăugat sau mutat, cifrele de la 5.14 se iau din nou, pe toate ferestrele. | cu cifre, ultima dată chiar înainte de randarea finală |
 
 ## 6. Scrisul de pe ecran
 
