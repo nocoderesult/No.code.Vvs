@@ -175,7 +175,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     put(X, R.trece_banda(np.random.default_rng(3).standard_normal(int(.8 * S.SR)), 300, 1100) * np.hanning(int(.8 * S.SR)) / 3, 201, .10, .62)  # vântul de afară
     (a, b, *_), (a2, b2, *_) = F.SARI[M_][:2]; put(X, S.whistle(700, 2300, .42, 8, .8), a, .10, .5); put(X, glas(whee, 1.50, 1.3), a + 1, .09, .45); put(X, fx["pop"], b, .22, .32); put(X, S.boing(430, .24, .7), b, .16, .32); put(X, glas(hihi, 1.45, 1.1), b + 2, .10, .32)
     # elefantul se înțepenește: tocul scârțâie, jeleul se freacă, POC!
-    put(X, cauciuc(.34, 120, 170, 2), 309, .16, .60); put(X, S.thump(.24), 311, .40, .60)
+    put(X, cauciuc(.34, 120, 170, 2), 311, .16, .60); put(X, S.thump(.24), 313, .40, .60)
     for f, d, g in ((315, .30, .8), (325, .40, 1.0)): put(X, cauciuc(d, 130, 330, 5), f, .20 * g, .58); put(X, scart(d, 16, 46, (240, 460, 900), 4), f, .20 * g, .64); put(X, rasuflare(d, 3, .8), f, .10 * g, .58)
     put(X, poc_mare(3), F.POC, .62, .56); put(X, fx["pop"], F.POC, .30, .56); put(X, tromba(.42, 270, 2), F.POC + 1, .15, .5); put(X, S.swish(.4, 200, 2400, 7), F.POC, .24, .5)
     put(X, bubuit(1.1, 9), F.BUF, .85); put(X, S.boing(95, .6, 1.0), F.BUF, .36); put(X, S.clack(np.random.default_rng(9), 1.4), F.BUF + 1, .12, .7)

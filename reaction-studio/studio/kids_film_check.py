@@ -25,7 +25,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
-          "jucarie": "studio.kids_film_jucarie", "revelion": "studio.kids_film_revelion", "stranut": "studio.kids_film_stranut",
+          "usa": "studio.kids_film_usa", "jucarie": "studio.kids_film_jucarie", "revelion": "studio.kids_film_revelion", "stranut": "studio.kids_film_stranut",
           "contrarii": "studio.kids_film_contrarii", "ploaie": "studio.kids_film_ploaie",
           "ascuns": "studio.kids_film_ascuns", "pat": "studio.kids_film_pat", "oite": "studio.kids_film_oite", "trei": "studio.kids_film_trei", "cada": "studio.kids_film_cada", "zid": "studio.kids_film_zid", "cine": "studio.kids_film_cine",
           "trezi": "studio.kids_film_trezi", "clipit": "studio.kids_film_clipit", "dans": "studio.kids_film_dans", "turn": "studio.kids_film_turn",

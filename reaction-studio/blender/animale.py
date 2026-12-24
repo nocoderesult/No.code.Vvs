@@ -99,7 +99,10 @@ def pete(fel, v, p):
         pata = moale(np.minimum(elipsa(x, z, (0, .84), (.46, .27)), elipsa(x, z, (0, .18), (.60, .40)))) * fata
         for l, q in ((-1, a), (1, b)): P = curba(ureche_iepure(l, q, s), 5)[3:]; roz = np.maximum(roz, moale(B.sd_brat(x, np.full_like(y, 0), z, P * (1, 0, 1), raze((.05, .115, .13, .05), len(P))), .025) * (y < P[0, 1]) * (z > 1.95))
     if fel == "elefant":
-        pata = moale(elipsa(x, z, (0, .20), (.62, .36))) * fata; roz = moale(np.minimum(*(elipsa(x, z, (l * 1.40, 1.20), (.40, .50)) for l in (-1, 1)))) * (y < .22) * (y > -.55) * (np.abs(x) > 1.02)
+        pata = moale(elipsa(x, z, (0, .20), (.62, .36))) * fata
+        for l, q in ((-1, a), (1, b)):  # numai pe fața urechii, oricum ar bate ea: un braț ridicat prin dreptul ei rămâne albastru
+            t = l * (.30 + .9 * q + .4 * s); X, Y = x - l * .84, y - .10; u, w = math.cos(t) * X + math.sin(t) * Y, -math.sin(t) * X + math.cos(t) * Y; zu = z - 1.24 + .10 * np.abs(u)
+            roz = np.maximum(roz, moale(elipsa(u, zu, (l * .60, 0), (.42, .50)), .035) * moale(np.abs(B.sd_ell(u - l * .52, w, zu, (.66, .15, .72))) - .055, .03) * (w < -.02))
     if fel == "pinguin":
         pata = moale(np.minimum(np.minimum(elipsa(x, z, (-.30, 1.24), (.42, .46)), elipsa(x, z, (.30, 1.24), (.42, .46))), elipsa(x, z, (0, .52), (.66, .66)))) * fata
     return pata.astype(F), roz.astype(F)
