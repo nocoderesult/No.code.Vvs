@@ -75,10 +75,10 @@ def clanta(t):
 B0 = A3(-.98, 1.22, 0)
 PRISPA, PRAG = A3(UX, YW + 1.05, 0), A3(UX - .10, YW + .62, 0)
 LOC = {PISICA: A3(-.14, -1.45, 0), IEPURE: A3(1.24, -1.02, 0), ELEF: A3(.0, .32, 0)}
-LOC2 = {PISICA: A3(-.94, -1.52, 0), IEPURE: A3(1.24, -1.40, 0)}  # după ce a aterizat elefantul
+LOC2 = {PISICA: A3(-.94, -1.52, 0), IEPURE: A3(1.24, -1.40, 0)}  # se feresc în ultima clipă din calea elefantului
 AF = .27
-SARI = {PISICA: ((58, 66, PRISPA, A3(UX - .55, 1.45, 0), .50), (68, 77, A3(UX - .55, 1.45, 0), LOC[PISICA], .70), (BUF, BUF + 10, LOC[PISICA], LOC2[PISICA], .55)),
-        IEPURE: ((135, 142, PRISPA, A3(UX - .05, 1.30, 0), .85), (144, 153, A3(UX - .05, 1.30, 0), LOC[IEPURE], 1.0), (BUF, BUF + 11, LOC[IEPURE], LOC2[IEPURE], .75)),
+SARI = {PISICA: ((58, 66, PRISPA, A3(UX - .55, 1.45, 0), .50), (68, 77, A3(UX - .55, 1.45, 0), LOC[PISICA], .70), (POC + 1, BUF - 1, LOC[PISICA], LOC2[PISICA], .40), (BUF + 1, BUF + 10, LOC2[PISICA], LOC2[PISICA], .34)),
+        IEPURE: ((135, 142, PRISPA, A3(UX - .05, 1.30, 0), .85), (144, 153, A3(UX - .05, 1.30, 0), LOC[IEPURE], 1.0), (POC + 1, BUF - 1, LOC[IEPURE], LOC2[IEPURE], .50), (BUF + 1, BUF + 12, LOC2[IEPURE], LOC2[IEPURE], .60)),
         MIC: ((220, 231, PRAG, "blup", 1.15), (347, 358, "aer", "elef", .30))}
 HOP = {BLUP: ((-3, 6, .34), (84, 92, .16), (160, 167, .08)), PISICA: ((84, 91, .07),), IEPURE: ((160, 167, .10),), MIC: (), ELEF: ()}  # tresar la ciocănit
 for _b, _h in zip(BATE[ELEF], (.16, .22, .30)):
@@ -88,7 +88,7 @@ for _b, _h in zip(BATE[ELEF], (.16, .22, .30)):
 def loc(x, t):
     if isinstance(x, str):
         if x == "aer": x, t = "blup", BUF
-        j = BLUP if x == "blup" else ELEF; q = corp(j, t); return lume_din(q, A3(0 if j == BLUP else -.30, .02, (1.95 if j == BLUP else 1.93) - AF * .62))
+        j = BLUP if x == "blup" else ELEF; q = corp(j, t); return lume_din(q, A3(0 if j == BLUP else -.34, .02 if j == BLUP else .30, (1.95 if j == BLUP else 1.90) - AF * .62))
     return x
 
 
@@ -156,7 +156,7 @@ def corp(j, t):
 
 def geam_blup(t):
     """Blup, afară: bate, face cu mâna, apoi își lipește fața de geam și alunecă, scârțâind."""
-    q = _q(BLUP, sz=1 + .02 * math.sin(2 * math.pi * t / 24)); l = lipita(t); y = YW + 1.15 - .52 * l
+    q = _q(BLUP, sz=1 + .02 * math.sin(2 * math.pi * t / 24)); l = lipita(t); y = YW + 1.15 - .58 * l
     z = .72 + .16 * sum(math.sin(math.pi * float(np.clip((t - a) / 9, 0, 1))) for a in (411, 421)) + l * (.24 - .34 * ne((t - 446) / 26) + .015 * math.sin(t * 2.1)); q["x"], q["y"], q["z"] = UX + .02, y, z
     q["ry"] = D(3) * math.sin(2 * math.pi * t / 24); q["sz"] *= 1 - .05 * sum(math.exp(-(t - b) / 1.5) for b in BATE[BLUP] if t >= b); return q
 
@@ -222,11 +222,12 @@ def in_toc(q, c):
 
 
 def de_geam(q, c):
-    """Fața lipită de geam: tot ce ar trece de el se turtește pe el și se întinde în lături."""
-    d = (q["y"] - (YG - .035)) / q["k"]
+    """Fața lipită de geam: tot ce ar trece de el se turtește și se întinde în lături. Păstrează o umbră de relief, altfel gura, limba și dinții ajung
+    în același plan cu pielea și se vede geamul prin gură."""
+    d = (q["y"] - (YG - .09)) / q["k"]
 
     def f(v):
-        u = np.maximum(0, -v[:, 1] - d); w = c * ne_(u / .10); r = 1 + .10 * c * ne_(u / .30); return np.stack([v[:, 0] * r, v[:, 1] * (1 - w) + np.maximum(v[:, 1], -d - .010 * ne_(u / .3)) * w, .95 + (v[:, 2] - .95) * r], 1)
+        y = v[:, 1]; u = np.maximum(0, -y - d); r = 1 + .10 * c * ne_(u / .30); return np.stack([v[:, 0] * r, np.where(u > 0, y + c * (-d - .10 * u - .03 * (1 - np.exp(-u / .0333)) - y), y), .95 + (v[:, 2] - .95) * r], 1)
     return f
 
 
@@ -314,12 +315,12 @@ def brate(j, t, q):
 def urechi(j, t, vz):
     """Urechile, coada, trompa: rămân în urmă când sare; ciulite la ciocănit, lăsate de frică la BUM."""
     fr = max(bump(t, b, b + 9, 2) for b in BATE[ELEF]) * .55 + .35 * bump(t, 239, 296, 4); s = float(np.clip(vz * 2.6, -.55, .75)); w = math.sin(2 * math.pi * t / 24 + j); at = bump(t, 396, 424, 3)
-    if j == PISICA: a = .10 + .05 * w + .75 * fr * (t > 238) - .10 * at; tr_ = .30 * bump(t, 28, 34, 2) + .30 * bump(t, 440, 446, 2); return dict(ur=(a + tr_, a, s), coada=math.sin(2 * math.pi * t / 32) * (1.0 if t < 60 else .7))
+    if j == PISICA: a = .10 + .05 * w + .75 * fr * (t > 238) - .10 * at; tr_ = .30 * bump(t, 28, 34, 2) + .30 * bump(t, 440, 446, 2); return dict(ur=(a + tr_, a, s), coada=math.sin(2 * math.pi * t / 32) * (1.0 if t < 60 else .7), coada_jos=float(ne((t - BUF - 6) / 10)))
     if j == IEPURE: a = .10 + .05 * w + .65 * fr * (t > 238) + .45 * max(0, s) - .08 * at; f = .85 * bump(t, 108, 116, 3) + .80 * bump(t, 180, 196, 4) + .75 * ne((t - 430) / 5); return dict(ur=(a, a + f, s))
     if j == ELEF:
         x = t - POC; a = 1.0 if t >= 300 and x < 0 else .22 + .10 * w; a = a if x < 0 else a + (1.0 - a) * math.exp(-x / 3.2) * math.cos(x * .85)
         if t < 300: a = .10 + .30 * (.5 + .5 * math.sin(2 * math.pi * t / 24))  # umbra își flutură urechile
-        g = max(bump(t, 270, 300, 5), bump(t, POC + 2, 352, 3), .75 * bump(t, 398, 470, 5)); return dict(ur=(a, a, .3 if 300 <= t < POC else .6 * s), trompa=float(g), leg=math.sin(2 * math.pi * t / 24) * (.5 + .5 * g))
+        g = max(bump(t, 270, 300, 5), .16 * bump(t, 398, 425, 5)); return dict(tr_aer=float(bump(t, POC + 1, 354, 4)), tr_jos=float(ne((t - 352) / 12)), ur=(a, a, .3 if 300 <= t < POC else .6 * s), trompa=float(g), leg=math.sin(2 * math.pi * t / 24) * (.5 + .5 * g))
     return {}
 
 
@@ -346,7 +347,7 @@ class Scene(Z.Scene):
                 U.append(u)
             s.umbre.append((e, U))
         me = bpy.data.meshes.new("umbra_elef"); me.materials.append(mu); s.um_el = bpy.data.objects.new("umbra", me); c.objects.link(s.um_el); s.um_el.visible_shadow = False; s.um_el.parent = s.umbre[ELEF][0]
-        zp = O.lumina_proprie("zapada_sare", (.80, .90, 1.0), .95); bob = L.ball_mesh("bobita", 1, zp, 14); r = np.random.default_rng(8); s.st = [(L.obj(c, "strop", bob, (0, 0, -60)), (AFARA - 1, A3(UX + .12 + r.uniform(-1.0, 1.0), YW + 3.2 + r.uniform(-.5, .4), .1), A3(r.uniform(-2.2, 2.2), r.uniform(-1.6, .2), r.uniform(2.4, 5.0)), r.uniform(.07, .17))) for _ in range(34)]
+        zp = O.lumina_proprie("zapada_sare", (.80, .90, 1.0), .95); bob = L.ball_mesh("bobita", 1, zp, 14); r = np.random.default_rng(8); s.st = [(L.obj(c, "strop", bob, (0, 0, -60)), (AFARA - 1, A3(UX + .12 + l * r.uniform(.62, .98), YW + 3.4 + r.uniform(-.4, .5), .1), A3(l * r.uniform(.5, 2.4), r.uniform(-1.4, .3), r.uniform(1.8, 4.6)), r.uniform(.07, .18))) for l in (-1, 1) for _ in range(20)]  # sare în lături: nimic alb peste fața lui
         for o in sc.objects:
             if o.name.split(".")[0] in ("scandura", "podea", "covor", "pres"): o.visible_glossy = False
 

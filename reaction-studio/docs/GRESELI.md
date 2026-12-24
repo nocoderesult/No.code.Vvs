@@ -51,6 +51,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.18 | La „Nu lăsa turnul să cadă!”, între „Suflă!” și vânt rămâneau cinci cadre: copilul nu apuca să sufle, filmul o făcea singur. | După ce i se cere copilului să facă ceva (suflă, arată, spune), urmează cel puțin o jumătate de secundă în care doar așteptăm, cu cuvântul scris; abia apoi se întâmplă urmarea. | înainte de randare, pe lungimile vocii din ambele limbi |
 | 1.19 | Filmul 19: fulgul se așeza în vârful turnului și toți deschideau ochii aproape imediat. Copilul n-apuca să știe ceva ce personajele nu știu, deci gluma nu exista. | Între clipa în care copilul vede buclucul și clipa în care îl află personajele stă cel puțin o jumătate de secundă de liniște. Apoi află pe rând, la cel puțin 4 cadre unul de altul. | cu ochiul, la numărat de cadre |
 | 1.20 | Filmul 20: două îmbrățișări lungi (3 secunde fiecare) în care se schimba numai fața, iar norul stătea nemișcat jumătate de secundă. | Cât se așteaptă, corpurile se leagănă pe ritmul muzicii, iar orice acoperă ecranul crește sau se mișcă mereu. | cu ochiul, foaia cu toate cadrele |
+| 1.21 | Filmul 21: umbra elefantului, văzută din față, semăna cu trei movile. Copilul n-avea ce ghici. | O umbră de ghicit se probează singură, fără restul cadrului. Animalul se vede din partea din care îl știu copiii din cărți (elefantul, din profil, cu trompa sus), iar urechile stau desprinse de corp. | cu ochiul, umbra mărită |
 
 ## 2. Scena în Blender
 
@@ -155,6 +156,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.80 | Filmul 20: la obraz lângă obraz, cei doi erau întorși 20° unul spre altul și ochiul din interior cădea exact pe muchie, tăiat în două. | Cine stă lipit de altul se întoarce spre cameră, cel mult 8–10°. Privirea se duce spre celălalt din iris, nu din tot corpul. | trei cadre mărite la fiecare îmbrățișare |
 | 2.81 | Filmul 20: galbenul se lăsa jos înainte de săritură, iar mâna roșului, rămasă pe loc, îi trecea peste gură. | Îmbrățișarea se desface înainte de elan: brațele lungi se trag în 6 cadre, apoi cresc la loc cele scurte. | clipele rapide, cadru cu cadru |
 | 2.82 | Filmul 20: mânuțele scurte ale lui Blup acopereau gura celor doi din spatele lui, la 8 din 10 cadre. Nu se vedea în foaia mică. | Când harta fețelor spune „acoperit”, se află cine pe cine acoperă înainte de a scrie bucata ca voită. Vecinii din spate stau mai sus și mai în lături, iar brațele scurte se trag pe jumătate. | automat: 2.67 (fețele acoperite) |
+| 2.83 | Filmul 21: în primul cadru Blup era o dâră pe tot ecranul. Umbra mișcării se uita și la clipa dinainte de cadrul 0, adică la sfârșitul filmului, unde el e în altă parte. | Când filmul se reia printr-o tăietură, mișcarea dinaintea cadrului 0 nu se ia de la coadă. Primul cadru se privește mare. | cu ochiul, primul cadru |
+| 2.84 | Filmul 21: cu fața lipită de geam, Blup avea gura albastră. Pielea, limba și golul gurii ajunseseră în același plan, iar geamul se vedea prin ele. | Ce se turtește pe un perete păstrează o zecime din relief, iar peretele stă în spatele lui. | cu ochiul, gura mărită |
+| 2.85 | Filmul 21: elefantul ateriza peste pisică și iepuraș, iar săritura lor îi acoperea fața tocmai la impact. | Cine stă în calea unui personaj mare se ferește înainte ca el să atingă podeaua; după impact sare pe loc. | clipele rapide, cadru cu cadru |
 
 ## 3. Randarea
 
@@ -312,6 +316,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54, iar seara, a doua oară, două din șase postări n-au mai ieșit deloc: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. Automatizarea se baza pe porniri făcute de mână la oră. | Când se termină o așteptare, urmează imediat pasul promis. Iar postarea nu mai depinde de asta: o oră bună sărită o recuperează singură următoarea rulare pornită de GitHub, cât e zi la public. | automat: `kids_check` rejoacă ziua de 23 decembrie cu orele la care a pornit GitHub de fapt și cere 3 + 3 postări |
 | 10.18 | Din 16 noiembrie, YouTube nu mai consideră de la sine că un clip urcat prin API e fără reclamă plătită; noi nu declaram nimic, fiindcă nu citisem istoricul schimbărilor. | Fiecare urcare declară „fără reclamă plătită” și „pentru copii”. Istoricul schimbărilor API-ului YouTube se citește săptămânal, ca pagina de reguli. | automat: „încărcarea pe YouTube” din `kids_check`; sursa e în `rules/sources.json` |
 | 10.19 | Studiul celor 50 de creatori a umplut limita pe oră a aplicației Meta („Application request limit reached”), aceeași aplicație cu care postăm. | Studiul pornește cu cel puțin două ore înainte de o postare, iar după el nu se mai cere nimic de la Meta o oră. | cu ochiul, la rutina zilnică |
+| 10.20 | Filmul cu cadourile avea voie din 25 decembrie, dar coada mergea în ordinea listei: ar fi ieșit abia pe 26, după-amiaza. | Un film cu ziua lui („de_la”) trece înaintea celorlalte cât e de sezon. | automat: `kids_check` („în zilele lui…”) |
 
 ## 11. Studiul și cifrele
 

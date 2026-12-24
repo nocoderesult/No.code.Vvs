@@ -462,6 +462,13 @@ def check_film():
                 bad("film: un film de sărbătoare trebuie postat doar în zilele lui, după ora României")
             if zi("en", 25, 4) or not zi("en", 25, 5) or not zi("en", 26, 4) or zi("en", 26, 5):
                 bad("film: un film de sărbătoare trebuie postat doar în zilele lui, după ora din New York")
+            altul = {**only[film], "sha256": {"ro": "0" * 64, "en": "0" * 64}}
+            altul.pop("de_la", None), altul.pop("pana", None)
+            kids_film.FILMS.clear()
+            kids_film.FILMS.update({"altul": altul, film: {**altul, "de_la": "2026-12-25", "pana": "2026-12-28"}})
+            primul = lambda d: kids_film.pending(plan, [], dt.datetime(2026, 12, d, 6, 0, tzinfo=dt.timezone.utc))["ro"][0]  # noqa: E731
+            if (primul(24), primul(25), primul(28), primul(29)) != ("altul", film, film, "altul"):
+                bad("film: în zilele lui, un film de sărbătoare trebuie să iasă înaintea celorlalte")
         finally:
             kids_film.FILMS.clear()
             kids_film.FILMS.update(full)

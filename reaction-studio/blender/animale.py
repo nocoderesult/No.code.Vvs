@@ -44,18 +44,21 @@ def ureche_pisica(l, a, s): return np.array([(l * .50, .02, 1.50), (l * (.66 + .
 def ureche_iepure(l, a, s): return np.array([(l * .30, .02, 1.70), (l * (.37 + .22 * a), .03 + .12 * s, 2.18 - .04 * a), (l * (.41 + .72 * a), .04 + .30 * s, 2.62 - .34 * a), (l * (.40 + 1.12 * a), .02 + .52 * s, 2.96 - .98 * a)])
 
 
-def trompa(u, leg=0.0):
-    """De la mijlocul feței în jos și în lături; la 1 se ridică sus, ca un trâmbițat. Nu trece peste gură și nici peste ochi."""
+def trompa(u, leg=0.0, jos=0.0, aer=0.0):
+    """De la mijlocul feței în jos și în lături; la 1 se ridică sus, ca un trâmbițat. Nu trece peste gură și nici peste ochi. „jos” = se odihnește, cu
+    vârful aproape de podea: când în fața lui stă cineva, vârful nu mai iese printre urechile lui. „aer” = în zbor, trasă pe lângă obraz."""
     J = np.array([(0, -.86, 1.06), (.10, -1.26, .98), (.40, -1.52, .84), (.78, -1.55, .82), (1.06, -1.46, 1.00), (1.10, -1.38, 1.26)])
     S = np.array([(0, -.86, 1.06), (.14, -1.28, 1.02), (.52, -1.52, .98), (.92, -1.50, 1.16), (1.18, -1.36, 1.52), (1.28, -1.22, 1.94)])
-    P = J * (1 - u) + S * u; w = np.linspace(0, 1, 6) ** 1.6; P[:, 0] += leg * .22 * w; P[:, 2] += leg * .10 * w; return curba(P, 6)
+    C = np.array([(0, -.86, 1.06), (.11, -1.27, .95), (.42, -1.50, .74), (.80, -1.48, .62), (1.08, -1.32, .62), (1.26, -1.14, .74)])
+    A = np.array([(0, -.86, 1.06), (.26, -1.08, .98), (.70, -1.02, 1.00), (1.06, -.78, 1.26), (1.26, -.52, 1.64), (1.30, -.36, 2.06)])
+    J = J * (1 - jos) + C * jos; P = (J * (1 - u) + S * u) * (1 - aer) + A * aer; w = np.linspace(0, 1, 6) ** 1.6; P[:, 0] += leg * .22 * w; P[:, 2] += leg * .10 * w; return curba(P, 6)
 
 
 def forme(fel, p):
     a, b, s = getattr(p, "ur", (0, 0, 0)); plus, dupa, loc = [], [], None
     if fel == "pisica":
         for l, q in ((-1, a), (1, b)): P = curba(ureche_pisica(l, q, s), 5); plus.append((lant(P, raze((.30, .20, .05), len(P)), 1.5, .03), .10))
-        k = getattr(p, "coada", 0.0); P = curba([(.55, .62, .22), (1.10, .72, .22), (1.44 + .06 * k, .66, .56), (1.40 + .16 * k, .60, 1.02), (1.52 + .34 * k, .58, 1.42)], 6); plus.append((lant(P, raze((.15, .14, .13, .125, .13), len(P))), .10)); loc = ((-1.2, 2.2), (-1.35, 1.12), (0, 2.62))
+        k, m = getattr(p, "coada", 0.0), getattr(p, "coada_jos", 0.0); P = curba(np.array([(.55, .62, .22), (1.10, .72, .22), (1.44 + .06 * k, .66, .56), (1.40 + .16 * k, .60, 1.02), (1.52 + .34 * k, .58, 1.42)]) * (1 - m) + m * np.array([(.55, .62, .20), (.98, .74, .18), (1.34, .70, .24 + .03 * k), (1.62, .54, .34 + .08 * k), (1.70, .34, .56 + .12 * k)]), 6); plus.append((lant(P, raze((.15, .14, .13, .125, .13), len(P))), .10)); loc = ((-1.2, 2.2), (-1.35, 1.12), (0, 2.62))
     if fel == "iepure":
         for l, q in ((-1, a), (1, b)): P = curba(ureche_iepure(l, q, s), 5); plus.append((lant(P, raze((.13, .19, .21, .12), len(P)), 1.6, .03), .09))
         loc = ((-1.9, 1.9), (-1.35, 1.12), (0, 3.26))
@@ -65,7 +68,7 @@ def forme(fel, p):
 
             def ur(X, Y, Z, l=l, c=c, sn=sn): x, y = X - l * .84, Y - .10; u, v = c * x + sn * y, -sn * x + c * y; return B.sd_ell(u - l * .52, v, Z - 1.24 + .10 * np.abs(u), (.66, .15, .72))
             plus.append((ur, .10))
-        P = trompa(getattr(p, "trompa", 0.0), getattr(p, "leg", 0.0)); dupa.append((lant(P, raze((.27, .23, .20, .175, .165, .19), len(P))), .10)); loc = ((-2.3, 2.3), (-2.0, 1.12), (0, 2.4))
+        P = trompa(getattr(p, "trompa", 0.0), getattr(p, "leg", 0.0), getattr(p, "tr_jos", 0.0), getattr(p, "tr_aer", 0.0)); dupa.append((lant(P, raze((.27, .23, .20, .175, .165, .19), len(P))), .10)); loc = ((-2.3, 2.3), (-2.0, 1.12), (0, 2.4))
     return plus, dupa, loc
 
 

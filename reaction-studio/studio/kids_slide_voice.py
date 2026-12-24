@@ -99,6 +99,10 @@ LINES = {
     "strans": ("q", {
         "en": {"rg": "Red and yellow!", "rb": "Red and blue!", "toti": "Group hug!", "care": "Which one is Blup?", "eu": "I'm Blup!"},
         "ro": {"rg": "Roșu și galben!", "rb": "Roșu și albastru!", "toti": "Toți odată!", "care": "Care e Blup?", "eu": "Eu sunt Blup!"}}),
+    # „Cioc-cioc! Cine e?” (blender/usa.py): întâi se întreabă, apoi se deschide
+    "usa": ("v", {
+        "en": {"cine": "Who's there?", "pisica": "A cat!", "miau": "Meow!", "iepure": "A bunny!", "nimeni": "Nobody?", "eu": "It's me!", "elefant": "An elephant!"},
+        "ro": {"cine": "Cine e?", "pisica": "Pisica!", "miau": "Miau!", "iepure": "Iepurașul!", "nimeni": "Nimeni?", "eu": "Eu!", "elefant": "Elefantul!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

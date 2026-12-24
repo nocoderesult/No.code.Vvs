@@ -9,13 +9,12 @@ import math
 
 import numpy as np
 
-import lume as L
-import odaie as O
-
-try:
+try:  # fără Blender rămân doar numerele de mai jos: sunetul și planul randării au nevoie numai de ele
     import bpy
+    import lume as L
+    import odaie as O
 except ImportError:
-    bpy = None
+    bpy = L = O = None
 
 F = np.float32
 YW = 3.4  # peretele, ca în odaie (podeaua și tapetul vin de acolo)
