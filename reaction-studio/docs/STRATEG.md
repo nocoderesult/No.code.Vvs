@@ -74,7 +74,8 @@ tale și greșelile de evitat azi.
   Nu schimba workflow-ul doar ca să „repornești” programarea: fiecare schimbare o resetează.
 - **Blup cel mare de pe Instagram** (șase coperte puse de mână de proprietar): `state/kids_mozaic.json` spune ce bucată e pe fiecare
   loc al profilului. „a_fost” adevărat și „intreg” fals înseamnă că o postare a intrat în grilă și l-a mutat: găsește care e
-  (`grila` în `state/kids_posts.json`) și spune-i proprietarului ce să scoată din grilă, din aplicație.
+  (`grila` în `state/kids_posts.json`) și spune-i proprietarului ce să scoată din grilă, din aplicație. Pe contul fără nicio bucată,
+  postările noi apar și pe profil; de la prima bucată pusă, doar în fila Reels.
 
 Gata când:
 - fiecare dintre cele 8 canale are o stare explicată;

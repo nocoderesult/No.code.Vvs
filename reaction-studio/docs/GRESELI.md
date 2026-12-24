@@ -250,6 +250,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 7.3 | YouTube refuză coperta (403) până la verificarea canalului prin telefon. | Clipul iese oricum, iar coperta se încearcă din nou singură. | automat |
 | 7.4 | Coperta și locul în grilă nu se mai pot schimba prin API după publicare. | Se trimit bine de la încărcare. | automat: `is_shared_to_feed` |
 | 7.5 | Blup cel mare se rupea când intrau în grilă una sau două postări. | În grilă intră fie zero, fie trei postări deodată (un rând întreg). | automat: raportul conturilor |
+| 7.6 | Două zile, clipurile engleze au ieșit doar în fila Reels, ca să nu miște un Blup mare care pe profilul englez nici nu era pus: vizualizări pierdute degeaba. | „Doar în fila Reels” numai pe contul pe care e deja cel puțin o bucată. | automat: `kids_mozaic.loc`, `check_mozaic` |
 
 ## 8. Montajul și verificarea
 

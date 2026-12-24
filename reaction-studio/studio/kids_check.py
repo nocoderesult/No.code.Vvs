@@ -1148,8 +1148,18 @@ def check_mozaic():
         bad("mozaic: bucata următoare sau postările dintre bucăți sunt greșite")
     if auto([ig(str(i), bucata=i) for i in range(1, 7)], "ro", "x", True) != (None, False):
         bad("mozaic: după a șasea bucată, nimic nu mai are voie în grila profilului")
-    if M.DE_MANA and any(M.loc(p, l, "x", v) != (None, False) for p in ([], posts) for l in ("ro", "en") for v in (True, False)):
-        bad("mozaic: cât timp coperțile le pune proprietarul, orice postare nouă trebuie să iasă doar în fila Reels, fără bucăți")
+    vechi, M.STARE = M.STARE, Path(tempfile.mkdtemp()) / "m.json"
+    try:
+        if any(M.loc(p, l, "x", v, de_mana=True) != (None, False) for p in ([], posts) for l in ("ro", "en") for v in (True, False)):
+            bad("mozaic: dacă nu știm ce e pe profil, o postare trebuie să iasă doar în fila Reels")
+        gol = [None] * M.LOCURI
+        for cum, st, in_grila in (("întreg", {"locuri": M.INTREG + gol, "a_fost": True}, False), ("mutat de o postare", {"locuri": gol, "a_fost": True}, False),
+                                  ("pus pe jumătate", {"locuri": [2, 1] + gol, "a_fost": False}, False), ("încă nepus", {"locuri": gol, "a_fost": False}, True)):
+            M.STARE.write_text(json.dumps({"ro": st}))
+            if M.loc(posts, "ro", "x", True, de_mana=True) != (None, in_grila):
+                bad(f"mozaic: cu Blup cel mare {cum}, postarea nouă trebuie să iasă {'și pe profil' if in_grila else 'doar în fila Reels'}")
+    finally:
+        M.STARE = vechi
     check_mozaic_profil(M)
     for n in range(1, M.BUCATI + 1):
         f = ROOT / "brand" / "mozaic" / f"{n}.jpg"
