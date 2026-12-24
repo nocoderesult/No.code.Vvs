@@ -336,6 +336,7 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "cati-sunt-in-pat": ((60, 284, "zece săritori în același pat trec unii prin fața altora, asta e gluma; cel nou se vede întreg când i se spune numărul"),),
     "cine-a-mancat-capsuna": ((66, 76, "scoate capul de după capac, lângă cotul lui Blup"), (204, 214, "la fel"), (314, 340, "se uită pe furiș de după Blup")),
     "nu-i-lasa-sa-se-imbratiseze": ((82, 108, "galbenul zboară cu tumba pe capul lui Blup, albastrul sare de sub portocaliu: chiar asta se privește"), (198, 208, "movul și verdele sar în grup, unul prin fața celuilalt"), (370, 380, "Blup ridică mâna: atinge doar marginea ochiului vecinului"), (424, 431, "roșu și galben intră din aer, de la marginile ecranului")),
+    "cine-e-la-usa": ((338, 348, "elefantul îl strânge pe Blup de perete, apoi Blup țâșnește: chiar asta e poanta"),),
     "nu-lasa-turnul-sa-cada": ((0, 144, "cei care așteaptă sunt îngropați în zăpadă până la ochi: gura nu se vede, ochii se văd la toți șase"),),
 }
 

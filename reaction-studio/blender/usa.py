@@ -144,6 +144,8 @@ def corp(j, t):
         p, sz, air, dx = sar(j, t); q = _q(j, sz=sz * (1 + .016 * b2), air=.7 * air, ry=D(2.0) * leg - D(10) * float(np.sign(dx)) * air); q["x"], q["y"], q["z"] = p
         if j == PISICA: q["rz"] = D(24) * max(bump(t, 86, 118, 6), bump(t, 162, 196, 6), bump(t, 238, 296, 6), bump(t, 306, POC, 5), bump(t, 392, 424, 6)) + D(6)
         if j == IEPURE: q["rz"] = -D(6) + D(12) * max(bump(t, 166, 198, 6), bump(t, 238, 296, 6), bump(t, 306, POC, 5), bump(t, 392, 424, 6))
+        for i, a, b in ((PISICA, 0, DESCH[0]), (IEPURE, 84, DESCH[1])):  # cât așteaptă la ușă, se leagănă pe ritm: umbra trăiește
+            if j == i and a <= t < b + 2: q["ry"] += D(3.4) * math.sin(2 * math.pi * (t - a) / 24) * (1 - ne((t - b + 5) / 5))
         if j == MIC and t < 220:  # sare pe loc, să ajungă la geam; apoi face cu mâna
             q["z"] += sum(.84 * math.sin(math.pi * float(np.clip((t - a) / 8, 0, 1))) for a in (174, 184)); q["y"] -= .0
         if j == MIC and BUF <= t < 347: q["z"] += .10 * math.sin(math.pi * (t - BUF) / 8)
@@ -174,7 +176,7 @@ def pleosc(t): x = t - FATA; return .13 * math.exp(-x / 2.6) * math.cos(x * 1.05
 # ---------------------------------------------------------------- umbrele din geam
 def umbra(j, t):
     """Umbra lui j pe geam: (dreapta față de mijloc, cât de sus stau picioarele, mărimea) sau None. Piere când ușa ajunge pe muchie: de acolo încolo s-ar vedea pe dos."""
-    if j == PISICA: return (0.0, .50, .98) if t < DESCH[0] + 4 else None
+    if j == PISICA: return (-.18, .50, .85) if t < DESCH[0] + 4 else None  # puțin la stânga: în dreapta încape coada
     if j == IEPURE:
         if not 78 <= t < DESCH[1] + 4: return None
         u = float(np.clip((t - 78) / 6, 0, 1)); return 2.3 * (1 - u), .46 + .30 * abs(math.sin(math.pi * u)) * (u < 1), .90
@@ -326,7 +328,7 @@ def brate(j, t, q):
 def urechi(j, t, vz):
     """Urechile, coada, trompa: rămân în urmă când sare; ciulite la ciocănit, lăsate de frică la BUM."""
     fr = max(bump(t, b, b + 9, 2) for b in BATE[ELEF]) * .55 + .35 * bump(t, 239, 296, 4); s = float(np.clip(vz * 2.6, -.55, .75)); w = math.sin(2 * math.pi * t / 24 + j); at = bump(t, 396, 424, 3)
-    if j == PISICA: a = .10 + .05 * w + .75 * fr * (t > 238) - .10 * at; tr_ = .30 * bump(t, 28, 34, 2) + .30 * bump(t, 440, 446, 2); return dict(ur=(a + tr_, a, s), coada=math.sin(2 * math.pi * t / 32) * (1.0 if t < 60 else .7), coada_jos=float(ne((t - POC - 1) / 6)))
+    if j == PISICA: a = .10 + .05 * w + .75 * fr * (t > 238) - .10 * at; tr_ = .45 * bump(t, 25, 32, 2) + .30 * bump(t, 440, 446, 2); su = 1 - ne((t - 64) / 10); return dict(ur=(a + tr_, a, s), coada=su * math.sin(2 * math.pi * t / 24) + (1 - su) * .7 * math.sin(2 * math.pi * t / 32), coada_jos=float(ne((t - POC - 1) / 6)), coada_sus=float(su))  # afară ține coada sus: în geam se vede și ea
     if j == IEPURE: a = .10 + .05 * w + .65 * fr * (t > 238) + .45 * max(0, s) - .08 * at; f = .85 * bump(t, 108, 116, 3) + .80 * bump(t, 180, 196, 4) + .75 * ne((t - 430) / 5); return dict(ur=(a, a + f, s))
     if j == ELEF:
         x = t - POC; a = 1.0 if t >= 300 and x < 0 else .22 + .10 * w; a = a if x < 0 else a + (1.0 - a) * math.exp(-x / 3.2) * math.cos(x * .85)

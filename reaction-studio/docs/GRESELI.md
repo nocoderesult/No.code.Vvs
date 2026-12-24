@@ -52,6 +52,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.19 | Filmul 19: fulgul se așeza în vârful turnului și toți deschideau ochii aproape imediat. Copilul n-apuca să știe ceva ce personajele nu știu, deci gluma nu exista. | Între clipa în care copilul vede buclucul și clipa în care îl află personajele stă cel puțin o jumătate de secundă de liniște. Apoi află pe rând, la cel puțin 4 cadre unul de altul. | cu ochiul, la numărat de cadre |
 | 1.20 | Filmul 20: două îmbrățișări lungi (3 secunde fiecare) în care se schimba numai fața, iar norul stătea nemișcat jumătate de secundă. | Cât se așteaptă, corpurile se leagănă pe ritmul muzicii, iar orice acoperă ecranul crește sau se mișcă mereu. | cu ochiul, foaia cu toate cadrele |
 | 1.21 | Filmul 21: umbra elefantului, văzută din față, semăna cu trei movile. Copilul n-avea ce ghici. | O umbră de ghicit se probează singură, fără restul cadrului. Animalul se vede din partea din care îl știu copiii din cărți (elefantul, din profil, cu trompa sus), iar urechile stau desprinse de corp. | cu ochiul, umbra mărită |
+| 1.22 | Filmul 21: cât se gândea copilul la prima umbră, două secunde, pisica din geam stătea ca o poză. | Umbra sau obiectul de ghicit se mișcă pe ritm cât ține gândirea (o ureche, coada, un legănat), iar mișcarea arată încă un indiciu. | cu ochiul: cadrele din pauza de gândire, unul lângă altul |
 
 ## 2. Scena în Blender
 
