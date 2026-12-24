@@ -47,6 +47,7 @@ FILM = {
     "nu-i-lasa-sa-se-imbratiseze": {"modul": "strans", "n": 432, "y": 430, "pana": 46, "yv": 1615, "capat": 410, "yc": 1615},
     "cine-e-la-usa": {"modul": "usa", "n": 480, "y": 430, "pana": 43, "yv": 355, "capat": 0},  # vorbele stau sus: fețele sunt jos, iar geamul la mijloc
     "pisica-face-muu": {"modul": "sunete", "n": 480, "y": 430, "pana": 46, "yv": 1560, "capat": 0, "cul": "galben"},  # a doua linie galbenă: șura e roșie
+    "ce-lipseste": {"modul": "magie", "n": 480, "y": 430, "pana": 44, "yv": 430, "capat": 0, "cul": "galben"},  # vorbele stau unde a stat titlul: pe cerul de carton, deasupra capetelor
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -105,6 +106,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "pisica-face-muu": {
         "ro": {"avertisment": ("NU O CREDE", "PE PISICĂ!"), "rezultat": ("PISICA FACE", "MUUU?!"), "curiozitate": ("CUM FACE", "PISICA?")},
         "en": {"avertisment": ("DON'T TRUST", "THIS CAT!"), "rezultat": ("THE CAT SAYS", "MOOO?!"), "curiozitate": ("WHAT DOES", "THE CAT SAY?")}},
+    "ce-lipseste": {
+        "ro": {"avertisment": ("NU-I DA", "BAGHETA!"), "rezultat": ("A RĂMAS", "FĂRĂ GURĂ!"), "curiozitate": ("CE", "LIPSEȘTE?")},
+        "en": {"avertisment": ("DON'T GIVE HIM", "THE WAND!"), "rezultat": ("HE LOST", "HIS MOUTH!"), "curiozitate": ("WHAT'S", "MISSING?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -217,6 +221,15 @@ VORBE: dict[str, dict[str, tuple]] = {
                (133, 158, "MEOW?!", "galben"), ("vocea", "contrarii", "nu", 160, "NO!", ("rosu",)), (170, 184, "THE DOG SAYS…", "alb"), (184, 193, "WOOF!", "galben"), (193, 212, "WOOF! WOOF!", "galben"),
                ("vocea", "sunete", "v_face", 216, "THE COW|SAYS…", ("alb", "alb")), (241, 266, "WOOF?!", "galben"), ("vocea", "contrarii", "nu", 268, "NO!", ("rosu",)), (277, 290, "THE COW SAYS…", "alb"),
                (290, 328, "MOOOOO!", "galben"), ("vocea", "sunete", "si_blup", 346, "AND BLUP?", ("alb",)), ("vocea", "sunete", "blup", 396, "BLUP.", ("roz",)), (457, 480, "MOOO?!", "galben"))},
+    "ce-lipseste": {  # întrebarea stă scrisă cât se gândește copilul; iepurașul e numit doar în scris, cât tace toată lumea
+        "ro": ((44, 65, "CE LIPSEȘTE?", "galben"), ("vocea", "magie", "gura", 66, "GURIȚA!", ("alb",)), ("vocea", "magie", "abra", 82, "ABRACADABRA!", ("curcubeu",)), ("vocea", "magie", "bravo", 120, "BRAVO!", ("alb",)),
+               ("vocea", "ascuns", "siacum", 149, "ȘI ACUM?", ("alb",)), (166, 179, "CE LIPSEȘTE?", "galben"), ("vocea", "magie", "maini", 180, "MÂNUȚELE!", ("alb",)), ("vocea", "magie", "dispare", 226, "ȘI ACUM…|DISPARE BLUP!", ("alb", "galben")),
+               (302, 323, "UN IEPURAȘ?!", "alb"), ("vocea", "magie", "unde", 324, "UNDE E BLUP?", ("galben",)), (344, 361, "UNDE E BLUP?", "galben"), ("vocea", "magie", "spate", 362, "ÎN SPATE!", ("alb",)), ("vocea", "magie", "spate", 389, "ÎN SPATE!", ("galben",)),
+               ("vocea", "magie", "bau", 416, "BAU!", ("galben",), 400), (461, 480, "MMM?!", "roz")),
+        "en": ((44, 65, "WHAT'S MISSING?", "galben"), ("vocea", "magie", "gura", 66, "HIS MOUTH!", ("alb",)), ("vocea", "magie", "abra", 82, "ABRACADABRA!", ("curcubeu",)), ("vocea", "magie", "bravo", 120, "BRAVO!", ("alb",)),
+               ("vocea", "ascuns", "siacum", 149, "AND NOW?", ("alb",)), (166, 179, "WHAT'S MISSING?", "galben"), ("vocea", "magie", "maini", 180, "HIS HANDS!", ("alb",)), ("vocea", "magie", "dispare", 226, "AND NOW…|BLUP DISAPPEARS!", ("alb", "galben")),
+               (302, 323, "A BUNNY?!", "alb"), ("vocea", "magie", "unde", 324, "WHERE'S BLUP?", ("galben",)), (344, 361, "WHERE'S BLUP?", "galben"), ("vocea", "magie", "spate", 362, "BEHIND YOU!", ("alb",)), ("vocea", "magie", "spate", 389, "BEHIND YOU!", ("galben",)),
+               ("vocea", "magie", "bau", 416, "BOO!", ("galben",), 400), (461, 480, "MMM?!", "roz"))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
