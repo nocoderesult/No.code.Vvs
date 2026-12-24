@@ -1,14 +1,15 @@
 {
   "film": "turn",
   "cadre": "0:468:1",
-  "w": 360,
-  "h": 640,
-  "spp": 4,
-  "fin": 0.04,
-  "parti": 12,
+  "w": 1080,
+  "h": 1920,
+  "spp": 12,
+  "fin": 0.02,
+  "parti": 18,
   "limbi": [
-    "ro"
+    "ro",
+    "en"
   ],
   "fps": 24,
-  "scop": "previzualizare 2: camera de jos la „Suflă!”, coborârea pe turn la final"
+  "scop": "Filmul 19, „Nu lăsa turnul să cadă!”, randarea finală, română și engleză"
 }

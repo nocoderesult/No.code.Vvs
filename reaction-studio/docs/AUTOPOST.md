@@ -8,10 +8,12 @@ un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar c
    iar variantele clar slabe le retrage. Învață din prima zi, din cifrele de la 6 h; când o postare împlinește 48 h,
    cifrele ei mai sigure le înlocuiesc pe cele timpurii;
 3. **păzește** conturile:
-   - conturile noi pornesc cu 3 postări pe zi, apoi 4 în săptămâna a doua și 6 de la a treia;
+   - conturile noi pornesc cu 3 postări pe zi, apoi 4 după două săptămâni și 6 după o lună;
    - postează câte o dată la fiecare oră bună a publicului (RO: 07:00, 16:00, 19:00 la București; EN: 13:00, 16:00,
-     19:00 la New York), cu cel puțin 2,5 ore între postări și ora puțin variată de la o zi la alta. Rulările
-     programate de GitHub pornesc uneori cu 1–3 ore întârziere, așa că o oră bună rămâne valabilă 3 ore;
+     19:00 la New York), cu cel puțin 2,5 ore între postări și ora puțin variată de la o zi la alta. GitHub pornește
+     rulările programate doar de 4–6 ori pe zi, la ore neregulate. De aceea o oră bună se deschide cu 2 ore mai devreme
+     (`slot_devreme_h`), iar una sărită o recuperează următoarea rulare din aceeași zi, dar nu noaptea (`ore_de_zi`):
+     în orice clipă, postările de azi sunt cel mult atâtea câte ore bune s-au deschis;
    - limita zilei se numără pe ziua publicului fiecărei limbi, nu pe ziua UTC;
    - respectă limita de hashtag-uri a fiecărei platforme;
    - un canal care primește o eroare de tip spam sau regulă intră în pauză, iar pauza se dublează dacă eroarea revine;

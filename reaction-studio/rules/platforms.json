@@ -9,14 +9,15 @@
     "2026-12-21: fără limite noi. Instagram (2 dec. 2026): conținutul AI realist neetichetat nu mai e recomandat celor care nu urmăresc contul; desenele noastre sunt făcute în cod, stilizate, deci nu sunt vizate (https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/). TikTok Content Posting API: neauditat = doar privat, max. 5 utilizatori/24 h, neschimbat (https://developers.tiktok.com/doc/content-sharing-guidelines). YouTube made for kids: nimic nou (https://support.google.com/youtube/answer/10008196).",
     "2026-12-22: fără limite noi. Instagram acceptă din API un sondaj sub Reel (2–4 răspunsuri de cel mult 25 de caractere, https://developers.facebook.com/documentation/instagram-platform/content-publishing/caption-add-ons), verificat azi pe ambele conturi; îl punem la filmele noi. YouTube a marcat ca rezolvată problema Shorts cu 0 vizualizări (https://support.google.com/youtube/thread/482113939); filmele de acum înainte arată dacă și la noi.",
     "2026-12-22: serie la cerere, o singură dată (boost): câte 3 filme pe fiecare cont, la 5 minute distanță, într-o singură rulare; apoi ritmul obișnuit.",
-    "2026-12-23: YouTube, din 16 nov. 2026: un clip nu mai e socotit singur fără reclamă plătită; declarăm hasPaidProductPlacement = false la fiecare încărcare (https://developers.google.com/youtube/v3/revision_history). Nedovedit că ar avea legătură cu Shorts-urile fără vizualizări. Limite de postare: nicio schimbare."
+    "2026-12-23: YouTube, din 16 nov. 2026: un clip nu mai e socotit singur fără reclamă plătită; declarăm hasPaidProductPlacement = false la fiecare încărcare (https://developers.google.com/youtube/v3/revision_history). Nedovedit că ar avea legătură cu Shorts-urile fără vizualizări. Limite de postare: nicio schimbare.",
+    "2026-12-24: o oră bună sărită nu se mai pierde: GitHub pornește rulările programate doar de 4–6 ori pe zi, iar pe 23 dec. două din șase postări n-au mai ieșit. O oră bună se deschide cu 2 h mai devreme (slot_devreme_h) și rămâne deschisă până la sfârșitul zilei publicului (ore_de_zi), cu aceeași pauză de 2,5 h. Treapta de 4 postări pe zi se mută de la ziua 7 la ziua 14: a patra ar fi mereu un format vechi, nu un film nou. Limitele platformelor: nicio schimbare găsită azi."
   ],
   "ramp": {
     "_despre": "Conturile noi pornesc cu puține postări pe zi și cresc treptat (conturile noi care postează mult prin API sunt marcate ca spam). [zile de la prima postare, postări pe zi]",
     "steps": [
       [0, 3],
-      [7, 4],
-      [14, 6]
+      [14, 4],
+      [30, 6]
     ]
   },
   "slots_utc": {
@@ -24,7 +25,12 @@
     "ro": [17, 5, 14, 8, 11, 20, 10, 19],
     "en": [0, 21, 18, 12, 15, 3, 13, 23]
   },
-  "slot_window_h": 3,
+  "slot_devreme_h": 2,
+  "ore_de_zi": {
+    "_despre": "Între ce ore (ora locală a publicului) are voie o rulare programată să posteze. O oră bună sărită de GitHub se recuperează la următoarea rulare din aceeași zi, dar nu noaptea. EN merge până la miezul nopții la New York, când pe coasta de vest e 21:00.",
+    "ro": [6, 23],
+    "en": [6, 24]
+  },
   "day_tz": {
     "_despre": "Limita zilnică se numără pe ziua calendaristică locală a publicului fiecărei limbi.",
     "ro": "Europe/Bucharest",

@@ -30,7 +30,7 @@ FINAL = 468
 NUME = ("mov", "albastru", "verde", "galben", "portocaliu", "rosu")  # curcubeul, de jos în sus (Blup, roz, e dedesubt)
 K = (1.0, .57, .55, .53, .51, .49, .47)  # mărimile: Blup, apoi prietenii
 AF = .27  # cât se lasă fiecare pe capul celui de dedesubt (din mărimea lui)
-GROPI = ((-1.42, -1.30), (-1.84, -.10), (-1.88, 1.15), (1.88, 1.15), (1.84, -.10), (1.42, -1.30))  # unde cad: un curcubeu în jurul lui Blup
+GROPI = ((-1.42, -1.30), (-2.00, -.20), (-1.74, 1.45), (1.74, 1.45), (2.06, -.20), (1.42, -1.30))  # unde cad: un curcubeu în jurul lui Blup; la fiecare i se văd ochii cât așteaptă
 ADANC = .88  # cât intră în zăpadă: rămân afară ochii
 INAINTE = 4  # cu câte cadre înainte de capăt se desface turnul: primul cadru îl prinde chiar când se rupe
 RUPE = FINAL - INAINTE  # de aici încolo timpul se numără de la capăt (−4, −3, …)
@@ -141,7 +141,7 @@ def corp(j, t):
             p[2] += -.13 * K[j] * math.sin(math.pi * min(x, 5) / 5) + .035 * r * abs(math.sin(t * .8 + 1.3 * j)) + .075 * w - .05 * c; q = _q(j, sz=turtire(x, 5, .28) * (1 + .012 * math.sin(t * .26 + j)) - .20 * c, ry=D(8) * w * math.sin(t * 1.35), rz=D(7) * r * math.sin(t * .8 + 1.3 * j) - l * D(6))
         elif t < SUS[m]:  # sare pe turn: urcă pe lângă el, apoi vine deasupra
             u = (t - SAR[m]) / ZBOR[m]; _, T, th = lant(t); T = T + np.array((dezaxat(j, t)[0], 0, 0)); e = ne((u - .34) / .66); um = .68; zv = T[2] + .62; z0 = jos[2] - .05; z = z0 + (zv - z0) * (1 - (1 - u / um) ** 2) if u < um else zv - (zv - T[2]) * ((u - um) / (1 - um)) ** 2
-            p = np.array((hx + (T[0] - hx) * e + l * .34 * math.sin(math.pi * min(1.0, u * 1.2)), hy + (T[1] - hy) * ne(u / .85), z)); g = 2 * math.pi * ne((u - .10) / .82)
+            p = np.array((hx + (T[0] - hx) * e + l * (.34 if abs(hx) < 2 else .10) * math.sin(math.pi * min(1.0, u * 1.2)), hy + (T[1] - hy) * ne(u / .85), z)); g = 2 * math.pi * ne((u - .10) / .82)
             q = _q(j, sz=1 + .11 * math.exp(-max(0.0, t - SAR[m] - 1) / 5) - .20 * (1 - ne((t - SAR[m]) / 1.5)), ry=th * ne((u - .6) / .4) + (g if m == 2 else -g if m == 5 else -l * D(12) * math.sin(math.pi * u)), rz=(g if m == 1 else 0.0) - l * D(6) * (1 - u), rx=.012 * j * ne(u), air=.8 * ne(u * 6) * (1 - ne((u - .8) / .2)))
         else: p = None; q = _q(j, **lant(t)[0][j])
         if p is not None: q["x"], q["y"], q["z"] = p
@@ -161,7 +161,7 @@ def zbuciuma(j, t):
 
 def brate(j, t, q):
     """Brațele: echilibru în turn, sus de bucurie, moriște când se clatină."""
-    m = j - 1; z = zbuciuma(j, t); a = .36 + .07 * math.sin(t * .19 + 1.9 * j); L, R = a, a
+    m = j - 1; z = zbuciuma(j, t); a = .36 + .07 * math.sin(t * .19 + 1.9 * j) + (.46 * bump(t, 14, SUS[5] - 4, 8) if not j else 0.0); L, R = a, a  # Blup ține mâinile sus: cei din spate nu rămân ascunși după ele
     if j and t >= SUS[m] or not j and t > SUS[0]: L, R = a + float(np.clip(1.5 * q["ry"], -.3, .3)), a - float(np.clip(1.5 * q["ry"], -.3, .3))
     if j and PUF[m] <= t < SAR[m]: L = R = .55
     sus = max(bump(t, URA + 1.5 * j, 226, 3), (1.0 if SAR[m] <= t < SUS[m] else 1 - ne((t - SUS[m] - 5) / 5)) if j and t >= SAR[m] and t < SUS[m] + 12 else 0.0, .9 * bump(t, 30, 46, 4) if not j else 0.0, .75 * bump(t, SUFLA[0] + 12, SUFLA[0] + 17, 3))
@@ -196,8 +196,8 @@ def fulgul(t):
 
 
 # ---------------------------------------------------------------- camera
-_CAM = ((-26, (0, -7.35, 1.70), (0, 0, 1.94)), (-20, (0, -7.8, 1.90), (0, 0, 2.12)), (-8, (0, -12.4, 3.60), (0, 0, 3.22)), (0, (0, -13.3, 3.90), (0, 0, 3.46)), (9, (0, -12.0, 3.62), (0, 0, 2.95)), (21, (0, -9.95, 3.20), (0, 0, 2.16)), (60, (0, -9.85, 3.20), (0, 0, 2.15)),  # cade; se apropie de Blup
-        (112, (0, -10.0, 3.20), (0, 0, 2.17)), (136, (0, -10.7, 3.30), (0, 0, 2.36)), (160, (0, -11.5, 3.42), (0, 0, 2.56)), (186, (0, -11.9, 3.48), (0, 0, 2.68)), (214, (0, -11.9, 3.40), (0, 0, 2.68)),  # se dă înapoi cât crește turnul; curcubeul
+_CAM = ((-26, (0, -7.35, 1.70), (0, 0, 1.94)), (-20, (0, -7.8, 1.90), (0, 0, 2.12)), (-8, (0, -12.4, 3.60), (0, 0, 3.22)), (0, (0, -13.3, 3.90), (0, 0, 3.46)), (9, (0, -12.4, 3.68), (0, 0, 3.08)), (21, (0, -11.05, 3.32), (0, 0, 2.45)), (60, (0, -10.95, 3.30), (0, 0, 2.43)),  # cade; se apropie de Blup
+        (112, (0, -11.0, 3.30), (0, 0, 2.44)), (136, (0, -11.2, 3.36), (0, 0, 2.49)), (160, (0, -11.5, 3.42), (0, 0, 2.56)), (186, (0, -11.9, 3.48), (0, 0, 2.68)), (214, (0, -11.9, 3.40), (0, 0, 2.68)),  # se dă înapoi cât crește turnul; curcubeul
         (_A - 40, (.75, -10.5, 1.02), (-.06, 0, 2.84)), (_A - 1, (.80, -10.0, .95), (-.06, 0, 2.86)), (_A + 9, (.45, -11.6, 1.55), (0, 0, 2.92)), (_A + 18, (0, -11.5, 1.60), (0, 0, 2.84)),  # de jos: turnul uriaș, fulgul pe cerul curat; tresare la suflare
         (_A + 32, (-.75, -10.4, 1.02), (.06, 0, 2.85)), (_B - 1, (-.80, -9.8, .95), (.06, 0, 2.87)), (_B + 10, (-.35, -12.4, 1.90), (0, 0, 2.96)), (_B + 27, (0, -12.0, 2.30), (0, 0, 2.86)),
         (TIC - 5, (0, -7.0, 4.20), (0, 0, 5.20)), (TIC + 11, (0, -6.75, 4.20), (0, 0, 5.25)), (OH - 3, (0, -7.4, 1.76), (0, 0, 1.93)), (FINAL - 26, (0, -7.35, 1.70), (0, 0, 1.94)))  # aproape, sus: fulgul se așază; apoi coboară pe turn odată cu ochii care se deschid, până la Blup

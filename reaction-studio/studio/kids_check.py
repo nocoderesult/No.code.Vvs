@@ -37,7 +37,7 @@ def bad(msg: str):
 
 def check_rules():
     R = guard.rules()
-    for k in ("ramp", "slots_utc", "slot_window_h", "day_tz", "min_gap_h", "backoff_h", "platforms"):
+    for k in ("ramp", "slots_utc", "slot_devreme_h", "ore_de_zi", "day_tz", "min_gap_h", "backoff_h", "platforms"):
         if k not in R:
             bad(f"rules/platforms.json: lipsește „{k}”")
     for plat in ("youtube", "instagram", "facebook", "tiktok"):
@@ -54,8 +54,14 @@ def check_rules():
             bad(f"rules: slots_utc {lang} are doar {len(hours)} ore bune la {R.get('min_gap_h')} h una de alta, limita ajunge la {top}")
         if any(not 0 <= h <= 23 for h in R.get("slots_utc", {}).get(lang, [])):
             bad(f"rules: slots_utc {lang} trebuie să fie ore între 0 și 23")
-    if float(R.get("slot_window_h", 3)) > float(R.get("min_gap_h", 2.5)) + 0.5:
-        bad("rules: fereastra orei bune e mai mare decât intervalul minim (ar putea pune două postări pe aceeași oră bună)")
+    if not 0 <= float(R.get("slot_devreme_h", 0)) < float(R.get("min_gap_h", 2.5)):
+        bad("rules: o oră bună nu are voie să se deschidă cu mai mult decât pauza minimă dintre postări")
+    for lang in ("en", "ro"):
+        a, b = R.get("ore_de_zi", {}).get(lang, (0, 0))
+        for h in guard.best_hours(lang, top):
+            t = dt.datetime(2026, 12, 20, h, 5, tzinfo=dt.timezone.utc)
+            if h in guard.best_hours(lang, 3) and not guard.e_zi(lang, t):
+                bad(f"rules: ora bună {h}:00 UTC cade noaptea la publicul {lang.upper()} (ore_de_zi {a}–{b})")
 
 
 def check_options():
@@ -490,6 +496,8 @@ def check_greseli():
     for film, x in C.FILM.items():
         if not 370 <= x["y"] <= 1550 or not all(285 <= v[4] <= 1635 for lang in ("ro", "en") for v in C.vorbe(film, lang)):  # grila 3:4 de pe Instagram
             bad(f"greșeli 6.4: {film}: un titlu sau o vorbă iese din partea care se vede în grilă")
+        if (lung := max([C.T.masuri(*C.ECRAN[film][lang][tip][:2])[4] for lang in ("ro", "en") for tip in C.TIPURI] + [C.T.masuri_vorba(v[2], v[3])[1] for lang in ("ro", "en") for v in C.vorbe(film, lang)])) > (sigur := C.T.W - 2 * C.T.MARGINE - 60):
+            bad(f"greșeli 6.16: {film}: un scris lat de {lung:.0f} px ajunge în marginea pe care o taie telefoanele înalte (cel mult {sigur})")
         if x["modul"] != "trei" and C.fete(x["modul"]).get("pas", 2) > 2:
             bad(f"greșeli 8.9: {film}: lista fețelor e prea rară, se face din 2 în 2 cadre")
         for q in C.fete_taiate(film):
@@ -627,20 +635,34 @@ def check_logic():
     tmp = Path(tempfile.mkdtemp())
     old_guard, guard.GUARD = guard.GUARD, tmp / "g.json"  # starea reală (pauze) nu trebuie să influențeze testul
     now = dt.datetime(2026, 12, 20, 17, 40, tzinfo=dt.timezone.utc)  # 19:40 la București, ora bună nr. 1 pentru RO
-    posts = [{"ok": True, "platform": "instagram", "lang": "ro", "id": "1", "time": (now - dt.timedelta(hours=h)).isoformat()} for h in (20, 30, 50)]
-    ok, why = guard.allowed("instagram", "ro", posts, now=now)
+    la = lambda *o: [{"ok": True, "platform": "instagram", "lang": "ro", "id": str(i), "time": f"2026-12-{z}T{h}:00+00:00"} for i, (z, h) in enumerate(o)]  # noqa: E731
+    vechi = la((18, "15:40"), (19, "11:40"), (19, "21:40"))
+    ok, why = guard.allowed("instagram", "ro", vechi + la((20, "05:50"), (20, "14:10")), now=now)
     if not ok:
         bad(f"paza: ar fi trebuit să permită postarea RO la 17:40 UTC ({why})")
-    if guard.allowed("instagram", "ro", posts, now=now.replace(hour=10))[0]:
-        bad("paza: a permis o postare RO la 12:40 la București, care nu e o oră bună")
+    if guard.allowed("instagram", "ro", vechi + la((20, "05:50")), now=now.replace(hour=10))[0]:
+        bad("paza: a permis o postare RO la 12:40 la București, între două ore bune care și-au avut postarea")
+    if not guard.allowed("instagram", "ro", vechi, now=now.replace(hour=10))[0]:
+        bad("paza: ora bună de la 07:00, sărită de GitHub, n-a fost recuperată la 12:40")
+    if guard.allowed("instagram", "ro", vechi, now=now.replace(hour=1))[0]:
+        bad("paza: a recuperat o oră bună noaptea, la 03:40 la București")
     late = now.replace(hour=19, minute=55)  # cron-ul GitHub întârziat: tot ora bună de la 17:00 UTC
-    if not guard.allowed("instagram", "ro", posts, now=late)[0]:
+    if not guard.allowed("instagram", "ro", vechi + la((20, "05:50"), (20, "14:10")), now=late)[0]:
         bad("paza: o rulare întârziată cu 2 ore a pierdut ora bună")
-    posts.append({"ok": True, "platform": "instagram", "lang": "ro", "id": "2", "time": (now - dt.timedelta(hours=1)).isoformat()})
-    if guard.allowed("instagram", "ro", posts, now=now)[0]:
+    if guard.allowed("instagram", "ro", vechi + la((20, "16:40")), now=now)[0]:
         bad("paza: a permis o postare la o oră după cea precedentă")
-    if guard.allowed("instagram", "ro", posts, now=late)[0]:
+    if guard.allowed("instagram", "ro", vechi + la((20, "05:50"), (20, "12:05")), now=now.replace(hour=14, minute=45))[0]:
         bad("paza: a pus a doua postare pe aceeași oră bună")
+    # 23 decembrie: GitHub a pornit doar la orele astea; ziua trebuie să iasă întreagă (3 + 3), nu cu patru postări din șase
+    porniri = [dt.datetime(2026, 12, z, h, m, tzinfo=dt.timezone.utc) for z, h, m in ((23, 5, 50), (23, 12, 53), (23, 19, 33), (23, 23, 50), (24, 4, 7))]
+    for lang, cate in (("ro", 3), ("en", 3)):
+        zi = [{"ok": True, "platform": "instagram", "lang": lang, "id": "v", "time": "2026-12-22T16:28:00+00:00"}]
+        for x in porniri:
+            if guard.allowed("instagram", lang, zi, now=x)[0]:
+                zi.append({"ok": True, "platform": "instagram", "lang": lang, "id": "z", "time": x.isoformat()})
+        azi = [x for x in zi[1:] if guard.local_day(dt.datetime.fromisoformat(x["time"]), lang) == dt.date(2026, 12, 23)]
+        if len(azi) != cate:
+            bad(f"paza: cu pornirile din 23 decembrie ies {len(azi)} postări {lang.upper()}, nu {cate}")
     if guard.best_hours("en", 3) != [0, 21, 18] or guard.best_hours("ro", 3) != [17, 5, 14]:
         bad(f"paza: orele bune nu sunt cele așteptate ({guard.best_hours('en', 3)}, {guard.best_hours('ro', 3)})")
     # limita zilei se numără pe ziua publicului: EN la 13:55, 16:40 și 19:40 la New York = 3 postări în aceeași zi
