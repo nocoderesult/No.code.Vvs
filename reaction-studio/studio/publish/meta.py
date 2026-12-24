@@ -173,34 +173,40 @@ def _public_copy(video: Path):
     return loc or asset["browser_download_url"], cleanup
 
 
-def instagram_reel(prefix: str, video: Path, caption: str, sondaj=None, coperta: str | None = None, in_grila: bool = True) -> dict:
+def _ig_urca(uid: str, tok: str, video: Path, caption: str, sondaj=None, **loc) -> dict:
     """Întâi încărcarea directă; dacă serverul de încărcare Instagram o refuză, clipul e luat de Instagram de la o
-    adresă publică temporară (video_url), metoda clasică a API-ului. `sondaj` = răspunsurile sondajului de sub clip.
-    `coperta` = adresa imaginii de copertă; `in_grila` = apare și în grila profilului, nu doar în fila Reels.
+    adresă publică temporară (video_url), metoda clasică a API-ului."""
+    try:
+        return _ig_resumable(uid, tok, video, caption, sondaj, **loc)
+    except Exception as e:  # noqa: BLE001
+        if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
+            raise
+        print(f"Instagram: încărcarea directă n-a mers ({str(e)[:160]}); încerc prin video_url")
+        url, cleanup = _public_copy(video)
+        try:
+            c = _ig_container(uid, tok, caption, sondaj, video_url=url, **loc)
+            _ig_wait(c["id"], tok)
+        finally:
+            cleanup()
+        return c
+
+
+def instagram_reel(prefix: str, video: Path, caption: str, sondaj=None, coperta: str | None = None, in_grila: bool = True, doar_cu_coperta: bool = False) -> dict:
+    """Încarcă și publică un Reel. `sondaj` = răspunsurile sondajului de sub clip. `coperta` = adresa imaginii de copertă;
+    `in_grila` = apare și în grila profilului, nu doar în fila Reels; `doar_cu_coperta` = fără copertă n-are voie în grilă
+    (bucățile lui Blup cel mare).
     Întoarce {"id", "sondaj", "coperta", "grila"}: sondajul „da” (se vede sub clip), „refuzat” sau None (n-am cerut); coperta True
     dacă a fost primită; grila: ce spune Instagram despre postare (None dacă nu se poate citi)."""
     uid, tok = os.environ[f"{prefix}_USER_ID"], os.environ[f"{prefix}_TOKEN"]
     video, c = ig_ready(video), None
-    if coperta:  # o copertă pe care Instagram n-o ia nu are voie să oprească postarea: clipul iese fără ea, doar în Reels
+    if coperta:  # o copertă pe care Instagram n-o ia nu are voie să oprească postarea: clipul iese fără ea
         try:
-            c = {**_ig_resumable(uid, tok, video, caption, sondaj, **_loc(coperta, in_grila)), "coperta": True}
+            c = {**_ig_urca(uid, tok, video, caption, sondaj, **_loc(coperta, in_grila)), "coperta": True}
         except Exception as e:  # noqa: BLE001
-            print(f"Instagram: coperta n-a fost primită ({str(e)[:160]}); clipul iese fără ea, doar în Reels")
-            in_grila = False
+            in_grila = in_grila and not doar_cu_coperta
+            print(f"Instagram: coperta n-a fost primită ({str(e)[:160]}); clipul iese fără ea" + ("" if in_grila else ", doar în Reels"))
     if c is None:
-        loc = _loc(None, in_grila)
-        try:
-            c = _ig_resumable(uid, tok, video, caption, sondaj, **loc)
-        except Exception as e:  # noqa: BLE001
-            if not (os.environ.get("GITHUB_TOKEN") and os.environ.get("GITHUB_REPOSITORY")):
-                raise
-            print(f"Instagram: încărcarea directă n-a mers ({str(e)[:160]}); încerc prin video_url")
-            url, cleanup = _public_copy(video)
-            try:
-                c = _ig_container(uid, tok, caption, sondaj, video_url=url, **loc)
-                _ig_wait(c["id"], tok)
-            finally:
-                cleanup()
+        c = _ig_urca(uid, tok, video, caption, sondaj, **_loc(None, in_grila))
     stare = c.get("sondaj")
     pub = requests.post(f"{G_SONDAJ if stare == 'da' else G}/{uid}/media_publish", data={"creation_id": c["id"], "access_token": tok}, timeout=60)
     pub.raise_for_status()
