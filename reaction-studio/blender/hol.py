@@ -1,5 +1,5 @@
-"""Holul casei lui Blup, iarna: ușă rotunjită cu geam mat, prin care se vede doar umbra celui de afară. Perete verde cu
-steluțe, lambriu, podea de lemn, covor împletit, cuier cu fulare, ghirlandă de brad cu beculețe, fereastră rotundă cu
+"""Holul casei lui Blup, iarna: ușă rotunjită cu un geam mare, mat, prin care se vede doar umbra celui de afară. Perete verde cu
+steluțe, lambriu, podea de lemn, covor împletit, cuier cu fulare, cizmulițe, ghirlande de brad cu beculețe, fereastră rotundă cu
 ninsoare, lampă de perete. Axa Y negativă vine spre cameră; peretele cu ușa e la y = YW.
 
 Umbra din geam e chiar forma celui de afară, turtită pe geam (docs/GRESELI.md, 1.16: ce trebuie ghicit stă la vedere)."""
@@ -19,9 +19,10 @@ except ImportError:
 
 F = np.float32
 YW = 3.4  # peretele, ca în odaie (podeaua și tapetul vin de acolo)
-UX, UW, UH = .62, 1.30, 2.55  # ușa: mijlocul, jumătate de lățime, până unde e dreaptă (deasupra, arc cu raza UW)
-GW, G0 = .92, .98  # geamul: jumătate de lățime, marginea de jos (sus, arc concentric cu al ușii)
-RX, RZ, RR = -2.55, 4.15, .80  # fereastra rotundă
+UX, UW, UH = 1.15, 1.40, 2.42  # ușa: mijlocul, jumătate de lățime, până unde e dreaptă (deasupra, arc cu raza UW)
+GW, G0 = 1.13, .56  # geamul: jumătate de lățime, marginea de jos (sus, arc concentric cu al ușii); fără șipci, ca umbra să fie întreagă
+YG = YW + .02  # planul umbrei, în grosimea ușii: ce trece de geam e acoperit de ramă
+RX, RZ, RR = -2.35, 4.30, .78  # fereastra rotundă
 
 
 def arc(cx, z0, w, h, n=40):
@@ -73,16 +74,40 @@ def usa(coll):
     def f(C): return [(x + dx, z) for x, z in C]
     pune(coll, "foaie", f(arc(UX, .04, UW - .03, UH)), -.09, .09, lemn, f(arc(UX, G0, GW, UH)), b, netezit=.04)
     pune(coll, "rama", f(arc(UX, G0 - .10, GW + .10, UH)), -.13, .13, toc, f(arc(UX, G0, GW, UH)), b, netezit=.04)
-    gm = O.lumina_proprie("geam_mat", (.60, .82, 1.0), 1.0); N, K = gm.node_tree.nodes, gm.node_tree.links  # geamul: lumină rece, mai albă spre mijloc, cu flori de gheață pe margini
-    tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); K.new(tc.outputs["Object"], sp.inputs[0]); mr = N.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = G0; mr.inputs["From Max"].default_value = UH + GW; K.new(sp.outputs[1], mr.inputs["Value"])
-    ra = N.new("ShaderNodeValToRGB"); q = ra.color_ramp.elements; q[0].position = 0; q[0].color = (.52, .74, 1.0, 1); q[1].position = 1; q[1].color = (.80, .92, 1.0, 1); K.new(mr.outputs[0], ra.inputs[0]); K.new(ra.outputs[0], N["EM"].inputs[0]); N["EM"].inputs[1].default_value = 1.05
-    r["geam"] = pune(coll, "geam", f(arc(UX, G0, GW + .02, UH)), .0, .03, gm, None, b, netezit=.005)
-    for z in (1.72, 2.46): L.obj(coll, "sipca", L.rbox(2 * GW, .10, .07, toc, .025), (UX + dx, -.07, z)).parent = b
-    L.obj(coll, "sipca", L.rbox(.07, .10, UH + GW - G0, toc, .025), (UX + dx, -.07, (G0 + UH + GW) / 2)).parent = b
+    r["geam"] = pune(coll, "geam", f(arc(UX, G0, GW + .02, UH)), .0, .03, geam_mat(), None, b, netezit=.005)
+    r["gheata"] = pune(coll, "gheata", f(arc(UX, G0, GW + .02, UH)), YG - .05 - YW - .06, YG - .045 - YW - .06, gheata(), None, b, netezit=.001)
+    pervaz = L.cloud("omat_geam", [(x, 0, 0, .085 + .035 * math.sin(5 * x + 1)) for x in np.linspace(-GW + .1, GW - .1, 15)], L.mat("omat", (.90, .95, 1.0), .8, .1), .025); L.obj(coll, "omat_geam", pervaz, (UX + dx, YG - .10 - YW - .06, G0 + .02), (0, 0, 0), (1, .5, .8)).parent = b
     L.obj(coll, "sild", L.rbox(.16, .05, .42, aur, .05), (UX - UW + .17 + dx, -.12, 1.30)).parent = b; L.obj(coll, "clanta", L.ball_mesh("clanta_a", .12, aur, 28), (UX - UW + .17 + dx, -.26, 1.34)).parent = b
     L.obj(coll, "prag", L.rbox(2 * UW + .5, .75, .08, L.mat("prag", (.36, .16, .06), .5, .3), .03), (UX, YW + .10, .03))
     L.obj(coll, "pres", L.rbox(2.1, 1.05, .07, L.mat("pres", (.42, .10, .30), .95, 0), .035), (UX, YW - .95, .035))
     return r
+
+
+def _margine(N, K):
+    """Cât e până la marginea geamului (formă de arc), în spațiul foii de ușă."""
+    def m(op, a, b=None, c=None):
+        n = N.new("ShaderNodeMath"); n.operation = op
+        for i, x in enumerate((a, b, c)):
+            if x is None: continue
+            if isinstance(x, (int, float)): n.inputs[i].default_value = x
+            else: K.new(x, n.inputs[i])
+        return n.outputs[0]
+    tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); K.new(tc.outputs["Object"], sp.inputs[0]); x, z = m("ABSOLUTE", m("ADD", sp.outputs[0], UW)), sp.outputs[1]
+    return m, m("MINIMUM", m("SUBTRACT", GW, m("SQRT", m("ADD", m("MULTIPLY", x, x), m("POWER", m("MAXIMUM", m("SUBTRACT", z, UH), 0.0), 2.0)))), m("SUBTRACT", z, G0)), z, tc
+
+
+def geam_mat():
+    """Lumina serii prin geamul mat: rece, mai deschisă sus. Nodul TARIE scade cât ușa e deschisă."""
+    gm = O.lumina_proprie("geam_mat", (.60, .82, 1.0), 1.0); N, K = gm.node_tree.nodes, gm.node_tree.links; m, e, z, _ = _margine(N, K); ra = N.new("ShaderNodeValToRGB"); q = ra.color_ramp.elements
+    q[0].position = 0; q[0].color = (.40, .66, 1.0, 1); q[1].position = 1; q[1].color = (.80, .92, 1.0, 1); K.new(m("DIVIDE", m("SUBTRACT", z, G0), UH + GW - G0), ra.inputs[0]); K.new(ra.outputs[0], N["EM"].inputs[0]); N["EM"].inputs[1].default_value = 1.05; return gm
+
+
+def gheata():
+    """Flori de gheață pe marginea geamului, peste umbră; la mijloc, nimic."""
+    gm = O.lumina_proprie("flori_gheata", (.86, .95, 1.0), 1.10); N, K = gm.node_tree.nodes, gm.node_tree.links; m, e, z, tc = _margine(N, K); out = [n for n in N if n.type == "OUTPUT_MATERIAL"][0]; em = N["EM"].outputs[0]
+    v = N.new("ShaderNodeTexVoronoi"); v.feature = "DISTANCE_TO_EDGE"; v.inputs["Scale"].default_value = 9; K.new(tc.outputs["Object"], v.inputs["Vector"]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 3.2; no.inputs["Detail"].default_value = 3; K.new(tc.outputs["Object"], no.inputs["Vector"])
+    g = m("ADD", m("ADD", .17, m("MULTIPLY", m("SUBTRACT", no.outputs[0], .5), .34)), m("MULTIPLY", v.outputs[0], -.45)); a = N.new("ShaderNodeMapRange"); a.interpolation_type = "SMOOTHSTEP"; K.new(m("SUBTRACT", g, e), a.inputs["Value"]); a.inputs["From Min"].default_value = -.045; a.inputs["From Max"].default_value = .05
+    tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); K.new(a.outputs[0], mx.inputs[0]); K.new(tr.outputs[0], mx.inputs[1]); K.new(em, mx.inputs[2]); K.new(mx.outputs[0], out.inputs[0]); return gm
 
 
 def afara(coll):
@@ -92,19 +117,35 @@ def afara(coll):
     fr = L.cloud("troian_prag", [(x, 0, 0, .20 + .07 * math.sin(3.1 * x)) for x in np.linspace(-1.5, 1.5, 11)], zp, .04); L.obj(coll, "troian", fr, (UX, YW + 1.9, .0), (0, 0, 0), (1.5, 1.2, .8))
 
 
-def ghirlanda(coll):
-    """Cetină peste toc, cu beculețe calde: fiecare e obiectul lui, ca să clipească blând."""
-    A = np.linspace(math.pi * 1.10, -math.pi * .10, 30); P = [(UX + (UW + .30) * math.cos(a), YW - .26, UH + (UW + .30) * math.sin(a)) for a in A]; rng = np.random.default_rng(3); V, Fc, n = [], [], 0; m = O.mat_brad()
-    for i in range(len(P) - 1):
-        q = O.ace(P[i], P[i + 1], 120, rng, l=.20, w=.015, a0=70, a1=46); V.append(q[0]); Fc.append(q[1]); n += len(q[0])
-    V, C = np.vstack(V), np.concatenate(Fc); me = O.retea("cetina_usa", V, np.arange(n).reshape(-1, 3), m, C); L.obj(coll, "cetina_usa", me); B = []
-    for k, i in enumerate(range(1, len(P) - 1, 2)):
-        c = ((1.0, .60, .12), (1.0, .10, .07), (.10, .62, 1.0), (1.0, .28, .62))[k % 4]; mt = O.lumina_proprie(f"bec_{k % 4}", c, 1.6); d = rng.uniform(-.07, .07, 3); B.append(L.obj(coll, "beculet", L.ball_mesh(f"beculet{k % 4}", .062, mt, 16), (P[i][0] + d[0], YW - .44, P[i][2] + d[2])))
+def _cetina(coll, P, nume, rng, des=120, l=.20, pas=2, bec=.062):
+    """Cetină deasă de-a lungul drumului P, cu beculețe calde: fiecare e obiectul lui, ca să clipească blând."""
+    V, C, B = [], [], []
+    for i in range(len(P) - 1): q = O.ace(P[i], P[i + 1], des, rng, l=l, w=.015, a0=70, a1=46); V.append(q[0]); C.append(q[1])
+    V, C = np.vstack(V), np.concatenate(C); L.obj(coll, nume, O.retea(nume, V, np.arange(len(V)).reshape(-1, 3), O.mat_brad(), C))
+    for k, i in enumerate(range(1, len(P) - 1, pas)):
+        c = ((1.0, .60, .12), (1.0, .10, .07), (.10, .62, 1.0), (1.0, .28, .62))[k % 4]; mt = O.lumina_proprie(f"bec_{k % 4}", c, 1.6); d = rng.uniform(-.07, .07, 3); o = L.obj(coll, "beculet", L.ball_mesh(f"beculet{k % 4}", 1.0, mt, 16), (P[i][0] + d[0], P[i][1] - .18, P[i][2] + d[2]), (0, 0, 0), bec); o["k"] = k; B.append(o)
     return B
 
 
+def ghirlanda(coll):
+    """Una peste toc, două prinse sus pe perete."""
+    rng = np.random.default_rng(3); B = _cetina(coll, [(UX + (UW + .30) * math.cos(a), YW - .26, UH + (UW + .30) * math.sin(a)) for a in np.linspace(math.pi * 1.10, -math.pi * .10, 30)], "cetina_usa", rng)
+    for x0, x1 in ((-5.2, -.9), (-.9, 3.4)):
+        U = np.linspace(0, 1, 26); B += _cetina(coll, [(x0 + (x1 - x0) * u, YW - .16, 7.10 - 1.10 * 4 * u * (1 - u)) for u in U], "cetina_sus", rng, 150, .24, 2, .085)
+    return B
+
+
+def cizme(coll):
+    """Două cizmulițe roșii lângă ușă."""
+    m, t = L.mat("cizma", (.86, .045, .04), .25, .9), L.mat("talpa", (.95, .88, .74), .6, .2)
+    for i, (x, rz) in enumerate(((3.12, .25), (3.58, -.10))):
+        e = bpy.data.objects.new("cizma", None); coll.objects.link(e); e.location = (x, YW - .52, 0); e.rotation_euler = (0, 0, rz)
+        a = L.cloud("cizma_a", [(0, 0, .62, .17), (0, 0, .48, .175), (0, 0, .34, .18), (0, -.03, .22, .19), (0, -.17, .17, .17), (0, -.30, .15, .155)], m, .025); L.obj(coll, "cizma_a", a).parent = e
+        L.obj(coll, "cizma_t", L.rbox(.36, .62, .07, t, .03), (0, -.13, .035)).parent = e; L.obj(coll, "cizma_g", L.torus(.165, .045, t, "cizma_g"), (0, 0, .74)).parent = e
+
+
 def cuier(coll):
-    lemn = L.mat("cuier", (.46, .20, .07), .45, .4); aur = L.mat("alama", (1.0, .52, .09), .22, .9); x0, z = 3.0, 3.55; L.obj(coll, "scandura", L.rbox(1.9, .12, .30, lemn, .05), (x0 + .5, YW - .07, z))
+    lemn = L.mat("cuier", (.46, .20, .07), .45, .4); aur = L.mat("alama", (1.0, .52, .09), .22, .9); x0, z = 3.45, 3.45; L.obj(coll, "scandura", L.rbox(1.9, .12, .30, lemn, .05), (x0 + .5, YW - .07, z))
     for i in range(3): L.obj(coll, "carlig", L.tube([(x0 - .1 + i * .62, YW - .12, z), (x0 - .1 + i * .62, YW - .34, z - .02), (x0 - .1 + i * .62, YW - .40, z + .12)], .035, aur))
     for i, c in enumerate(((1.0, .42, .02), (.30, .06, .62))):  # fulare moi, atârnate
         x = x0 - .1 + i * .62; V, Fc = [], []; nu, nv = 14, 40; mt = L.mat(f"fular{i}", c, .9, 0)
@@ -122,7 +163,7 @@ def rotunda(coll):
 
 
 def lampa(coll):
-    aur = L.mat("alama", (1.0, .52, .09), .22, .9); x, z = -1.32, 3.02; L.obj(coll, "brat_l", L.tube([(x, YW, z - .25), (x, YW - .30, z - .30), (x, YW - .38, z - .05)], .04, aur)); L.obj(coll, "bec", L.ball_mesh("bec", .20, O.lumina_proprie("bec_cald", (1.0, .70, .30), 2.2), 32), (x, YW - .38, z + .15))
+    aur = L.mat("alama", (1.0, .52, .09), .22, .9); x, z = -1.16, 2.95; L.obj(coll, "brat_l", L.tube([(x, YW, z - .25), (x, YW - .30, z - .30), (x, YW - .38, z - .05)], .04, aur)); L.obj(coll, "bec", L.ball_mesh("bec", .20, O.lumina_proprie("bec_cald", (1.0, .70, .30), 2.2), 32), (x, YW - .38, z + .15))
 
 
 def lumini(sc, coll):
@@ -130,10 +171,11 @@ def lumini(sc, coll):
     w = bpy.data.worlds.new("hol"); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (1.0, .80, .66, 1); bg.inputs[1].default_value = .62
     a = L.light(sc, coll, "AREA", 820, (-4.8, -7.4, 7.2), (.4, .6, 1.3), 3.6, (1, .87, .70)); a.data.shape = "DISK"
     b = L.light(sc, coll, "AREA", 170, (4.6, -4.2, 3.2), (.4, .6, 1.0), 3.0, (1, .74, .50)); b.data.shape = "DISK"; b.visible_glossy = False
-    c = L.light(sc, coll, "AREA", 60, (-1.32, YW - .62, 3.25), (-1.32, YW, 3.0), .7, (1, .62, .26)); c.data.shape = "DISK"; c.visible_glossy = False
-    return a, b, c
+    c = L.light(sc, coll, "AREA", 20, (-1.16, YW - .62, 3.18), (-1.16, YW, 2.95), .7, (1, .62, .26)); c.data.shape = "DISK"; c.visible_glossy = False
+    d = L.light(sc, coll, "AREA", 70, (UX, YW - .20, 2.0), (UX - .1, 0, .2), 2.0, (.50, .76, 1.0)); d.data.shape = "DISK"; d.visible_glossy = False  # lumina rece din geam, pe podea și pe spatele lor
+    return a, b, c, d
 
 
 def construieste(sc):
-    c = sc.collection; O.podea(c); perete(c); r = usa(c); afara(c); rotunda(c); cuier(c); lampa(c); r["bec"] = ghirlanda(c); O.covor(c, .1, -.75, ((.30, .035, .34), (.92, .82, .64), (.30, .035, .34), (.95, .46, .06), (.92, .82, .64))); r["lumini"] = lumini(sc, c)
-    fer, O.FER = O.FER, (RX, 1, 1, 2); r["fulgi"] = O.ninsoare(c, 70); O.FER = fer; return r
+    c = sc.collection; O.podea(c); perete(c); r = usa(c); afara(c); rotunda(c); cuier(c); lampa(c); r["bec"] = ghirlanda(c); cizme(c); O.covor(c, .1, -.55, ((.36, .20, .52), (.80, .70, .60), (.50, .32, .62), (.80, .70, .60), (.42, .24, .56))); r["lumini"] = lumini(sc, c)
+    fer, O.FER = O.FER, (RX, 1, 1, 2); r["fulgi"] = O.ninsoare(c, 60); O.FER = (UX, 1, 1, 2); r["fulgi"] += O.ninsoare(c, 50); O.FER = fer; return r

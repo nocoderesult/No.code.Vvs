@@ -69,6 +69,17 @@ def forme(fel, p):
     return plus, dupa, loc
 
 
+def umbra_elefant(u, e, h=.030):
+    """Umbra elefantului văzut dintr-o parte, cu trompa spre stânga: așa îl știu copiii din cărți. u = cât e trompa de sus, e = urechea care bate.
+    Urechea se vede ca la un teatru de umbre: o dungă subțire de lumină în jurul ei. Trupul iese din geam: e prea mare."""
+    J = np.array([(-.45, 0, 1.45), (-.84, 0, 1.18), (-1.00, 0, .80), (-1.16, 0, .56), (-1.42, 0, .62)]); S = np.array([(-.45, 0, 1.45), (-.92, 0, 1.30), (-1.24, 0, 1.46), (-1.35, 0, 1.86), (-1.13, 0, 2.24)]); P = curba(J * (1 - u) + S * u, 7)
+    ax = [np.arange(a, b, h, dtype=F) for a, b in ((-1.75, 2.6), (-.12, .12), (-.06, 2.62))]; X, Y, Z = np.meshgrid(*ax, indexing="ij"); el = lambda c, r, X=X: (np.sqrt(((X - c[0]) / r[0]) ** 2 + ((Z - c[1]) / r[1]) ** 2) - 1) * min(r)  # noqa: E731
+    d = B.smin(el((-.10, 1.56), (.60, .56)), el((1.25, 1.16), (1.15, 1.02)), .22); d = B.smin(d, el((-.30, 1.14), (.27, .17)), .12); c, s = math.cos(.16), math.sin(.16)
+    for x in (.62, 1.75): d = B.smin(d, B.sd_brat(X, np.zeros_like(Y), Z, np.array([(x, 0, .72), (x - .04, 0, .22)], F), np.array([.30, .27])), .10)
+    d = B.smin(d, B.sd_brat(X, np.zeros_like(Y), Z, P.astype(F), raze((.27, .22, .175, .15, .165), len(P))), .10); q, w = X - .02, Z - 1.98; a, b = c * q + s * w, -s * q + c * w; r = (.52 * (1 - .28 * e), .70); ur = (np.sqrt(((a - r[0] * .92) / r[0]) ** 2 + ((b + .42) / r[1]) ** 2) - 1) * min(r); d = np.minimum(d, ur); d = np.maximum(d, .030 - np.abs(ur + .012))
+    v, f = B.polygonise(np.maximum(d, np.abs(Y) - .06), np.array([g[0] for g in ax], F), h); return v, f
+
+
 def moale(d, k=.05): u = np.clip(.5 - d / (2 * k), 0, 1); return u * u * (3 - 2 * u)
 
 
