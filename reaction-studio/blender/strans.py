@@ -102,7 +102,7 @@ def drum(j, t):
             q = P0 + (P1 - P0) * (1 - (1 - u) ** 1.5 if b == ATINS1 else u); q[2] = z  # cei doi din aer: repede la margine, mai încet spre mijloc
             if isinstance(p1, str): q[0] += .50 * math.sin(math.pi * u)
             elif j == ALBASTRU and b == ATINS2: q[0] += .46 * math.sin(math.pi * u)  # pe lângă fața lui Blup
-            return q, 1 + .12 * math.exp(-(t - a) / 4) + .05 * ne((u - .7) / .3), ne(u * 5) * (1 - ne((u - .85) / .15)), 2 * math.pi * tumba * ne((u - .12) / .76), float(P1[0] - P0[0])
+            return q, 1 + .05 * math.exp(-(t - a) / 4) + .05 * ne((u - .7) / .3), ne(u * 5) * (1 - ne((u - .85) / .15)), 2 * math.pi * tumba * ne((u - .12) / .76), float(P1[0] - P0[0])
         p, sz = P1, turtire(t - b, 5, .24 if abs(h) > .3 else .15)
     return p, sz, 0.0, 0.0, 0.0
 
@@ -128,7 +128,7 @@ def corp(j, t):
     q["ry"] = rs + (D(-10) * np.sign(dx) * air if not rs else 0.0)
     st = stransi(j, t)
     if st:  # obraz lângă obraz, se leagănă împreună
-        l, w = st; q["rz"] += l * D(20) * w; v = ne((t - (12 if t < 100 else 116)) / 12) * w; q["ry"] += l * D(6) * w + D(7) * v * math.sin(2 * math.pi * (t - 12) / 24); q["sz"] *= 1 + .022 * v * math.cos(2 * math.pi * (t - 12) / 12)
+        l, w, _ = st; q["rz"] += l * D(20) * w; v = ne((t - (12 if t < 100 else 116)) / 12) * w; q["ry"] += l * D(6) * w + D(7) * v * math.sin(2 * math.pi * (t - 12) / 24); q["sz"] *= 1 + .022 * v * math.cos(2 * math.pi * (t - 12) / 12)
     elif j in (ROSU, GALBEN) and t < ATINS1: l = 1 if j == ROSU else -1; q["rz"] = l * D(34); q["ry"] = l * D(12)
     elif j == ROSU and LASA1 < t < ATINS2: q["rz"] = D(26) * ne((t - 92) / 8)  # îl vede pe albastru venind
     if j == ALBASTRU and ATINS2 - 14 <= t < ATINS2: q["rz"] = -D(30) * ne((t - ATINS2 + 14) / 8)
@@ -139,9 +139,9 @@ def corp(j, t):
 
 
 def stransi(j, t):
-    """Se îmbrățișează acum? (încotro e celălalt, cât de strâns)"""
+    """Se îmbrățișează acum? (încotro e celălalt, cât de strâns, cât au ieșit la loc brațele scurte)"""
     for (a, b), st, dr in (((ATINS1, LASA1), ROSU, GALBEN), ((ATINS2, LASA2), ROSU, ALBASTRU)):
-        if a - 1 <= t < b + 4 and j in (st, dr): return (1 if j == st else -1), ne((t - a + 1) / 4) * (1 - ne((t - b) / 4))
+        if a - 1 <= t < b and j in (st, dr): return (1 if j == st else -1), ne((t - a + 1) / 4) * (1 - ne((t - b + 6) / 5)), ne((t - b + 3) / 3)
     return None
 
 
@@ -405,7 +405,8 @@ class Scene(Z.Scene):
             chip(j, t, q); brate(j, t, q); l = 1 if j in (0, ALBASTRU, PORT, GALBEN) else -1; ms = mana_sus(j, ta); mana = ms[1] if ms else lume_din(q, np.array((l * 1.25, -1.35, 1.10))); q["lx"], q["lz"] = Z.privire(q, UITE[j], ta, lambda n: mana if n == "mana" else fata[n[1]] if isinstance(n, tuple) else tin[n]); p = s.poza_mica(q)
             if v and v[0] in (j, TOTI): vo, vw, vr, k = v[1]; p.open += (vo - p.open) * k; p.width += (vw - p.width) * k; p.round += (vr - p.round) * k; p.open, p.round = float(np.clip(p.open, 0, 1.6)), float(np.clip(p.round, 0, 1))
             post = [lipit(*x) for x in A[j]]; st = stransi(j, ta)
-            if st: p.brat = [imbratisare(s, q, p, st[0], st[1])]; p.brat_fata = False; p.lipire = .04; p.brate = (0.0, 0.0)
+            if st: p.brate = (st[2], st[2])
+            if st and not st[2]: p.brat = [imbratisare(s, q, p, st[0], st[1])]; p.brat_fata = False; p.lipire = .04
             if ta > 200: g = ne((ta - 205) / 5); li, lr = {0: (0, 0), MOV: (1, 0), ROSU: (0, 0), ALBASTRU: (0, 1), VERDE: (1, 0), PORT: (0, 1), GALBEN: (1, 1)}[j]; p.brate = (1 - g * (1 - li), 1 - g * (1 - lr)) if j else (.5 * (1 - g),) * 2
             elif j == 0: p.brate = (.5, .5)
             m = mana_sus(j, ta)

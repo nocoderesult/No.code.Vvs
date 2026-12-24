@@ -1,12 +1,12 @@
 {
   "film": "strans",
   "cadre": "0:432:1",
-  "w": 360,
-  "h": 640,
-  "spp": 4,
-  "fin": 0.04,
-  "parti": 12,
-  "limbi": ["ro"],
+  "w": 1080,
+  "h": 1920,
+  "spp": 12,
+  "fin": 0.02,
+  "parti": 18,
+  "limbi": ["ro", "en"],
   "fps": 24,
-  "scop": "filmul 20 (Nu-i lăsa să se îmbrățișeze!), a doua previzualizare întreagă, cu fețele descoperite și legănatul pe ritm"
+  "scop": "filmul 20 (Nu-i lăsa să se îmbrățișeze!), randarea finală"
 }
