@@ -95,6 +95,10 @@ LINES = {
     "turn": ("l", {
         "en": {"sufla1": "Blow it away!", "sufla2": "One more time!"},
         "ro": {"sufla1": "Suflă!", "sufla2": "Mai tare!"}}),
+    # „Nu-i lăsa să se îmbrățișeze!” (blender/strans.py): „Portocaliu!”, „Mov!” și „Hopa!” vin din „amestec”
+    "strans": ("q", {
+        "en": {"rg": "Red and yellow!", "rb": "Red and blue!", "toti": "Group hug!", "care": "Which one is Blup?", "eu": "I'm Blup!"},
+        "ro": {"rg": "Roșu și galben!", "rb": "Roșu și albastru!", "toti": "Toți odată!", "care": "Care e Blup?", "eu": "Eu sunt Blup!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

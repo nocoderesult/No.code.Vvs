@@ -44,6 +44,7 @@ FILM = {
     "cand-se-opreste-muzica": {"modul": "dans", "n": 408, "y": 370, "pana": 43, "yv": 1590, "capat": 392},
     "cine-a-mancat-capsuna": {"modul": "cine", "n": 468, "y": 470, "pana": 46, "yv": 1560, "capat": 447},
     "nu-lasa-turnul-sa-cada": {"modul": "turn", "n": 468, "y": 430, "pana": 46, "yv": 1630, "capat": 448, "yc": 1630},  # vorba neterminată stă jos: sus e vârful turnului
+    "nu-i-lasa-sa-se-imbratiseze": {"modul": "strans", "n": 432, "y": 430, "pana": 46, "yv": 1640, "capat": 410, "yc": 1640},
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -93,6 +94,9 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "nu-lasa-turnul-sa-cada": {
         "ro": {"avertisment": ("NU LĂSA TURNUL", "SĂ CADĂ!"), "rezultat": ("7 CULORI,", "UN SINGUR TURN!"), "curiozitate": ("CINE DĂRÂMĂ", "TURNUL?")},
         "en": {"avertisment": ("DON'T LET THE", "TOWER FALL!"), "rezultat": ("7 COLORS,", "ONE TOWER!"), "curiozitate": ("WHO KNOCKS", "IT DOWN?")}},
+    "nu-i-lasa-sa-se-imbratiseze": {
+        "ro": {"avertisment": ("NU-I LĂSA SĂ SE", "ÎMBRĂȚIȘEZE!"), "rezultat": ("2 ÎMBRĂȚIȘĂRI,", "2 CULORI NOI"), "curiozitate": ("LA FINAL,", "CARE E BLUP?")},
+        "en": {"avertisment": ("DON'T LET", "THEM HUG!"), "rezultat": ("2 HUGS,", "2 NEW COLORS"), "curiozitate": ("AT THE END,", "WHO IS BLUP?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -184,6 +188,11 @@ VORBE: dict[str, dict[str, tuple]] = {
         "en": (("vocea", "amestec", "purple", 66, "PURPLE!", ("mov",)), ("vocea", "culori", "blue", 91, "BLUE!", ("albastru",)), ("vocea", "amestec", "green", 115, "GREEN!", ("verde",)),
                ("vocea", "culori", "yellow", 139, "YELLOW!", ("galben",)), ("vocea", "amestec", "orange", 163, "ORANGE!", ("portocaliu",)), ("vocea", "culori", "red", 187, "RED!", ("rosu",)),
                ("vocea", "culori", "rainbow", 211, "RAINBOW!", ("curcubeu",)), (235, 281, "BLOW IT AWAY!", "azur"), (302, 341, "ONE MORE TIME!", "azur"), (430, 447, "OOPS!", "alb"))},
+    "nu-i-lasa-sa-se-imbratiseze": {  # întrebarea rămâne scrisă cât caută copilul; „TOȚI ODATĂ!” e în toate culorile
+        "ro": (("vocea", "amestec", "orange", 60, "PORTOCALIU!", ("portocaliu",)), ("vocea", "strans", "rb", 95, "ROȘU ȘI|ALBASTRU!", ("rosu", "albastru")), ("vocea", "amestec", "purple", 156, "MOV!", ("mov",)),
+               ("vocea", "strans", "toti", 190, "TOȚI ODATĂ!", ("curcubeu",)), (294, 311, "HOPA!", "alb"), (313, 361, "CARE E BLUP?", "galben"), ("vocea", "strans", "eu", 362, "EU SUNT|BLUP!", ("alb", "azur"))),
+        "en": (("vocea", "amestec", "orange", 60, "ORANGE!", ("portocaliu",)), ("vocea", "strans", "rb", 95, "RED AND|BLUE!", ("rosu", "albastru")), ("vocea", "amestec", "purple", 156, "PURPLE!", ("mov",)),
+               ("vocea", "strans", "toti", 190, "GROUP HUG!", ("curcubeu",)), (294, 311, "OOPS!", "alb"), (313, 361, "WHO'S BLUP?", "galben"), ("vocea", "strans", "eu", 362, "I'M|BLUP!", ("alb", "azur")))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),

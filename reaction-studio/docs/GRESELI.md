@@ -147,6 +147,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.73 | Când doi eroi stau lipiți, mâna unuia intra prin corpul celuilalt: ieșea o secundă prin fața lui (ca o limbă roz) și se vedea prin burta străvezie (filmul „Cine a mâncat căpșuna?”, cadrele 316 și 410–420). | Cât stau lipiți, brațul dinspre celălalt se trage înăuntru (`Pose.brate = (stâng, drept)`) sau stă la spate (`fL`/`fR` negativ). Prin partea străvezie a unuia, corpul celuilalt nu se arată (nodul „TREC” din `cine.fereastra`). O excepție de la „față acoperită” se scrie numai după ce s-a văzut fiecare cadru din ea, mărit. | previzualizarea, mărită la locurile unde se ating |
 | 2.74 | Filmul 19: opt secunde pe aceeași încadrare în a doua jumătate. Se mișcau personajele, dar imaginea părea oprită. | Cel mult 4 secunde pe aceeași încadrare: camera coboară, se apropie sau urcă pe acțiune. La o mișcare repede de cameră se pune și neclaritatea de mișcare a camerei, altfel sare. | cu ochiul, foaia cu toate cadrele |
 | 2.75 | Filmul 19: prietenii care așteptau la rând stăteau unul în spatele altuia și sub mâinile lui Blup: galbenul nu se vedea deloc până sărea. | Cine urmează să fie numit se vede dinainte: cei care așteaptă stau răsfirați, iar mâinile personajului mare sunt sus. | automat: 2.67 (fețele acoperite); ce e voit se scrie în `ACOPERITA_VOIT` |
+| 2.76 | Filmul 20: la îmbrățișare, turtirea se făcea pe toată înălțimea. Mâna ridicată a lui Blup a ajuns o linie subțire, iar el arăta ca o cutie. | Corpul se turtește numai pe înălțimea vecinului, brațele rămân afară din calcul, iar cel mare cedează mai puțin (`strans.lipit`). | cadre mărite la fiecare atingere |
+| 2.77 | Filmul 20: prietenii săreau prin fața lui Blup ca să ajungă unul la altul și îi acopereau fața. | Cine pornește spre cineva e așezat de la început pe partea aceea; săriturile sunt joase și trec pe lângă fețe. | automat: 2.67 (fețele acoperite) |
+| 2.78 | Norul colorat, făcut din multe bile mici, a ieșit o singură bilă netedă, ca un balon. Când se micșora pe loc, trecea alb peste fețe. | `lume.cloud` topește bilele una în alta; norul pufos are plasa lui (`strans.vata`) și se desface în lături. | foaia cu toate cadrele norului |
 
 ## 3. Randarea
 
@@ -171,6 +174,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.17 | Previzualizarea filmului 18 a căzut pe șase mașini din douăsprezece, înainte de primul cadru („Segmentation fault”): aripile fluturilor foloseau puncte care nu existau. Pe calculatorul de lucru mergea din întâmplare. | Fiecare plasă verifică la construire că fețele ei folosesc doar puncte care există. | automat: `lume.mesh` și `blup.set_mesh` se opresc și spun ce plasă e; `randare.py` scrie linia la care a căzut |
 | 3.18 | Bulinele de pe capacul din filmul 18 au marginea zimțată la mărime mare: culoarea era pusă pe punctele plasei, mai rare decât pixelii. | Buline, carouri, dungi: se desenează în material, din coordonate, nu pe punctele plasei. | trei cadre la calitatea finală, mărite |
 | 3.19 | Parcul de iarnă părea plat și gol: discul de zăpadă „de departe” trecea cu 55 cm pe deasupra terenului adevărat și îngropa sania și omul de zăpadă. | Un plan „de departe” începe abia unde se termină terenul. Când un obiect pus la nivelul solului pare îngropat, se caută al doilea sol. | cu ochiul, pe decorul gol, înainte de personaje |
+| 3.20 | Țepi albi peste personaje la prima probă a filmului 20: sclipirile zăpezii rămân la mărimea întreagă dacă nu sunt conduse la fiecare cadru. | Orice film din parcul de iarnă cheamă `iarna.sclipeste` la fiecare cadru și ascunde sclipirile din dreptul personajelor (`strans.ascunde_licar`). | cu ochiul, la prima probă |
 
 ## 4. Vocea
 
@@ -336,6 +340,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.12 | O unealtă copiată cu `sed` a rămas fără linia în care era definită o variabilă. | După o copiere: pyflakes sau `bash -n`, apoi o probă de un cadru. | — |
 | 12.13 | Disc plin a doua oară (prima: 3.11): cadrele filmelor vechi și clipurile de studiu ocupaseră tot, iar o citire a creatorilor și un montaj au rămas tăiate la jumătate. | Cadrele unui film se scot după ce filmul e postat; o descărcare criptată se scoate după ce e deschisă. | automat: `kids_film_check` și uneltele de descărcare se opresc sub 2 GB liberi |
 | 12.14 | O listă de cadre amestecată (interval și virgule) a oprit pe tăcute două din trei randări de probă. | Lista de cadre e fie un interval, fie numere cu virgulă. După o probă se numără cadrele ieșite. | — |
+| 12.15 | Locul unui personaj era dat uneori ca text („cap”), alteori ca punct. Compararea textului cu un punct a oprit scena. | Întâi se verifică felul valorii (`isinstance(x, str)`), apoi se compară. | — |
 
 ## 13. Lucrul cu proprietarul
 
