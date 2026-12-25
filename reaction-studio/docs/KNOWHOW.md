@@ -294,7 +294,7 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-22 | Drumuri căutate cu calculatorul: când zboară mai multe personaje deodată, un program încearcă mii de trasee și îl păstrează pe cel în care nu se ating, nu acoperă fețele și nu ies din cadru (~1 minut) | al nostru, gratuit | cinci oițe zboară în același timp și se văd toate, fiecare cu fața ei; înainte, două se amestecau una în alta | **adoptat** (`blender/oite.py`, `PLEC` și `I`) |
 | 2026-12-22 | Lecția pusă pe lună: cifra apare mare, în culoarea oiței care tocmai a sărit, exact când se aude numărul | metodă | copilul vede, aude și numără același lucru în aceeași clipă, iar fața personajelor rămâne liberă | **adoptat** (`blender/deal.py`, `blender/oite.py`) |
 | 2026-12-23 | Voce în română pe care o putem folosi și când Blup aduce bani: [MOSS-TTS v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-v1.5) și varianta mai mică [Local-Transformer v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5), 31 de limbi, cu „ro”, voce păstrată după o referință scurtă | Apache-2.0 și la model (scrie pe pagina modelului), gratuit | aceeași voce pentru Blup, fără oprirea la folosirea comercială; OmniVoice, vocea de acum, are modelul CC BY-NC | **de probat**: 4–8 miliarde de parametri, deci întâi varianta comprimată pentru procesor ([llama.cpp + ONNX](https://github.com/OpenMOSS/MOSS-TTS)); referința vocii se face din nou cu unealta nouă, nu dintr-o înregistrare OmniVoice; se schimbă doar după ce proprietarul o aude |
-| 2026-12-23 | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 de limbi, cu „ro”, 99 de milioane de parametri, rapid pe procesor | OpenRAIL-M, gratuit, fără interdicție comercială; cere să se spună că vocea e făcută de calculator | rezervă: voce română foarte rapidă, dar numai voci gata făcute, nu a lui Blup | **probat pe 23 decembrie**: ~2 s pe replică pe procesorul nostru (OmniVoice cere 30–80 s pentru o încercare); 5 voci de femeie × 8 replici: cu F3 și F5 Whisper le înțelege pe toate 8, cu F1 și F2 câte 7, cu F4 6; F2 ridicată aproape de înălțimea lui Blup (~310 Hz, față de 331 Hz acum): „Nu eu!” iese bine doar o dată din trei încercări (se aude „Nu iau”), celelalte patru replici mereu, deci și aici se fac mai multe încercări și alege Whisper; mostră 1/2/3 trimisă proprietarului, alegerea e a lui; [proiectul e arhivat](https://github.com/supertone-inc/supertonic) din septembrie 2026, fără reparații |
+| 2026-12-23 | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 de limbi, cu „ro”, 99 de milioane de parametri, rapid pe procesor | OpenRAIL-M, gratuit, fără interdicție comercială; cere să se spună că vocea e făcută de calculator | rezervă: voce română foarte rapidă, dar numai voci gata făcute, nu a lui Blup | **probat pe 23 decembrie**: ~2 s pe replică pe procesorul nostru (OmniVoice cere 30–80 s pentru o încercare); 5 voci de femeie × 8 replici: cu F3 și F5 Whisper le înțelege pe toate 8, cu F1 și F2 câte 7, cu F4 6; F2 ridicată aproape de înălțimea lui Blup (~310 Hz, față de 331 Hz acum): „Nu eu!” iese bine doar o dată din trei încercări (se aude „Nu iau”), celelalte patru replici mereu, deci și aici se fac mai multe încercări și alege Whisper; mostră 1/2/3 trimisă proprietarului, alegerea e a lui; [proiectul e arhivat](https://github.com/supertone-inc/supertonic) din septembrie 2026, fără reparații. **Probat și în engleză pe 25 decembrie**, cu aceeași voce (F2, dusă spre copil): șase replici din șase înțelese de Whisper, în două variante. Blup ar putea avea aceeași voce pe ambele conturi |
 | 2026-12-23 | Vocea lui Blup de la Meta: [MMS-TTS în română](https://huggingface.co/facebook/mms-tts-ron/tree/main) și [Muse Realtime Voice](https://www.marktechpost.com/2026/12/18/meta-muse-realtime-voice-speech-to-speech/) | MMS: CC BY-NC 4.0; Muse: plătit, 0,02 $ pe minut, doar prin API-ul Meta | — | **nu**: MMS are aceeași interdicție comercială ca vocea de acum; Muse e pentru conversații (voce la voce), iar româna nu e între cele 11 limbi verificate |
 | 2026-12-23 | [Remotion 4.0.550](https://releasealert.dev/github/remotion-dev/remotion) (14 dec.): bibliotecă de LUT-uri de culoare și export WebVTT | gratuit la mărimea noastră | subtitrări separate, pe care YouTube le poate citi | de urmărit: filmele din Blender nu trec prin Remotion, iar versiunea are nouă zile |
 | 2026-12-23 | Studiul zilnic aduce singur clipurile care au sărit (`kids_study._sarite`): cele din ultimele cinci zile, de peste trei ori mediana contului lor | al nostru, gratuit | până azi veneau doar cele mai apreciate din tot profilul, deci tocmai noutățile lipseau | **adoptat**; prima citire cu ele: 24 decembrie |
@@ -862,19 +862,21 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     mereu în același loc, și cel mai bun cadru dedesubt (`studio/kids_coperti.py`, 34 de imagini în `brand/coperte/`). Se văd pe profil și în fila
     Reels; clipul rămâne neschimbat, deci proba titlului nu e atinsă. Efectul se citește pe conturi la urmăritori, nu la vizualizările unui clip.
   - **Filmul 19** e chiar turnul, cu o culoare pe rând. **Idee de testat**: „Cum e făcut Blup” (bilă gri, apoi culoare, lumină, jeleu).
-- **2026-12-25: cine scrie lecția pe nume primește urmăritori; noi o ascundeam sub glumă.** 40 de creatori de animație, fiecare comparat cu
-  citirea de ieri (ceilalți zece n-au încăput în limita Meta pe oră, `docs/GRESELI.md` 10.19 și 10.21).
+- **2026-12-25: cine scrie lecția pe nume primește urmăritori; noi o ascundeam sub glumă.** 50 de creatori de animație, fiecare comparat cu
+  citirea dinainte (de regulă, cea de ieri).
 
   | Urmăritori noi la mia de aprecieri noi | 24 dec. | 25 dec. |
   |---|---|---|
   | „zece prieteni se prezintă pe rând”, lecții | 237 | **239** |
   | „copilul învață ceva”, lecții | 213 | **221** |
-  | următorul cont, fără cel cu jucării (la el, creșterea vine din afară) | 73 | 52 |
-  | contul din mijloc, la glume și povești | – | 4 |
+  | următorul cont, fără două mărci cunoscute (la ele, creșterea vine din afară) | 73 | 58 |
+  | contul din mijloc, la glume și povești (42 de conturi) | – | 6 |
 
-  - **A treia zi la rând, aceleași două conturi sunt singurele trecute de 200**, în afară de cel cu jucării (pe 23 decembrie citirea a fost mai
-    scurtă, deci cifrele ei sunt umflate). Amândouă spun din prima ce învață copilul: numele lecției e pe
-    copertă și în primul rând al textului. Sunt două conturi, deci un semn puternic, nu o dovadă.
+  - **A treia zi la rând, aceleași două conturi trec de 200.** În afară de ele, doar două mărci mari: una de jucării și una de la televizor, cu
+    film nou în cinematografe (244). Pe 23 decembrie citirea a fost mai scurtă, deci cifrele ei sunt umflate. Amândouă conturile cu lecții spun
+    din prima ce învață copilul: numele lecției e pe copertă și în primul rând al textului. Sunt două conturi, deci un semn puternic, nu o dovadă.
+  - **Și ca viteză de creștere**: conturile cu lecții au câștigat într-o zi 48 și 7 urmăritori la mia de urmăritori; contul din mijloc, la glume,
+    0,2. Din 42 de conturi cu glume, 19 au pierdut urmăritori.
   - **Aprecierile le vin acum din lecții vechi de săptămâni.** La cel mai bun cont, într-o singură zi: fructe +10.251, animale de fermă +6.570,
     tacâmuri +3.195, numărat 1–10 +2.535, animale sălbatice +1.979, culori +1.620. O lecție e la fel de bună și peste o lună; un clip de Crăciun, nu.
   - **La noi lecția exista, dar nu o vedea nimeni.** „Zidul cu forme” învață pătratul, triunghiul și inima. Coperta spunea „Zidul cu forme”,
@@ -897,7 +899,9 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     clipul din 25 decembrie, ieșit la 11:39, avea 46 de vizualizări după o oră, față de 165 la „Zidul cu forme” după 54 de minute.
 - **2026-12-25: același film merge mult mai bine pe contul RO.** Zece filme puse pe ambele conturi de Instagram, comparate la aceeași vârstă:
   RO are mai multe vizualizări la nouă din zece; filmul din mijloc are 410 pe RO și 150 pe EN. În primele trei secunde pleacă 35% pe RO și 50% pe EN.
-  - Titlul mare nu explică diferența: RO câștigă și la filmele cu titlu pe RO, și la cele cu titlu pe EN.
+  - Titlul mare nu explică diferența: RO câștigă și la filmele cu titlu pe RO, și la cele cu titlu pe EN. Cu filmul ținut pe loc (20 de postări),
+    pe EN pleacă în primele trei secunde cu 11 ± 4 puncte mai mulți. La titlul mare ies 6 ± 6 puncte în plus: nu e dovedit că strică, dar nici
+    vreun semn că ajută.
   - **De ce, nu știm încă.** Presupunere: contul EN e văzut mai ales de oameni din România, care nu urmăresc un desen în engleză. Meta dă țările
     abia de la 100 de urmăritori sau 100 de aprecieri și comentarii într-o lună
     ([documentația](https://developers.facebook.com/docs/instagram-platform/api-reference/instagram-user/insights/)); în aplicație se pot vedea la

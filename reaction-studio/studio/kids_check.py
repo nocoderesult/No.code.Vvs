@@ -937,8 +937,21 @@ def check_followers():
                "youtube:4": {"platform": "youtube", "lang": "ro", "snaps": snap((60, 9000))}, "instagram:5": {"platform": "instagram", "lang": "ro", "snaps": []}}
         if (n := accounts.vazute(mas, "ro", 2, t0 + dt.timedelta(hours=72))) != 300:
             bad(f"vizite pe profil: vizualizările din ultimele două zile ies greșit ({n})")
+        # profilul live față de brand/README.md: textele încap pe Instagram, iar cel vechi se vede în raport
+        for L in accounts.LANGS:
+            v = accounts.profil_dorit(L)
+            if len(v["name"]) > 30 or len(v["biography"]) > 150 or not v["website"].startswith("https://www.youtube.com/@") or v["biography"].count("\n") != 3:
+                bad(f"brand/README.md: numele, textul sau linkul de Instagram {L} nu se citesc sau nu încap ({v})")
+        v = accounts.profil_dorit("RO")
+        for live, vrem in ((v | {"website": "http://youtube.com/@salutblup/"}, "la zi"),
+                           ({"name": "Blup - Găsește umbra", "biography": "Găsește umbra potrivită"}, f"numele e „Blup - Găsește umbra”, nu „{v['name']}”; textul nu e cel din brand/README.md; linkul lipsește")):
+            accounts._get = lambda url, params=None, headers=None, live=live: live  # noqa: ARG005
+            accounts._cache |= {(p_, "RO"): {"name": v["name"], "id": "2"} for p_ in ("youtube", "facebook")}
+            if (r := accounts.profil("RO")) != vrem:
+                bad(f"profil: diferența față de brand/README.md se citește greșit ({r})")
     finally:
         accounts._get, km.FOLLOWERS, rep.STATE = old_get, old_file, old_state
+        accounts._cache.clear()
         for k, v in keep.items():
             os.environ.pop(k, None) if v is None else os.environ.update({k: v})
 

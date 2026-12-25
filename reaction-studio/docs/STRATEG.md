@@ -92,6 +92,8 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
 - Apoi **drumul până la profil**: `Blup conturi` scrie câți au deschis profilul de Instagram în 2 și în 7 zile, și la mia de
   vizualizări. Puncte de pornire, 25 dec.: RO 1,9 la mie, EN 1,5. Cifra asta arată prima dacă numele lecției mută ceva; Meta o dă cu
   până la 48 de ore întârziere. Dacă vizitele cresc și urmăritorii nu, de lucrat e profilul: descrierea și ce se vede pe el.
+  Rândul **„Profilul de Instagram”** trebuie să spună „la zi”. Altfel, îi scrii proprietarului ce să schimbe, cu textul din
+  `brand/README.md`, singur, nu la coada unui mesaj lung.
 - Apoi **filmele** (tabelul „Filmele” din același raport): aprecieri și distribuiri la mia de vizualizări, câți trec mai
   departe în primele 3 secunde și felul titlului mare (avertisment, rezultat, curiozitate; `studio/kids_carlige.py`). Compară clipurile la
   aceeași vârstă: cifra din prima oră vine din prea puțini oameni. Sub tabel sunt voturile de la sondajele de pe Instagram: câte vin

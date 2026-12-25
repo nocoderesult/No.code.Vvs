@@ -295,6 +295,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 7.5 | Blup cel mare se rupea când intrau în grilă una sau două postări. | În grilă intră fie zero, fie trei postări deodată (un rând întreg). | automat: raportul conturilor |
 | 7.6 | Două zile, clipurile engleze au ieșit doar în fila Reels, ca să nu miște un Blup mare care pe profilul englez nici nu era pus: vizualizări pierdute degeaba. | „Doar în fila Reels” numai pe contul pe care e deja cel puțin o bucată. | automat: `kids_mozaic.loc`, `check_mozaic` |
 | 7.7 | O copertă dată de noi s-ar fi pierdut în tăcere: mergea doar cu încărcarea directă, pe care Instagram o refuză de fiecare dată (500). | Coperta pleacă și cu a doua cale (`video_url`); refuzată, clipul iese fără ea, tot pe profil (numai o bucată din Blup cel mare rămâne în Reels). | automat: `publish/meta.py`, `check_poll` |
+| 7.8 | Trei zile, contul englez de Instagram a avut numele și textul jocului cu umbre, iar niciun cont nu avea link, deși textul arăta spre el. Textele noi îi fuseseră date proprietarului la coada unui mesaj lung despre coperți. | Profilul de pe Instagram se compară în fiecare zi cu `brand/README.md`. Ce nu se potrivește i se spune proprietarului scurt și separat, cu pașii și textul de copiat. | automat: `kids_accounts.profil` (în „Blup conturi”), `check_followers` |
 
 ## 8. Montajul și verificarea
 
