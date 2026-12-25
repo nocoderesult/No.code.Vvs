@@ -96,12 +96,28 @@ def rosteste(text: str, inalt: float = INALT, intins: float = 1.25, tract: float
     """Replica la voice.SR, cu vorbele unde sunt în varianta neschimbată a modelului: `cap_` secunde dinainte, replica, `coada` secunde după.
     Capetele vin tot din model. Melodia și tăria se prezic pe duratele neschimbate și se întind odată cu ele: prezise pe durate mai lungi, tăria
     pornește cu 3–4 sutimi mai devreme și cuvântul capătă o silabă în față („Green!” se auzea „A green”)."""
+    d0, cap, lung = _ca_in_model(text, viteza); y = _joc(text, d0, inalt, intins, tract, stil); c, z, k = int(cap_ * voice.SR), int(coada * voice.SR), int(.010 * voice.SR)
+    i = round(cap * voice.SR / RATA) - c; m = c + int(lung * voice.SR / RATA) + z; y = np.r_[np.zeros(max(0, -i)), y[max(0, i):max(0, i + m)]]; y = np.r_[y, np.zeros(max(0, m - len(y)))].astype(np.float32); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); return y
+
+
+def _joc(text: str, d0: np.ndarray, inalt: float, intins: float, tract: float, stil: int) -> np.ndarray:
+    """Sunetul întreg al modelului la voice.SR, cu duratele d0 (cadre de 25 ms), melodia și tractul cerute."""
     from scipy.signal import resample_poly
 
-    phi = Fraction(tract).limit_denominator(40); d0, cap, lung = _ca_in_model(text, viteza); tok, n = _intrari(text); st = _stil(n + stil); d1 = pe_masura(d0, phi); a = _melodie(tok, st, d1)[0]; f, e = (_intins(q, d0, d1, 2 * a.shape[-1]) for q in _melodie(tok, st, d0)[1:]); v = f > 60; x = f.copy()
+    phi = Fraction(tract).limit_denominator(40); tok, n = _intrari(text); st = _stil(n + stil); d1 = pe_masura(d0, phi); a = _melodie(tok, st, d1)[0]; f, e = (_intins(q, d0, d1, 2 * a.shape[-1]) for q in _melodie(tok, st, d0)[1:]); v = f > 60; x = f.copy()
     x[v] = np.clip(inalt * (f[v] / np.exp(np.median(np.log(f[v])))) ** intins, .48 * inalt, min(620, 1.95 * inalt)) / float(phi)
-    r = Fraction(voice.SR, RATA) / phi; y = resample_poly(_sunet(st, a, x.astype(np.float32), e).astype(np.float64), r.numerator, r.denominator); c, z, k = int(cap_ * voice.SR), int(coada * voice.SR), int(.010 * voice.SR)
-    i = round(cap * voice.SR / RATA) - c; m = c + int(lung * voice.SR / RATA) + z; y = np.r_[np.zeros(max(0, -i)), y[max(0, i):max(0, i + m)]]; y = np.r_[y, np.zeros(max(0, m - len(y)))].astype(np.float32); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); return y
+    r = Fraction(voice.SR, RATA) / phi; return resample_poly(_sunet(st, a, x.astype(np.float32), e).astype(np.float64), r.numerator, r.denominator)
+
+
+def dupa_pauza(text: str, din: dict, inalt: float, intins: float, tract: float, viteza: float = 1.0, stil: int = 0) -> np.ndarray:
+    """Un cuvânt de o silabă, care fusese tăiat dintr-o propoziție (`din`). Singur, modelul îi pune o silabă în față („a small”); tăiat din „We go up!”, se leagă
+    de vorba dinainte („wow”). Aici e spus după o pauză („Ready? Up!”), cu duratele din propoziția veche, deci stă pe buzele filmului."""
+    d, cap, _ = _ca_in_model(din["text"], din["viteza"] * viteza); w = _intrari(text)[0].reshape(-1)[1:-1]; m = len(w); fr = f"Ready? {text}"
+    for q in (din["text"], fr):
+        if not np.array_equal(_intrari(q)[0].reshape(-1)[-1 - m:-1], w): raise RuntimeError(f"„{q}” nu se termină cu „{text}”")
+    d0 = _ca_in_model(fr, 1.0)[0].copy(); q = d0.reshape(-1); q[-1 - m:-1] = np.maximum(d.reshape(-1)[-1 - m:-1], 1); y = _joc(fr, d0, inalt, intins, tract, stil)
+    L = int((CAP_ + (din["b"] - din["a"]) / viteza + COADA) * voice.SR); loc = CAP_ + d.reshape(-1)[:-1 - m].sum() * .025 - cap / RATA - din["a"] / viteza  # unde începe cuvântul în mp3
+    fata = min(.02, loc); i, j, k = int((q[:-1 - m].sum() * .025 - fata) * voice.SR), int((loc - fata) * voice.SR), int(.008 * voice.SR); z = y[i:i + L - j].copy(); z[:k] *= np.linspace(0, 1, k); z = np.r_[np.zeros(j), z]; z = np.r_[z, np.zeros(L - len(z))].astype(np.float32); z[-k:] *= np.linspace(1, 0, k); return z
 
 
 # ---------------------------------------------------------------- alegerea variantei
@@ -128,27 +144,30 @@ def auzit(y: np.ndarray, text: str) -> tuple[float, str]:
     return (1.0 if simplu(w) == simplu(text.replace("-", " ").split()) else min(.9, voice._align(text, r, len(y) / voice.SR)[1])), " ".join(w)
 
 
-def _scoate(y: np.ndarray, a: float, b: float, d: float) -> np.ndarray:
-    """Un cuvânt scurt, de la secunda a la b din propoziția y; începe cu d secunde mai târziu (acolo unde s-a terminat cuvântul dinainte), dar stă la locul lui."""
-    k = int(.004 * voice.SR); x = y[int(a * voice.SR):int(b * voice.SR)].copy(); q = int(d * voice.SR); x[:q] = 0; x[q:q + k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); return np.r_[np.zeros(int(CAP_ * voice.SR)), x, np.zeros(int(COADA * voice.SR))].astype(np.float32)
+def pastrata(text: str, ton: float = 1.0, viteza: float = 1.0, din: dict | None = None) -> Path:
+    """Unde stă varianta aleasă a unei replici."""
+    return CACHE / f"j_{hashlib.sha1(repr((4 if din else 3, text, round(INALT * ton, 1), round(TRACT * ton ** .55, 3), round(viteza, 3), din)).encode()).hexdigest()[:14]}.npy"
+
+
+def varianta(text: str, ton: float, viteza: float, din: dict | None, v: tuple) -> np.ndarray:
+    """Replica rostită cu reglajul v = (întindere, stil, tract)."""
+    a = (INALT * ton, v[0], TRACT * ton ** .55 * v[2]); return dupa_pauza(text, din, *a, viteza, v[1]) if din else rosteste(text, *a, viteza, v[1], CAP_ / viteza, COADA / viteza)
 
 
 def joaca(text: str, ton: float = 1.0, viteza: float = 1.0, din: dict | None = None) -> np.ndarray:
     """Cea mai firească variantă pe care Whisper o aude exact, cu capetele ei. `ton` ridică sau coboară glasul (și scurtează ori lungește tractul vocal): cel
     mic, prietenii, corul, uriașul. Ține locul filtrului `glas()` la replicile în engleză. `din` = propoziția din care e scos cuvântul (vezi `fraza`).
     Rezultatul rămâne în voices/cache/."""
-    inalt, tract = INALT * ton, TRACT * ton ** .55; mem = CACHE / f"j_{hashlib.sha1(repr((3, text, round(inalt, 1), round(tract, 3), round(viteza, 3), din)).encode()).hexdigest()[:14]}.npy"
+    mem = pastrata(text, ton, viteza, din)
     if mem.exists(): return np.load(mem)
     a = []
     for rand in (VARIANTE, REZERVE):
         c = []
-        for g, s, q in rand:
-            y = rosteste(din["text"], inalt, g, tract * q, din["viteza"] * viteza, s, 0, 0) if din else rosteste(text, inalt, g, tract * q, viteza, s, CAP_ / viteza, COADA / viteza); n = firesc(y); c.append((n or 0.0, g, s, q, y))
+        for v in rand:
+            y = varianta(text, ton, viteza, din, v); n = firesc(y); c.append((n or 0.0, v, y))
             if n is None: break
-        for n, g, s, q, y in sorted(c, key=lambda v: .6 * max(0, 1.25 - v[1]) - v[0]):  # o melodie mai plată trebuie să fie vizibil mai firească, ca să fie aleasă
-            for d in (0, .03, .05, .08) if din else (0,):
-                x = _scoate(y, din["a"] / viteza, din["b"] / viteza, d / viteza) if din else y; a.append((*auzit(x, text), n, (g, s, q), x))
-                if a[-1][0] == 1: break
+        for n, v, y in sorted(c, key=lambda q: .6 * max(0, 1.25 - q[1][0]) - q[0]):  # o melodie mai plată trebuie să fie vizibil mai firească, ca să fie aleasă
+            a.append((*auzit(y, text), n, v, y))
             if a[-1][0] == 1: break
         if a[-1][0] == 1: break
     p, au, n, v, y = max(a, key=lambda q: q[0]); print(f"    „{text}” ×{ton:g}, viteza {viteza:g}: întindere {v[0]}, stil +{v[1]}, tract ×{v[2]}, firesc {n:.1f}, auzit {p:.2f} „{au}”", flush=True)

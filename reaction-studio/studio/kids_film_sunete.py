@@ -21,7 +21,7 @@ from . import kids_film_revelion as R
 from . import kids_film_sound as S
 from .kids_film_cine import atac
 from .kids_film_clipit import cauciuc
-from .kids_film_contrarii import alt_glas, glas, tunde
+from .kids_film_contrarii import alt_glas, glas, glas_curat, tunde
 from .kids_film_oite import puf
 from .kids_film_pat import rasuflare
 from .kids_film_stranut import limita
@@ -178,7 +178,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     def miau(ton, timp): return alt_glas(mi, tracks["s_cat"], lang, ton, timp, prag=.04)
 
     def ham(ton, timp):  # numai primul „ham”
-        return glas(ha1, ton, timp) if lang == "ro" else tunde(alt_glas(ha1, tracks["s_dog"], lang, ton, timp)[:int((w[0]["end"] + .06) / timp * S.SR)], .04)
+        return glas_curat(ha1, ton, timp, ton ** .55) if lang == "ro" else tunde(alt_glas(ha1, tracks["s_dog"], lang, ton, timp)[:int((w[0]["end"] + .06) / timp * S.SR)], .04)
 
     def vac(dur, f0, seed): y = muu(dur, f0, seed); z = vaca[:len(y)]; z = np.pad(z, (0, len(y) - len(z))) * np.clip((len(y) - np.arange(len(y))) / (.2 * S.SR), 0, 1); return _val(y) + .55 * _val(z)
     a, b = F.MU; put(G, vac((b - a + 2) / FPS, 108, 1), a, 1.22, LOC[PISICA]); a, b = F.IAR; put(G, vac((b - a + 1) / FPS, 118, 5), a, 1.12, LOC[PISICA])

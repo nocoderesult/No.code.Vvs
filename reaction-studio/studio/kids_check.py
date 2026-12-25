@@ -551,6 +551,8 @@ def check_greseli():
                     bad(f"greșeli 4.19: {film} {lang}: „{voce[k]['text']}” ține până la cadrul {f + fine * M.FPS:.0f}, peste poanta de la {z}")
         if film not in FILTRU_VECHI and (cu := [k for q in M.SETURI for k, v in json.loads((PUB / "kids" / "v" / "en" / f"{q}.json").read_text()).items() if k in dict(M.SAY) and v.get("engine") == "kokoro" and v.get("voce") != "blup"]):
             bad(f"greșeli 4.29: {film}: replicile EN {cu[:4]} au trecut prin filtrul de ton: python -m studio.kids_kokoro refa SET")
+        if film not in FILTRU_VECHI and (g := re.findall(r"(?<!def )\bglas\((?:x\b|clip\()[^)]*\)", (ROOT / "studio" / f"kids_film_{film}.py").read_text())):
+            bad(f"greșeli 4.29: {film}: alt personaj vorbește prin filtrul de ton ({g[0]}); pune alt_glas, din kids_film_contrarii.py")
     for p in ("kids_voice.py", "kids_slide_voice.py"):
         if "rubberband" in (ROOT / "studio" / p).read_text():
             bad(f"greșeli 4.29: studio/{p} pune iar un filtru de ton peste vocea gata făcută")

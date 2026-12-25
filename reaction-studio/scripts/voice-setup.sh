@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 if ! command -v ffmpeg >/dev/null; then
   apt-get update -qq && apt-get install -y -qq ffmpeg
 fi
-pip install -q kokoro-onnx onnx==1.23.2 soundfile faster-whisper huggingface_hub numpy scipy requests pillow
+pip install -q kokoro-onnx onnx==1.23.2 pyworld==0.3.5 soundfile faster-whisper huggingface_hub numpy scipy requests pillow
 
 mkdir -p voices/kokoro
 for f in kokoro-v1.0.onnx voices-v1.0.bin; do
