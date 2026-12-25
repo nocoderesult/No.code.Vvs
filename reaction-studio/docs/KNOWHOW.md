@@ -306,6 +306,7 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-25 | Studiul celor 50 citește întâi câte o pagină de la toate conturile, apoi postările vechi, cât e loc ([limita Meta, pe o oră](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/)) | al nostru, gratuit | până azi citea câte trei pagini la rând și ultimele zece conturi rămâneau pe dinafară | **adoptat** (`kids_study.pe_rand`) |
 | 2026-12-25 | [Blender 5.3](https://www.cgchannel.com/?p=180007), din 10 noiembrie: materialul principal poate despărți lumina în culori, ca o prismă | GPL, gratuit | un jeleu cu margini de curcubeu | de urmărit: toate filmele sunt randate cu 5.2.5, iar o trecere le-ar schimba lumina |
 | 2026-12-25 | Buze mișcate după sunet, în Blender: [Audio Lip Sync Pro](https://www.blendernation.com/2026/11/28/audio-lip-sync-pro-audio-driven-lip-sync-blendshape-animation/), [Parrot Lipsync](https://blender-addons.org/parrot-lipsync/), [lip-sync de la guen-studio](https://github.com/guen-studio/lip-sync) | primul are partea bună pe bani; al doilea nu spune licența; al treilea e GPL v3, dar pentru 2D | — | **nu**: cer o față cu forme gata făcute, iar gura lui Blup e sculptată din formula corpului |
+| 2026-12-25 | [WORLD](https://github.com/mmorise/World), prin [pyworld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder) 0.3.5: desface vocea în înălțime și timbru și o reface, cu aceeași durată | gratuit, licență BSD modificată (WORLD) și MIT (pyworld) | vocea EN mai de copil și mai vie, fără motor nou și fără să se strice potrivirea buzelor | **probat pe 8 replici EN**: din vocea de acum (251 Hz, 6,9 semitonuri în interiorul unei replici) ies 308 Hz și 9,2 semitonuri (înălțime 300, urcușuri ×1,4, timbru ×1,08); Whisper înțelege aceleași cuvinte ca înainte, iar curățenia sunetului nu scade (DNSMOS 4,09 față de 3,84). Candidat pentru 26 decembrie |
 
 ## 6. Jurnal de studiu
 
@@ -905,7 +906,10 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **De ce, nu știm încă.** Presupunere: contul EN e văzut mai ales de oameni din România, care nu urmăresc un desen în engleză. Meta dă țările
     abia de la 100 de urmăritori sau 100 de aprecieri și comentarii într-o lună
     ([documentația](https://developers.facebook.com/docs/instagram-platform/api-reference/instagram-user/insights/)); în aplicație se pot vedea la
-    statisticile unui Reel, la public. Alte explicații posibile: vocea EN sau concurența mai mare în engleză.
+    statisticile unui Reel, la public. Altă explicație posibilă: concurența mai mare în engleză.
+  - **Vocea EN e mai joasă și mai egală decât cea RO.** Aceleași 24 de replici, măsurate în ambele limbi: 251 Hz față de 325, iar în interiorul
+    unei replici glasul urcă și coboară cu 6,6 semitonuri față de 11,3. În RO vorbește un copil, în EN un adult blând. E a treia explicație
+    posibilă și singura pe care o putem proba singuri: vocea EN ridicată spre 300 Hz și mai vie la primele cuvinte, restul clipului neschimbat.
   - `kids_report` scrie de acum comparația în fiecare zi.
 - **2026-12-25: soarta unui clip se joacă în prima zi.** Pe Instagram, vizualizările de la 48 de ore sunt cu 1% peste cele de la 24 (mediana a 11
   filme), iar la 72 de ore cu 2%. Deci judecăm un film după **o zi**, nu după două. La cel mai bun cont cu lecții nu e așa: clipurile vechi de trei
