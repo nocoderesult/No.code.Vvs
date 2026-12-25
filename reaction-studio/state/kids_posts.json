@@ -3586,5 +3586,69 @@
   },
   "id": "1014990407936769",
   "ok": true
+ },
+ {
+  "time": "2026-12-25T09:39:49+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cea-mai-tare-jucarie-ro-curiozitate.mp4",
+  "episode": "film-cea-mai-tare-jucarie",
+  "objects": [
+   "robot",
+   "cutie",
+   "brad",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cea-mai-tare-jucarie",
+   "ecran": "curiozitate"
+  },
+  "id": "_FEkO0ji4ls",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T09:39:50+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cea-mai-tare-jucarie-ro-curiozitate.mp4",
+  "episode": "film-cea-mai-tare-jucarie",
+  "objects": [
+   "robot",
+   "cutie",
+   "brad",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cea-mai-tare-jucarie",
+   "ecran": "curiozitate"
+  },
+  "id": "18221038453364333",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T09:41:01+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cea-mai-tare-jucarie-ro-curiozitate.mp4",
+  "episode": "film-cea-mai-tare-jucarie",
+  "objects": [
+   "robot",
+   "cutie",
+   "brad",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cea-mai-tare-jucarie",
+   "ecran": "curiozitate"
+  },
+  "id": "2060216301322588",
+  "ok": true
  }
 ]

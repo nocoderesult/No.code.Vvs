@@ -847,6 +847,26 @@
     "film": "nu-clipi"
    },
    "time": "2026-12-24T17:09:05+00:00"
+  },
+  {
+   "id": "film-cea-mai-tare-jucarie",
+   "format": "film",
+   "series": "film",
+   "film": "cea-mai-tare-jucarie",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "robot",
+    "cutie",
+    "brad",
+    "confetti"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "cea-mai-tare-jucarie"
+   },
+   "time": "2026-12-25T09:39:49+00:00"
   }
  ]
 }
