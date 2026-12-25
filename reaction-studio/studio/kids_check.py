@@ -1043,7 +1043,8 @@ def check_films_report():
         "youtube:3": {"platform": "youtube", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=3, likes=0)},
         "instagram:4": {"platform": "instagram", "lang": "ro", "episode": "umbre-7", "snaps": snap(views=900, likes=9)},
         "instagram:5": {"platform": "instagram", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=400, likes=4), "at6": {"views": 300}},
-        "instagram:6": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=30, likes=0), "at6": {"views": 100}}}))
+        "instagram:6": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=30, likes=0), "at6": {"views": 100}},
+        "instagram:7": {"platform": "instagram", "lang": "en", "episode": f"film-{f1}", "snaps": snap(views=200, likes=0, skip_rate=48.6)}}))
     (tmp / "kids_posts.json").write_text(json.dumps([
         {"platform": "instagram", "id": "1", "choices": {"film": f1, "ecran": "rezultat"}, "grila": True},
         {"platform": "instagram", "id": "5", "choices": {"film": f1, "ecran": "curiozitate", "reluare": True}, "grila": False}]))
@@ -1060,6 +1061,8 @@ def check_films_report():
         bad(f"bilanț: voturile de la sondaj sunt greșite ({t[4:]})")
     if not any("titlul „rezultat”" in x and "5.0 aprecieri" in x and "19% trec" in x for x in t):
         bad(f"bilanț: aprecierile pe felul titlului sunt greșite ({t[4:]})")
+    if "- același film pe ambele conturi (1): RO are mai multe vizualizări la 1; medianele RO 1000, EN 200; trec în 3 s RO 19%, EN 49%" not in t:
+        bad(f"bilanț: comparația RO/EN pe același film e greșită ({t[4:]})")
     for nume in ("doar în fila Reels", "reluările"):
         if f"- {nume}: 300 vizualizări la 6 ore (mediana a 1 postări), față de 100 la celelalte 1" not in t:
             bad(f"bilanț: comparația „{nume}” e greșită ({t[4:]})")

@@ -139,8 +139,15 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
   - 3–5 postări pe săptămână cresc urmăritorii cam de două ori mai repede decât 1–2, iar răspunsul la comentarii vine cu 21% mai
     multă implicare ([Buffer](https://buffer.com/resources/grow-on-instagram/), 52 de milioane de postări).
   - **Nedovedit**: „lungimea ideală”, „de 3–5 ori mai mult reach” și alte cifre fără sursă.
+- **Regula Instagram despre conținutul original** ([blogul oficial pentru creatori](https://creators.instagram.com/blog/rewarding-original-creators-on-instagram),
+  30 apr. 2026, citită pe 25 dec.):
+  - original = „făcut în întregime de tine” sau cu ceva important adăugat; neoriginal = clipul altcuiva urcat din nou, chiar și cu ramă, siglă,
+    subtitrare sau mulțumiri în text;
+  - conturile care postează mai ales conținut neoriginal nu mai sunt recomandate; revin când, în ultimele 30 de zile, o parte mare e originală;
+  - **filmele noastre sunt originale**. Despre reluarea propriului clip pagina nu spune nimic, nici că e voie, nici că e pedepsită. Reluările
+    noastre se opresc singure dacă merg slab (`kids_film.reluarile_merg`).
 - **Ghidul oficial Instagram pentru Reels** ([how to make Instagram Reels](https://about.instagram.com/blog/tips-and-tricks/how-to-make-instagram-reels),
-  citit pe 22 dec.):
+  citit pe 22 dec. și, neschimbat, pe 25 dec.; despre urmărire nu spune nimic):
   - „un prim rând puternic, scris în primul cadru, poate fi la fel de bun ca o copertă grozavă”;
   - pune **o întrebare în primul cadru și răspunsul câteva secunde mai târziu**;
   - pentru cine e la început: „încearcă un Reel de 15 secunde”; cele scurte țin atenția până la capăt.
@@ -888,3 +895,14 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     zece filme, comparate după ce am văzut cifrele, deci nedovedit. Pe contul EN nu se vede nicio legătură cu ora. **Orele rămân cum sunt**: am rejucat
     pornirile reale ale GitHub din 18–25 decembrie, iar cu ore de dimineață ar fi ieșit tot opt postări dimineața, fiindcă el alege minutul. Iar
     clipul din 25 decembrie, ieșit la 11:39, avea 46 de vizualizări după o oră, față de 165 la „Zidul cu forme” după 54 de minute.
+- **2026-12-25: același film merge mult mai bine pe contul RO.** Zece filme puse pe ambele conturi de Instagram, comparate la aceeași vârstă:
+  RO are mai multe vizualizări la nouă din zece; filmul din mijloc are 410 pe RO și 150 pe EN. În primele trei secunde pleacă 35% pe RO și 50% pe EN.
+  - Titlul mare nu explică diferența: RO câștigă și la filmele cu titlu pe RO, și la cele cu titlu pe EN.
+  - **De ce, nu știm încă.** Presupunere: contul EN e văzut mai ales de oameni din România, care nu urmăresc un desen în engleză. Meta dă țările
+    abia de la 100 de urmăritori sau 100 de aprecieri și comentarii într-o lună
+    ([documentația](https://developers.facebook.com/docs/instagram-platform/api-reference/instagram-user/insights/)); în aplicație se pot vedea la
+    statisticile unui Reel, la public. Alte explicații posibile: vocea EN sau concurența mai mare în engleză.
+  - `kids_report` scrie de acum comparația în fiecare zi.
+- **2026-12-25: soarta unui clip se joacă în prima zi.** Pe Instagram, vizualizările de la 48 de ore sunt cu 1% peste cele de la 24 (mediana a 11
+  filme), iar la 72 de ore cu 2%. Deci judecăm un film după **o zi**, nu după două. La cel mai bun cont cu lecții nu e așa: clipurile vechi de trei
+  săptămâni strâng mii de aprecieri pe zi. La noi încă nu se întâmplă.

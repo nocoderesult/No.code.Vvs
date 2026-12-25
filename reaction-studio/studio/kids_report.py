@@ -117,6 +117,16 @@ def films() -> list[str]:
         da, nu = [r["la6"] for r in ig if r[camp] and r["la6"] is not None], [r["la6"] for r in ig if not r[camp] and r["la6"] is not None]
         if da and nu:
             out.append(f"- {nume}: {median(da):.0f} vizualizări la 6 ore (mediana a {len(da)} postări), față de {median(nu):.0f} la celelalte {len(nu)}")
+    # același film pe contul RO și pe cel EN, după prima zi (până atunci un clip își strânge 99% din vizualizări)
+    per: dict[str, dict] = {}
+    for r in ig:
+        if r["ore"] >= 20 and not r["reluare"]:
+            per.setdefault(r["film"], {})[r["cont"][-2:]] = r
+    ro, en = ([v[c] for v in per.values() if len(v) == 2] for c in ("RO", "EN"))
+    if ro:
+        sk = [[r["skip"] for r in x if r["skip"] is not None] for x in (ro, en)]
+        out.append(f"- același film pe ambele conturi ({len(ro)}): RO are mai multe vizualizări la {sum(a['viz'] > b['viz'] for a, b in zip(ro, en))}; medianele RO "
+                   f"{median(r['viz'] for r in ro):.0f}, EN {median(r['viz'] for r in en):.0f}" + (f"; trec în 3 s RO {median(sk[0]):.0f}%, EN {median(sk[1]):.0f}%" if all(sk) else ""))
     return out
 
 
