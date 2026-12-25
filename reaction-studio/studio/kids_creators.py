@@ -34,11 +34,13 @@ def _ora(m: dict) -> dt.datetime:
 
 
 def fel(media: list[dict]) -> str:
-    """Felul contului, din textele postărilor lui: o treime de lecții (sau de „pune degetul”) ajunge."""
+    """Felul contului, din textele postărilor lui: o treime de lecții (sau de „pune degetul”) ajunge. La lecții se cer cel puțin două cuvinte
+    diferite: două conturi de glume treceau drept lecții pentru un „colors” sau „name” din semnătura fiecărei postări (25 decembrie)."""
     t = [m.get("caption") or "" for m in media] or [""]
     if sum(bool(DEGET.search(x)) for x in t) >= len(t) / 3:
         return "deget"
-    return "lectii" if sum(bool(LECTII.search(x)) for x in t) >= len(t) / 3 else "glume"
+    cuvinte = {w.group(0).lower().rstrip("s") for x in t for w in LECTII.finditer(x)}
+    return "lectii" if len(cuvinte) > 1 and sum(bool(LECTII.search(x)) for x in t) >= len(t) / 3 else "glume"
 
 
 def citeste(d: Path) -> dict[str, dict]:
@@ -63,15 +65,18 @@ def crestere(azi: dict[str, dict], stare: dict, now: dt.datetime) -> list[dict]:
             continue
         t0 = dt.datetime.fromisoformat(v["ora"])
         nou = {m["id"] for m in a["media"] if _ora(m) > t0}
-        apr = sum(max(0, n - v["clipuri"].get(i, 0)) for i, n in a["clipuri"].items() if i in v["clipuri"] or i in nou)
-        rows.append({"cont": u, "fel": fel(a["media"]), "urm": a["urm"], "pe_zi": (a["urm"] - v["urm"]) / ore * 24, "plus": a["urm"] - v["urm"], "apr": apr, "ore": ore})
+        cu = [i for i in a["clipuri"] if i in v["clipuri"] or i in nou]
+        apr = sum(max(0, a["clipuri"][i] - v["clipuri"].get(i, 0)) for i in cu)
+        # o citire cu mai puține pagini decât cealaltă vede doar o parte din aprecieri: urmăritorii la mie ar ieși umflați
+        intreg = len(cu) >= .7 * max(len(a["clipuri"]), len(v["clipuri"]))
+        rows.append({"cont": u, "fel": fel(a["media"]), "urm": a["urm"], "pe_zi": (a["urm"] - v["urm"]) / ore * 24, "plus": a["urm"] - v["urm"], "apr": apr, "ore": ore, "intreg": intreg})
     return sorted(rows, key=lambda r: -r["pe_zi"])
 
 
 def pe_feluri(rows: list[dict]) -> list[str]:
     out = []
     for k, nume in FELURI.items():
-        g = [r for r in rows if r["fel"] == k and r["apr"] > 0]
+        g = [r for r in rows if r["fel"] == k and r["apr"] > 0 and r.get("intreg", True)]
         if g:
             mia = lambda x: 1000 * sum(r["plus"] for r in x) / max(1, sum(r["apr"] for r in x))  # noqa: E731
             rest = [r for r in g if r is not max(g, key=lambda r: r["plus"])]  # un singur cont poate strica tot totalul (23 dec.)
@@ -105,7 +110,8 @@ def main(argv: list[str]) -> int:
     azi, now = citeste(Path(argv[1])), dt.datetime.now(dt.timezone.utc)
     stare = json.loads(STATE.read_text()) if STATE.exists() else {}
     rows = crestere(azi, stare, now)
-    print(f"{len(azi)} conturi citite, {len(rows)} cu o citire dinainte\n\nCine crește cel mai repede:")
+    print(f"{len(azi)} conturi citite, {len(rows)} cu o citire dinainte, {sum(not r['intreg'] for r in rows)} citite altfel decât ieri (doar la creștere)"
+          "\n\nCine crește cel mai repede:")
     for r in rows[:15]:
         print(f"  {r['pe_zi']:+8.0f} urmăritori/zi · {r['cont']} ({r['urm']}) · {FELURI[r['fel']]} · {r['apr']} aprecieri noi în {r['ore']:.0f} h")
     print("\nCe fel de clip aduce urmăritori:", *pe_feluri(rows), sep="\n  ")

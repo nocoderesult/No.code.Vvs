@@ -139,8 +139,15 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
   - 3–5 postări pe săptămână cresc urmăritorii cam de două ori mai repede decât 1–2, iar răspunsul la comentarii vine cu 21% mai
     multă implicare ([Buffer](https://buffer.com/resources/grow-on-instagram/), 52 de milioane de postări).
   - **Nedovedit**: „lungimea ideală”, „de 3–5 ori mai mult reach” și alte cifre fără sursă.
+- **Regula Instagram despre conținutul original** ([blogul oficial pentru creatori](https://creators.instagram.com/blog/rewarding-original-creators-on-instagram),
+  30 apr. 2026, citită pe 25 dec.):
+  - original = „făcut în întregime de tine” sau cu ceva important adăugat; neoriginal = clipul altcuiva urcat din nou, chiar și cu ramă, siglă,
+    subtitrare sau mulțumiri în text;
+  - conturile care postează mai ales conținut neoriginal nu mai sunt recomandate; revin când, în ultimele 30 de zile, o parte mare e originală;
+  - **filmele noastre sunt originale**. Despre reluarea propriului clip pagina nu spune nimic, nici că e voie, nici că e pedepsită. Reluările
+    noastre se opresc singure dacă merg slab (`kids_film.reluarile_merg`).
 - **Ghidul oficial Instagram pentru Reels** ([how to make Instagram Reels](https://about.instagram.com/blog/tips-and-tricks/how-to-make-instagram-reels),
-  citit pe 22 dec.):
+  citit pe 22 dec. și, neschimbat, pe 25 dec.; despre urmărire nu spune nimic):
   - „un prim rând puternic, scris în primul cadru, poate fi la fel de bun ca o copertă grozavă”;
   - pune **o întrebare în primul cadru și răspunsul câteva secunde mai târziu**;
   - pentru cine e la început: „încearcă un Reel de 15 secunde”; cele scurte țin atenția până la capăt.
@@ -287,13 +294,18 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-22 | Drumuri căutate cu calculatorul: când zboară mai multe personaje deodată, un program încearcă mii de trasee și îl păstrează pe cel în care nu se ating, nu acoperă fețele și nu ies din cadru (~1 minut) | al nostru, gratuit | cinci oițe zboară în același timp și se văd toate, fiecare cu fața ei; înainte, două se amestecau una în alta | **adoptat** (`blender/oite.py`, `PLEC` și `I`) |
 | 2026-12-22 | Lecția pusă pe lună: cifra apare mare, în culoarea oiței care tocmai a sărit, exact când se aude numărul | metodă | copilul vede, aude și numără același lucru în aceeași clipă, iar fața personajelor rămâne liberă | **adoptat** (`blender/deal.py`, `blender/oite.py`) |
 | 2026-12-23 | Voce în română pe care o putem folosi și când Blup aduce bani: [MOSS-TTS v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-v1.5) și varianta mai mică [Local-Transformer v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5), 31 de limbi, cu „ro”, voce păstrată după o referință scurtă | Apache-2.0 și la model (scrie pe pagina modelului), gratuit | aceeași voce pentru Blup, fără oprirea la folosirea comercială; OmniVoice, vocea de acum, are modelul CC BY-NC | **de probat**: 4–8 miliarde de parametri, deci întâi varianta comprimată pentru procesor ([llama.cpp + ONNX](https://github.com/OpenMOSS/MOSS-TTS)); referința vocii se face din nou cu unealta nouă, nu dintr-o înregistrare OmniVoice; se schimbă doar după ce proprietarul o aude |
-| 2026-12-23 | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 de limbi, cu „ro”, 99 de milioane de parametri, rapid pe procesor | OpenRAIL-M, gratuit, fără interdicție comercială; cere să se spună că vocea e făcută de calculator | rezervă: voce română foarte rapidă, dar numai voci gata făcute, nu a lui Blup | **probat pe 23 decembrie**: ~2 s pe replică pe procesorul nostru (OmniVoice cere 30–80 s pentru o încercare); 5 voci de femeie × 8 replici: cu F3 și F5 Whisper le înțelege pe toate 8, cu F1 și F2 câte 7, cu F4 6; F2 ridicată aproape de înălțimea lui Blup (~310 Hz, față de 331 Hz acum): „Nu eu!” iese bine doar o dată din trei încercări (se aude „Nu iau”), celelalte patru replici mereu, deci și aici se fac mai multe încercări și alege Whisper; mostră 1/2/3 trimisă proprietarului, alegerea e a lui; [proiectul e arhivat](https://github.com/supertone-inc/supertonic) din septembrie 2026, fără reparații |
+| 2026-12-23 | [Supertonic 3](https://huggingface.co/Supertone/supertonic-3), 31 de limbi, cu „ro”, 99 de milioane de parametri, rapid pe procesor | OpenRAIL-M, gratuit, fără interdicție comercială; cere să se spună că vocea e făcută de calculator | rezervă: voce română foarte rapidă, dar numai voci gata făcute, nu a lui Blup | **probat pe 23 decembrie**: ~2 s pe replică pe procesorul nostru (OmniVoice cere 30–80 s pentru o încercare); 5 voci de femeie × 8 replici: cu F3 și F5 Whisper le înțelege pe toate 8, cu F1 și F2 câte 7, cu F4 6; F2 ridicată aproape de înălțimea lui Blup (~310 Hz, față de 331 Hz acum): „Nu eu!” iese bine doar o dată din trei încercări (se aude „Nu iau”), celelalte patru replici mereu, deci și aici se fac mai multe încercări și alege Whisper; mostră 1/2/3 trimisă proprietarului, alegerea e a lui; [proiectul e arhivat](https://github.com/supertone-inc/supertonic) din septembrie 2026, fără reparații. **Probat și în engleză pe 25 decembrie**, cu aceeași voce (F2, dusă spre copil): șase replici din șase înțelese de Whisper, în două variante. Blup ar putea avea aceeași voce pe ambele conturi |
 | 2026-12-23 | Vocea lui Blup de la Meta: [MMS-TTS în română](https://huggingface.co/facebook/mms-tts-ron/tree/main) și [Muse Realtime Voice](https://www.marktechpost.com/2026/12/18/meta-muse-realtime-voice-speech-to-speech/) | MMS: CC BY-NC 4.0; Muse: plătit, 0,02 $ pe minut, doar prin API-ul Meta | — | **nu**: MMS are aceeași interdicție comercială ca vocea de acum; Muse e pentru conversații (voce la voce), iar româna nu e între cele 11 limbi verificate |
 | 2026-12-23 | [Remotion 4.0.550](https://releasealert.dev/github/remotion-dev/remotion) (14 dec.): bibliotecă de LUT-uri de culoare și export WebVTT | gratuit la mărimea noastră | subtitrări separate, pe care YouTube le poate citi | de urmărit: filmele din Blender nu trec prin Remotion, iar versiunea are nouă zile |
 | 2026-12-23 | Studiul zilnic aduce singur clipurile care au sărit (`kids_study._sarite`): cele din ultimele cinci zile, de peste trei ori mediana contului lor | al nostru, gratuit | până azi veneau doar cele mai apreciate din tot profilul, deci tocmai noutățile lipseau | **adoptat**; prima citire cu ele: 24 decembrie |
 | 2026-12-24 | [OpenFaceFX](https://github.com/OpenFaceFX/OpenFaceFX) 0.24 ([PyPI](https://pypi.org/project/openfacefx/)): din sunet și text scoate 15 forme ale gurii ca niște curbe, cu treceri line între ele | MIT, gratuit, doar numpy | buzele urmează vocea, nu literele | de încercat odată cu vocea nouă: pentru timpi exacți cere un aliniator, iar româna nu apare în documentație |
 | 2026-12-24 | [Montreal Forced Aligner](https://mfa-models.readthedocs.io/en/latest/dictionary/Romanian/Romanian%20CV%20dictionary%20v2_0_0.html): spune la ce milisecundă începe fiecare sunet; are model și dicționar pentru română („romanian_cv”) | modelul de sunet CC-0; licența dicționarului neverificată | timpii pentru buze la orice voce, și la una care nu îi dă singură | de încercat împreună cu rândul de mai sus |
 | 2026-12-24 | Paza postărilor numără orele bune, nu ferestrele (`kids_guard.ore_deschise`) | al nostru, gratuit | GitHub pornește rulările la ore neregulate; o oră bună sărită o ia următoarea rulare | **adoptat**: simulat cu orele reale din 18–24 dec. |
+| 2026-12-25 | Lecția pe nume (`studio/kids_lectii.py`): o plăcuță în clip, chiar deasupra butonului „Urmărește”, numele scurt pe copertă, primul rând al textului | al nostru, gratuit | omul află din prima clipă ce învață copilul, deci de ce ar reveni | **adoptat**: 17 filme, în ambele limbi; o verificare automată oprește o lecție care nu se aude în film |
+| 2026-12-25 | Vizitele pe profil, din API-ul oficial ([`profile_views`](https://developers.facebook.com/docs/instagram-platform/api-reference/instagram-user/insights/)) | gratuit | vedem dacă un clip trimite oameni pe profil, chiar și în zilele fără urmăritori noi | **adoptat** (`kids_accounts.vizite_profil`) |
+| 2026-12-25 | Studiul celor 50 citește întâi câte o pagină de la toate conturile, apoi postările vechi, cât e loc ([limita Meta, pe o oră](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/)) | al nostru, gratuit | până azi citea câte trei pagini la rând și ultimele zece conturi rămâneau pe dinafară | **adoptat** (`kids_study.pe_rand`) |
+| 2026-12-25 | [Blender 5.3](https://www.cgchannel.com/?p=180007), din 10 noiembrie: materialul principal poate despărți lumina în culori, ca o prismă | GPL, gratuit | un jeleu cu margini de curcubeu | de urmărit: toate filmele sunt randate cu 5.2.5, iar o trecere le-ar schimba lumina |
+| 2026-12-25 | Buze mișcate după sunet, în Blender: [Audio Lip Sync Pro](https://www.blendernation.com/2026/11/28/audio-lip-sync-pro-audio-driven-lip-sync-blendshape-animation/), [Parrot Lipsync](https://blender-addons.org/parrot-lipsync/), [lip-sync de la guen-studio](https://github.com/guen-studio/lip-sync) | primul are partea bună pe bani; al doilea nu spune licența; al treilea e GPL v3, dar pentru 2D | — | **nu**: cer o față cu forme gata făcute, iar gura lui Blup e sculptată din formula corpului |
 
 ## 6. Jurnal de studiu
 
@@ -811,8 +823,10 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   | glume și povești | 45 | 3 | 52 | 9 |
   | „pune degetul pe ecran” | 1 | 12 | 12 | – |
 
-  - **O lecție bună aduce mai mulți urmăritori la fiecare apreciere**, de vreo trei ori și după ce scoatem contul cel mai mare din fiecare grup.
-    Sunt însă doar patru conturi cu lecții, deci e un semn, nu o dovadă. Contul care crește cel mai repede dintre cele cu lecții (+8.841
+  *Corectat pe 25 decembrie*: două dintre cele patru „lecții” erau conturi de glume (`docs/GRESELI.md` 11.10). Fără ele, contul din mijloc la
+  lecții are 272, iar la glume tot 3. Citirea din 22 decembrie era mai scurtă, deci 272 e umflat; cifrele curate sunt cele din 24 și 25 decembrie.
+
+  - **O lecție bună aduce mai mulți urmăritori la fiecare apreciere.** Sunt însă doar două conturi cu lecții, deci e un semn, nu o dovadă. Contul care crește cel mai repede dintre cele cu lecții (+8.841
     pe zi) are 96 de clipuri în total și postează unul pe zi, mereu la fel: zece prieteni dintr-o temă, care se prezintă pe rând.
   - **Coperta lui arată toți prietenii deodată**, la rând, spre fund, cu primul foarte mare și un titlu de două-trei cuvinte: vezi dintr-o
     privire câți vin și ce înveți. Ce le-a mers cel mai bine: fructe (220.834), numărat 1–10 cu animale (119.613), animale de la fermă
@@ -848,3 +862,51 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     mereu în același loc, și cel mai bun cadru dedesubt (`studio/kids_coperti.py`, 34 de imagini în `brand/coperte/`). Se văd pe profil și în fila
     Reels; clipul rămâne neschimbat, deci proba titlului nu e atinsă. Efectul se citește pe conturi la urmăritori, nu la vizualizările unui clip.
   - **Filmul 19** e chiar turnul, cu o culoare pe rând. **Idee de testat**: „Cum e făcut Blup” (bilă gri, apoi culoare, lumină, jeleu).
+- **2026-12-25: cine scrie lecția pe nume primește urmăritori; noi o ascundeam sub glumă.** 50 de creatori de animație, fiecare comparat cu
+  citirea dinainte (de regulă, cea de ieri).
+
+  | Urmăritori noi la mia de aprecieri noi | 24 dec. | 25 dec. |
+  |---|---|---|
+  | „zece prieteni se prezintă pe rând”, lecții | 237 | **239** |
+  | „copilul învață ceva”, lecții | 213 | **221** |
+  | următorul cont, fără două mărci cunoscute (la ele, creșterea vine din afară) | 73 | 58 |
+  | contul din mijloc, la glume și povești (42 de conturi) | – | 6 |
+
+  - **A treia zi la rând, aceleași două conturi trec de 200.** În afară de ele, doar două mărci mari: una de jucării și una de la televizor, cu
+    film nou în cinematografe (244). Pe 23 decembrie citirea a fost mai scurtă, deci cifrele ei sunt umflate. Amândouă conturile cu lecții spun
+    din prima ce învață copilul: numele lecției e pe copertă și în primul rând al textului. Sunt două conturi, deci un semn puternic, nu o dovadă.
+  - **Și ca viteză de creștere**: conturile cu lecții au câștigat într-o zi 48 și 7 urmăritori la mia de urmăritori; contul din mijloc, la glume,
+    0,2. Din 42 de conturi cu glume, 19 au pierdut urmăritori.
+  - **Aprecierile le vin acum din lecții vechi de săptămâni.** La cel mai bun cont, într-o singură zi: fructe +10.251, animale de fermă +6.570,
+    tacâmuri +3.195, numărat 1–10 +2.535, animale sălbatice +1.979, culori +1.620. O lecție e la fel de bună și peste o lună; un clip de Crăciun, nu.
+  - **La noi lecția exista, dar nu o vedea nimeni.** „Zidul cu forme” învață pătratul, triunghiul și inima. Coperta spunea „Zidul cu forme”,
+    primul rând spunea gluma, iar lecția stătea sub „mai mult”. A strâns 3.129 de vizualizări și niciun urmăritor.
+  - **Aplicat în aceeași zi la 17 filme, RO și EN** (`studio/kids_lectii.py`): o plăcuță în primele două secunde („CULORILE CU BLUP”), chiar
+    deasupra numelui de cont și a butonului „Urmărește”; numele scurt pe copertă; primul rând al textului („Învățăm culorile cu Blup: albastru,
+    galben, verde.”). Plăcuța apare și la clipurile fără titlu, deci proba titlului rămâne dreaptă.
+    Pe Facebook și YouTube același loc rămâne liber: ghidurile rezervă pentru nume și butoane ultimii ~300 px din 1.920
+    ([AdaptlyPost](https://adaptlypost.com/blog/social-media-safe-zones-2026-complete-guide),
+    [MyPost](https://www.trymypost.com/blog/social-media-safe-zones-templates-2026)), iar plăcuța se termină cam unde încep ei. Neverificat pe telefon.
+  - **Cum măsurăm**: urmăritorii și vizitele pe profil la mia de vizualizări, nu vizualizările. Punctul de pornire, 18–25 decembrie, pe Instagram:
+    RO 21 de vizite la 10.902 vizualizări (1,9 la mie, 2 urmăritori), EN 7 la 4.637 (1,5 la mie, 1 urmăritor). Frâna e drumul de la clip la profil.
+    `kids_report` desparte postările cu și fără numele lecției, iar `blup-conturi` arată vizitele, și la mia de vizualizări.
+  - **Fără semn la final.** Am privit ultimul cadru al clipurilor de la 27 de conturi: doar 2–4 au acolo un semn sau un text. Nu punem nici noi.
+  - **Ce a sărit de ieri până azi**: un cadou care se deschide cu numărătoare inversă (1.275.172 de aprecieri, de 19 ori mediana contului); un
+    pisoi în spiritul Crăciunului (148.528, 9×); „Cine a comandat coletul ăsta?” (49.975, 3×); lecția cu lucruri din bucătărie (13.084, 28×).
+  - **Ora, pe Instagram RO.** Cele patru filme ieșite între 07:00 și 13:30 au 424–3.129 de vizualizări; celelalte șase, la alte ore, 158–423. Sunt
+    zece filme, comparate după ce am văzut cifrele, deci nedovedit. Pe contul EN nu se vede nicio legătură cu ora. **Orele rămân cum sunt**: am rejucat
+    pornirile reale ale GitHub din 18–25 decembrie, iar cu ore de dimineață ar fi ieșit tot opt postări dimineața, fiindcă el alege minutul. Iar
+    clipul din 25 decembrie, ieșit la 11:39, avea 46 de vizualizări după o oră, față de 165 la „Zidul cu forme” după 54 de minute.
+- **2026-12-25: același film merge mult mai bine pe contul RO.** Zece filme puse pe ambele conturi de Instagram, comparate la aceeași vârstă:
+  RO are mai multe vizualizări la nouă din zece; filmul din mijloc are 410 pe RO și 150 pe EN. În primele trei secunde pleacă 35% pe RO și 50% pe EN.
+  - Titlul mare nu explică diferența: RO câștigă și la filmele cu titlu pe RO, și la cele cu titlu pe EN. Cu filmul ținut pe loc (20 de postări),
+    pe EN pleacă în primele trei secunde cu 11 ± 4 puncte mai mulți. La titlul mare ies 6 ± 6 puncte în plus: nu e dovedit că strică, dar nici
+    vreun semn că ajută.
+  - **De ce, nu știm încă.** Presupunere: contul EN e văzut mai ales de oameni din România, care nu urmăresc un desen în engleză. Meta dă țările
+    abia de la 100 de urmăritori sau 100 de aprecieri și comentarii într-o lună
+    ([documentația](https://developers.facebook.com/docs/instagram-platform/api-reference/instagram-user/insights/)); în aplicație se pot vedea la
+    statisticile unui Reel, la public. Alte explicații posibile: vocea EN sau concurența mai mare în engleză.
+  - `kids_report` scrie de acum comparația în fiecare zi.
+- **2026-12-25: soarta unui clip se joacă în prima zi.** Pe Instagram, vizualizările de la 48 de ore sunt cu 1% peste cele de la 24 (mediana a 11
+  filme), iar la 72 de ore cu 2%. Deci judecăm un film după **o zi**, nu după două. La cel mai bun cont cu lecții nu e așa: clipurile vechi de trei
+  săptămâni strâng mii de aprecieri pe zi. La noi încă nu se întâmplă.

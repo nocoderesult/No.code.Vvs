@@ -775,6 +775,11 @@ def check_logic():
     guard.record_error("instagram", "en", "(#368) action deemed abusive — spam")
     if guard.allowed("instagram", "en", [], forced=True, now=real)[0]:
         bad("paza: pornirea manuală a trecut peste o pauză de tip spam")
+    # limita pe oră a aplicației Meta trece singură; aceeași frază cu un subcod Instagram e o oprire adevărată și ține mult mai mult
+    limita = 'HTTPError: 403 Client Error: Forbidden for url: https://graph.facebook.com/v23.0/1/media {"error":{"message":"(#4) Application request limit reached","type":"OAuthException","is_transient":true,"code":4%s}}'
+    feluri = [guard.classify(limita % x) for x in ("", ',"error_subcode":2207042', ',"error_subcode":2207051,"error_user_msg":"We restrict certain activity to protect our community."')]
+    if feluri != ["limita_orei", "rate_limit", "spam"] or not guard.rules()["backoff_h"]["limita_orei"] <= 2:
+        bad(f"paza: limita pe oră a aplicației Meta nu e deosebită de o oprire adevărată ({feluri})")
     guard.GUARD = old_guard
     old = kids_learn.HIST, kids_learn.METRICS
     kids_learn.HIST, kids_learn.METRICS = tmp / "h.json", tmp / "m.json"
@@ -924,8 +929,29 @@ def check_followers():
         row = next(x for x in rep.followers(t0 + dt.timedelta(hours=34)) if x.startswith("| instagram RO"))
         if row != "| instagram RO | 14 | +5 | +9 |":
             bad(f"urmăritori: creșterea din raport e greșită ({row})")
+        # vizitele pe profil la mia de vizualizări: un clip vechi intră doar cu ce a strâns în ultimele două zile, celelalte conturi deloc
+        snap = lambda *v: [{"t": (t0 + dt.timedelta(hours=h)).isoformat(), "views": n} for h, n in v]  # noqa: E731
+        mas = {"instagram:1": {"platform": "instagram", "lang": "ro", "snaps": snap((0, 100), (20, 900), (60, 1000))},
+               "instagram:2": {"platform": "instagram", "lang": "ro", "snaps": snap((50, 40), (60, 200))},
+               "instagram:3": {"platform": "instagram", "lang": "en", "snaps": snap((60, 7000))},
+               "youtube:4": {"platform": "youtube", "lang": "ro", "snaps": snap((60, 9000))}, "instagram:5": {"platform": "instagram", "lang": "ro", "snaps": []}}
+        if (n := accounts.vazute(mas, "ro", 2, t0 + dt.timedelta(hours=72))) != 300:
+            bad(f"vizite pe profil: vizualizările din ultimele două zile ies greșit ({n})")
+        # profilul live față de brand/README.md: textele încap pe Instagram, iar cel vechi se vede în raport
+        for L in accounts.LANGS:
+            v = accounts.profil_dorit(L)
+            if len(v["name"]) > 30 or len(v["biography"]) > 150 or not v["website"].startswith("https://www.youtube.com/@") or v["biography"].count("\n") != 3:
+                bad(f"brand/README.md: numele, textul sau linkul de Instagram {L} nu se citesc sau nu încap ({v})")
+        v = accounts.profil_dorit("RO")
+        for live, vrem in ((v | {"website": "http://youtube.com/@salutblup/"}, "la zi"),
+                           ({"name": "Blup - Găsește umbra", "biography": "Găsește umbra potrivită"}, f"numele e „Blup - Găsește umbra”, nu „{v['name']}”; textul nu e cel din brand/README.md; linkul lipsește")):
+            accounts._get = lambda url, params=None, headers=None, live=live: live  # noqa: ARG005
+            accounts._cache |= {(p_, "RO"): {"name": v["name"], "id": "2"} for p_ in ("youtube", "facebook")}
+            if (r := accounts.profil("RO")) != vrem:
+                bad(f"profil: diferența față de brand/README.md se citește greșit ({r})")
     finally:
         accounts._get, km.FOLLOWERS, rep.STATE = old_get, old_file, old_state
+        accounts._cache.clear()
         for k, v in keep.items():
             os.environ.pop(k, None) if v is None else os.environ.update({k: v})
 
@@ -967,17 +993,51 @@ def check_creators():
     rows = kc.crestere(azi, stare, now)
     if [(r["cont"], r["fel"], r["plus"], r["apr"]) for r in rows] != [("cont_unu", "lectii", 240, 1000), ("cont_doi", "glume", 50, 1000)]:
         bad(f"creatori: creșterea e greșită ({rows})")
+    if kc.fel([clip(i, 1, 1, "Baby shark parody. Colors by the team") for i in range(9)]) != "glume":
+        bad("creatori: un cuvânt din semnătura postărilor trece drept lecție")
     if [x.split("din mijloc ")[1] for x in kc.pe_feluri(rows)] != ["240, toate 240", "50, toate 50"]:
         bad(f"creatori: urmăritorii la mia de aprecieri sunt greșiți ({kc.pe_feluri(rows)})")
     unul = [{"cont": str(i), "fel": "glume", "plus": p_, "apr": 1000} for i, p_ in enumerate((9000, 4, 2))]  # un cont uriaș nu are voie să ascundă ce pățesc celelalte
     if kc.pe_feluri(unul)[0].split("din mijloc ")[1] != "4, toate 3002, fără cel mai mare 3":
         bad(f"creatori: un singur cont strică totalul ({kc.pe_feluri(unul)})")
+    scurt = {"urm": 1300, "media": lectii["media"][:4], "clipuri": {m["id"]: 200 for m in lectii["media"][:4]}}  # azi doar o parte din postările de ieri
+    r = kc.crestere({"cont_unu": scurt}, stare, now)
+    if r[0]["intreg"] or kc.pe_feluri(r) or not all(x["intreg"] for x in rows):
+        bad(f"creatori: o citire cu mai puține postări umflă urmăritorii la mia de aprecieri ({r})")
     from . import kids_study as ks
     acum = dt.datetime.now(dt.timezone.utc)
     ora = lambda n, ore: {"id": str(ore), "media_type": "VIDEO", "like_count": n, "timestamp": (acum - dt.timedelta(hours=ore)).strftime("%Y-%m-%dT%H:%M:%S+0000")}  # noqa: E731
     media = [ora(100, 200 + i) for i in range(10)] + [ora(900, 30), ora(120, 40), ora(5000, 900)]
     if [m["id"] for m in ks._sarite(media)] != ["30"]:
         bad(f"studiu: clipurile care au sărit în ultimele zile nu sunt alese ({ks._sarite(media)})")
+    # toate conturile primesc prima pagină, apoi vin paginile vechi, întâi la lecții, cât e loc (25 dec.: zece conturi necitite)
+    cerute: list[tuple[str, str]] = []
+
+    class Rasp:
+        status_code = 200
+
+        def __init__(self, u: str, dupa: str | None):
+            self.u, self.dupa = u, int(dupa or 0)
+
+        def json(self) -> dict:
+            m = {"data": [{"id": f"{self.u}{self.dupa}", "caption": "Learn colors" if self.u == "c" else "glumă"}], "paging": {"cursors": {"after": str(self.dupa + 1)}}}
+            return {"business_discovery": {"username": self.u, "media": m} if not self.dupa else {"media": m}}
+
+    def _bd(u: str, media: str, after: str | None = None) -> Rasp:
+        cerute.append((u, after or "0"))
+        ks._STATE["usage_max"] = 10 * len(cerute)
+        return Rasp(u, after)
+    vechi = ks._bd, dict(ks._STATE)
+    try:
+        ks._bd = _bd
+        prof = ks.pe_rand(["a", "b", "c", "d"], 3)
+    finally:
+        ks._bd = vechi[0]
+        ks._STATE.clear(); ks._STATE.update(vechi[1])
+    if sorted(cerute[:4]) != [(u, "0") for u in "abcd"] or cerute[4:] != [("c", "1"), ("c", "2"), ("a", "1"), ("a", "2")] or [len(p["media"]) for p in prof] != [3, 1, 3, 1]:
+        bad(f"studiu: nu citește întâi toate conturile sau nu se oprește la timp ({cerute})")
+    if not ks.LOC_PAGINI < ks.PLAFON <= 90:
+        bad("studiu: poate umple limita pe oră a aplicației Meta")
     if [(u, m["id"]) for _, u, m in kc.sarituri(azi, now)] != [("cont_doi", "29"), ("cont_unu", "99")]:
         bad(f"creatori: clipurile care sar nu sunt găsite ({[(u, m['id']) for _, u, m in kc.sarituri(azi, now)]})")
 
@@ -996,7 +1056,8 @@ def check_films_report():
         "youtube:3": {"platform": "youtube", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=3, likes=0)},
         "instagram:4": {"platform": "instagram", "lang": "ro", "episode": "umbre-7", "snaps": snap(views=900, likes=9)},
         "instagram:5": {"platform": "instagram", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=400, likes=4), "at6": {"views": 300}},
-        "instagram:6": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=30, likes=0), "at6": {"views": 100}}}))
+        "instagram:6": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=30, likes=0), "at6": {"views": 100}},
+        "instagram:7": {"platform": "instagram", "lang": "en", "episode": f"film-{f1}", "snaps": snap(views=200, likes=0, skip_rate=48.6)}}))
     (tmp / "kids_posts.json").write_text(json.dumps([
         {"platform": "instagram", "id": "1", "choices": {"film": f1, "ecran": "rezultat"}, "grila": True},
         {"platform": "instagram", "id": "5", "choices": {"film": f1, "ecran": "curiozitate", "reluare": True}, "grila": False}]))
@@ -1013,6 +1074,8 @@ def check_films_report():
         bad(f"bilanț: voturile de la sondaj sunt greșite ({t[4:]})")
     if not any("titlul „rezultat”" in x and "5.0 aprecieri" in x and "19% trec" in x for x in t):
         bad(f"bilanț: aprecierile pe felul titlului sunt greșite ({t[4:]})")
+    if "- același film pe ambele conturi (1): RO are mai multe vizualizări la 1; medianele RO 1000, EN 200; trec în 3 s RO 19%, EN 49%" not in t:
+        bad(f"bilanț: comparația RO/EN pe același film e greșită ({t[4:]})")
     for nume in ("doar în fila Reels", "reluările"):
         if f"- {nume}: 300 vizualizări la 6 ore (mediana a 1 postări), față de 100 la celelalte 1" not in t:
             bad(f"bilanț: comparația „{nume}” e greșită ({t[4:]})")

@@ -38,6 +38,7 @@
   },
   "min_gap_h": 2.5,
   "backoff_h": {
+    "limita_orei": 2,
     "rate_limit": 24,
     "spam": 72,
     "policy": 168,

@@ -184,10 +184,15 @@ def classify(err: str) -> str:
     e = err.lower()
     if "unaudited" in e:
         return "unaudited"
-    if any(k in e for k in ("spam", "blocked", "suspicious", "temporarily restricted")):
+    if any(k in e for k in ("spam", "blocked", "suspicious", "temporarily restricted", "2207051")):  # 4/2207051: Instagram bănuiește spam
         return "spam"
     if any(k in e for k in ("policy", "violat", "community", "restricted", "not allowed")):
         return "policy"
+    if "request limit reached" in e and "22070" not in e:
+        # limita aplicației Meta (codurile 4, 17 și 32) se numără pe o oră glisantă și trece singură, nu e o pedeapsă. Cu un subcod 22070xx e
+        # altceva (prea multe postări în 24 h, acțiune oprită de Instagram): acolo rămân pauzele lungi
+        # https://developers.facebook.com/docs/graph-api/overview/rate-limiting/
+        return "limita_orei"
     if any(k in e for k in ("quotaexceeded", "quota", "uploadlimitexceeded")):
         return "quota"
     if any(k in e for k in ("429", "rate limit", "rate_limit", "too many", "limit reached", "spam_risk")):

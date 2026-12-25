@@ -295,6 +295,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 7.5 | Blup cel mare se rupea când intrau în grilă una sau două postări. | În grilă intră fie zero, fie trei postări deodată (un rând întreg). | automat: raportul conturilor |
 | 7.6 | Două zile, clipurile engleze au ieșit doar în fila Reels, ca să nu miște un Blup mare care pe profilul englez nici nu era pus: vizualizări pierdute degeaba. | „Doar în fila Reels” numai pe contul pe care e deja cel puțin o bucată. | automat: `kids_mozaic.loc`, `check_mozaic` |
 | 7.7 | O copertă dată de noi s-ar fi pierdut în tăcere: mergea doar cu încărcarea directă, pe care Instagram o refuză de fiecare dată (500). | Coperta pleacă și cu a doua cale (`video_url`); refuzată, clipul iese fără ea, tot pe profil (numai o bucată din Blup cel mare rămâne în Reels). | automat: `publish/meta.py`, `check_poll` |
+| 7.8 | Trei zile, contul englez de Instagram a avut numele și textul jocului cu umbre, iar niciun cont nu avea link, deși textul arăta spre el. Textele noi îi fuseseră date proprietarului la coada unui mesaj lung despre coperți. | Profilul de pe Instagram se compară în fiecare zi cu `brand/README.md`. Ce nu se potrivește i se spune proprietarului scurt și separat, cu pașii și textul de copiat. | automat: `kids_accounts.profil` (în „Blup conturi”), `check_followers` |
 
 ## 8. Montajul și verificarea
 
@@ -346,8 +347,9 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.16 | O postare înlocuită de mână pe Instagram („Hap-ciu!”) a oprit cifrele tuturor postărilor de pe contul RO: Meta spune „missing permissions” și când postarea nu mai există. | O postare lipsă rămâne doar ea fără cifre. | automat: test în `kids_check` |
 | 10.17 | Pe 23 decembrie, postarea de la 07:00 a plecat la 07:54, iar seara, a doua oară, două din șase postări n-au mai ieșit deloc: așteptarea din fundal se terminase, dar pasul de după ea n-a fost făcut, iar calculatorul a adormit. Automatizarea se baza pe porniri făcute de mână la oră. | Când se termină o așteptare, urmează imediat pasul promis. Iar postarea nu mai depinde de asta: o oră bună sărită o recuperează singură următoarea rulare pornită de GitHub, cât e zi la public. | automat: `kids_check` rejoacă ziua de 23 decembrie cu orele la care a pornit GitHub de fapt și cere 3 + 3 postări |
 | 10.18 | Din 16 noiembrie, YouTube nu mai consideră de la sine că un clip urcat prin API e fără reclamă plătită; noi nu declaram nimic, fiindcă nu citisem istoricul schimbărilor. | Fiecare urcare declară „fără reclamă plătită” și „pentru copii”. Istoricul schimbărilor API-ului YouTube se citește săptămânal, ca pagina de reguli. | automat: „încărcarea pe YouTube” din `kids_check`; sursa e în `rules/sources.json` |
-| 10.19 | Studiul celor 50 de creatori a umplut limita pe oră a aplicației Meta („Application request limit reached”), aceeași aplicație cu care postăm. | Studiul pornește cu cel puțin două ore înainte de o postare, iar după el nu se mai cere nimic de la Meta o oră. | cu ochiul, la rutina zilnică |
+| 10.19 | Studiul celor 50 de creatori a umplut limita pe oră a aplicației Meta („Application request limit reached”), aceeași aplicație cu care postăm. | Cele două jumătăți ale listei pornesc la o oră una de alta. Studiul citește întâi o pagină de la fiecare cont, paginile vechi numai cât consumul stă sub 75%, și se oprește la 90%. | automat: `kids_study.pe_rand`, test în `kids_check` |
 | 10.20 | Filmul cu cadourile avea voie din 25 decembrie, dar coada mergea în ordinea listei: ar fi ieșit abia pe 26, după-amiaza. | Un film cu ziua lui („de_la”) trece înaintea celorlalte cât e de sezon. | automat: `kids_check` („în zilele lui…”) |
+| 10.21 | Limita pe oră a aplicației Meta era luată drept „prea multe postări”: un canal care ar fi dat de ea stătea oprit 24 de ore, deși limita trece singură într-o oră. Nu s-a întâmplat încă la o postare; am văzut-o citind codul. | Fiecare fel de oprire are pauza lui: limita pe oră, 2 ore; prea multe postări, 24; bănuiala de spam, 72. | automat: test în `kids_check` |
 
 ## 11. Studiul și cifrele
 
@@ -362,6 +364,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 11.7 | O unealtă care număra ca reușite și analizele căzute. | Se numără doar ce are rezultat. | în cod |
 | 11.8 | Numele altor conturi într-un jurnal public. | În depozit intră doar concluzii adunate. | înainte de commit |
 | 11.9 | În aceeași seară am schimbat patru lucruri deodată (titlul mare, sondajul, „doar în Reels”, trei postări la 5 minute). Cele cinci postări s-au oprit la cel mult 170 de vizualizări, după trei filme cu peste 1.000, și nu se mai putea spune care a stricat. | Se schimbă un singur lucru o dată. Ce se îndoiește de el se probează pe jumătate din postări: același film, cu el într-o limbă și fără el în cealaltă, pe rând. | automat: `kids_film.cu_titlu` împarte, `kids_report` compară |
+| 11.10 | Două conturi de glume erau socotite lecții, pentru un „colors” și un „name” din semnătura fiecărei postări: contul din mijloc ieșea cu 131 de urmăritori la mia de aprecieri în loc de 230. | O lecție cere cel puțin două cuvinte diferite din listă. | automat: `kids_creators.fel`, test în `kids_check` |
 
 ## 12. Codul și calculatorul
 
@@ -399,3 +402,4 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 13.8 | Nimic de văzut după ore de lucru. | O imagine sau un clip la fiecare etapă. |
 | 13.9 | I-am spus că filmul 21 iese pe 28 decembrie; coada îl scotea pe 26. | Data unei postări se citește din coadă, după ce filmul e trecut în listă: `python -m studio.kids_coada`. |
 | 13.10 | I-am spus că postarea de la 20:00 n-a pornit; ieșise deja, cu 51 de minute mai devreme. | Ce s-a postat se citește din `state/kids_posts.json` de pe `main`, chiar înainte de mesaj. |
+| 13.11 | I-am spus proprietarului că studiul zilnic putea opri o postare 24 de ore. Era o presupunere: o probă pornită câteva minute mai târziu a arătat că cifrele postărilor se citesc normal și cu limita aceea plină. | Ce nu e verificat se spune ca presupunere sau se verifică întâi. O probă de cinci minute vine înaintea frazei, nu după ea. |

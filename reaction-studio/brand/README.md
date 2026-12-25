@@ -31,10 +31,10 @@ Pe Instagram și Facebook, dacă sunt luate: `meet.blup` și `salut.blup`.
 - **Nume** (peste tot): `Blup | Kids learning cartoons` (29 de caractere; cuvintele pe care le caută părinții sunt în nume, că după ele găsește Instagram contul)
 - **Username**: `meetblup`
 - **Pagina de Facebook**, categoria Video Creator. Bio:
-  `Colors, counting and opposites in 15 seconds. A new cartoon game for ages 2–6 every day.`
+  `Colors, shapes, numbers and animals in 20 seconds. A new cartoon game for ages 2–6 every day.`
 - **Instagram**: Professional, Creator, categoria Video Creator, legat de Pagina EN. Bio:
   ```
-  Colors, counting & opposites in 15 seconds 💖
+  Colors, shapes, numbers & animals in 20 seconds 💖
   A new cartoon every day, ages 2–6
   Your little one guesses, Blup answers
   👇 All the cartoons

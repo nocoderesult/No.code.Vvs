@@ -7,6 +7,7 @@ oprit, fără pauză, până când autorizarea e refăcută cu contul corect.
 
   python -m studio.kids_accounts    # tabelul cu conturile (cod 1 dacă vreunul e greșit sau nu răspunde)
                                     # + câți urmăritori au, câți le-au deschis profilul + de unde vin vizualizările pe YouTube
+                                    # + dacă numele, textul și linkul de pe profil sunt cele din brand/README.md
                                     # + starea de acum a postărilor din ultimele 48 h
 
 Se afișează doar numele conturilor Blup (titlul canalului, @handle, numele Paginii). Token-urile nu apar niciodată,
@@ -165,6 +166,59 @@ def vizite_profil(L: str, zile: int) -> int | None:
     d = _get(f"{meta.G}/{os.environ[f'IG_{L}_USER_ID']}/insights", params={"metric": "profile_views", "period": "day", "metric_type": "total_value",
              "since": acum - zile * 86400, "until": acum, "access_token": os.environ[f"IG_{L}_TOKEN"]}).get("data") or [{}]
     return (d[0].get("total_value") or {}).get("value")
+
+
+def vazute(masuri: dict, lang: str, zile: int, acum) -> int:
+    """Vizualizările strânse pe Instagram în ultimele zile, din măsurătorile păstrate (`kids_metrics.METRICS`)."""
+    import datetime as dt
+    de_la, tot = acum - dt.timedelta(days=zile), 0
+    for m in masuri.values():
+        if m.get("platform") == "instagram" and m.get("lang") == lang:
+            v = sorted((dt.datetime.fromisoformat(s["t"]), s["views"]) for s in m.get("snaps", []) if s.get("views") is not None)
+            tot += v[-1][1] - max([x for t, x in v if t <= de_la], default=0) if v else 0
+    return tot
+
+
+def vizite(L: str) -> str:
+    """„21 în 7 zile (1,9 la mia de vizualizări)”: cifra cu care se vede dacă un clip îi face pe oameni să ajungă pe profil."""
+    import datetime as dt
+    import json
+
+    from . import kids_metrics
+    masuri = json.loads(kids_metrics.METRICS.read_text(encoding="utf-8")) if kids_metrics.METRICS.exists() else {}
+    out = []
+    for z in (2, 7):
+        n, v = vizite_profil(L, z), vazute(masuri, L.lower(), z, dt.datetime.now(dt.timezone.utc))
+        out.append(f"{n} în {z} zile" + (f" ({1000 * n / v:.1f} la mia de vizualizări)".replace(".", ",") if n is not None and v else ""))
+    return " · ".join(out)
+
+
+def profil_dorit(L: str) -> dict:
+    """Numele, textul și linkul care trebuie să fie pe Instagram în limba L, citite din `brand/README.md`."""
+    import re
+    from pathlib import Path
+    t = (Path(__file__).resolve().parent.parent / "brand" / "README.md").read_text(encoding="utf-8").split(f"\n### {L}\n")[1]
+    ig = t.split("- **Instagram**")[1]
+    return {"name": re.search(r"\*\*Nume\*\*[^`]*`([^`]+)`", t)[1], "biography": "\n".join(x.strip() for x in ig.split("```")[1].strip().splitlines()),
+            "website": re.search(r"link: `([^`]+)`", ig)[1]}
+
+
+def profil(L: str) -> str:
+    """Profilul de Instagram de acum față de cel dorit: un clip bun nu aduce urmăritori dacă profilul promite altceva (25 dec.: contul EN
+    avea încă textul jocului cu umbre). Pe Facebook și YouTube se compară numele. Prin API nu se pot schimba: le schimbă proprietarul."""
+    vrem = profil_dorit(L)
+    j = _get(f"{meta.G}/{os.environ[f'IG_{L}_USER_ID']}", params={"fields": "name,biography,website", "access_token": os.environ[f"IG_{L}_TOKEN"]})
+    curat = lambda x: "\n".join(r.strip() for r in (x or "").strip().splitlines())  # noqa: E731
+    adresa = lambda x: (x or "").split("://")[-1].removeprefix("www.").rstrip("/").lower()  # noqa: E731
+    out = [] if curat(j.get("name")) == vrem["name"] else [f"numele e „{j.get('name', '')}”, nu „{vrem['name']}”"]
+    if curat(j.get("biography")) != vrem["biography"]:
+        out.append("textul nu e cel din brand/README.md")
+    if adresa(j.get("website")) != adresa(vrem["website"]):
+        out.append("linkul lipsește" if not j.get("website") else "linkul duce în altă parte")
+    for plat, pre in (("youtube", "YT"), ("facebook", "FB")):
+        if PLATFORMS[plat][1](f"{pre}_{L}") and (nume := identity(plat, L)["name"]) != vrem["name"]:
+            out.append(f"pe {plat} numele e „{nume}”")
+    return "la zi" if not out else "; ".join(out)
 
 
 def post_status(rec: dict) -> str:
@@ -408,10 +462,15 @@ def main() -> int:
     for L in LANGS:
         if meta.configured_ig(f"IG_{L}"):
             try:
-                v = " · ".join(f"{vizite_profil(L, z)} în {z} zile" for z in (2, 7))
+                v = vizite(L)
             except Exception as e:  # noqa: BLE001 — cifra lipsă nu oprește verificarea conturilor
                 v = f"? ({str(e)[:120] if isinstance(e, RuntimeError) else type(e).__name__})"
             print(f"Vizite pe profilul de Instagram {L}: {v}")
+            try:
+                v = profil(L)
+            except Exception as e:  # noqa: BLE001
+                v = f"? ({str(e)[:120] if isinstance(e, RuntimeError) else type(e).__name__})"
+            print(f"Profilul de Instagram {L}: {v}")
     for L in LANGS:
         if youtube.configured(f"YT_{L}"):
             try:

@@ -89,13 +89,19 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
 
 - Începe cu **urmăritorii** (primul tabel din `python -m studio.kids_report`): ținta e numărul lor, nu vizualizările.
   Uită-te ce s-a postat în zilele în care au crescut și ce în zilele în care au stat pe loc.
+- Apoi **drumul până la profil**: `Blup conturi` scrie câți au deschis profilul de Instagram în 2 și în 7 zile, și la mia de
+  vizualizări. Puncte de pornire, 25 dec.: RO 1,9 la mie, EN 1,5. Cifra asta arată prima dacă numele lecției mută ceva; Meta o dă cu
+  până la 48 de ore întârziere. Dacă vizitele cresc și urmăritorii nu, de lucrat e profilul: descrierea și ce se vede pe el.
+  Rândul **„Profilul de Instagram”** trebuie să spună „la zi”. Altfel, îi scrii proprietarului ce să schimbe, cu textul din
+  `brand/README.md`, singur, nu la coada unui mesaj lung.
 - Apoi **filmele** (tabelul „Filmele” din același raport): aprecieri și distribuiri la mia de vizualizări, câți trec mai
   departe în primele 3 secunde și felul titlului mare (avertisment, rezultat, curiozitate; `studio/kids_carlige.py`). Compară clipurile la
   aceeași vârstă: cifra din prima oră vine din prea puțini oameni. Sub tabel sunt voturile de la sondajele de pe Instagram: câte vin
   la mia de vizualizări și ce răspuns câștigă; de acolo afli ce cred oamenii și ce întrebare îi face să apese.
 - Rândul **„proba titlului”**: din 23 dec. fiecare film nou iese cu titlul mare într-o limbă și fără în cealaltă, pe rând
   (`kids_film.cu_titlu`). După patru postări măsurate de fiecare fel, două din trei filme noi îl primesc singure pe cel la care trec mai
-  departe mai puțini. Dacă diferența e sub 5 puncte, hotărăsc vizualizările la 48 de ore: scrii ce a ieșit în `docs/KNOWHOW.md`.
+  departe mai puțini. Dacă diferența e sub 5 puncte, hotărăsc vizualizările la 24 de ore (după o zi un clip mai câștigă cam 1%): scrii ce a
+  ieșit în `docs/KNOWHOW.md`. Compari doar în interiorul aceluiași cont: RO merge mult mai bine decât EN la același film.
 - Tot acolo, ultimele două rânduri compară la 6 ore **postările „doar în Reels”** și **reluările** cu celelalte. Reluările se opresc
   singure la rezultate slabe. „Doar în Reels” ține întreg Blup-ul mare din șase coperte: dacă după opt postări pierde peste jumătate din
   vizualizări, îi spui proprietarului cifrele și îi dai de ales, nu schimbi singur.
@@ -164,7 +170,8 @@ Gata când:
   constant și să o aplicăm mereu”. Doar creatori de animație și personaje, nu oameni în fața camerei. Lista lor e în mesajul
   rutinei; repo-ul e public, deci numele nu intră în el.
   1. Pornești `Blup studiu` cu lista (`instagram`), `clipuri` = 4 și cheia ta publică (`python -m studio.kids_study cheie DIR`).
-     O pornire duce cam 60–70 de conturi, apoi API-ul cere o oră de pauză.
+     Două porniri, câte 25 de conturi, **la cel puțin o oră una de alta**: împreună nu încap în limita pe oră a aplicației. Studiul citește întâi
+     o pagină de la toate, apoi paginile vechi, la conturile cu lecții mai întâi. Ce rămâne „neprocesat” se cere din nou peste o oră.
   2. Descarci artefactul `studiu`, îl deschizi (`python -m studio.kids_study deschide …`), apoi rulezi
      `python -m studio.kids_creators DIR --scrie`. Îl compară cu citirea de ieri: cine crește, câți urmăritori vin la mia de
      aprecieri pe fel de clip și ce clipuri noi au sărit de cel puțin 3 ori peste mediana contului lor. Rămân doar coduri și cifre
