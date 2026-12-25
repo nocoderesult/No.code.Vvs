@@ -164,8 +164,8 @@ Gata când:
   constant și să o aplicăm mereu”. Doar creatori de animație și personaje, nu oameni în fața camerei. Lista lor e în mesajul
   rutinei; repo-ul e public, deci numele nu intră în el.
   1. Pornești `Blup studiu` cu lista (`instagram`), `clipuri` = 4 și cheia ta publică (`python -m studio.kids_study cheie DIR`).
-     Două porniri, câte 25 de conturi fiecare. Studiul citește întâi o pagină de la toate, apoi paginile vechi, la conturile cu lecții mai întâi,
-     cât e loc în limita pe oră a aplicației. Ce rămâne „neprocesat” se cere din nou peste o oră.
+     Două porniri, câte 25 de conturi, **la cel puțin o oră una de alta**: împreună nu încap în limita pe oră a aplicației. Studiul citește întâi
+     o pagină de la toate, apoi paginile vechi, la conturile cu lecții mai întâi. Ce rămâne „neprocesat” se cere din nou peste o oră.
   2. Descarci artefactul `studiu`, îl deschizi (`python -m studio.kids_study deschide …`), apoi rulezi
      `python -m studio.kids_creators DIR --scrie`. Îl compară cu citirea de ieri: cine crește, câți urmăritori vin la mia de
      aprecieri pe fel de clip și ce clipuri noi au sărit de cel puțin 3 ori peste mediana contului lor. Rămân doar coduri și cifre

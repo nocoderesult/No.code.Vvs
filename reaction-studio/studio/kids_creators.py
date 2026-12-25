@@ -34,11 +34,13 @@ def _ora(m: dict) -> dt.datetime:
 
 
 def fel(media: list[dict]) -> str:
-    """Felul contului, din textele postărilor lui: o treime de lecții (sau de „pune degetul”) ajunge."""
+    """Felul contului, din textele postărilor lui: o treime de lecții (sau de „pune degetul”) ajunge. La lecții se cer cel puțin două cuvinte
+    diferite: două conturi de glume treceau drept lecții pentru un „colors” sau „name” din semnătura fiecărei postări (25 decembrie)."""
     t = [m.get("caption") or "" for m in media] or [""]
     if sum(bool(DEGET.search(x)) for x in t) >= len(t) / 3:
         return "deget"
-    return "lectii" if sum(bool(LECTII.search(x)) for x in t) >= len(t) / 3 else "glume"
+    cuvinte = {w.group(0).lower().rstrip("s") for x in t for w in LECTII.finditer(x)}
+    return "lectii" if len(cuvinte) > 1 and sum(bool(LECTII.search(x)) for x in t) >= len(t) / 3 else "glume"
 
 
 def citeste(d: Path) -> dict[str, dict]:

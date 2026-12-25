@@ -972,6 +972,8 @@ def check_creators():
     rows = kc.crestere(azi, stare, now)
     if [(r["cont"], r["fel"], r["plus"], r["apr"]) for r in rows] != [("cont_unu", "lectii", 240, 1000), ("cont_doi", "glume", 50, 1000)]:
         bad(f"creatori: creșterea e greșită ({rows})")
+    if kc.fel([clip(i, 1, 1, "Baby shark parody. Colors by the team") for i in range(9)]) != "glume":
+        bad("creatori: un cuvânt din semnătura postărilor trece drept lecție")
     if [x.split("din mijloc ")[1] for x in kc.pe_feluri(rows)] != ["240, toate 240", "50, toate 50"]:
         bad(f"creatori: urmăritorii la mia de aprecieri sunt greșiți ({kc.pe_feluri(rows)})")
     unul = [{"cont": str(i), "fel": "glume", "plus": p_, "apr": 1000} for i, p_ in enumerate((9000, 4, 2))]  # un cont uriaș nu are voie să ascundă ce pățesc celelalte

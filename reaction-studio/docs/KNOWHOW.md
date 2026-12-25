@@ -816,8 +816,10 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   | glume și povești | 45 | 3 | 52 | 9 |
   | „pune degetul pe ecran” | 1 | 12 | 12 | – |
 
-  - **O lecție bună aduce mai mulți urmăritori la fiecare apreciere**, de vreo trei ori și după ce scoatem contul cel mai mare din fiecare grup.
-    Sunt însă doar patru conturi cu lecții, deci e un semn, nu o dovadă. Contul care crește cel mai repede dintre cele cu lecții (+8.841
+  *Corectat pe 25 decembrie*: două dintre cele patru „lecții” erau conturi de glume (`docs/GRESELI.md` 11.10). Fără ele, contul din mijloc la
+  lecții are 272, iar la glume tot 3. Citirea din 22 decembrie era mai scurtă, deci 272 e umflat; cifrele curate sunt cele din 24 și 25 decembrie.
+
+  - **O lecție bună aduce mai mulți urmăritori la fiecare apreciere.** Sunt însă doar două conturi cu lecții, deci e un semn, nu o dovadă. Contul care crește cel mai repede dintre cele cu lecții (+8.841
     pe zi) are 96 de clipuri în total și postează unul pe zi, mereu la fel: zece prieteni dintr-o temă, care se prezintă pe rând.
   - **Coperta lui arată toți prietenii deodată**, la rând, spre fund, cu primul foarte mare și un titlu de două-trei cuvinte: vezi dintr-o
     privire câți vin și ce înveți. Ce le-a mers cel mai bine: fructe (220.834), numărat 1–10 cu animale (119.613), animale de la fermă
@@ -863,7 +865,8 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   | următorul cont, fără cel cu jucării (la el, creșterea vine din afară) | 73 | 52 |
   | contul din mijloc, la glume și povești | – | 4 |
 
-  - **A doua zi la rând, aceleași două conturi sunt singurele trecute de 200.** Amândouă spun din prima ce învață copilul: numele lecției e pe
+  - **A treia zi la rând, aceleași două conturi sunt singurele trecute de 200**, în afară de cel cu jucării (pe 23 decembrie citirea a fost mai
+    scurtă, deci cifrele ei sunt umflate). Amândouă spun din prima ce învață copilul: numele lecției e pe
     copertă și în primul rând al textului. Sunt două conturi, deci un semn puternic, nu o dovadă.
   - **Aprecierile le vin acum din lecții vechi de săptămâni.** La cel mai bun cont, într-o singură zi: fructe +10.251, animale de fermă +6.570,
     tacâmuri +3.195, numărat 1–10 +2.535, animale sălbatice +1.979, culori +1.620. O lecție e la fel de bună și peste o lună; un clip de Crăciun, nu.
@@ -872,6 +875,9 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **Aplicat în aceeași zi la 17 filme, RO și EN** (`studio/kids_lectii.py`): o plăcuță în primele două secunde („CULORILE CU BLUP”), chiar
     deasupra numelui de cont și a butonului „Urmărește”; numele scurt pe copertă; primul rând al textului („Învățăm culorile cu Blup: albastru,
     galben, verde.”). Plăcuța apare și la clipurile fără titlu, deci proba titlului rămâne dreaptă.
+    Pe Facebook și YouTube același loc rămâne liber: ghidurile rezervă pentru nume și butoane ultimii ~300 px din 1.920
+    ([AdaptlyPost](https://adaptlypost.com/blog/social-media-safe-zones-2026-complete-guide),
+    [MyPost](https://www.trymypost.com/blog/social-media-safe-zones-templates-2026)), iar plăcuța se termină cam unde încep ei. Neverificat pe telefon.
   - **Cum măsurăm**: urmăritorii și vizitele pe profil la mia de vizualizări, nu vizualizările. Punctul de pornire, 18–25 decembrie, pe Instagram:
     RO 21 de vizite la 10.902 vizualizări (1,9 la mie, 2 urmăritori), EN 7 la 4.637 (1,5 la mie, 1 urmăritor). Frâna e drumul de la clip la profil.
     `kids_report` desparte postările cu și fără numele lecției, iar `blup-conturi` arată vizitele.
