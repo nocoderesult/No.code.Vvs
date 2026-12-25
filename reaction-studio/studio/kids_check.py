@@ -775,6 +775,11 @@ def check_logic():
     guard.record_error("instagram", "en", "(#368) action deemed abusive — spam")
     if guard.allowed("instagram", "en", [], forced=True, now=real)[0]:
         bad("paza: pornirea manuală a trecut peste o pauză de tip spam")
+    # limita pe oră a aplicației Meta trece singură; aceeași frază cu un subcod Instagram e o oprire adevărată și ține mult mai mult
+    limita = 'HTTPError: 403 Client Error: Forbidden for url: https://graph.facebook.com/v23.0/1/media {"error":{"message":"(#4) Application request limit reached","type":"OAuthException","is_transient":true,"code":4%s}}'
+    feluri = [guard.classify(limita % x) for x in ("", ',"error_subcode":2207042', ',"error_subcode":2207051,"error_user_msg":"We restrict certain activity to protect our community."')]
+    if feluri != ["limita_orei", "rate_limit", "spam"] or not guard.rules()["backoff_h"]["limita_orei"] <= 2:
+        bad(f"paza: limita pe oră a aplicației Meta nu e deosebită de o oprire adevărată ({feluri})")
     guard.GUARD = old_guard
     old = kids_learn.HIST, kids_learn.METRICS
     kids_learn.HIST, kids_learn.METRICS = tmp / "h.json", tmp / "m.json"
@@ -972,12 +977,44 @@ def check_creators():
     unul = [{"cont": str(i), "fel": "glume", "plus": p_, "apr": 1000} for i, p_ in enumerate((9000, 4, 2))]  # un cont uriaș nu are voie să ascundă ce pățesc celelalte
     if kc.pe_feluri(unul)[0].split("din mijloc ")[1] != "4, toate 3002, fără cel mai mare 3":
         bad(f"creatori: un singur cont strică totalul ({kc.pe_feluri(unul)})")
+    scurt = {"urm": 1300, "media": lectii["media"][:4], "clipuri": {m["id"]: 200 for m in lectii["media"][:4]}}  # azi doar o parte din postările de ieri
+    r = kc.crestere({"cont_unu": scurt}, stare, now)
+    if r[0]["intreg"] or kc.pe_feluri(r) or not all(x["intreg"] for x in rows):
+        bad(f"creatori: o citire cu mai puține postări umflă urmăritorii la mia de aprecieri ({r})")
     from . import kids_study as ks
     acum = dt.datetime.now(dt.timezone.utc)
     ora = lambda n, ore: {"id": str(ore), "media_type": "VIDEO", "like_count": n, "timestamp": (acum - dt.timedelta(hours=ore)).strftime("%Y-%m-%dT%H:%M:%S+0000")}  # noqa: E731
     media = [ora(100, 200 + i) for i in range(10)] + [ora(900, 30), ora(120, 40), ora(5000, 900)]
     if [m["id"] for m in ks._sarite(media)] != ["30"]:
         bad(f"studiu: clipurile care au sărit în ultimele zile nu sunt alese ({ks._sarite(media)})")
+    # toate conturile primesc prima pagină, apoi vin paginile vechi, întâi la lecții, și studiul lasă loc postărilor (25 dec.: zece necitite)
+    cerute: list[tuple[str, str]] = []
+
+    class Rasp:
+        status_code = 200
+
+        def __init__(self, u: str, dupa: str | None):
+            self.u, self.dupa = u, int(dupa or 0)
+
+        def json(self) -> dict:
+            m = {"data": [{"id": f"{self.u}{self.dupa}", "caption": "Learn colors" if self.u == "c" else "glumă"}], "paging": {"cursors": {"after": str(self.dupa + 1)}}}
+            return {"business_discovery": {"username": self.u, "media": m} if not self.dupa else {"media": m}}
+
+    def _bd(u: str, media: str, after: str | None = None) -> Rasp:
+        cerute.append((u, after or "0"))
+        ks._STATE["usage_max"] = 10 * len(cerute)
+        return Rasp(u, after)
+    vechi = ks._bd, dict(ks._STATE)
+    try:
+        ks._bd = _bd
+        prof = ks.pe_rand(["a", "b", "c", "d"], 3)
+    finally:
+        ks._bd = vechi[0]
+        ks._STATE.clear(); ks._STATE.update(vechi[1])
+    if sorted(cerute[:4]) != [(u, "0") for u in "abcd"] or cerute[4:] != [("c", "1"), ("c", "2")] or [len(p["media"]) for p in prof] != [1, 1, 3, 1]:
+        bad(f"studiu: nu citește întâi toate conturile sau nu lasă loc postărilor ({cerute})")
+    if not ks.LOC_PAGINI < ks.PLAFON <= 80:
+        bad("studiu: poate umple limita pe oră a aplicației Meta, cea cu care postăm")
     if [(u, m["id"]) for _, u, m in kc.sarituri(azi, now)] != [("cont_doi", "29"), ("cont_unu", "99")]:
         bad(f"creatori: clipurile care sar nu sunt găsite ({[(u, m['id']) for _, u, m in kc.sarituri(azi, now)]})")
 

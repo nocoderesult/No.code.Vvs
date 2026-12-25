@@ -294,6 +294,11 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-24 | [OpenFaceFX](https://github.com/OpenFaceFX/OpenFaceFX) 0.24 ([PyPI](https://pypi.org/project/openfacefx/)): din sunet și text scoate 15 forme ale gurii ca niște curbe, cu treceri line între ele | MIT, gratuit, doar numpy | buzele urmează vocea, nu literele | de încercat odată cu vocea nouă: pentru timpi exacți cere un aliniator, iar româna nu apare în documentație |
 | 2026-12-24 | [Montreal Forced Aligner](https://mfa-models.readthedocs.io/en/latest/dictionary/Romanian/Romanian%20CV%20dictionary%20v2_0_0.html): spune la ce milisecundă începe fiecare sunet; are model și dicționar pentru română („romanian_cv”) | modelul de sunet CC-0; licența dicționarului neverificată | timpii pentru buze la orice voce, și la una care nu îi dă singură | de încercat împreună cu rândul de mai sus |
 | 2026-12-24 | Paza postărilor numără orele bune, nu ferestrele (`kids_guard.ore_deschise`) | al nostru, gratuit | GitHub pornește rulările la ore neregulate; o oră bună sărită o ia următoarea rulare | **adoptat**: simulat cu orele reale din 18–24 dec. |
+| 2026-12-25 | Lecția pe nume (`studio/kids_lectii.py`): o plăcuță în clip, chiar deasupra butonului „Urmărește”, numele scurt pe copertă, primul rând al textului | al nostru, gratuit | omul află din prima clipă ce învață copilul, deci de ce ar reveni | **adoptat**: 17 filme, în ambele limbi; o verificare automată oprește o lecție care nu se aude în film |
+| 2026-12-25 | Vizitele pe profil, din API-ul oficial ([`profile_views`](https://developers.facebook.com/docs/instagram-platform/api-reference/instagram-user/insights/)) | gratuit | vedem dacă un clip trimite oameni pe profil, chiar și în zilele fără urmăritori noi | **adoptat** (`kids_accounts.vizite_profil`) |
+| 2026-12-25 | Studiul celor 50 citește întâi câte o pagină de la toate conturile și lasă loc postărilor ([limita Meta, pe o oră](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/)) | al nostru, gratuit | până azi citea câte trei pagini la rând: ultimele zece conturi rămâneau pe dinafară, iar o postare pornită atunci ar fi fost respinsă | **adoptat** (`kids_study.pe_rand`) |
+| 2026-12-25 | [Blender 5.3](https://www.cgchannel.com/?p=180007), din 10 noiembrie: materialul principal poate despărți lumina în culori, ca o prismă | GPL, gratuit | un jeleu cu margini de curcubeu | de urmărit: toate filmele sunt randate cu 5.2.5, iar o trecere le-ar schimba lumina |
+| 2026-12-25 | Buze mișcate după sunet, în Blender: [Audio Lip Sync Pro](https://www.blendernation.com/2026/11/28/audio-lip-sync-pro-audio-driven-lip-sync-blendshape-animation/), [Parrot Lipsync](https://blender-addons.org/parrot-lipsync/), [lip-sync de la guen-studio](https://github.com/guen-studio/lip-sync) | primul are partea bună pe bani; al doilea nu spune licența; al treilea e GPL v3, dar pentru 2D | — | **nu**: cer o față cu forme gata făcute, iar gura lui Blup e sculptată din formula corpului |
 
 ## 6. Jurnal de studiu
 
@@ -848,3 +853,30 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     mereu în același loc, și cel mai bun cadru dedesubt (`studio/kids_coperti.py`, 34 de imagini în `brand/coperte/`). Se văd pe profil și în fila
     Reels; clipul rămâne neschimbat, deci proba titlului nu e atinsă. Efectul se citește pe conturi la urmăritori, nu la vizualizările unui clip.
   - **Filmul 19** e chiar turnul, cu o culoare pe rând. **Idee de testat**: „Cum e făcut Blup” (bilă gri, apoi culoare, lumină, jeleu).
+- **2026-12-25: cine scrie lecția pe nume primește urmăritori; noi o ascundeam sub glumă.** 40 de creatori de animație, fiecare comparat cu
+  citirea de ieri (ceilalți zece n-au încăput în limita Meta pe oră, `docs/GRESELI.md` 10.19 și 10.21).
+
+  | Urmăritori noi la mia de aprecieri noi | 24 dec. | 25 dec. |
+  |---|---|---|
+  | „zece prieteni se prezintă pe rând”, lecții | 237 | **239** |
+  | „copilul învață ceva”, lecții | 213 | **221** |
+  | următorul cont, fără cel cu jucării (la el, creșterea vine din afară) | 73 | 52 |
+  | contul din mijloc, la glume și povești | – | 4 |
+
+  - **A doua zi la rând, aceleași două conturi sunt singurele trecute de 200.** Amândouă spun din prima ce învață copilul: numele lecției e pe
+    copertă și în primul rând al textului. Sunt două conturi, deci un semn puternic, nu o dovadă.
+  - **Aprecierile le vin acum din lecții vechi de săptămâni.** La cel mai bun cont, într-o singură zi: fructe +10.251, animale de fermă +6.570,
+    tacâmuri +3.195, numărat 1–10 +2.535, animale sălbatice +1.979, culori +1.620. O lecție e la fel de bună și peste o lună; un clip de Crăciun, nu.
+  - **La noi lecția exista, dar nu o vedea nimeni.** „Zidul cu forme” învață pătratul, triunghiul și inima. Coperta spunea „Zidul cu forme”,
+    primul rând spunea gluma, iar lecția stătea sub „mai mult”. A strâns 3.129 de vizualizări și niciun urmăritor.
+  - **Aplicat în aceeași zi la 17 filme, RO și EN** (`studio/kids_lectii.py`): o plăcuță în primele două secunde („CULORILE CU BLUP”), chiar
+    deasupra numelui de cont și a butonului „Urmărește”; numele scurt pe copertă; primul rând al textului („Învățăm culorile cu Blup: albastru,
+    galben, verde.”). Plăcuța apare și la clipurile fără titlu, deci proba titlului rămâne dreaptă.
+  - **Cum măsurăm**: urmăritorii și vizitele pe profil la mia de vizualizări, nu vizualizările. `kids_report` desparte postările cu și fără numele
+    lecției, iar `blup-conturi` arată vizitele pe profil.
+  - **Fără semn la final.** Am privit ultimul cadru al clipurilor de la 27 de conturi: doar 2–4 au acolo un semn sau un text. Nu punem nici noi.
+  - **Ce a sărit de ieri până azi**: un cadou care se deschide cu numărătoare inversă (1.275.172 de aprecieri, de 19 ori mediana contului); un
+    pisoi în spiritul Crăciunului (148.528, 9×); „Cine a comandat coletul ăsta?” (49.975, 3×); lecția cu lucruri din bucătărie (13.084, 28×).
+  - **Ora, pe Instagram RO.** Cele patru filme ieșite între 07:00 și 13:30 au 424–3.129 de vizualizări; celelalte șase, la alte ore, 158–423. Sunt
+    zece filme, comparate după ce am văzut cifrele, deci nedovedit. Pe contul EN nu se vede nicio legătură cu ora. **Orele rămân cum sunt**: am rejucat
+    pornirile reale ale GitHub din 18–25 decembrie, iar cu ore de dimineață ar fi ieșit tot opt postări dimineața, fiindcă el alege minutul.

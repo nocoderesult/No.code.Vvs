@@ -55,6 +55,8 @@ PROFILE = "username,name,biography,website,followers_count,follows_count,media_c
 # Limitele Graph API: la aceste coduri aștept și reîncerc (4 aplicație, 17 utilizator, 32 pagină, 613 apeluri pe oră,
 # 80001/80002/80008 limitele pe cont Instagram); antetele „usage” spun cât am consumat, în procente.
 RATE_CODES = {4, 17, 32, 613, 80001, 80002, 80008}
+# Aceeași aplicație și aceeași limită pe oră ca la postare: studiul se oprește la PLAFON la sută, iar paginile vechi la LOC_PAGINI.
+PLAFON, LOC_PAGINI = 80, 60
 _LOCK = threading.Lock()
 _STOP = threading.Event()
 _STATE = {"pause_until": 0.0, "calls": 0, "throttled": 0, "usage_max": 0, "strikes": 0, "deadline": 1e18,
@@ -153,6 +155,17 @@ def _err(r: requests.Response | None) -> str:
         return r.text[:200]
 
 
+def _pagina(username: str, prof: dict, media: str) -> bool:
+    """Încă 50 de postări, mai vechi, la un profil deja citit; False când nu mai sunt sau când Meta nu mai răspunde."""
+    r = _bd(username, media, prof["after"]) if prof.get("after") else None
+    if r is None or r.status_code != 200:
+        return False
+    m = r.json()["business_discovery"].get("media", {})
+    prof["media"] += m.get("data", [])
+    prof["after"] = m.get("paging", {}).get("cursors", {}).get("after")
+    return True
+
+
 def _one(username: str, pages: int) -> dict:
     media = MEDIA_FULL
     r = _bd(username, media)
@@ -162,18 +175,11 @@ def _one(username: str, pages: int) -> dict:
     if r is None or r.status_code != 200:
         return {"username": username, "error": _err(r)}
     bd = r.json()["business_discovery"]
-    items = bd.get("media", {}).get("data", [])
-    after = bd.get("media", {}).get("paging", {}).get("cursors", {}).get("after")
+    m = bd.get("media", {})
+    bd["media"], bd["after"], bd["campuri"] = m.get("data", []), m.get("paging", {}).get("cursors", {}).get("after"), media
     for _ in range(pages - 1):
-        if not after:
+        if not _pagina(username, bd, media):
             break
-        r = _bd(username, media, after)
-        if r is None or r.status_code != 200:
-            break
-        m = r.json()["business_discovery"].get("media", {})
-        items += m.get("data", [])
-        after = m.get("paging", {}).get("cursors", {}).get("after")
-    bd["media"] = items
     return bd
 
 
@@ -187,6 +193,20 @@ def ig_discovery(entry: str, pages: int = 3) -> dict:
         if "error" not in prof or _STOP.is_set():
             break
     prof["entry"], prof["tried"] = entry, tried
+    return prof
+
+
+def pe_rand(ig: list[str], pages: int) -> list[dict]:
+    """Prima pagină la toate conturile, abia apoi postările mai vechi, întâi la conturile cu lecții (de la ele vin urmăritorii) și numai cât
+    consumul stă sub LOC_PAGINI. Pe 25 decembrie se citeau câte trei pagini la rând și ultimele zece conturi rămâneau pe dinafară."""
+    from . import kids_creators as kc
+    with cf.ThreadPoolExecutor(max_workers=2) as ex:
+        prof = list(ex.map(lambda e: {"username": e, "entry": e, "error": "neprocesat"} if _STOP.is_set() else ig_discovery(e, 1), ig))
+    cu = [p for p in prof if "error" not in p]
+    for p in sorted(cu, key=lambda p: kc.fel(p["media"]) != "lectii"):
+        for _ in range(pages - 1):
+            if _STOP.is_set() or _STATE["usage_max"] >= LOC_PAGINI or not _pagina(p["username"], p, p["campuri"]):
+                break
     return prof
 
 
@@ -444,11 +464,13 @@ def grid(items: list[dict], out: Path) -> int:
     return len(files) if out.exists() else 0
 
 
-def study_account(entry: str, pages: int, n_vid: int, bulk: bool, deadline: float) -> dict:
-    """Un cont: profilul + postările, grila, coperțile și analiza clipurilor cu cele mai multe like-uri."""
-    if _STOP.is_set() or time.time() > deadline:
-        return {"username": entry, "entry": entry, "error": "neprocesat"}
-    prof = ig_discovery(entry, pages)
+def study_account(entry: str, pages: int, n_vid: int, bulk: bool, deadline: float, prof: dict | None = None) -> dict:
+    """Un cont: profilul + postările (sau `prof`, dacă le-a citit deja `pe_rand`), grila, coperțile și analiza clipurilor cu cele mai multe
+    like-uri. Clipurile se descarcă de pe serverele de fișiere: nu consumă din limita aplicației."""
+    if prof is None:
+        if _STOP.is_set() or time.time() > deadline:
+            return {"username": entry, "entry": entry, "error": "neprocesat"}
+        prof = ig_discovery(entry, pages)
     if "error" in prof:
         return prof
     u = prof.get("username") or entry.split("|")[0]
@@ -568,6 +590,7 @@ def run() -> int:
     t0 = time.time()
     deadline = t0 + 60 * float(os.environ.get("STUDY_MINUTES") or "23")
     _STATE["deadline"] = deadline
+    _STATE["cap"] = PLAFON
     if bulk:
         _STATE["cap"] = 65
         if not ffmpeg():  # primul lucru, în firul principal: fără el clipurile nu se măsoară, deci nu consum din limită
@@ -590,8 +613,9 @@ def run() -> int:
                     print(f"::add-mask::{u.strip()}")
         print(f"ffmpeg: {'da' if ffmpeg() else 'nu'}; conturi: {len(ig)}; pagini: {pages}; clipuri/cont: {n_vid}")
     done: dict = {}
+    cititi: list = [None] * len(ig) if bulk else pe_rand(ig, pages)
     with cf.ThreadPoolExecutor(max_workers=6 if bulk else 2) as ex:
-        futs = {ex.submit(study_account, e, pages, n_vid, bulk, deadline): i for i, e in enumerate(ig)}
+        futs = {ex.submit(study_account, e, pages, n_vid, bulk, deadline, cititi[i]): i for i, e in enumerate(ig)}
         for fut in cf.as_completed(futs):
             i = futs[fut]
             try:
