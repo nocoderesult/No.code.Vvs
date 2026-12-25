@@ -154,10 +154,10 @@ def din_fraza(text: str, fraze: tuple[str, ...], key: str, lang: str = "en") -> 
     wav, dst = ROOT / "voices" / "cache" / f"taiat_{lang}_{key}.wav", OUT / lang / f"{key}.mp3"
     wav.parent.mkdir(parents=True, exist_ok=True)
     voice._write_wav(wav, y)
-    ton = kids_voice.PITCH[lang]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-af", f"rubberband=pitch={ton}:formant=preserved,volume=1.15", "-ac", "1", "-b:a", "96k", str(dst)], check=True)
-    return {"audio": f"kids/v/{lang}/{key}.mp3", "duration": round(dur, 3), "engine": kids_voice.ENGINE[lang][0], "text": text, "lang": lang, "words": words,
-            "visemes": voice._visemes(words, []), "amp": voice._amp(y), "events": [], "heard": auzit, "match": round(scor, 2)}
+    out = {"audio": f"kids/v/{lang}/{key}.mp3", "duration": round(dur, 3), "engine": kids_voice.ENGINE[lang][0], "text": text, "lang": lang, "words": words,
+           "visemes": voice._visemes(words, []), "amp": voice._amp(y), "events": [], "heard": auzit, "match": round(scor, 2)}
+    from . import kids_kokoro
+    return kids_kokoro.spune(out, dst, fraze)  # aceeași tăietură, din propoziția spusă cu glasul lui Blup
 
 
 def curat(amp, sec: float, text: str) -> tuple[float, float, float]:

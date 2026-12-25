@@ -36,6 +36,8 @@ research/kids/*.out
 research/kids/collect.log
 remotion/public/kids/obj512/
 voices/kokoro/
+# UTMOS22 (MIT, 411 MB): cât de firesc sună o voce sintetică; se aduce cu `python -m studio.kids_kokoro aduce`
+voices/utmos/
 
 # valorile locale ale vrăjitorului de configurare (token-uri); nu se urcă niciodată
 .env.blup

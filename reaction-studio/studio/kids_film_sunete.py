@@ -21,7 +21,7 @@ from . import kids_film_revelion as R
 from . import kids_film_sound as S
 from .kids_film_cine import atac
 from .kids_film_clipit import cauciuc
-from .kids_film_contrarii import glas, tunde
+from .kids_film_contrarii import alt_glas, glas, tunde
 from .kids_film_oite import puf
 from .kids_film_pat import rasuflare
 from .kids_film_stranut import limita
@@ -175,11 +175,16 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     mi, vaca = tunde(S.load(P / tracks["s_cat"]["audio"]), .04), glas(rec("s_cow"), .40, .80)
     w = tracks["s_dog"]["words"]; ha1 = tunde(S.load(P / tracks["s_dog"]["audio"])[:int((w[0]["end"] + .06) * S.SR)], .04)
 
+    def miau(ton, timp): return alt_glas(mi, tracks["s_cat"], lang, ton, timp, prag=.04)
+
+    def ham(ton, timp):  # numai primul „ham”
+        return glas(ha1, ton, timp) if lang == "ro" else tunde(alt_glas(ha1, tracks["s_dog"], lang, ton, timp)[:int((w[0]["end"] + .06) / timp * S.SR)], .04)
+
     def vac(dur, f0, seed): y = muu(dur, f0, seed); z = vaca[:len(y)]; z = np.pad(z, (0, len(y) - len(z))) * np.clip((len(y) - np.arange(len(y))) / (.2 * S.SR), 0, 1); return _val(y) + .55 * _val(z)
     a, b = F.MU; put(G, vac((b - a + 2) / FPS, 108, 1), a, 1.22, LOC[PISICA]); a, b = F.IAR; put(G, vac((b - a + 1) / FPS, 118, 5), a, 1.12, LOC[PISICA])
-    put(G, _val(glas(mi, 1.10, .92)), F.BUN[0], 1.05, LOC[PISICA]); put(G, _val(glas(mi, 1.34, 1.08)), F.MIU[0], 1.0, LOC[CAINE])
-    for q, h in enumerate(F.HAM): put(G, _tar(glas(ha1, .66, 1.0)), h, 1.25, LOC[CAINE]); put(G, _val(latrat(3 + q, .86 + .06 * q)), h, .85, LOC[CAINE])
-    for q, h in enumerate(F.HAMIC): put(G, _tar(glas(ha1, 1.72, 1.30), .62), h, (.76, .66)[q], LOC[VACA])
+    put(G, _val(miau(1.10, .92)), F.BUN[0], 1.05, LOC[PISICA]); put(G, _val(miau(1.34, 1.08)), F.MIU[0], 1.0, LOC[CAINE])
+    for q, h in enumerate(F.HAM): put(G, _tar(ham(.66, 1.0)), h, 1.25, LOC[CAINE]); put(G, _val(latrat(3 + q, .86 + .06 * q)), h, .85, LOC[CAINE])
+    for q, h in enumerate(F.HAMIC): put(G, _tar(ham(1.72, 1.30), .62), h, (.76, .66)[q], LOC[VACA])
     a, b = F.FURT; put(G, vac((b - a + 1) / FPS, 84, 9), a, 1.50, .62)
     # ---------------- ce se întâmplă în jur
     put(X, rasuflare(.5, 2, 1.1), 10, .16, LOC[PISICA])  # pisica ia aer
@@ -225,11 +230,11 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     # ---------------- vocile
     for k, cine, f in F.SAY:
         x = S.load(P / tracks[k]["audio"])
-        if cine == MIC: x = glas(x, 1.14, 1.0, True)
-        if k == "blup": x = glas(x, 1.16, 1.10, True)
+        if cine == MIC: x = alt_glas(x, tracks[k], lang, 1.14, 1.0, True)
+        if k == "blup": x = alt_glas(x, tracks[k], lang, 1.16, 1.10, True)
         y = x if cine == BLUP else atac(x, 1.5); y = _val(y); a, b = int(.005 * S.SR), int(.03 * S.SR); y[:a] *= np.linspace(0, 1, a); y[-b:] *= np.linspace(1, 0, b)
         if cine != F.TOTI: put(V, y, f, 1.08 if cine == MIC else .92 if k == "blup" else 1.0, .5 if cine == BLUP else .47); continue
-        for q, (t_, d, p, g) in enumerate(((1.0, 0, .46, .80), (1.42, .3, .46, .46), (1.22, .5, .80, .44), (.78, .3, .20 if f != F.NU[1] else .60, .46))): put(V, _val(glas(x, t_)), f + d, g, p)  # toți deodată
+        for q, (t_, d, p, g) in enumerate(((1.0, 0, .46, .80), (1.42, .3, .46, .46), (1.22, .5, .80, .44), (.78, .3, .20 if f != F.NU[1] else .60, .46))): put(V, _val(alt_glas(x, tracks[k], lang, t_)), f + d, g, p)  # toți deodată
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); k = 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9); V *= k; G *= k * .92
     q = np.maximum(np.abs(V).max(1), np.abs(G).max(1)); e = np.convolve((q > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
     ev = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); ev = np.convolve(np.clip(ev * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]

@@ -1,5 +1,5 @@
 """Vocile seriilor cu Blup: replicile fixe, numele fiecărui obiect și sunetul lui („Ham, ham!”), în RO și EN.
-EN: Kokoro (Apache 2.0), puțin mai subțire (pitch în sus, cu formanții păstrați). RO: OmniVoice (codul Apache 2.0, modelul CC BY-NC: doar
+EN: Kokoro (Apache 2.0), cu glasul lui Blup jucat din interiorul modelului (kids_kokoro.py). RO: OmniVoice (codul Apache 2.0, modelul CC BY-NC: doar
 necomercial, vezi docs/GRESELI.md, 4.25), vocea fixă a lui Blup."""
 from __future__ import annotations
 
@@ -29,10 +29,10 @@ SFX_FILE = {"splash": "kids/m/splash.wav", "whoosh": "sfx/whoosh.wav", "helicopt
             "tada": "kids/tada.wav", "sparkle": "sfx/sparkle.wav", "boing": "sfx/boing.wav", "pop": "sfx/pop.wav", "chomp": "kids/chomp.wav",
             "ding": "sfx/ding.wav", "boom": "sfx/boom.wav", "strum": "kids/m/correct.wav", "drum": "kids/m/roll.wav", "bells": "kids/m/correct.wav",
             "snip": "sfx/pop.wav", "scribble": "sfx/scribble.wav", "click": "sfx/pop.wav", "horn": "kids/honk.wav"}
-# EN: Kokoro (af_heart), puțin mai subțire. RO: OmniVoice, vocea lui Blup clonată din voices/omni/ref/blup_ro.wav
-# (o voce generată de model, nu a unei persoane reale), fără schimbare de ton: e deja luminoasă și naturală.
+# EN: Kokoro (af_heart), mai sus și mai viu din interiorul modelului (kids_kokoro.py). RO: OmniVoice, vocea lui Blup clonată din
+# voices/omni/ref/blup_ro.wav (o voce generată de model, nu a unei persoane reale). Niciun filtru de ton peste vocea gata făcută: o strică
+# (docs/GRESELI.md, 4.29).
 ENGINE = {"en": ("kokoro", "af_heart"), "ro": ("omni", "blup")}
-PITCH = {"ro": 1.0, "en": 1.12}
 
 
 def _prev(lang: str, name: str) -> dict:
@@ -57,11 +57,12 @@ def line(text: str, lang: str, key: str) -> dict:
     src = ROOT / "voices" / "cache" / tr["audio"]
     dst = OUT / lang / f"{key}.mp3"
     dst.parent.mkdir(parents=True, exist_ok=True)
+    out = {**tr, "audio": f"kids/v/{lang}/{key}.mp3"}
+    if eng == "kokoro":
+        from . import kids_kokoro  # aceleași cuvinte la aceleași secunde, cu glasul lui Blup
+        return kids_kokoro.spune(out, dst)
     if not dst.exists():
-        af = f"rubberband=pitch={PITCH[lang]}:formant=preserved,volume=1.15" if PITCH[lang] != 1.0 else "volume=1.15"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", af, "-ac", "1", "-b:a", "96k", str(dst)], check=True)
-    out = dict(tr)
-    out["audio"] = f"kids/v/{lang}/{key}.mp3"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", "volume=1.15", "-ac", "1", "-b:a", "96k", str(dst)], check=True)
     return out
 
 

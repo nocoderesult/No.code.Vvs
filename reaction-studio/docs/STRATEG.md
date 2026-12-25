@@ -437,6 +437,8 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    Previzualizarea întreagă (`0:N:2 --w 216 --h 384 --spp 3 --fin .05`) se păstrează: cu ea se compară filmul la pasul 6. Apoi
    `python fete.py NUME` scrie unde e fiecare față pe ecran; după ea se verifică singur scrisul (pasul 7).
 3. **Vocea**: `studio/kids_slide_voice.py` (replicile pe limbi). Fiecare replică trebuie să se termine înainte de ultimul cadru.
+   În engleză o joacă `studio/kids_kokoro.py`, din interiorul modelului. În montaj, alt personaj (cel mic, prietenii, corul) vorbește prin
+   `alt_glas` din `kids_film_contrarii.py`, nu prin `glas`: filtrul de ton strică vocea (`docs/GRESELI.md`, 4.29).
    Unde nu vorbește, imaginea e aceeași în ambele limbi și se randează o singură dată.
 4. **Randarea** pornește când `blender/randare.json` ajunge pe ramura `claude/…` („film” = numele fișierului din `blender/`,
    „cadre” = `0:N:1`): întâi 360×640 cu 8 mostre (~6 minute, vezi mișcarea), apoi 1080×1920 cu 12 mostre (~50 de minute pe 18
