@@ -167,6 +167,31 @@ def vizite_profil(L: str, zile: int) -> int | None:
     return (d[0].get("total_value") or {}).get("value")
 
 
+def vazute(masuri: dict, lang: str, zile: int, acum) -> int:
+    """Vizualizările strânse pe Instagram în ultimele zile, din măsurătorile păstrate (`kids_metrics.METRICS`)."""
+    import datetime as dt
+    de_la, tot = acum - dt.timedelta(days=zile), 0
+    for m in masuri.values():
+        if m.get("platform") == "instagram" and m.get("lang") == lang:
+            v = sorted((dt.datetime.fromisoformat(s["t"]), s["views"]) for s in m.get("snaps", []) if s.get("views") is not None)
+            tot += v[-1][1] - max([x for t, x in v if t <= de_la], default=0) if v else 0
+    return tot
+
+
+def vizite(L: str) -> str:
+    """„21 în 7 zile (1,9 la mia de vizualizări)”: cifra cu care se vede dacă un clip îi face pe oameni să ajungă pe profil."""
+    import datetime as dt
+    import json
+
+    from . import kids_metrics
+    masuri = json.loads(kids_metrics.METRICS.read_text(encoding="utf-8")) if kids_metrics.METRICS.exists() else {}
+    out = []
+    for z in (2, 7):
+        n, v = vizite_profil(L, z), vazute(masuri, L.lower(), z, dt.datetime.now(dt.timezone.utc))
+        out.append(f"{n} în {z} zile" + (f" ({1000 * n / v:.1f} la mia de vizualizări)".replace(".", ",") if n is not None and v else ""))
+    return " · ".join(out)
+
+
 def post_status(rec: dict) -> str:
     """Starea unei postări, citită direct de la platformă (verificarea de după postare)."""
     plat, L, pid = rec["platform"], rec["lang"].upper(), str(rec["id"])
@@ -408,7 +433,7 @@ def main() -> int:
     for L in LANGS:
         if meta.configured_ig(f"IG_{L}"):
             try:
-                v = " · ".join(f"{vizite_profil(L, z)} în {z} zile" for z in (2, 7))
+                v = vizite(L)
             except Exception as e:  # noqa: BLE001 — cifra lipsă nu oprește verificarea conturilor
                 v = f"? ({str(e)[:120] if isinstance(e, RuntimeError) else type(e).__name__})"
             print(f"Vizite pe profilul de Instagram {L}: {v}")

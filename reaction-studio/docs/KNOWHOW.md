@@ -880,7 +880,7 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     [MyPost](https://www.trymypost.com/blog/social-media-safe-zones-templates-2026)), iar plăcuța se termină cam unde încep ei. Neverificat pe telefon.
   - **Cum măsurăm**: urmăritorii și vizitele pe profil la mia de vizualizări, nu vizualizările. Punctul de pornire, 18–25 decembrie, pe Instagram:
     RO 21 de vizite la 10.902 vizualizări (1,9 la mie, 2 urmăritori), EN 7 la 4.637 (1,5 la mie, 1 urmăritor). Frâna e drumul de la clip la profil.
-    `kids_report` desparte postările cu și fără numele lecției, iar `blup-conturi` arată vizitele.
+    `kids_report` desparte postările cu și fără numele lecției, iar `blup-conturi` arată vizitele, și la mia de vizualizări.
   - **Fără semn la final.** Am privit ultimul cadru al clipurilor de la 27 de conturi: doar 2–4 au acolo un semn sau un text. Nu punem nici noi.
   - **Ce a sărit de ieri până azi**: un cadou care se deschide cu numărătoare inversă (1.275.172 de aprecieri, de 19 ori mediana contului); un
     pisoi în spiritul Crăciunului (148.528, 9×); „Cine a comandat coletul ăsta?” (49.975, 3×); lecția cu lucruri din bucătărie (13.084, 28×).

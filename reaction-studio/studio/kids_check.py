@@ -929,6 +929,14 @@ def check_followers():
         row = next(x for x in rep.followers(t0 + dt.timedelta(hours=34)) if x.startswith("| instagram RO"))
         if row != "| instagram RO | 14 | +5 | +9 |":
             bad(f"urmăritori: creșterea din raport e greșită ({row})")
+        # vizitele pe profil la mia de vizualizări: un clip vechi intră doar cu ce a strâns în ultimele două zile, celelalte conturi deloc
+        snap = lambda *v: [{"t": (t0 + dt.timedelta(hours=h)).isoformat(), "views": n} for h, n in v]  # noqa: E731
+        mas = {"instagram:1": {"platform": "instagram", "lang": "ro", "snaps": snap((0, 100), (20, 900), (60, 1000))},
+               "instagram:2": {"platform": "instagram", "lang": "ro", "snaps": snap((50, 40), (60, 200))},
+               "instagram:3": {"platform": "instagram", "lang": "en", "snaps": snap((60, 7000))},
+               "youtube:4": {"platform": "youtube", "lang": "ro", "snaps": snap((60, 9000))}, "instagram:5": {"platform": "instagram", "lang": "ro", "snaps": []}}
+        if (n := accounts.vazute(mas, "ro", 2, t0 + dt.timedelta(hours=72))) != 300:
+            bad(f"vizite pe profil: vizualizările din ultimele două zile ies greșit ({n})")
     finally:
         accounts._get, km.FOLLOWERS, rep.STATE = old_get, old_file, old_state
         for k, v in keep.items():
