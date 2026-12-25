@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-24T11:21:04+00:00"
+  "thumb_try": "2026-12-25T02:57:48+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-24T11:21:04+00:00",
+  "thumb_try": "2026-12-25T02:57:48+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2568,7 +2568,7 @@
   },
   "id": "c1oKloD-n0E",
   "privacy": "public",
-  "thumb_try": "2026-12-24T11:21:04+00:00",
+  "thumb_try": "2026-12-25T02:57:48+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2590,7 +2590,7 @@
   },
   "id": "kYUow1rte18",
   "privacy": "public",
-  "thumb_try": "2026-12-24T11:21:04+00:00",
+  "thumb_try": "2026-12-25T02:57:48+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -3518,6 +3518,73 @@
    "rand": "rezultat"
   },
   "id": "2340157966761802",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T02:56:08+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "nu-clipi-en.mp4",
+  "episode": "film-nu-clipi",
+  "objects": [
+   "numere",
+   "numărat",
+   "balon",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-clipi",
+   "ecran": "curat",
+   "rand": "curiozitate"
+  },
+  "id": "Ca-xToUXGQ8",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T02:56:10+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "nu-clipi-en.mp4",
+  "episode": "film-nu-clipi",
+  "objects": [
+   "numere",
+   "numărat",
+   "balon",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-clipi",
+   "ecran": "curat",
+   "rand": "curiozitate"
+  },
+  "id": "17984866394922766",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T02:57:41+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "nu-clipi-en.mp4",
+  "episode": "film-nu-clipi",
+  "objects": [
+   "numere",
+   "numărat",
+   "balon",
+   "confetti"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-clipi",
+   "ecran": "curat",
+   "rand": "curiozitate"
+  },
+  "id": "1014990407936769",
   "ok": true
  }
 ]
