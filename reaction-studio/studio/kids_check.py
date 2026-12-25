@@ -987,7 +987,7 @@ def check_creators():
     media = [ora(100, 200 + i) for i in range(10)] + [ora(900, 30), ora(120, 40), ora(5000, 900)]
     if [m["id"] for m in ks._sarite(media)] != ["30"]:
         bad(f"studiu: clipurile care au sărit în ultimele zile nu sunt alese ({ks._sarite(media)})")
-    # toate conturile primesc prima pagină, apoi vin paginile vechi, întâi la lecții, și studiul lasă loc postărilor (25 dec.: zece necitite)
+    # toate conturile primesc prima pagină, apoi vin paginile vechi, întâi la lecții, cât e loc (25 dec.: zece conturi necitite)
     cerute: list[tuple[str, str]] = []
 
     class Rasp:
@@ -1011,10 +1011,10 @@ def check_creators():
     finally:
         ks._bd = vechi[0]
         ks._STATE.clear(); ks._STATE.update(vechi[1])
-    if sorted(cerute[:4]) != [(u, "0") for u in "abcd"] or cerute[4:] != [("c", "1"), ("c", "2")] or [len(p["media"]) for p in prof] != [1, 1, 3, 1]:
-        bad(f"studiu: nu citește întâi toate conturile sau nu lasă loc postărilor ({cerute})")
-    if not ks.LOC_PAGINI < ks.PLAFON <= 80:
-        bad("studiu: poate umple limita pe oră a aplicației Meta, cea cu care postăm")
+    if sorted(cerute[:4]) != [(u, "0") for u in "abcd"] or cerute[4:] != [("c", "1"), ("c", "2"), ("a", "1"), ("a", "2")] or [len(p["media"]) for p in prof] != [3, 1, 3, 1]:
+        bad(f"studiu: nu citește întâi toate conturile sau nu se oprește la timp ({cerute})")
+    if not ks.LOC_PAGINI < ks.PLAFON <= 90:
+        bad("studiu: poate umple limita pe oră a aplicației Meta")
     if [(u, m["id"]) for _, u, m in kc.sarituri(azi, now)] != [("cont_doi", "29"), ("cont_unu", "99")]:
         bad(f"creatori: clipurile care sar nu sunt găsite ({[(u, m['id']) for _, u, m in kc.sarituri(azi, now)]})")
 

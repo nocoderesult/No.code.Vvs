@@ -16,7 +16,8 @@ un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar c
      în orice clipă, postările de azi sunt cel mult atâtea câte ore bune s-au deschis;
    - limita zilei se numără pe ziua publicului fiecărei limbi, nu pe ziua UTC;
    - respectă limita de hashtag-uri a fiecărei platforme;
-   - un canal care primește o eroare de tip spam sau regulă intră în pauză, iar pauza se dublează dacă eroarea revine;
+   - un canal care primește o eroare de tip spam sau regulă intră în pauză, iar pauza se dublează dacă eroarea revine.
+     Limita pe oră a aplicației Meta nu e o pedeapsă: acolo pauza e de două ore;
 4. **postează** un episod nou cu Blup, unic, în engleză și în română, pe canalele care au voie acum, într-unul din
    cele trei formate:
    - **„Alege umbra”** (`studio/kids_match.py`, compoziția `MatchShow`);

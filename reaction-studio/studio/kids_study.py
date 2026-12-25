@@ -55,8 +55,9 @@ PROFILE = "username,name,biography,website,followers_count,follows_count,media_c
 # Limitele Graph API: la aceste coduri aștept și reîncerc (4 aplicație, 17 utilizator, 32 pagină, 613 apeluri pe oră,
 # 80001/80002/80008 limitele pe cont Instagram); antetele „usage” spun cât am consumat, în procente.
 RATE_CODES = {4, 17, 32, 613, 80001, 80002, 80008}
-# Aceeași aplicație și aceeași limită pe oră ca la postare: studiul se oprește la PLAFON la sută, iar paginile vechi la LOC_PAGINI.
-PLAFON, LOC_PAGINI = 80, 60
+# Limita pe oră a aplicației: studiul se oprește la PLAFON la sută, iar paginile vechi la LOC_PAGINI, ca să încapă toate conturile. Cifrele
+# postărilor noastre par să aibă altă limită (pe 25 decembrie s-au citit toate cu asta plină), dar rezerva rămâne.
+PLAFON, LOC_PAGINI = 90, 75
 _LOCK = threading.Lock()
 _STOP = threading.Event()
 _STATE = {"pause_until": 0.0, "calls": 0, "throttled": 0, "usage_max": 0, "strikes": 0, "deadline": 1e18,
