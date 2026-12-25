@@ -792,6 +792,7 @@
    "series": "film",
    "film": "zidul-cu-forme",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -812,6 +813,7 @@
    "series": "film",
    "film": "nu-l-trezi-pe-blup",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -824,6 +826,47 @@
     "film": "nu-l-trezi-pe-blup"
    },
    "time": "2026-12-24T14:07:19+00:00"
+  },
+  {
+   "id": "film-nu-clipi",
+   "format": "film",
+   "series": "film",
+   "film": "nu-clipi",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "numere",
+    "numărat",
+    "balon",
+    "confetti"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "nu-clipi"
+   },
+   "time": "2026-12-24T17:09:05+00:00"
+  },
+  {
+   "id": "film-cea-mai-tare-jucarie",
+   "format": "film",
+   "series": "film",
+   "film": "cea-mai-tare-jucarie",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "robot",
+    "cutie",
+    "brad",
+    "confetti"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "cea-mai-tare-jucarie"
+   },
+   "time": "2026-12-25T09:39:49+00:00"
   }
  ]
 }
