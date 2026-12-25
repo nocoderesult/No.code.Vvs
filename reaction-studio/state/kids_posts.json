@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-25T02:57:48+00:00"
+  "thumb_try": "2026-12-25T15:12:27+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-25T02:57:48+00:00",
+  "thumb_try": "2026-12-25T15:12:27+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2568,7 +2568,7 @@
   },
   "id": "c1oKloD-n0E",
   "privacy": "public",
-  "thumb_try": "2026-12-25T02:57:48+00:00",
+  "thumb_try": "2026-12-25T15:12:27+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2590,7 +2590,7 @@
   },
   "id": "kYUow1rte18",
   "privacy": "public",
-  "thumb_try": "2026-12-25T02:57:48+00:00",
+  "thumb_try": "2026-12-25T15:12:27+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -3649,6 +3649,76 @@
    "ecran": "curiozitate"
   },
   "id": "2060216301322588",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T15:10:54+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cand-se-opreste-muzica-ro-curat.mp4",
+  "episode": "film-cand-se-opreste-muzica",
+  "objects": [
+   "culori",
+   "dans",
+   "muzică",
+   "petrecere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cand-se-opreste-muzica",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "RGQCA18VFiw",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T15:10:56+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cand-se-opreste-muzica-ro-curat.mp4",
+  "episode": "film-cand-se-opreste-muzica",
+  "objects": [
+   "culori",
+   "dans",
+   "muzică",
+   "petrecere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cand-se-opreste-muzica",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "18097703036702595",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T15:12:12+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cand-se-opreste-muzica-ro-curat.mp4",
+  "episode": "film-cand-se-opreste-muzica",
+  "objects": [
+   "culori",
+   "dans",
+   "muzică",
+   "petrecere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cand-se-opreste-muzica",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "1960127808284169",
   "ok": true
  }
 ]
