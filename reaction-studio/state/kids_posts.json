@@ -3784,5 +3784,75 @@
   },
   "id": "2798766350583602",
   "ok": true
+ },
+ {
+  "time": "2026-12-25T21:57:42+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cand-se-opreste-muzica-en-curat.mp4",
+  "episode": "film-cand-se-opreste-muzica",
+  "objects": [
+   "culori",
+   "dans",
+   "muzică",
+   "petrecere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cand-se-opreste-muzica",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "HTDf5NA_GNs",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T21:57:44+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cand-se-opreste-muzica-en-curat.mp4",
+  "episode": "film-cand-se-opreste-muzica",
+  "objects": [
+   "culori",
+   "dans",
+   "muzică",
+   "petrecere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cand-se-opreste-muzica",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "18005950173064644",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-25T21:59:01+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cand-se-opreste-muzica-en-curat.mp4",
+  "episode": "film-cand-se-opreste-muzica",
+  "objects": [
+   "culori",
+   "dans",
+   "muzică",
+   "petrecere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cand-se-opreste-muzica",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "2980772542288400",
+  "ok": true
  }
 ]
