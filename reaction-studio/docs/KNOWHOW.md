@@ -209,12 +209,13 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 
 | Lecții cu umor: din trei filme noi, cel puțin două îl învață pe copil ceva | studiul creatorilor, 22 dec.: lecțiile aduc urmăritori, glumele aduc aprecieri | `docs/STRATEG.md`, pasul 4 |
 | Titlul mare din primele două secunde: două rânduri late, unul alb și unul colorat, apoi 1–3 vorbe odată, în același loc | un educator de Instagram cu 488 de mii de urmăritori, 150 de postări, jurnalul din 22 dec. (seara) | `kids_scris.py`, `kids_carlige.py` |
-| Trei titluri pentru fiecare film (avertisment, rezultat, curiozitate); primul rând din text e de același fel, cel mult 90 de caractere, fără emoji și fără întrebare | același studiu + studiul creatorilor (rândul „Când îi spui…”: 2,30×) | `kids_film.TIPURI`, `kids_film.texts`, `kids_report.films` |
+| Trei titluri pentru fiecare film (avertisment, rezultat, curiozitate); în text, rândul de după numele lecției e de același fel, cel mult 90 de caractere, fără emoji și fără întrebare | același studiu + studiul creatorilor (rândul „Când îi spui…”: 2,30×) | `kids_film.TIPURI`, `kids_film.texts`, `kids_report.films` |
 | Ultimele vorbe din clip nu termină propoziția („DE ASTA…”): titlul de la început o termină, deci clipul se reia firesc | același studiu | `kids_carlige.LEGA` |
 | Același film revine pe Instagram cu alt titlu, la cel puțin 24 de ore, doar când nu mai e niciun film nou; se oprește singur dacă aduce sub 40% din vizualizări | același studiu: 33 de clipuri diferite în 150 de postări | `kids_film.reluari`, `reluarile_merg` |
 | 3 hashtag-uri peste tot | același studiu: 135 din 150 de postări; în nișa noastră datele se bat cap în cap (1,25× și −0,31) | `kids_film.FILMS[…]["texte"]` |
 | Profilul de Instagram: șase coperte la rând fac un Blup mare; le pune proprietarul, de mână, iar de la prima bucată postările noi apar doar în fila Reels (pe contul fără nicio bucată apar și pe profil) | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
 | Coperta de Instagram a fiecărui film: numele jocului pe două rânduri, în același loc, și cel mai bun cadru dedesubt; profilul arată ca o colecție | studiul creatorilor, 24 dec.: conturile care fac urmăritori din aprecieri arată așa | `kids_coperti.py`, `brand/coperte/` |
+| Lecția se spune pe nume: o plăcuță în primele două secunde, chiar deasupra butonului „Urmărește”, numele scurt pe copertă și primul rând al textului; tot ce numește se aude în film | studiul creatorilor, 24 și 25 dec.: conturile care fac asta primesc peste 200 de urmăritori la mia de aprecieri, cele cu glume 4 | `kids_lectii.py`, `kids_check.check_lectii` |
 | Promisiunea din primul cadru se ține în clip: întrebarea primește răspuns, „fii atent la creangă” chiar se întâmplă | momeala cinstită ține omul până la capăt; cea falsă îl pierde | `studio/kids_film.py` |
 
 ## 3. Ce evităm

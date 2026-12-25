@@ -179,6 +179,10 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.101 | Filmul 23: stelele care aduceau gura înapoi o acopereau chiar pe ea. | Efectul unei apariții pornește ca un cerc în jurul lucrului care apare, iar mijlocul rămâne liber din primul cadru. | cu ochiul, primele 6 cadre de după „puf” |
 | 2.102 | Filmul 23: iepurașul alb arăta cu laba lui albă, peste corpul alb: nu se vedea nimic. | Când mâna n-are pe ce fundal să se vadă, arată altă parte a corpului (aici urechea, ca o săgeată). | cu ochiul, gestul mărit |
 | 2.103 | Filmul 23: covorul din fața ferestrei ieșea ars, alb în loc de mov. Am schimbat de două ori lumina greșită. | Când ceva e prea luminat, se stinge pe rând câte o lumină, pe același cadru: așa se vede care e de vină. | același cadru randat cu fiecare lumină stinsă |
+| 2.104 | Filmul 23: brațul scurt al celui mic stătea jos, întins peste jobenul din fața lui: părea un ciot neted. | Un braț scurt nu stă niciodată jos peste alt obiect și nu arată spre fața altcuiva: se ridică sau se face braț lung, cu degete. | cu ochiul, cadrele în care cineva stă lângă un obiect |
+| 2.105 | Filmul 23: Blup stătea multe cadre cu gura mică, rotundă și închisă la culoare: părea o gaură. | O gură rotundă ținută mai mult de câteva cadre se face mai mare, cu limba la vedere. | cu ochiul, foaia mărită |
+| 2.106 | Două gesturi la rând ale aceleiași mâini se desenau ca două brațe. | Un singur braț pe fiecare parte: între două gesturi mâna trece lin dintr-un loc în altul. Mâinile duse la obraji nu urcă peste gură. | cu ochiul, cadru cu cadru între gesturi |
+| 2.107 | La reluare, un film în buclă tresărea: legănatul și clipitul nu se terminau odată cu filmul. | Orice mișcare care se repetă face un număr întreg de cicluri pe toată durata filmului. | se compară primul cadru cu cel de după ultimul, mărime cu mărime |
 
 ## 3. Randarea
 
@@ -236,6 +240,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.25 | Vocea în română era notată „Apache 2.0”. Așa e doar codul; modelul OmniVoice e CC BY-NC, adică fără folos comercial. | La o unealtă se citește licența modelului, nu doar a codului. Vocea în română se schimbă înainte ca Blup să aducă bani. | la fiecare unealtă nouă, pagina modelului |
 | 4.26 | Filmul 19: „Mov!” nu se auzea: o vorbă scurtă pornită odată cu bufnitura aterizării. | O vorbă de o silabă începe la 2–3 cadre după lovitură, iar efectele coboară la jumătate cât vorbește cineva. | Whisper, pe montajul întreg |
 | 4.27 | Filmul 23: „Gura!” și „Dispari!”, spuse singure, înseamnă „taci” și „pleacă de aici”. | Fiecare vorbă de un cuvânt se citește și ca și cum ar fi strigată unui copil. În română spunem „Gurița!”, „Mânuțele!”, „Dispare Blup!”. În engleză la fel: fără „Blow harder!”, fără „He turned blue”. | cu voce tare, înainte de înregistrare |
+| 4.28 | Filmul 23, în engleză: „Boo!”, peste lovitura muzicii, se auzea ca o înjurătură. | Surpriza se spune „Peekaboo!”. Orice strigăt scurt se ascultă în mixul întreg, cu Whisper, nu singur. | `kids_film_check … --asculta` |
 
 ## 5. Sunetul și muzica
 
@@ -277,6 +282,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 6.14 | Un cuvânt scris peste un obiect de aceeași culoare nu se citește („HÂC!” roșu peste farfuria roșie, verde peste farfuria verde). | Vorba stă pe un fond de altă culoare, cât mai aproape de locul unde se petrece acțiunea; dacă nu e loc, se schimbă culoarea vorbei. | vorbele puse peste previzualizare, privite mari |
 | 6.15 | Filmul 19: vorba neterminată de la final stătea pe fețele din vârful turnului. | Dacă sus sunt fețe, ultima vorbă stă jos (`yc` în `kids_carlige.FILM`). | automat: 6.1 |
 | 6.16 | Titlurile aveau 948 px din 1080. Pe telefoanele înalte, Instagram mărește clipul până umple ecranul și taie cam 56 px din fiecare parte: titlul ajungea lipit de margine (măsurat pe înregistrarea de ecran a proprietarului, telefon de 1320×2868). | Ce scriem are cel mult 900 px, iar fețele se verifică față de marginea tăiată (`kids_scris.MARGINE`), nu față de cadrul întreg. | automat: `kids_check` |
+| 6.17 | Plăcuța cu numele lecției, pusă în același loc la toate filmele, acoperea fețe pe trei coperte și cifra de pe lună pe a patra. | Un scris nou se încearcă pe toate filmele, în ambele limbi, înainte de a fi pus; unde calcă o față primește alt loc sau un cadru făcut anume. | automat: `check_lectii`; cu ochiul: foaia cu toate copertele |
 
 ## 7. Coperta și profilul
 
@@ -316,6 +322,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 9.4 | Hashtaguri care nu se potriveau cu clipul. | 3 hashtaguri la filme, doar despre ce e în clip. | automat: numărul; cu ochiul: potrivirea |
 | 9.5 | Un cuvânt bun respins pentru că conținea unul interzis („Carefree”). | Se caută cuvinte întregi. | automat |
 | 9.6 | Sondajul refuzat de Instagram ar fi oprit postarea. | Postarea iese fără sondaj, iar raportul spune asta. | automat |
+| 9.7 | Lecția era ascunsă: primul rând spunea poanta, iar ce învață copilul stătea sub „mai mult”. Cel mai văzut film a adunat 3.129 de vizualizări și niciun urmăritor. | Primul rând spune pe nume ce învață copilul, iar tot ce numește se și aude în film. | automat: `check_lectii` |
 
 ## 10. Postarea și conturile
 
@@ -375,6 +382,8 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.13 | Disc plin a doua oară (prima: 3.11): cadrele filmelor vechi și clipurile de studiu ocupaseră tot, iar o citire a creatorilor și un montaj au rămas tăiate la jumătate. | Cadrele unui film se scot după ce filmul e postat; o descărcare criptată se scoate după ce e deschisă. | automat: `kids_film_check` și uneltele de descărcare se opresc sub 2 GB liberi |
 | 12.14 | O listă de cadre amestecată (interval și virgule) a oprit pe tăcute două din trei randări de probă. | Lista de cadre e fie un interval, fie numere cu virgulă. După o probă se numără cadrele ieșite. | — |
 | 12.15 | Locul unui personaj era dat uneori ca text („cap”), alteori ca punct. Compararea textului cu un punct a oprit scena. | Întâi se verifică felul valorii (`isinstance(x, str)`), apoi se compară. | — |
+| 12.16 | O treabă lăsată în fundal se oprea singură la jumătate de oră: vocile în română rămâneau neterminate. | Orice treabă lungă din fundal primește timpul ei maxim la pornire. | — |
+| 12.17 | Whisper se oprea cu eroare când primea drumul spre fișier. | I se dă sunetul deja citit, la 16 kHz, un singur canal. | — |
 
 ## 13. Lucrul cu proprietarul
 
@@ -389,3 +398,4 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 13.7 | Clipuri postate fără să fie văzute. | Filmul nou i se trimite înainte de postare. |
 | 13.8 | Nimic de văzut după ore de lucru. | O imagine sau un clip la fiecare etapă. |
 | 13.9 | I-am spus că filmul 21 iese pe 28 decembrie; coada îl scotea pe 26. | Data unei postări se citește din coadă, după ce filmul e trecut în listă: `python -m studio.kids_coada`. |
+| 13.10 | I-am spus că postarea de la 20:00 n-a pornit; ieșise deja, cu 51 de minute mai devreme. | Ce s-a postat se citește din `state/kids_posts.json` de pe `main`, chiar înainte de mesaj. |

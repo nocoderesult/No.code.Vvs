@@ -22,6 +22,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from . import kids_lectii as lectii
 from . import kids_scris as T
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -282,10 +283,14 @@ def titlu(film: str, lang: str, tip: str) -> Image.Image:
 
 
 def deasupra(film: str, lang: str, tip: str, f: int, im: Image.Image) -> Image.Image:
-    """Titlul mare și ultima vorbă, peste filmul gata."""
-    p = FILM[film]
-    if f < p["pana"]: im = im.convert("RGBA"); T.pune_titlu(im, titlu(film, lang, tip), f, p["y"], p["pana"])
-    elif p["capat"] and f >= p["capat"]: im = im.convert("RGBA"); T.pune_vorba(im, [(p["capat"], p["n"], LEGA[lang][tip], "alb")], f, p.get("yc", p["y"]))
+    """Ce se pune la postare peste filmul gata: plăcuța cu numele lecției, titlul mare și ultima vorbă. Un tip care nu e în TIPURI
+    („curat”, filmele fără titlu din probă) lasă doar plăcuța."""
+    p = FILM[film]; cu = tip in TIPURI
+    if f < p["pana"] and (cu or lectii.are(film)):
+        im = im.convert("RGBA")
+        if cu: T.pune_titlu(im, titlu(film, lang, tip), f, p["y"], p["pana"])
+        lectii.pune(im, film, lang, f, p["pana"])
+    elif cu and p["capat"] and f >= p["capat"]: im = im.convert("RGBA"); T.pune_vorba(im, [(p["capat"], p["n"], LEGA[lang][tip], "alb")], f, p.get("yc", p["y"]))
     return im
 
 
@@ -309,8 +314,10 @@ def peste_fete(film: str, lang: str) -> list[str]:
     C = [(a, b, t, *T.masuri_vorba(t, fel)[1:], y) for a, b, t, fel, y in vorbe(film, lang)]
     for tip in TIPURI: s, j = ECRAN[film][lang][tip][:2]; _, _, _, h, w = T.masuri(s, j); C.append((0, p["pana"], f"{s} / {j}", w, h, p["y"]))
     if p["capat"]: C += [(p["capat"], p["n"], LEGA[lang][tip], *T.masuri_vorba(LEGA[lang][tip])[1:], p.get("yc", p["y"])) for tip in TIPURI]
-    for a, b, t, w, h, y in C:
-        x0, x1, y0, y1 = W / 2 - w / 2, W / 2 + w / 2, y - h / 2, y + h / 2; L = []
+    C = [(a, b, t, W / 2 - w / 2, y - h / 2, W / 2 + w / 2, y + h / 2) for a, b, t, w, h, y in C]
+    if lectii.are(film): C.append((0, p["pana"], "plăcuța cu lecția", *lectii.cutia(film, lang)))
+    for a, b, t, x0, y0, x1, y1 in C:
+        L = []
         for f in range(-(-a // J["pas"]) * J["pas"], b, J["pas"]):
             q = max((max(0, min(x1, c[2]) - max(x0, c[0])) * max(0, min(y1, c[3]) - max(y0, c[1])) / ((c[2] - c[0]) * (c[3] - c[1])) for c in J["fete"].get(str(f), [])), default=0)
             if q > FETE_LIPSA: L.append((f, q))
@@ -391,7 +398,7 @@ def _treci(src: Path, sunet: Path, dst: Path, n: int, peste, crf: int, preset: s
 
 
 def compune(film_mp4: Path, film: str, lang: str, tip: str, dst: Path) -> Path:
-    """Filmul gata + titlul ales = clipul de postat."""
+    """Filmul gata + numele lecției și titlul ales = clipul de postat."""
     return _treci(film_mp4, film_mp4, dst, FILM[film]["n"], lambda f, im: deasupra(film, lang, tip, f, im), 17, "medium")
 
 

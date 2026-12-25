@@ -1,4 +1,5 @@
-"""Coperta fiecărui film pe Instagram: numele jocului, mereu în același loc, și cel mai bun cadru al filmului dedesubt.
+"""Coperta fiecărui film pe Instagram: numele jocului, mereu în același loc, cel mai bun cadru al filmului dedesubt și numele lecției
+(kids_lectii).
 
 De ce (docs/KNOWHOW.md, 24 dec. 2026): conturile care transformă cel mai bine aprecierile în urmăritori au profilul ca o colecție, cu
 aceeași așezare la fiecare copertă. Un cadru luat din clip avea titlu numai la jumătate dintre postări (proba titlului), iar titlul
@@ -18,6 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from . import kids_lectii as lectii
 from . import kids_scris as T
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +27,8 @@ COPERTE = ROOT / "brand" / "coperte"
 ADRESA = "https://raw.githubusercontent.com/nocoderesult/No.code.Vvs/main/reaction-studio/brand/coperte/{}-{}.jpg"
 W, H, SUS = 1080, 1920, 430         # SUS = mijlocul titlului, același la toate
 GRILA = (285, 1635)                 # partea care se vede pe profil și la cea mai strânsă tăiere (4:5)
+# cadre făcute anume pentru copertă, cu camera mai departe, ca numele lecției să încapă sub fețe: lista fețelor din film nu li se potrivește, se verifică privind
+ANUME = {"nu-lasa-turnul-sa-cada", "cine-e-la-usa"}
 # film → cadrul, titlul pe două rânduri în fiecare limbă, culoarea rândului aprins, mijlocul titlului (None = SUS)
 FILM = {
     "toboganul-culorilor": (417, ("TOBOGANUL", "CULORILOR"), ("THE COLOR", "SLIDE"), "galben", None),
@@ -79,20 +83,24 @@ def fond(film: str, sursa: str) -> Image.Image:
 
 def fa(film: str, lang: str, im: Image.Image) -> Image.Image:
     _, ro, en, cul, y = FILM[film]; im = im.convert("RGBA")
-    T.lipeste(im, T.titlu(*(ro if lang == "ro" else en), cul=cul, umbra=.54), W / 2, y or SUS)
+    T.lipeste(im, T.titlu(*(ro if lang == "ro" else en), cul=cul, umbra=.54), W / 2, y or SUS); lectii.pe_coperta(im, film, lang, y or SUS)
     return im.convert("RGB")
 
 
 def peste_fete(film: str, lang: str) -> list[str]:
-    """Titlul copertei acoperă o față sau iese din partea care se vede pe profil?"""
+    """Titlul copertei sau numele lecției acoperă o față, iese din partea care se vede pe profil ori se calcă unul pe altul?"""
     from . import kids_carlige as C
     f, ro, en, _, y = FILM[film]; _, _, _, h, w = T.masuri(*(ro if lang == "ro" else en)); y = y or SUS; o = []
-    if y - h / 2 < GRILA[0] or y + h / 2 > GRILA[1]: o.append(f"titlul iese din grilă ({y - h / 2:.0f}–{y + h / 2:.0f})")
-    if film == "nu-lasa-turnul-sa-cada": return o  # cadru făcut anume pentru copertă, cu camera mai departe (blender/turn.py, „coperta”)
+    Z = [("titlul", W / 2 - w / 2, y - h / 2, W / 2 + w / 2, y + h / 2)] + ([("lecția", *lectii.loc_coperta(film, lang, y))] if lectii.are(film) else [])
+    for t, _, y0, _, y1 in Z:
+        if y0 < GRILA[0] or y1 > GRILA[1]: o.append(f"{t} iese din grilă ({y0:.0f}–{y1:.0f})")
+    if len(Z) == 2 and Z[1][2] < Z[0][4] + 20 and Z[0][2] < Z[1][4] + 20: o.append(f"lecția calcă titlul ({Z[1][2]:.0f}–{Z[1][4]:.0f} peste {Z[0][2]:.0f}–{Z[0][4]:.0f})")
+    if film in ANUME: return o
     J = C.fete(C.FILM[film]["modul"]); f -= f % J["pas"]
     for a, b, c, d in J["fete"].get(str(f), []):
-        q = max(0, min(c, W / 2 + w / 2) - max(a, W / 2 - w / 2)) * max(0, min(d, y + h / 2) - max(b, y - h / 2)) / ((c - a) * (d - b))
-        if q > C.FETE_LIPSA: o.append(f"titlul acoperă o față ({q:.0%}, la {a}–{c} × {b}–{d})")
+        for t, x0, y0, x1, y1 in Z:
+            q = max(0, min(c, x1) - max(a, x0)) * max(0, min(d, y1) - max(b, y0)) / ((c - a) * (d - b))
+            if q > C.FETE_LIPSA: o.append(f"{t} acoperă o față ({q:.0%}, la {a}–{c} × {b}–{d})")
     return o
 
 

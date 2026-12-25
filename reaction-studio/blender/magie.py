@@ -41,6 +41,7 @@ SPATE, BU = (362, 389), 416  # „În spate!” de două ori; „BAU!”
 ZB, PLEC = (423, 437), (425, 437)  # cel mic sare înapoi pe podium; iepurașul iese din scenă în dreapta
 ACASA, CAD, PRINS, PAL = (432, 443), 455, 466, 459  # Blup sare la locul lui; bagheta îi cade în cap; cel mic o prinde; jobenul la loc
 MM = (2, 14, 48, 60, CAD - FINAL + 5)  # „Mmm!”
+TREM = 2 * math.pi * 95 / FINAL  # tremuratul mâinilor care caută: un număr întreg de ori, ca finalul să se lege de început
 VOCI = ("cine", "ascuns", "magie")
 SAY = (("lipseste", MIC, CE), ("gura", MIC, GURA), ("abra", MIC, ABRA), ("bravo", BLUP, BRAVO), ("siacum", MIC, ACUM), ("maini", MIC, MAINI), ("dispare", MIC, DISP), ("unde", MIC, UNDE), ("spate", IEPURE, SPATE[0]), ("spate", IEPURE, SPATE[1]), ("bau", BLUP, BU))
 
@@ -109,7 +110,7 @@ def corp(j, t):
         q["rz"] = D(13) * bump(t, 16, 44, 5) + D(17) * bump(t, ABRA, PUF1 - 2, 5) - D(21) * bump(t, 139, 145, 3) + D(24) * bump(t, 146, 153, 3) + D(13) * bump(t, 154, 186, 5) + D(17) * bump(t, FLIC - 2, PUF2 - 2, 4) + D(15) * bump(t, DISP, 246, 5) + D(18) * bump(t, 461, 470, 4)
         q["rz"] -= D(16) * bump(t, SPATE[0] + 8, SPATE[0] + 24, 4) - D(16) * bump(t, SPATE[1] + 9, SPATE[1] + 24, 4)
         for a in (48, 60): x = t - a; p[2] += .05 * math.exp(-max(0, x) / 3) * abs(math.sin(x * .8)) * (x > 0); q["ry"] += D(5) * bump(t, a - 1, a + 4, 2.5) * (1 if a == 48 else -1)  # „mm!”, „mm!”
-        q["ry"] += D(4) * math.sin(t * 1.25) * max(bump(t, 1, 16, 3), bump(t, 462, 480, 4))
+        q["ry"] += D(4) * math.sin(t * TREM) * bump(t - FINAL if t > 440 else t, -18, 13, 4)
         for a in APL: x = bump(t, a - 1, a + 2, 1.5); q["sz"] *= 1 - .07 * x; q["bulge"] += .05 * x  # aplaudă din tot corpul, dar fără mâini
         q["ry"] += -D(9) * bump(t, 139, 145, 3) + D(9) * bump(t, 146, 153, 3) + D(5.5) * math.sin(2 * math.pi * (t - 158) / 24) * bump(t, 158, 184, 4); q["rx"] = D(5) * bump(t, 139, 153, 3) + D(5) * bump(t, 186, 196, 4)
         q["sz"] *= 1 + .09 * bump(t, PUF1, PUF1 + 4, 2) + .09 * bump(t, PUF2, PUF2 + 4, 2); q["bulge"] += .06 * bump(t, PUF1 - 5, PUF1, 3) + .05 * bump(t, PUF2 - 5, PUF2, 3)
@@ -270,8 +271,8 @@ def chip(j, t, q):
         g = t - FINAL if t > 456 else t; pune(1 - ne((g - 14) / 5), w=1, br=1.15, tilt=.55, lid=0); pune(bump(t, 18, 42, 4), w=.5, br=.95, tilt=.75); pune(bump(t, 43, 65, 3), w=.45, br=1.0, tilt=.95)
         for a in MM: pune(bump(g, a - 1, a + 4, 2), w=.95, br=1.15, tilt=.6, lid=0, ob=.95)  # își umflă obrajii: ar zice ceva
         pune(bump(t, GURA + 2, 80, 3), w=.6, br=1.1, tilt=.1, lid=0); pune(bump(t, 83, PUF1 - 1, 4), w=.8, br=.9, tilt=.25, lid=0)
-        pune(bump(t, PUF1 - 2, BRAVO, 2), hap=0, w=.45, op=.95, sm=1, br=.95, lid=0); pune(bump(t, 122, 138, 3), hap=1, op=.62, sm=1, w=0, lid=0); pune(bump(t, 138, 154, 2), op=.10, sm=.30, w=.75, br=.85, tilt=.45, lid=0); pune(bump(t, 153, 179, 3), op=.30, rnd=.55, sm=.25, w=.95, br=1.1, tilt=.70)
-        pune(bump(t, 160, 178, 4), op=.15, sm=.15, rnd=.75, w=.55, br=1.0, tilt=.98); pune(bump(t, MAINI + 2, 194, 3), op=.36, sm=.7, w=.3, br=.9, tilt=.4); pune(bump(t, 193, PUF2 - 1, 3), op=.20, w=.8, sm=.6, br=.9, tilt=.2)
+        pune(bump(t, PUF1 - 2, BRAVO, 2), hap=0, w=.45, op=.95, sm=1, br=.95, lid=0); pune(bump(t, 122, 138, 3), hap=1, op=.62, sm=1, w=0, lid=0); pune(bump(t, 138, 154, 2), op=.10, sm=.30, w=.75, br=.85, tilt=.45, lid=0); pune(bump(t, 153, 179, 3), op=.40, rnd=.58, sm=.25, w=.95, br=1.1, tilt=.70)
+        pune(bump(t, 160, 178, 4), op=.40, sm=.12, rnd=.62, w=.55, br=1.0, tilt=.98); pune(bump(t, MAINI + 2, 194, 3), op=.36, sm=.7, w=.3, br=.9, tilt=.4); pune(bump(t, 193, PUF2 - 1, 3), op=.20, w=.8, sm=.6, br=.9, tilt=.2)
         pune(bump(t, PUF2 - 1, 219, 2), op=.95, sm=1, w=.6, br=1.0, lid=0); pune(bump(t, 218, 228, 2), hap=1, op=.75, sm=1, w=0); pune(bump(t, 230, 247, 3), op=.28, rnd=.60, sm=.3, w=.95, br=1.1, tilt=.35, lid=0); pune(bump(t, 247, 280, 3), hap=.0, op=.62, sm=1, w=.2, br=.7)
         if t > 300: pune(bump(t, 318, BU - 3, 3), op=.03, sm=1, lid=.20, w=0, br=.30, tilt=-.28); pune(bump(t, 329, 337, 3), lid=0, br=1.0, tilt=.1, w=.5); [pune(bump(t, a + 8, a + 23, 3), lid=0, w=.7, br=1.0, tilt=.2, op=.05, sm=.8) for a in SPATE]
         pune(bump(t, BU - 6, BU - 1, 2), op=.12, rnd=.7, ob=.8, lid=.12, br=.5, tilt=-.3, sm=.4); pune(bump(t, BU - 1, BU + 9, 1.5), op=1.05, rnd=.85, sm=.3, w=.95, br=1.1, tilt=-.15, lid=0, ob=0); pune(bump(t, BU + 9, CAD, 3), hap=1, op=.80 + ras, sm=1, w=0, rnd=0, lid=0, br=.7, tilt=0)
@@ -290,7 +291,8 @@ def chip(j, t, q):
 
 def brate(j, t, q):
     """Brațele scurte (0 = pe lângă corp, 1 = sus)."""
-    a = .36 + .06 * math.sin(t * .19 + 1.9 * j); L = R = a; fL = fR = .25; w = math.sin(t * 1.05 + j)
+    a = .36 + .06 * math.sin(2 * math.pi * 14 * t / FINAL + 1.9 * j); L = R = a; fL = fR = .25; w = math.sin(t * math.pi / 3 + j)
+    if j == BLUP: L, R = .66 + .06 * w, .82 + .05 * w  # ridicate: jos, peste podium, brațul scurt e doar un ciot neted
 
     def spre(k, l=None, r=None, f=None):
         nonlocal L, R, fL, fR
@@ -298,25 +300,40 @@ def brate(j, t, q):
         if r is not None: R += (r - R) * k
         if f is not None: fL += (f - fL) * k; fR += (f - fR) * k
     if j == BLUP:
-        spre(bump(t, 20, 42, 4), .30, .30, .6); spre(bump(t, GURA, 80, 3), .97, .30); spre(bump(t, 84, PUF1, 4), .55, .28, .6); spre(bump(t, PUF1, PLOP[1] + 3, 2), .97, .80); spre(bump(t, PUF2 - 1, 227, 3), .95, .95, .05); spre(bump(t, SARI[0] - 2, SARI[1], 3), .95, .95); spre(bump(t, SARI[1] + 1, 279, 2), .40, .98)
-        spre(bump(t, ACASA[0], CAD, 4), .62 + .14 * w, .34 - .10 * w, .5)
+        spre(bump(t, GURA, 80, 3), .97, .88); spre(bump(t, PUF1, PLOP[1] + 3, 2), .97, .84); spre(bump(t, PUF2 - 1, 227, 3), .95, .95, .05); spre(bump(t, SARI[0] - 2, SARI[1], 3), .95, .95); spre(bump(t, SARI[1] + 1, 279, 2), .40, .98)
+        spre(bump(t, ACASA[0], CAD, 4), .80 + .14 * w, .84 - .10 * w, .2)
     elif j == MIC:
         spre(bump(t, 14, 42, 4), None, .60, .5); spre(bump(t, 44, 65, 4), None, .72, .5); spre(bump(t, GURA, 80, 3), None, .95); spre(bump(t, ABRA, PUF1, 4), None, .62, .6); spre(bump(t, PUF1, 120, 3), None, .97); spre(bump(t, 120, 132, 3), None, .10, .8); spre(bump(t, 138, 150, 2), None, .80, .5); spre(bump(t, 152, 178, 4), None, .72, .5); spre(bump(t, MAINI, 192, 3), None, .95); spre(bump(t, PUF2, 222, 3), None, .92 + .05 * w)
-        spre(bump(t, DISP, 262, 4), None, .30, .7); spre(bump(t, PUF3, 297, 3), None, .97); spre(bump(t, 299, COB[0], 2), None, .75, .6); spre(bump(t, UNDE - 2, 358, 4), None, .78, .55); spre(bump(t, SPATE[0] + 24, SPATE[1] + 8, 4), None, .74, .6); spre(bump(t, ZB[0] - 4, ZB[1] + 4, 2), .98, .98, .1); spre(bump(t, ZB[1] + 5, CAD, 4), .62, .62, .8); spre(bump(t, CAD - 6, PAL, 3), .97, .97, .2); spre(bump(t, PAL + 1, 474, 2), .60, .62, .2); spre(bump(t, PAL + 1, 467, 2), None, .44 + .34 * math.sin((t - PAL) * 1.05), .45)  # nu mai vede nimic: pipăie prin aer
+        spre(bump(t, DISP, 262, 4), None, .30, .7); spre(bump(t, PUF3, 297, 3), None, .97); spre(bump(t, 299, COB[0], 2), None, .75, .6); spre(bump(t, UNDE - 2, 358, 4), None, .78, .55); spre(bump(t, SPATE[0] + 24, SPATE[1] + 8, 4), None, .74, .6); spre(bump(t, SPATE[1] + 4, ZB[0], 4), None, .70, .55); spre(bump(t, ZB[0] - 4, ZB[1] + 4, 2), .98, .98, .1); spre(bump(t, ZB[1] + 5, CAD, 4), .62, .62, .8); spre(bump(t, CAD - 6, PAL, 3), .97, .97, .2); spre(bump(t, PAL + 1, 474, 2), .60, .62, .2); spre(bump(t, PAL + 1, 467, 2), None, .44 + .34 * math.sin((t - PAL) * 1.05), .45)  # nu mai vede nimic: pipăie prin aer
     else: spre(bump(t, 296, 312, 3), .12, .12, .1); spre(bump(t, SUIE[0], SUIE[1], 3), .9, .9); spre(bump(t, SUIE[1] + 2, SPATE[0] - 3, 4), .15, .15, .2); spre(bump(t, BU, PLEC[1], 3), .55 + .10 * w, .55 - .10 * w, .7)
     q.update(armL=float(L), armR=float(R), fL=float(fL), fR=float(fR))
 
 
+def _maini(t):
+    """Mâinile lui Blup, gest după gest: (de la, până la, cât de repede, partea sau 0 = amândouă, l → (ținta pe corp, cât de desfăcute degetele, evantaiul, încotro arată))."""
+    s = math.sin; pu = sum(bump(t, a - 1, a + 3, 2) for a in (48, 60)); b = bump(t, BU - 1, BU + 10, 2); r = s(t * math.pi / 4)
+    cauta = lambda l: ((l * (.47 + .05 * s(t * TREM + l)), -1.02, .64 + .05 * math.cos(t * TREM + l)), .72, 1.35, (-l * .52, -.10, .85))  # își caută gura, cu mâinile pe lângă locul ei
+    bau = lambda l: ((l * (1.14 - .04 * b), -.62 - .16 * b, 1.58 + .34 * b + .05 * s(t * .9 + l)), .85, 1.6, (l * .10, -.40, .90))
+    return ((-9, 15, 4, 0, cauta),
+            (15, 43, 4, 0, lambda l: ((l * (1.12 if l < 0 else 1.06), -.64, .86 + .05 * s(t * .52) + .10 * max(0, s(t * math.pi / 12))), .92, 1.6, (l * .62, -.30, .72))),  # „ce mi-ai făcut?”
+            (43, 68, 4, 0, lambda l: ((l * (.66 - .12 * pu), -.98, .80), .72, 1.25, (-l * .93, -.18, .10))),  # „aici!”
+            (68, PUF1 - 2, 4, 0, lambda l: ((l * (.88 + .012 * s(t * 2.4)), -.84, .78 + .03 * s(t * .6)), .80, 1.4, (-l * .42, -.20, .80))),  # cu mâinile la obraji, cât așteaptă farmecul
+            (PUF2 + 3, 226, 4, 0, lambda l: ((l * (.97 if l < 0 else .90), -.46, (1.50 if l < 0 else 1.42) + .11 * s(t * 1.05 + 1.6 * l)), .95, 1.6, (l * .16, -.28, .94))),  # „mânuțele!”
+            (226, 248, 4, 1, lambda l: ((.20, -1.10, .47), .70, 1.25, (-.93, .02, .25))),  # „cine, eu?”
+            (248, 262, 4, 0, lambda l: ((l * .92, -.30, 1.86), .92, 1.6, (l * .12, -.20, .95))),  # „hai!”
+            (VINE[1] - 2, SPATE[0] + 8, 4, 0, bau), (SPATE[0] + 22, SPATE[1] + 8, 4, 0, bau), (SPATE[1] + 21, BU + 10, 3, 0, bau),  # se pregătește de „BAU!”
+            (BU + 10, CAD + 4, 4, 0, lambda l: ((l * (.62 + .02 * r), -1.02, .60 + .035 * r), .75, 1.4, (-l * .78, -.16, .38))),  # se ține de burtă de râs
+            (CAD + 4, FINAL + 15, 4, 0, cauta))
+
+
 def gesturi(j, t):
-    """Brațele lungi: [(partea, ținta pe corp, cât a ajuns, cât de desfăcute degetele, evantaiul, încotro arată degetele)]."""
-    o = []; g = t - FINAL if t > 440 else t
-    if j == BLUP and (t < PLOP[0] or t >= PUF2 + 2):
-        k = bump(g, CAD + 5 - FINAL, 15, 4); o += [(l, (l * (.47 + .05 * math.sin(t * 1.25 + l)), -1.02, .64 + .05 * math.cos(t * 1.25 + l)), k, .72, 1.35, (-l * .52, -.10, .85)) for l in (-1, 1)]  # își caută gura, cu mâinile pe lângă locul ei
-        k = bump(t, 43, 66, 4); pu = sum(bump(t, a - 1, a + 3, 2) for a in (48, 60)); o += [(l, (l * (.66 - .12 * pu), -.98, .80), k, .72, 1.25, (-l * .93, -.18, .10)) for l in (-1, 1)]  # „aici!”
-        k = bump(t, PUF2 + 3, DISP, 3); o += [(l, (l * (.97 if l < 0 else .90), -.46, (1.50 if l < 0 else 1.42) + .11 * math.sin(t * 1.05 + 1.6 * l)), k, .95, 1.6, (l * .16, -.28, .94)) for l in (-1, 1)]  # „mânuțele!”
-        k = bump(t, 230, 246, 4); o.append((1, (.20, -1.10, .47), k, .70, 1.25, (-.93, .02, .25)))  # „cine, eu?”
-        k = bump(t, VINE[1] - 2, SPATE[0] + 8, 4); k = max(k, bump(t, SPATE[0] + 22, SPATE[1] + 8, 4), bump(t, SPATE[1] + 21, BU + 10, 3)); b = bump(t, BU - 1, BU + 10, 2); o += [(l, (l * (1.14 - .04 * b), -.62 - .16 * b, 1.58 + .34 * b + .05 * math.sin(t * .9 + l)), k, .85, 1.6, (l * .10, -.40, .90)) for l in (-1, 1)]  # se pregătește de „BAU!”
-    return [x for x in o if x[2] > .03]
+    """Brațele lungi: [(partea, ținta pe corp, cât a ajuns, cât de desfăcute degetele, evantaiul, încotro arată degetele)]. Gesturile se topesc unul în altul: mâna nu se retrage între ele."""
+    if j != BLUP or PLOP[0] <= t < PUF2 + 2: return []
+    o = []; G = [(bump(t, a, b, r), l0, f) for a, b, r, l0, f in _maini(t)]
+    for l in (-1, 1):
+        x = [(k, f(l)) for k, l0, f in G if k > .005 and l0 in (0, l)]; S_ = sum(k for k, _ in x)
+        if S_ > .03: W, pu, de, T_ = (sum(k * np.asarray(y[n], float) for k, y in x) / S_ for n in range(4)); o.append((l, tuple(W), float(min(1.0, S_)), float(pu), float(de), tuple(T_)))
+    return o
 
 
 def urechi(t, vz):
@@ -398,6 +415,7 @@ class Scene(Z.Scene):
             if not viz[j]: b.root.animation_data_clear(); b.root.location = (0, 0, -60); continue
             chip(j, t, q); brate(j, t, q); q["lx"], q["lz"] = Z.privire(q, UITE[j], t, lambda n: fata[n[1]] if isinstance(n, tuple) else tin[n]); p = s.poza_mica(q); p.cheek = q["cheek"]
             if v and v[0] == j: vo, vw, vr, k = v[1]; p.open += (vo - p.open) * k; p.width += (vw - p.width) * k; p.round += (vr - p.round) * k; p.open, p.round = float(np.clip(p.open, 0, 1.6)), float(np.clip(p.round, 0, 1))
+            if j == BLUP and BU <= t < BU + 9: k = bump(t, BU, BU + 6, 1.5); p.open, p.round = max(p.open, 1.10 * k), p.round + (.55 - p.round) * k  # „BAU!”: gura e larg deschisă de cum țâșnește
             if j == BLUP: p.fata = (1.0, 1.0, gura(t)); p.brate = (brat_(t, 1), brat_(t, 0))
             if j == MIC and PAL + .6 <= t < 470.5: p.fata = (0.0, 0.0, 1.0)  # sub joben: ochii ar ieși prin bor
             if j == IEPURE: vz = corp(j, t + .5)["z"] - corp(j, t - .5)["z"]; [setattr(p, k, x) for k, x in urechi(t, vz).items()]

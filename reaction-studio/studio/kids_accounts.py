@@ -6,7 +6,7 @@ se poate pune în variabila EXPECT_NAME). Dacă un canal nu trece verificarea, n
 oprit, fără pauză, până când autorizarea e refăcută cu contul corect.
 
   python -m studio.kids_accounts    # tabelul cu conturile (cod 1 dacă vreunul e greșit sau nu răspunde)
-                                    # + câți urmăritori au + de unde vin vizualizările pe YouTube
+                                    # + câți urmăritori au, câți le-au deschis profilul + de unde vin vizualizările pe YouTube
                                     # + starea de acum a postărilor din ultimele 48 h
 
 Se afișează doar numele conturilor Blup (titlul canalului, @handle, numele Paginii). Token-urile nu apar niciodată,
@@ -155,6 +155,16 @@ def all_followers() -> dict[str, int]:
             if n is not None:
                 out[f"{plat}:{L.lower()}"] = n
     return out
+
+
+def vizite_profil(L: str, zile: int) -> int | None:
+    """De câte ori a fost deschis profilul de Instagram în ultimele zile (Meta le numără cu până la 48 h întârziere). Un Reel nu spune câți
+    urmăritori a adus, așa că de aici se vede unde se pierd: între clip și profil sau între profil și „Urmărește”."""
+    import time
+    acum = int(time.time())
+    d = _get(f"{meta.G}/{os.environ[f'IG_{L}_USER_ID']}/insights", params={"metric": "profile_views", "period": "day", "metric_type": "total_value",
+             "since": acum - zile * 86400, "until": acum, "access_token": os.environ[f"IG_{L}_TOKEN"]}).get("data") or [{}]
+    return (d[0].get("total_value") or {}).get("value")
 
 
 def post_status(rec: dict) -> str:
@@ -395,6 +405,13 @@ def main() -> int:
         if summary:
             with open(summary, "a", encoding="utf-8") as f:
                 f.write(f"\n### Urmăritori\n\n{txt} · în total {sum(fol.values())}\n")
+    for L in LANGS:
+        if meta.configured_ig(f"IG_{L}"):
+            try:
+                v = " · ".join(f"{vizite_profil(L, z)} în {z} zile" for z in (2, 7))
+            except Exception as e:  # noqa: BLE001 — cifra lipsă nu oprește verificarea conturilor
+                v = f"? ({str(e)[:120] if isinstance(e, RuntimeError) else type(e).__name__})"
+            print(f"Vizite pe profilul de Instagram {L}: {v}")
     for L in LANGS:
         if youtube.configured(f"YT_{L}"):
             try:

@@ -86,7 +86,7 @@ def films() -> list[str]:
         if m.get("views", 0) >= 20:
             mie = lambda *k, m=m: 1000 * sum(m.get(x) or 0 for x in k) / m["views"]  # noqa: E731
             rows.append({"film": film, "cont": f"{r['platform']} {r['lang'].upper()}", "titlu": ch.get("ecran") if ch.get("ecran") in kids_film.TIPURI else "fără titlu",
-                         "reluare": bool(ch.get("reluare")), "reels": p.get("grila") is False, "ore": m["age_h"], "viz": m["views"], "la6": (r.get("at6") or {}).get("views"),
+                         "reluare": bool(ch.get("reluare")), "lectie": bool(ch.get("lectie")), "reels": p.get("grila") is False, "ore": m["age_h"], "viz": m["views"], "la6": (r.get("at6") or {}).get("views"),
                          "apr": mie("likes"), "duse": mie("shares", "reposts", "saves"), "skip": m.get("skip_rate"),
                          "s": (m.get("avg_watch_ms") or 0) / 1000, "votes": m.get("votes"), "poll": m.get("poll") or {}})
     if not rows:
@@ -112,8 +112,8 @@ def films() -> list[str]:
         out.append("- proba titlului (Instagram, la 6 ore, câți trec mai departe în 3 s): " + "; ".join(
             f"{'fără titlu' if k == kids_film.CURAT else k} " + (f"{median(v):.0f}% (mediana a {len(v)})" if v else "încă nemăsurat") for k, v in pr.items())
             + f". Se alege după {kids_film.PROBA_CATE} de fiecare fel")
-    # cele două schimbări care ar putea costa vizualizări: postările care nu apar în grila profilului și reluările, la aceeași vârstă
-    for nume, camp in (("doar în fila Reels", "reels"), ("reluările", "reluare")):
+    # schimbările care ar putea costa vizualizări (postările care nu apar în grila profilului, reluările) și numele lecției pus la început, la aceeași vârstă
+    for nume, camp in (("doar în fila Reels", "reels"), ("reluările", "reluare"), ("cu numele lecției", "lectie")):
         da, nu = [r["la6"] for r in ig if r[camp] and r["la6"] is not None], [r["la6"] for r in ig if not r[camp] and r["la6"] is not None]
         if da and nu:
             out.append(f"- {nume}: {median(da):.0f} vizualizări la 6 ore (mediana a {len(da)} postări), față de {median(nu):.0f} la celelalte {len(nu)}")
