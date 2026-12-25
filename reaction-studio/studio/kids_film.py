@@ -723,46 +723,6 @@ FILMS: dict[str, dict] = {
                 yt_tags=["animal sounds", "farm animals for kids", "what does the cow say", "what does the cat say", "animals for toddlers", "funny animal sounds",
                          "cartoon for kids", "Blup"])},
     },
-    "ce-lipseste": {
-        "sha256": {"ro": "", "en": ""},
-        "sondaj": {"ro": ("Face bani din ureche", "Dispare la culcare", "Încă învață"), "en": ("Coin behind the ear", "Vanishes at bedtime", "Still learning")},
-        "objects": ["joben", "baghetă", "iepuraș", "gurița", "mânuțele"],
-        "secunde": 20.0,
-        "cover_ms": 1417,  # coperta: Blup se uită la magician și n-are gură
-        "texte": {
-            "ro": dict(
-                title="Ce lipsește? 🎩 Cel mic face o scamatorie, iar Blup rămâne fără gură #shorts",
-                yt=["Cel mic a găsit un joben și o baghetă. Spune „Abracadabra!” și lui Blup îi dispare câte ceva. Privește bine și spune tu ce lipsește, înaintea magicianului. La final dispare Blup cu totul, iar copilul tău îl vede primul.",
-                    "Un joc pentru acasă: pune trei jucării pe masă, roagă-l să închidă ochii și ascunde una. Ghicește el care lipsește.",
-                    kids_texts.WHY["ro"]],
-                ig=dict(avertisment="Nu-i da bagheta celui mic: așa a rămas Blup fără gură.",
-                        rezultat="Cel mic a făcut o scamatorie și Blup a rămas fără gură.",
-                        curiozitate="Când cel mic îți arată o scamatorie și rămâi fără gură.",
-                        intreb="Ce scamatorie știe cel mic al tău? 🎩",
-                        joc="Un joc pentru azi: pune trei jucării pe masă, roagă-l să închidă ochii și ascunde una. Ghicește el care lipsește.",
-                        cheie="Desen animat scurt despre atenție și părțile corpului, pentru copii de 1–6 ani.",
-                        motiv="Blup are un joc nou în fiecare zi."),
-                tags_ig=["#jocdeatentie", "#jocuripentrucopii", "#deseneanimate"],
-                tags_yt=["#jocdeatentie", "#jocuripentrucopii", "#deseneanimate"],
-                yt_tags=["ce lipsește", "joc de atenție", "părțile corpului", "magician pentru copii", "jocuri pentru copii", "iepuraș din joben",
-                         "desene animate pentru copii", "Blup"]),
-            "en": dict(
-                title="What's Missing? 🎩 One Magic Trick and Blup Has No Mouth #shorts",
-                yt=["The little one found a top hat and a wand. One \"Abracadabra!\" and something goes missing from Blup. Look closely and say what it is before the magician does. At the end Blup vanishes completely, and your child will spot him first.",
-                    "A game for home: put three toys on the table, ask your child to close their eyes and hide one. They guess which one is gone.",
-                    kids_texts.WHY["en"]],
-                ig=dict(avertisment="Don't give the little one a wand. Blup lost his mouth.",
-                        rezultat="One magic trick later, Blup had no mouth.",
-                        curiozitate="When the little one shows you a magic trick and your mouth disappears.",
-                        intreb="What magic trick does your little one know? 🎩",
-                        joc="A game for today: put three toys on the table, ask your child to close their eyes and hide one. They guess which one is gone.",
-                        cheie="A short cartoon about body parts and paying attention, for kids aged 1–6.",
-                        motiv="Blup has a new game every day."),
-                tags_ig=["#whatsmissing", "#kidsgames", "#kidscartoon"],
-                tags_yt=["#whatsmissing", "#kidsgames", "#kidscartoon"],
-                yt_tags=["what's missing", "memory game for kids", "body parts for kids", "magic trick for kids", "games for toddlers", "bunny in a hat",
-                         "cartoon for kids", "Blup"])},
-    },
     "cea-mai-tare-jucarie": {
         "sha256": {"ro": "9c24b1dadf2033a234fc61c0230dcb34517d7833acef9c153a635ab21059d964", "en": "fe58a834480fd59bd158159452cbef56d6c89f02089b698b5b11633fbd82e5d2"},
         "sondaj": {"ro": ("Cu robotul", "Cu cutia", "Cu hârtia de ambalaj"), "en": ("The robot", "The box", "The wrapping paper")},
@@ -1097,12 +1057,14 @@ def hold(posts: list[dict], now: dt.datetime | None = None) -> bool:
 
 
 def texts(film: str, lang: str, tip: str = TIPURI[0]) -> dict:
-    """Titlul și descrierile. Textul de Instagram și Facebook: primul rând de felul titlului de pe ecran, întrebarea (pe Instagram e
-    și întrebarea sondajului), cum se joacă, apoi ce fel de clip e, cu cuvintele după care caută un părinte, și ce mai urmează.
+    """Titlul și descrierile. Textul de Instagram și Facebook: ce învață copilul (kids_lectii), rândul de felul titlului de pe ecran,
+    întrebarea (pe Instagram e și întrebarea sondajului), cum se joacă, apoi ce fel de clip e, cu cuvintele după care caută un
+    părinte, și ce mai urmează.
     Muzica e a noastră (studio/kids_film_sound.py), deci fără rând de credit."""
+    from . import kids_lectii
     x = dict(FILMS[film]["texte"][lang])
-    r = x.pop("ig")
-    return kids_texts.pack(**x, ig=[f"{r[tip]}\n{r['intreb']}", r["joc"], f"{r['cheie']} {r['motiv']}"], credit="")
+    r = x.pop("ig"); sus = [kids_lectii.rand(film, lang), r[tip], r["intreb"]]
+    return kids_texts.pack(**x, ig=["\n".join(s for s in sus if s), r["joc"], f"{r['cheie']} {r['motiv']}"], credit="")
 
 
 def ready(film: str, lang: str) -> bool:
@@ -1247,21 +1209,24 @@ def fetch(film: str, lang: str) -> Path:
 
 
 def _episod(film: str, lang: str, tip: str, reluare: bool = False, titlu: bool = True) -> dict:
-    """Un clip de postat: filmul verificat, cu titlul mare pus peste primele două secunde (în afară de cele fără titlu din probă). Dacă
-    titlul nu se poate pune, filmul iese fără el (primul rând din text rămâne)."""
-    from . import kids_carlige
+    """Un clip de postat: filmul verificat, cu numele lecției și titlul mare puse peste primele două secunde (cele fără titlu din probă au
+    doar lecția). Dacă nu se pot pune, filmul iese fără ele (primul rând din text rămâne)."""
+    from . import kids_carlige, kids_lectii
     src, ch = fetch(film, lang), {"format": "film", "film": film, "ecran": tip, **({"reluare": True} if reluare else {})}
+    fel, clip, ms = tip if titlu else CURAT, src, FILMS[film].get("cover_ms")
+    if not titlu:
+        ch |= {"ecran": CURAT, "rand": tip}
     try:
-        kids_match.OUT.mkdir(parents=True, exist_ok=True)
+        if titlu or kids_lectii.are(film):
+            kids_match.OUT.mkdir(parents=True, exist_ok=True)
+            clip = kids_carlige.compune(src, film, lang, fel, kids_match.OUT / f"{film}-{lang}-{fel}.mp4")
         if titlu:
-            clip, ms = kids_carlige.compune(src, film, lang, tip, kids_match.OUT / f"{film}-{lang}-{tip}.mp4"), FILMS[film].get("coperta_ms", COPERTA_MS)
-        else:
-            clip, ms = src, FILMS[film].get("cover_ms")
-            ch |= {"ecran": CURAT, "rand": tip}
-    except Exception as e:  # noqa: BLE001 — un titlu care nu se poate pune nu oprește postarea
-        print(f"[{lang}] {film}: titlul nu s-a putut pune ({type(e).__name__}: {str(e)[:200]}); clipul iese fără el")
-        clip, ms = src, FILMS[film].get("cover_ms")
-        ch["ecran"] = "fara"
+            ms = FILMS[film].get("coperta_ms", COPERTA_MS)
+        if kids_lectii.are(film):
+            ch["lectie"] = kids_lectii.FILM[film][0]
+    except Exception as e:  # noqa: BLE001 — un scris care nu se poate pune nu oprește postarea
+        print(f"[{lang}] {film}: scrisul de la început nu s-a putut pune ({type(e).__name__}: {str(e)[:200]}); clipul iese fără el")
+        clip, ch["ecran"] = src, "fara" if titlu else CURAT
     return {"file": str(clip), "lang": lang, "episode": f"film-{film}", **texts(film, lang, tip), "objects": FILMS[film]["objects"], "music": "proprie", "cover_ms": ms,
             "sondaj": FILMS[film].get("sondaj", {}).get(lang), "choices": ch, "vesnic": not FILMS[film].get("pana"),
             **({"platforms": ["instagram"]} if reluare else {"number": kids_match.episode_number(lang, "film", SERIES)})}

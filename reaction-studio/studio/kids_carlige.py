@@ -22,6 +22,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from . import kids_lectii as lectii
 from . import kids_scris as T
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,7 +48,6 @@ FILM = {
     "nu-i-lasa-sa-se-imbratiseze": {"modul": "strans", "n": 432, "y": 430, "pana": 46, "yv": 1615, "capat": 410, "yc": 1615},
     "cine-e-la-usa": {"modul": "usa", "n": 480, "y": 430, "pana": 43, "yv": 355, "capat": 0},  # vorbele stau sus: fețele sunt jos, iar geamul la mijloc
     "pisica-face-muu": {"modul": "sunete", "n": 480, "y": 430, "pana": 46, "yv": 1560, "capat": 0, "cul": "galben"},  # a doua linie galbenă: șura e roșie
-    "ce-lipseste": {"modul": "magie", "n": 480, "y": 430, "pana": 44, "yv": 430, "capat": 0, "cul": "galben"},  # vorbele stau unde a stat titlul: pe cerul de carton, deasupra capetelor
     "cea-mai-tare-jucarie": {"modul": "jucarie", "n": 456, "y": 500, "pana": 48, "yv": 480, "capat": 436},
     "treaz-pana-la-miezul-noptii": {"modul": "revelion", "n": 456, "y": 490, "pana": 40, "yv": 470, "capat": 436},
     "si-a-pierdut-culoarea": {"modul": "stranut", "n": 480, "y": 1400, "pana": 38, "yv": 566, "capat": 0},
@@ -106,9 +106,6 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "pisica-face-muu": {
         "ro": {"avertisment": ("NU O CREDE", "PE PISICĂ!"), "rezultat": ("PISICA FACE", "MUUU?!"), "curiozitate": ("CUM FACE", "PISICA?")},
         "en": {"avertisment": ("DON'T TRUST", "THIS CAT!"), "rezultat": ("THE CAT SAYS", "MOOO?!"), "curiozitate": ("WHAT DOES", "THE CAT SAY?")}},
-    "ce-lipseste": {
-        "ro": {"avertisment": ("NU-I DA", "BAGHETA!"), "rezultat": ("A RĂMAS", "FĂRĂ GURĂ!"), "curiozitate": ("CE", "LIPSEȘTE?")},
-        "en": {"avertisment": ("DON'T GIVE HIM", "THE WAND!"), "rezultat": ("HE LOST", "HIS MOUTH!"), "curiozitate": ("WHAT'S", "MISSING?")}},
     "cea-mai-tare-jucarie": {
         "ro": {"avertisment": ("AI DAT BANII", "DEGEABA!"), "rezultat": ("JUCĂRIA DE", "0 LEI"), "curiozitate": ("CU CE SE", "JOACĂ?")},
         "en": {"avertisment": ("YOU WASTED", "YOUR MONEY!"), "rezultat": ("BEST TOY EVER:", "$0"), "curiozitate": ("WHAT WILL HE", "PLAY WITH?")}},
@@ -221,15 +218,6 @@ VORBE: dict[str, dict[str, tuple]] = {
                (133, 158, "MEOW?!", "galben"), ("vocea", "contrarii", "nu", 160, "NO!", ("rosu",)), (170, 184, "THE DOG SAYS…", "alb"), (184, 193, "WOOF!", "galben"), (193, 212, "WOOF! WOOF!", "galben"),
                ("vocea", "sunete", "v_face", 216, "THE COW|SAYS…", ("alb", "alb")), (241, 266, "WOOF?!", "galben"), ("vocea", "contrarii", "nu", 268, "NO!", ("rosu",)), (277, 290, "THE COW SAYS…", "alb"),
                (290, 328, "MOOOOO!", "galben"), ("vocea", "sunete", "si_blup", 346, "AND BLUP?", ("alb",)), ("vocea", "sunete", "blup", 396, "BLUP.", ("roz",)), (457, 480, "MOOO?!", "galben"))},
-    "ce-lipseste": {  # întrebarea stă scrisă cât se gândește copilul; iepurașul e numit doar în scris, cât tace toată lumea
-        "ro": ((44, 65, "CE LIPSEȘTE?", "galben"), ("vocea", "magie", "gura", 66, "GURIȚA!", ("alb",)), ("vocea", "magie", "abra", 82, "ABRACADABRA!", ("curcubeu",)), ("vocea", "magie", "bravo", 120, "BRAVO!", ("alb",)),
-               ("vocea", "ascuns", "siacum", 149, "ȘI ACUM?", ("alb",)), (166, 179, "CE LIPSEȘTE?", "galben"), ("vocea", "magie", "maini", 180, "MÂNUȚELE!", ("alb",)), ("vocea", "magie", "dispare", 226, "ȘI ACUM…|DISPARE BLUP!", ("alb", "galben")),
-               (302, 323, "UN IEPURAȘ?!", "alb"), ("vocea", "magie", "unde", 324, "UNDE E BLUP?", ("galben",)), (344, 361, "UNDE E BLUP?", "galben"), ("vocea", "magie", "spate", 362, "ÎN SPATE!", ("alb",)), ("vocea", "magie", "spate", 389, "ÎN SPATE!", ("galben",)),
-               ("vocea", "magie", "bau", 416, "BAU!", ("galben",), 400), (461, 480, "MMM?!", "roz")),
-        "en": ((44, 65, "WHAT'S MISSING?", "galben"), ("vocea", "magie", "gura", 66, "HIS MOUTH!", ("alb",)), ("vocea", "magie", "abra", 82, "ABRACADABRA!", ("curcubeu",)), ("vocea", "magie", "bravo", 120, "BRAVO!", ("alb",)),
-               ("vocea", "ascuns", "siacum", 149, "AND NOW?", ("alb",)), (166, 179, "WHAT'S MISSING?", "galben"), ("vocea", "magie", "maini", 180, "HIS HANDS!", ("alb",)), ("vocea", "magie", "dispare", 226, "AND NOW…|BLUP DISAPPEARS!", ("alb", "galben")),
-               (302, 323, "A BUNNY?!", "alb"), ("vocea", "magie", "unde", 324, "WHERE'S BLUP?", ("galben",)), (344, 361, "WHERE'S BLUP?", "galben"), ("vocea", "magie", "spate", 362, "BEHIND YOU!", ("alb",)), ("vocea", "magie", "spate", 389, "BEHIND YOU!", ("galben",)),
-               ("vocea", "magie", "bau", 416, "PEEKABOO!", ("galben",), 400), (461, 480, "MMM?!", "roz"))},
     "cea-mai-tare-jucarie": {
         "ro": ((49, 60, "ROBOT", "alb"), (60, 72, "CU LUMINI", "alb"), (72, 86, "ȘI ANTENĂ", "galben"), ("vocea", "culori", "wow", 87, "UAU!", ("galben",)), (104, 130, "STAI…", "alb"), ("vocea", "jucarie", "cutie", 158, "O CUTIE!", ("galben",)), ("vocea", "jucarie", "vrum", 206, "VRUM, VRUM!", ("galben",)),
                (250, 262, "CUTIA", "alb"), (262, 274, "COSTĂ", "alb"), (274, 299, "0 LEI", "verde"), (314, 340, "ȘI ROBOTUL?", "alb"), (362, 384, "O IDEE!", "galben"), ("vocea", "jucarie", "vrum", 402, "VRUM, VRUM!", ("galben",))),
@@ -295,10 +283,14 @@ def titlu(film: str, lang: str, tip: str) -> Image.Image:
 
 
 def deasupra(film: str, lang: str, tip: str, f: int, im: Image.Image) -> Image.Image:
-    """Titlul mare și ultima vorbă, peste filmul gata."""
-    p = FILM[film]
-    if f < p["pana"]: im = im.convert("RGBA"); T.pune_titlu(im, titlu(film, lang, tip), f, p["y"], p["pana"])
-    elif p["capat"] and f >= p["capat"]: im = im.convert("RGBA"); T.pune_vorba(im, [(p["capat"], p["n"], LEGA[lang][tip], "alb")], f, p.get("yc", p["y"]))
+    """Ce se pune la postare peste filmul gata: plăcuța cu numele lecției, titlul mare și ultima vorbă. Un tip care nu e în TIPURI
+    („curat”, filmele fără titlu din probă) lasă doar plăcuța."""
+    p = FILM[film]; cu = tip in TIPURI
+    if f < p["pana"] and (cu or lectii.are(film)):
+        im = im.convert("RGBA")
+        if cu: T.pune_titlu(im, titlu(film, lang, tip), f, p["y"], p["pana"])
+        lectii.pune(im, film, lang, f, p["pana"])
+    elif cu and p["capat"] and f >= p["capat"]: im = im.convert("RGBA"); T.pune_vorba(im, [(p["capat"], p["n"], LEGA[lang][tip], "alb")], f, p.get("yc", p["y"]))
     return im
 
 
@@ -322,8 +314,10 @@ def peste_fete(film: str, lang: str) -> list[str]:
     C = [(a, b, t, *T.masuri_vorba(t, fel)[1:], y) for a, b, t, fel, y in vorbe(film, lang)]
     for tip in TIPURI: s, j = ECRAN[film][lang][tip][:2]; _, _, _, h, w = T.masuri(s, j); C.append((0, p["pana"], f"{s} / {j}", w, h, p["y"]))
     if p["capat"]: C += [(p["capat"], p["n"], LEGA[lang][tip], *T.masuri_vorba(LEGA[lang][tip])[1:], p.get("yc", p["y"])) for tip in TIPURI]
-    for a, b, t, w, h, y in C:
-        x0, x1, y0, y1 = W / 2 - w / 2, W / 2 + w / 2, y - h / 2, y + h / 2; L = []
+    C = [(a, b, t, W / 2 - w / 2, y - h / 2, W / 2 + w / 2, y + h / 2) for a, b, t, w, h, y in C]
+    if lectii.are(film): C.append((0, p["pana"], "plăcuța cu lecția", *lectii.cutia(film, lang)))
+    for a, b, t, x0, y0, x1, y1 in C:
+        L = []
         for f in range(-(-a // J["pas"]) * J["pas"], b, J["pas"]):
             q = max((max(0, min(x1, c[2]) - max(x0, c[0])) * max(0, min(y1, c[3]) - max(y0, c[1])) / ((c[2] - c[0]) * (c[3] - c[1])) for c in J["fete"].get(str(f), [])), default=0)
             if q > FETE_LIPSA: L.append((f, q))
@@ -370,7 +364,6 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "nu-i-lasa-sa-se-imbratiseze": ((82, 108, "galbenul zboară cu tumba pe capul lui Blup, albastrul sare de sub portocaliu: chiar asta se privește"), (198, 208, "movul și verdele sar în grup, unul prin fața celuilalt"), (370, 380, "Blup ridică mâna: atinge doar marginea ochiului vecinului"), (424, 431, "roșu și galben intră din aer, de la marginile ecranului")),
     "cine-e-la-usa": ((338, 348, "elefantul îl strânge pe Blup de perete, apoi Blup țâșnește: chiar asta e poanta"),),
     "pisica-face-muu": ((40, 46, "vaca apare de după gard, din spatele pisicii"), (88, 96, "pisica sare de bucurie: urechea ei atinge doar marginea gurii vacii"), (112, 166, "vaca se ascunde după gard, apoi se uită peste el cu amândoi ochii"), (184, 214, "la fel, la „Ham!”"), (226, 244, "urechea pisicii atinge doar marginea gurii vacii, zâmbetul se vede"), (452, 468, "vaca se lasă după gard, ca să se lege sfârșitul de început")),
-    "ce-lipseste": ((372, 394, "Blup se pitește în spatele magicianului: chiar asta e gluma"), (400, 414, "la fel, a doua oară")),
     "nu-lasa-turnul-sa-cada": ((0, 144, "cei care așteaptă sunt îngropați în zăpadă până la ochi: gura nu se vede, ochii se văd la toți șase"),),
 }
 
@@ -405,7 +398,7 @@ def _treci(src: Path, sunet: Path, dst: Path, n: int, peste, crf: int, preset: s
 
 
 def compune(film_mp4: Path, film: str, lang: str, tip: str, dst: Path) -> Path:
-    """Filmul gata + titlul ales = clipul de postat."""
+    """Filmul gata + numele lecției și titlul ales = clipul de postat."""
     return _treci(film_mp4, film_mp4, dst, FILM[film]["n"], lambda f, im: deasupra(film, lang, tip, f, im), 17, "medium")
 
 

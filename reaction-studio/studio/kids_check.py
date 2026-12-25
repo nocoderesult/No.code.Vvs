@@ -373,6 +373,55 @@ CULORI_SCRISE = {"ROȘU": "rosu", "RED": "rosu", "GALBEN": "galben", "YELLOW": "
                  "PORTOCALIU": "portocaliu", "ORANGE": "portocaliu", "VERDE": "verde", "GREEN": "verde", "MOV": "mov", "PURPLE": "mov", "ROZ": "roz", "PINK": "roz"}
 
 
+NUMERE_SPUSE = {"ro": "unu doi trei patru cinci șase șapte opt nouă zece".split(), "en": "one two three four five six seven eight nine ten".split()}
+FARA_SENS = {"ro": {"și", "de", "la"}, "en": {"and", "from", "to"}}  # cuvintele de legătură din primul rând
+
+
+def spus(film: str, lang: str) -> str:
+    """Tot ce se aude și se scrie într-un film, cu litere mici."""
+    from . import kids_carlige, kids_film_check
+    vorbe = " ".join(v[2] for v in kids_carlige.vorbe(film, lang))
+    modul = {"make": "tobogan"}.get(m := kids_carlige.FILM[film]["modul"], m)
+    if modul in kids_film_check.MONTAJ:
+        M = kids_film_check.montaj(modul)
+        voce = {k: v["text"] for q in M.SETURI for k, v in json.loads((PUB / "kids" / "v" / lang / f"{q}.json").read_text()).items()}
+        vorbe += " " + " ".join(voce.get(k, "") for k in dict(M.SAY))
+    return vorbe.lower()
+
+
+def check_lectii():
+    """Lecția fiecărui film, scrisă pe nume (studio/kids_lectii.py): e adevărată, se citește întreagă și nu acoperă nimic."""
+    from . import kids_carlige as C, kids_coperti, kids_film, kids_lectii as L, kids_scris
+
+    fara = [f for f in kids_film.FILMS if (f in L.FILM) == (f in L.FARA)]
+    if fara or not all(L.FARA.values()):
+        bad(f"lecții: fiecare film are o lecție (kids_lectii.FILM) sau motivul pentru care nu are (FARA): {fara}")
+    for film in L.FILM:
+        for lang in ("ro", "en"):
+            r = L.rand(film, lang)
+            if len(r) > 64 or "Blup" not in r[:40] or not r.endswith(".") or "?" in r or kids_texts.emoji_count(r) or guard.lint(r):
+                bad(f"lecții: {film} {lang}: primul rând are cel mult 64 de caractere, cu „Blup” în primele 40, fără întrebare și fără emoji („{r}”)")
+            if kids_film.texts(film, lang, "rezultat")["body"].split("\n")[0] != r:
+                bad(f"lecții: {film} {lang}: textul nu începe cu lecția")
+            aude = spus(film, lang)
+            for w in re.findall(r"\w+", r.split("Blup", 1)[1].lower()):  # ce promite rândul chiar se aude (sau se scrie mare) în film
+                if w in FARA_SENS[lang]:
+                    continue
+                q = NUMERE_SPUSE[lang][int(w) - 1] if w.isdigit() and 0 < int(w) <= 10 else w
+                if not re.search(rf"\b{re.escape(q[:5] if len(q) > 5 else q)}", aude) and not (w.isdigit() and re.search(rf"\b{w}\b", aude)):
+                    bad(f"lecții: {film} {lang}: „{w}” e în primul rând al textului, dar nu se aude în film")
+            x0, y0, x1, y1 = L.cutia(film, lang)
+            if x0 < kids_scris.MARGINE or x1 > kids_scris.W - kids_scris.MARGINE or y0 < 285 or y1 > 1660:
+                bad(f"lecții: {film} {lang}: plăcuța iese din partea care se vede ({x0:.0f}–{x1:.0f} × {y0:.0f}–{y1:.0f})")
+            for tip in C.TIPURI:  # titlul mare și plăcuța stau pe ecran deodată
+                h = kids_scris.masuri(*C.ECRAN[film][lang][tip][:2])[3]; y = C.FILM[film]["y"]
+                if y0 < y + h / 2 + 12 and y - h / 2 - 12 < y1:
+                    bad(f"lecții: {film} {lang} {tip}: plăcuța ({y0:.0f}–{y1:.0f}) calcă titlul ({y - h / 2:.0f}–{y + h / 2:.0f})")
+            if film in kids_coperti.FILM:
+                for q in kids_coperti.peste_fete(film, lang):
+                    bad(f"lecții: coperta {film} {lang}: {q}")
+
+
 def check_film():
     """Clipurile din Blender (studio/kids_film.py): textele, amprenta fișierelor, fiecare film o singură dată pe cont."""
     from . import kids_carlige, kids_film
@@ -1319,7 +1368,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

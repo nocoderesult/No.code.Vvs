@@ -446,6 +446,9 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    **Coperta de Instagram** (`studio/kids_coperti.py`): o intrare în `FILM` cu cel mai bun cadru din film, fără scris pe el, și numele jocului pe
    două rânduri, în ambele limbi; `python -m studio.kids_coperti SURSE.json film` scrie imaginile în `brand/coperte/` și spune dacă titlul acoperă
    o față. Te uiți la ele la mărimea grilei. Trebuie să fie pe `main` înainte de postare: Instagram le ia de acolo.
+   **Lecția pe nume** (`studio/kids_lectii.py`): un rând în `FILM` (ce lecție e și primul rând al textului, în ambele limbi, numai cu ce se
+   aude în film) sau motivul pentru care nu are, în `FARA`. Plăcuța din primele două secunde, numele de pe copertă și primul rând al
+   textului se pun singure; `kids_check` oprește o lecție care nu e în film sau o plăcuță care acoperă o față ori titlul.
 8. **Postarea**: fișierele intră în `filme/`, iar titlul, textele și amprenta lor în `studio/kids_film.py`: trei prime rânduri, de același fel
    cu titlurile, și răspunsurile sondajului de sub Reel (`sondaj`). Textul are o singură întrebare, în primul paragraf, iar răspunsurile te
    fac să ghicești finalul. Felul titlului se alege singur la postare (`kids_film.alege_tip`), altul în română decât în engleză.
@@ -465,6 +468,7 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 | Filmele: textele, ce film și ce titlu iese, reluările | `studio/kids_film.py` |
 | Scrisul de pe ecran la filme (litere, titluri, vorbe) | `studio/kids_scris.py`, `studio/kids_carlige.py` |
 | Coperta de Instagram a fiecărui film (numele jocului și cel mai bun cadru) | `studio/kids_coperti.py`, `brand/coperte/` |
+| Lecția fiecărui film, pe nume: plăcuța din clip, coperta, primul rând al textului | `studio/kids_lectii.py` |
 | Blup mare din șase coperte de Instagram | `blender/mozaic.py`, `brand/mozaic/`, `studio/kids_mozaic.py` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul „Cine se ascunde?” (primele cuvinte), în 3D | `studio/kids_words.py`, `remotion/src/kids/three/` |
