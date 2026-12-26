@@ -25,7 +25,7 @@ Clip de 28,5 s, 1080×1920, cu voce, muzică și efecte. **Nepostat.**
 ## Descrierea postării
 
 ```
-Nu știi să montezi? Claude a făcut reclama asta din patru filmări și un singur mesaj, cu skillul nostru.
+Nu știi să montezi? Claude a făcut reclama din clip din patru filmări și un singur mesaj, cu skillul nostru.
 
 Comentează RUN și îți trimit skillul.
 ```
@@ -35,7 +35,7 @@ Comentează RUN și îți trimit skillul.
 ```
 Salut! Uite skillul: https://github.com/nocoderesult/No.code.Vvs/tree/claude/wizardly-brown-izwyzq/ai-studio/skill/reclama
 
-Îți trebuie Claude Code (merge cu abonamentul Claude) și un calculator. Instalarea e scrisă pe pagină: copiezi un mesaj în Claude și o face el.
+Îți trebuie un calculator și Claude Code, care merge cu abonamentul Claude plătit. Instalarea e scrisă pe pagină: copiezi un mesaj în Claude și o face el.
 ```
 
 Eticheta AI a Instagramului se pornește la postare: vocea e făcută pe calculator.
