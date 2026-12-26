@@ -525,10 +525,6 @@ def check_film():
         kids_film.FILMS[film]["sha256"] = keep
 
 
-# Filmele ieșite până pe 25 decembrie 2026: vocea lor EN e cea veche, cu filtru de ton (docs/GRESELI.md, 4.29)
-FILTRU_VECHI = {"tobogan", "amestec", "brad", "cadou", "trei", "oite", "cada", "zid", "trezi", "clipit", "dans", "cine", "jucarie"}
-
-
 def check_greseli():
     """Greșelile din docs/GRESELI.md pe care le poate opri un program (numerele sunt cele de acolo)."""
     from . import kids_carlige as C, kids_film_check, kids_slide_voice
@@ -549,11 +545,6 @@ def check_greseli():
                     bad(f"greșeli 4.20: {film} {lang}: „{voce[k]['text']}” începe târziu ({lead:.2f} s) sau are o pauză în mijloc ({gol:.2f} s)")
                 if (z := getattr(M, "PANA", {}).get(k)) and f + fine * M.FPS > z:
                     bad(f"greșeli 4.19: {film} {lang}: „{voce[k]['text']}” ține până la cadrul {f + fine * M.FPS:.0f}, peste poanta de la {z}")
-        if film not in FILTRU_VECHI and (cu := [k for q in M.SETURI for k, v in json.loads((PUB / "kids" / "v" / "en" / f"{q}.json").read_text()).items() if k in dict(M.SAY) and v.get("engine") == "kokoro" and v.get("voce") != "blup"]):
-            bad(f"greșeli 4.29: {film}: replicile EN {cu[:4]} au trecut prin filtrul de ton: python -m studio.kids_kokoro refa SET")
-    for p in ("kids_voice.py", "kids_slide_voice.py"):
-        if "rubberband" in (ROOT / "studio" / p).read_text():
-            bad(f"greșeli 4.29: studio/{p} pune iar un filtru de ton peste vocea gata făcută")
     for p in sorted((ROOT / "blender").glob("*.py")):  # 3.1: două cadre la rând cu aceeași poză = personaj negru
         for corp in re.findall(r"    def render\(s, path\):.*?(?=\n    def |\n\S|\Z)", p.read_text(), re.S):
             if "render.render(" in corp and "altfel(" not in corp:

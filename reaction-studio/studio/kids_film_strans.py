@@ -20,7 +20,7 @@ from . import kids_film_sound as S
 from .kids_film_ascuns import pasare, poc
 from .kids_film_brad import clinchet
 from .kids_film_cine import atac
-from .kids_film_contrarii import alt_glas, glas, tunde, zapada
+from .kids_film_contrarii import glas, tunde, zapada
 from .kids_film_oite import puf
 from .kids_film_stranut import limita
 from .kids_music import n, render
@@ -176,10 +176,10 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     G = dict(orange=1.06, purple=1.15, oops=1.06, eu=1.06)
     for k, cine, f in F.SAY:
         x = S.load(P / tracks[k]["audio"])
-        if 1 <= cine <= 6: x = alt_glas(x, tracks[k], lang, 1.12, 1.0, True)
+        if 1 <= cine <= 6: x = glas(x, 1.12, 1.0, True)
         y = x if not 1 <= cine <= 6 else atac(x, 1.5); y = y / (np.sqrt((y[np.abs(y) > .15 * np.abs(y).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); y[:a] *= np.linspace(0, 1, a); y[-b:] *= np.linspace(1, 0, b); put(V, y, f, G.get(k, 1.0))
         if cine == F.TOTI:
-            for q, (t, d, p) in enumerate(((1.20, .30, .30), (1.36, .55, .70), (1.12, .85, .5))): z = alt_glas(x, tracks[k], lang, t); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); put(V, z, f + d, (.34, .28, .24)[q], p)
+            for q, (t, d, p) in enumerate(((1.20, .30, .30), (1.36, .55, .70), (1.12, .85, .5))): z = glas(x, t); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); put(V, z, f + d, (.34, .28, .24)[q], p)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .76
     Mz *= 1 - e; X *= 1 - 1.05 * e; S.save(out, limita(Mz + X + V)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}

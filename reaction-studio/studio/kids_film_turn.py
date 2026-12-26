@@ -22,7 +22,7 @@ from .kids_film_ascuns import pasare, poc
 from .kids_film_brad import clinchet, scart, zurgalai
 from .kids_film_cine import atac
 from .kids_film_clipit import fuu
-from .kids_film_contrarii import alt_glas, glas, tunde, zapada
+from .kids_film_contrarii import glas, tunde, zapada
 from .kids_film_oite import puf
 from .kids_film_stranut import limita
 from .kids_music import n, render
@@ -170,10 +170,10 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     G = dict(rainbow=1.04, sufla1=1.12, sufla2=1.10, oops=1.08, purple=1.15)
     for (k, cine, f) in F.SAY:
         x = S.load(P / tracks[k]["audio"]); culoare = 1 <= cine <= 6
-        if culoare: x = alt_glas(x, tracks[k], lang, TON[cine], F.RITM.get((k, lang), 1.0), True)
+        if culoare: x = glas(x, TON[cine], F.RITM.get((k, lang), 1.0), True)
         y = x if not culoare else atac(x, 1.5); y = y / (np.sqrt((y[np.abs(y) > .15 * np.abs(y).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); y[:a] *= np.linspace(0, 1, a); y[-b:] *= np.linspace(1, 0, b); put(V, y, f, G.get(k, 1.0), .5 if cine in (0, F.TOTI) else .5 + .5 * (LOC[cine - 1] - .5))
         if cine == F.TOTI:  # toți odată: glasul lui Blup rămâne în față, prietenii îl însoțesc
-            for q, (t, d, p) in enumerate(((1.20, .30, .30), (1.36, .55, .70), (1.12, .85, .5))): z = alt_glas(x, tracks[k], lang, t); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); put(V, z, f + d, (.34, .28, .24)[q], p)
+            for q, (t, d, p) in enumerate(((1.20, .30, .30), (1.36, .55, .70), (1.12, .85, .5))): z = glas(x, t); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); put(V, z, f + d, (.34, .28, .24)[q], p)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .010).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .74
     for k, cine, f in F.SAY:  # numele culorii e lecția: muzica și efectele coboară și mai mult sub el
