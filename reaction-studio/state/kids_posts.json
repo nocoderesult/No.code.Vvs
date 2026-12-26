@@ -3854,5 +3854,75 @@
   },
   "id": "2980772542288400",
   "ok": true
+ },
+ {
+  "time": "2026-12-26T02:02:37+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cine-a-mancat-capsuna-en-curat.mp4",
+  "episode": "film-cine-a-mancat-capsuna",
+  "objects": [
+   "fructe",
+   "căpșună",
+   "capac",
+   "picnic"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-a-mancat-capsuna",
+   "ecran": "curat",
+   "rand": "curiozitate",
+   "lectie": "fructe"
+  },
+  "id": "TyaJHweO0-I",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T02:02:38+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cine-a-mancat-capsuna-en-curat.mp4",
+  "episode": "film-cine-a-mancat-capsuna",
+  "objects": [
+   "fructe",
+   "căpșună",
+   "capac",
+   "picnic"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-a-mancat-capsuna",
+   "ecran": "curat",
+   "rand": "curiozitate",
+   "lectie": "fructe"
+  },
+  "id": "18116000744315185",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T02:04:03+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cine-a-mancat-capsuna-en-curat.mp4",
+  "episode": "film-cine-a-mancat-capsuna",
+  "objects": [
+   "fructe",
+   "căpșună",
+   "capac",
+   "picnic"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-a-mancat-capsuna",
+   "ecran": "curat",
+   "rand": "curiozitate",
+   "lectie": "fructe"
+  },
+  "id": "2168174674070820",
+  "ok": true
  }
 ]
