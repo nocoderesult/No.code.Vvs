@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8" /><link rel="stylesheet" href="/m/st.css" /><canvas id="c"></canvas>
+<script type="module">
+  // Planșa cu cadre pe care o citește Claude: fiecare filmare cu numărul, durata și secunda fiecărui cadru; semnele de pe margine sunt din sfert în sfert.
+  import { C, fonturi } from '/m/brand.js';
+  const c = document.getElementById('c'),
+    x = c.getContext('2d');
+  window.gata = fonturi().then(() => 1);
+  window.foaie = async ({ latime = 2000, randuri }) => {
+    const P = 28,
+      G = 12;
+    let y = P;
+    const plan = [];
+    for (const r of randuri) {
+      const im = await Promise.all(
+          r.cadre.map(async (q) => {
+            const i = new Image();
+            i.src = q.url;
+            await i.decode();
+            return i;
+          }),
+        ),
+        n = r.pe,
+        w = (latime - 2 * P - (n - 1) * G) / n,
+        h = (w * im[0].height) / im[0].width;
+      plan.push({ r, im, n, w, h, y });
+      y += (r.titlu ? 58 : 0) + Math.ceil(im.length / n) * (h + 40) + 22;
+    }
+    c.width = latime;
+    c.height = Math.ceil(y);
+    x.fillStyle = C.fond;
+    x.fillRect(0, 0, c.width, c.height);
+    for (const { r, im, n, w, h, y } of plan) {
+      let Y = y;
+      if (r.titlu) {
+        x.font = '700 30px Manrope';
+        x.fillStyle = C.aurSus;
+        x.fillText(r.titlu, P, Y + 32);
+        const l = x.measureText(r.titlu + '  ').width;
+        x.font = '500 25px Manrope';
+        x.fillStyle = C.ceata;
+        x.fillText(r.detalii || '', P + l, Y + 32);
+        Y += 58;
+      }
+      im.forEach((i, k) => {
+        const a = P + (k % n) * (w + G),
+          b = Y + Math.floor(k / n) * (h + 40);
+        x.drawImage(i, a, b, w, h);
+        if (r.semne) {
+          x.fillStyle = 'rgba(244,233,207,.85)';
+          for (const q of [0.25, 0.5, 0.75]) {
+            x.fillRect(a + w * q - 1, b, 2, 9);
+            x.fillRect(a + w * q - 1, b + h - 9, 2, 9);
+            x.fillRect(a, b + h * q - 1, 9, 2);
+            x.fillRect(a + w - 9, b + h * q - 1, 9, 2);
+          }
+        }
+        x.font = '700 24px Mono';
+        x.fillStyle = C.hartie;
+        x.fillText(r.cadre[k].text, a, b + h + 27);
+      });
+    }
+    return c.toDataURL('image/jpeg', 0.9).split(',')[1];
+  };
+</script>

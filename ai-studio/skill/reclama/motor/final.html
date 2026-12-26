@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8" /><link rel="stylesheet" href="/m/st.css" /><canvas id="c" width="1080" height="1920"></canvas>
+<script type="importmap">
+  { "imports": { "three": "/t/build/three.module.js", "three/addons/": "/t/examples/jsm/" } }
+</script>
+<script type="module">
+  import { W, H, FPS, renderer, Final, finisaj, cl } from '/m/st.js';
+  const gl = document.createElement('canvas'),
+    x = document.getElementById('c').getContext('2d'),
+    dur = 2.6;
+  let F;
+  window.gata = (async () => {
+    F = new Final(renderer(gl), await (await fetch('/m/monograma.json')).json());
+    return dur;
+  })();
+  window.seek = async (t) => {
+    x.globalCompositeOperation = 'source-over';
+    x.fillStyle = '#050608';
+    x.fillRect(0, 0, W, H);
+    F.desen(x, gl, cl(t, 0, dur));
+    finisaj(x, Math.round(t * FPS));
+  };
+</script>

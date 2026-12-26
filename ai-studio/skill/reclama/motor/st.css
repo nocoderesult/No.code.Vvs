@@ -1,0 +1,83 @@
+/* Fonturile S&T. Două familii: Bodoni Moda pentru cuvintele mari, Manrope pentru restul. JetBrains Mono apare doar în terminal. */
+@font-face {
+  font-family: Bodoni;
+  font-weight: 600;
+  src: url(/m/fonturi/bodoni-mare.woff2);
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC;
+}
+@font-face {
+  font-family: Bodoni;
+  font-weight: 600;
+  src: url(/m/fonturi/bodoni-mare-ext.woff2);
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: BodoniTitlu;
+  font-weight: 600;
+  src: url(/m/fonturi/bodoni-titlu.woff2);
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC;
+}
+@font-face {
+  font-family: BodoniTitlu;
+  font-weight: 600;
+  src: url(/m/fonturi/bodoni-titlu-ext.woff2);
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: BodoniTitlu;
+  font-weight: 600;
+  font-style: italic;
+  src: url(/m/fonturi/bodoni-cursiv.woff2);
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC;
+}
+@font-face {
+  font-family: BodoniTitlu;
+  font-weight: 600;
+  font-style: italic;
+  src: url(/m/fonturi/bodoni-cursiv-ext.woff2);
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: Manrope;
+  font-weight: 200 800;
+  src: url(/m/fonturi/manrope.woff2);
+  unicode-range: U+0000-00FF, U+2000-206F, U+20AC;
+}
+@font-face {
+  font-family: Manrope;
+  font-weight: 200 800;
+  src: url(/m/fonturi/manrope-ext.woff2);
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: Mono;
+  font-weight: 500;
+  src: url(/m/fonturi/mono-500.woff2);
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: Mono;
+  font-weight: 500;
+  src: url(/m/fonturi/mono-500-ext.woff2);
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+@font-face {
+  font-family: Mono;
+  font-weight: 700;
+  src: url(/m/fonturi/mono-700.woff2);
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: Mono;
+  font-weight: 700;
+  src: url(/m/fonturi/mono-700-ext.woff2);
+  unicode-range: U+0100-02FF, U+1E00-1EFF;
+}
+html,
+body {
+  margin: 0;
+  background: #050608;
+}
+canvas {
+  display: block;
+}
