@@ -896,7 +896,8 @@
    "series": "film",
    "film": "cine-a-mancat-capsuna",
    "langs": [
-    "en"
+    "en",
+    "ro"
    ],
    "objects": [
     "fructe",
