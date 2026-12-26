@@ -15,7 +15,7 @@ Scrie comenzile exact ca aici, una câte una: așa merg fără să mai ceară vo
 1. **Pregătirea.** `node "${CLAUDE_SKILL_DIR}/reclama.mjs" stare`. Dacă lipsește ceva: `npm install` în folderul skillului, iar pentru browser `npx playwright install chromium`, tot acolo (nu e nevoie dacă omul are Chrome).
 2. **Uită-te la filmări.** `node "${CLAUDE_SKILL_DIR}/reclama.mjs" vezi "<folder>"`, apoi deschide toate planșele cu Read. Sub fiecare cadru scrie secunda, iar semnele de pe margini sunt la 25, 50 și 75%: cu ele afli unde e subiectul.
 3. **Scrie textul înaintea scenelor** (regulile sunt mai jos).
-4. **Scrie planul** în `<folder>/reclama/reclama.json`. Căile filmărilor se scriu față de plan, deci `../filmare.mp4`.
+4. **Scrie planul** în `<folder>/reclama/reclama.json`, cu Write, nu din terminal. Căile filmărilor se scriu față de plan, deci `../filmare.mp4`.
 5. **Proba.** `node "${CLAUDE_SKILL_DIR}/reclama.mjs" proba "<plan>"`, apoi deschide `proba.jpg` și treci prin lista de verificare. Corectează și repetă până e curat.
 6. **Randarea.** `node "${CLAUDE_SKILL_DIR}/reclama.mjs" gata "<plan>"`. Ține câteva minute, așa că dă comenzii timp (10 minute) sau pornește-o în fundal.
 7. **Răspunsul.** Cel mult trei propoziții: unde e fișierul, ce scrie în reclamă și ce ai presupus. Fără detalii tehnice.

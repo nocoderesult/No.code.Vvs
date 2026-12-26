@@ -79,10 +79,14 @@ Până în noiembrie 2026 niciun clip nu trecea de 471 de comentarii. Din noiemb
 - Fundal închis, cald, în mișcare. Un singur cuvânt accentuat, o singură culoare de accent.
 - Tool-ul filmat pe bune, cu mesajul scris vizibil.
 
+## „Comentează cuvântul X”
+
+Contul 2 îl cere în 98% din descrieri, contul 1 în 66%, contul 3 în 41%. Proprietarul a ales să-l folosim, cu **RUN**, o
+singură dată pe clip și doar când chiar trimitem ceva: skillul. Riscul rămâne: Meta spune că arată mai puțin postările care
+cer comentarii doar ca să crească, deci urmărim la primele postări câți oameni văd clipul.
+
 ## Ce nu luăm
 
-- **„Comentează cuvântul X”.** Contul 2 îl cere în 98% din descrieri, contul 1 în 66%, contul 3 în 41%. Regulile
-  noastre îl interzic, pentru că Meta arată mai puțin postările care cer comentarii.
 - **33 de postări pe zi**, cum a făcut contul 1 într-o zi. Începem cu una bună.
 - Texte, fețe, melodii sau idei vizuale recognoscibile ale lor.
 

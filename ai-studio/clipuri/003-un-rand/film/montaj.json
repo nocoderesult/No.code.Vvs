@@ -1,0 +1,13 @@
+{
+  "luare": "a2",
+  "batai": { "B": 3, "C": 9, "D": 11.5, "E": 14, "F": 17 },
+  "concurenta": 5,
+  "run": 5,
+  "final": 2.35,
+  "scris": [1.02, 2.3],
+  "enter": 2.5,
+  "muzica": "$FILMARI/melodie.mp3",
+  "start": 49.3,
+  "cerc": [213, 1598, 214, 134],
+  "brut": { "aluat": [4.6, 7.2, 9], "crestat": [5.8, 7.6, 11.2], "cuptor": [7.4, 8.8, 6], "taiat": [3.6, 6.5, 9] }
+}

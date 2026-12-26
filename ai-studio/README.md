@@ -2,12 +2,14 @@
 
 Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat de Blup: alt folder, alt stil, alte conturi.
 
-**Stadiu:** două clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: înainte și după, Claude pe ecran, apoi reclama întreagă. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
+**Stadiu:** trei clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: Claude pe ecran, apoi reclama întreagă. Al treilea (003) e primul în marca S&T, cu skillul pe care îl trimitem celor care comentează RUN. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
 
 ## Reguli
 
 - Fără vocea OmniVoice (licență necomercială). Nimic plătit fără acordul proprietarului contului. Conturile lui Blup nu se ating.
 - Clipul se arată înainte de orice postare.
+- Culorile, literele și finalul sunt cele din `brand/README.md`, aceleași în fiecare clip. S&T se vede în fiecare scenă, iar numele și fețele partenerilor nu apar.
+- La sfârșit, un singur îndemn: „Comentează RUN și îți trimit skillul.”
 - Titlurile, scrisul pe ecran și sunetul urmează `../reaction-studio/docs/KNOWHOW.md` și `../reaction-studio/docs/GRESELI.md`.
 - Pentru fiecare tool se citesc două licențe: a codului și a modelului.
 - Ce apare în clip e filmat din tool-ul real. Ce e montat peste se scrie în `SCENARIU.md`.
@@ -29,6 +31,9 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 | `clipuri/002-un-singur-mesaj/SCENARIU.md` | scenariul, titlurile, descrierile, ce e real și ce e montat, licențele |
 | `clipuri/002-un-singur-mesaj/magazin/` | dosarul filmat: skillul `reclama` și uneltele care montează reclama |
 | `clipuri/002-un-singur-mesaj/film/` | clipul din jurul reclamei: terminalul redat, peretele, straturile, textele, sunetul |
+| `brand/` | marca S&T: culori, litere, final, și verificarea lor în cod |
+| `skill/reclama/` | skillul „Reclama by S&T”: face reclame din filmările oricui, dintr-un mesaj |
+| `clipuri/003-un-rand/` | clipul cu skillul: scenariul, sursele, înregistrarea terminalului, scenele 3D, sunetul |
 | `docs/STUDIU.md`, `studiu/` | ce am învățat din trei conturi mari despre AI, cu măsurătorile |
 | `verifica.py` | verificarea clipului gata, la ambele feluri de clip |
 
@@ -62,6 +67,16 @@ Se adaugă la lista din `GRESELI.md`, doar pentru contul acesta.
 | Pe copertă, „Vrei să” părea un singur cuvânt. | Spațiul dintre cuvinte se verifică la mărimea de pe telefon. | coperta, micșorată |
 | Scria „le-a făcut singur” și despre muzică, dar piesa e gata făcută. | Verbul e cel adevărat: muzica e pusă, nu făcută. | cu ochiul, fiecare text lângă lista „Ce e real și ce e montaj” |
 
+## Greșeli noi, prinse la al treilea clip și la skill
+
+| Ce s-a întâmplat | Regula | Verificare |
+|---|---|---|
+| Pe machetă, soclul tăia codița lui „p” și virgula din „pâinea,”. | Literele cu coadă stau mai sus sau soclul coboară. | proba la mărime mare, cu p, g, ș și virgulă |
+| Claude n-a văzut melodia din folder și a pus tema skillului. | Ce e în folder se anunță, nu se așteaptă să fie găsit. | automat: `vezi` o arată, iar verificarea planului avertizează |
+| Un fișier stricat oprea tot skillul. | Un fișier care nu se citește se sare, cu un avertisment. | automat: `vezi` cu un mp4 stricat în folder |
+| Claude scria planul prin terminal și rămânea la o cerere de permisiune. | Skillul spune cu ce unealtă se scrie, iar comenzile lui au voie din start. | un Claude nou, cu un singur mesaj, până la mp4 |
+| Vitrinele se ascundeau una după alta, iar strada era doar acoperișuri. | Într-o scenă 3D cu multe obiecte, fața care contează se vede de la fiecare. | planșa cu cadre, înainte de randare |
+
 ## Refacerea clipului 001
 
 ```bash
@@ -73,6 +88,6 @@ cd .. && PY=python3 bash fa_clipul.sh film/cadre lucru        # cere manim, nump
 python3 ../../verifica.py lucru/cablurile.mp4 ../../remotion/src/Cabluri.tsx ../../remotion/src/plan.json lucru/foi
 ```
 
-## Refacerea clipului 002
+## Refacerea clipurilor 002 și 003
 
-Pașii și comenzile sunt în `clipuri/002-un-singur-mesaj/`: `aduce.sh` descarcă fonturile, bibliotecile și modelul de decupare, iar `film/fa_clipul.sh` merge de la filmarea terminalului la mp4.
+Pentru 003, comenzile sunt la sfârșitul lui `clipuri/003-un-rand/SCENARIU.md`. Pentru 002, pașii sunt în `clipuri/002-un-singur-mesaj/`: `aduce.sh` descarcă fonturile, bibliotecile și modelul de decupare, iar `film/fa_clipul.sh` merge de la filmarea terminalului la mp4.

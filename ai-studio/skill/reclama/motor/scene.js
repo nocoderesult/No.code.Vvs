@@ -392,7 +392,7 @@ const peBataie = (A, t, imp = 2) => {
   const b = (A.P.bataie || 0.5) / imp;
   return Math.max(1, Math.round(t / b)) * b;
 };
-const curata = (r) => {
+export const curata = (r) => {
   r.setRenderTarget(null);
   r.setClearColor(0, 0);
   r.clear();
@@ -420,7 +420,7 @@ export const semn = (x, M, al) => {
   }
   x.restore();
 };
-const umbraText = (x, sus, jos, al) => {
+export const umbraText = (x, sus, jos, al) => {
   const g = x.createLinearGradient(0, sus - 160, 0, jos + 170);
   g.addColorStop(0, rgba(C.noapte, 0));
   g.addColorStop(0.28, rgba(C.noapte, 0.62 * al));
@@ -481,7 +481,7 @@ export class Schita {
     z.mici(x, u);
   }
 }
-const umbra = (x, gl, b = 12) => {
+export const umbra = (x, gl, b = 12) => {
   x.save();
   x.globalAlpha = 0.7;
   x.filter = `brightness(0) blur(${b}px)`;
@@ -704,7 +704,7 @@ const unealta = (x, cx, cy, R, th, al, vine) => {
 };
 
 // drum lin prin puncte puse la timpii lor
-const drum = (K, t) => {
+export const drum = (K, t) => {
   const n = K.length;
   if (t <= K[0][0]) return K[0][1].slice();
   if (t >= K[n - 1][0]) return K[n - 1][1].slice();
