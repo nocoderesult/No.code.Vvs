@@ -8,7 +8,7 @@ Pui filmările într-un folder, îi scrii lui Claude un mesaj și primești o re
 
 Ai nevoie de [Claude Code](https://claude.com/claude-code) și de [Node](https://nodejs.org) (18 sau mai nou). Lipește asta în Claude Code:
 
-> Instalează skillul din https://github.com/nocoderesult/No.code.Vvs/tree/claude/wizardly-brown-izwyzq/ai-studio/skill/reclama în ~/.claude/skills/reclama, rulează npm install acolo și verifică totul cu node reclama.mjs stare.
+> Instalează skillul din https://github.com/nocoderesult/No.code.Vvs/tree/claude/wizardly-brown-izwyzq/ai-studio/skill/reclama în ~/.claude/skills/reclama. Descarcă doar folderul acela, nu tot repo-ul, că e mare. Apoi rulează npm install acolo și verifică totul cu node reclama.mjs stare.
 
 Dacă nu ai Google Chrome, Claude mai descarcă și un browser fără fereastră: cu el se desenează cadrele.
 

@@ -153,7 +153,7 @@ ef(Q.C - 0.26, suflu(0.42, 260, 3900, 0.62), -11);
 for (let i = 0; i < 4; i++) ef(Q.C + 0.04 + i * 0.11, obturator(), -18 + i, (i % 2) * 0.6 - 0.3);
 ef(Q.C + 0.5, marker(0.28), -12);
 ef(Q.D - 0.26, suflu(0.4, 300, 2600, 0.6), -13, -0.3);
-for (let i = 0; i < 26; i++) ef(Q.D + 0.03 + i * 0.035 + 0.008 * zar(i), tasta(), -25 + 3 * zar(i + 5), 0.3 * (zar(i) - 0.5));
+for (let i = 0; i < 21; i++) ef(Q.D + 0.03 + i * 0.035 + 0.008 * zar(i), tasta(), -25 + 3 * zar(i + 5), 0.3 * (zar(i) - 0.5));
 ef(Q.E - 0.26, suflu(0.46, 260, 2200, 0.6), -12, 0.3);
 for (let i = 1; i < D.taieturi.length; i++) ef(Q.E + 0.03 + (i * B) / 2, bloc(84 + i * 14), -11, -0.3 + i * 0.15);
 ef(Q.F - 0.6, urcare(0.58), -13);

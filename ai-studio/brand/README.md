@@ -18,7 +18,7 @@ Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă c
 
 | Fontul | Unde |
 |---|---|
-| Bodoni Moda | un singur cuvânt mare pe ecran, auriu |
+| Bodoni Moda | un singur cuvânt mare pe ecran (cel mult două, dacă nu se despart), auriu; cursiv, rândul de sub ofertă |
 | Manrope | restul propoziției |
 | JetBrains Mono | terminalul, numele fișierelor, cotele |
 

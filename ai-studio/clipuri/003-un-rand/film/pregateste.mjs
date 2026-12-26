@@ -78,7 +78,7 @@ fs.writeFileSync(
     reclama,
     cadre: fs.readdirSync(`${L}/r`).length,
     taieturi,
-    text: S.map((s) => (s.tip === 'oferta' ? `*${s.titlu}.*` : s.text)),
+    text: S.flatMap((s) => (s.tip === 'oferta' ? [`*${s.titlu}*`, s.rand] : [s.text])), // exact ce a scris Claude în plan
     run: q.H + B,
     cerc: M.cerc,
     taste,

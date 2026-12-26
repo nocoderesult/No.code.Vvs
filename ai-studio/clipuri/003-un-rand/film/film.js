@@ -446,25 +446,25 @@ class Masa {
   text(u) {
     const k = this.k2,
       N = D.text.reduce((q, l) => q + l.length, 0);
-    let n = Math.floor(cl((u + 0.02) / 0.92) * N);
+    let n = Math.floor(cl((u + 0.02) / 0.74) * N);
     k.fillStyle = '#c9cdd2';
     k.fillRect(0, 0, 1300, 1180);
     k.strokeStyle = 'rgba(60,80,110,.16)';
     k.lineWidth = 2;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       k.beginPath();
-      k.moveTo(60, 210 + i * 190);
-      k.lineTo(1240, 210 + i * 190);
+      k.moveTo(60, 178 + i * 165);
+      k.lineTo(1240, 178 + i * 165);
       k.stroke();
     }
     D.text.forEach((l, i) => {
-      const y = 186 + i * 190;
+      const y = 156 + i * 165;
       let X = 76;
       l.split(/(\*[^*]+\*)/).forEach((q) => {
         const aur = q[0] === '*',
           s = q.replace(/\*/g, '').slice(0, Math.max(0, n));
         n -= q.length;
-        k.font = '600 112px BodoniTitlu';
+        k.font = '600 108px BodoniTitlu';
         k.fillStyle = aur ? '#72542a' : '#10141b';
         k.fillText(s, X, y);
         const w = k.measureText(s).width;
@@ -651,7 +651,7 @@ window.gata = (async () => {
     C: new Fraza('Alege *cadrele.*', { max: 300 }),
     D: new Fraza('Scrie *textul.*', { max: 300 }),
     E: new Fraza('Și le pune pe *muzică.*', { max: 300 }),
-    G: new Fraza('*Concurența* ta poate face asta diseară.', { max: 300, y: 372 }),
+    G: new Fraza('*Concurența ta* poate face asta diseară.', { max: 300, latime: 920, y: 372 }),
     H: new Fraza('Comentează *RUN* și îți trimit skillul.', { max: 640, latime: 900, mic: 68, y: 420 }),
   };
   oras = new Oras();

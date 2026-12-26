@@ -25,9 +25,17 @@ Clip de 28,5 s, 1080×1920, cu voce, muzică și efecte. **Nepostat.**
 ## Descrierea postării
 
 ```
-Nu știi să montezi? I-am dat lui Claude patru filmări și un singur mesaj, iar el a făcut reclama.
+Nu știi să montezi? Claude a făcut reclama asta din patru filmări și un singur mesaj, cu skillul nostru.
 
 Comentează RUN și îți trimit skillul.
+```
+
+## Mesajul pentru cine comentează RUN
+
+```
+Salut! Uite skillul: https://github.com/nocoderesult/No.code.Vvs/tree/claude/wizardly-brown-izwyzq/ai-studio/skill/reclama
+
+Îți trebuie Claude Code (merge cu abonamentul Claude) și un calculator. Instalarea e scrisă pe pagină: copiezi un mesaj în Claude și o face el.
 ```
 
 Eticheta AI a Instagramului se pornește la postare: vocea e făcută pe calculator.
@@ -35,8 +43,8 @@ Eticheta AI a Instagramului se pornește la postare: vocea e făcută pe calcula
 ## Ce e real și ce e montaj
 
 **Real:**
-- Mesajul, literă cu literă, și antetul ferestrei vin din înregistrarea terminalului (Claude Code 2.1.358). Claude a primit doar mesajul și folderul cu patru filmări și a lucrat singur până la capăt, fără nicio întrebare: 3 minute și 40 de secunde.
-- Planșa cu cadre e fișierul la care s-a uitat Claude. Textul de pe foaie e cel scris de el, literă cu literă.
+- Mesajul, literă cu literă, și antetul ferestrei vin din înregistrarea terminalului (Claude Code 2.1.358). Claude avea instalat skillul nostru, care aduce stilul, animațiile și sunetul. În rest a primit doar mesajul și folderul cu patru filmări, apoi a lucrat singur până la capăt, fără nicio întrebare: 3 minute și 40 de secunde.
+- Planșa cu cadre e fișierul la care s-a uitat Claude. Textul de pe foaie e cel scris de el în plan, literă cu literă.
 - Imaginea reclamei e fișierul ieșit din aceeași înregistrare, neatins.
 
 **Montaj:**
@@ -61,5 +69,7 @@ XTERM=… node pregateste.mjs REZULTAT FOLDER_CU_FILMĂRI VOCE LUCRU  # XTERM: f
 node mixaj.mjs LUCRU VOCE MELODIE PLAN LUCRU/sunet.wav
 node randeaza.mjs LUCRU LUCRU/sunet.wav film.mp4
 ```
+
+Verificarea: `node texte.mjs LUCRU verificare.json`, apoi `python3 ../../../verifica.py film.mp4 verificare.json - foi/`. Semnalează cinci lucruri, toate voite: finalul pe negru, aproape nemișcat și care nu se leagă de început; întunericul de o clipă din reclamă, dinaintea luminii; două cadre din zborul camerei, luate drept clipire; propoziția de la 1,5 s, cu 0,3 semne pe secundă peste limită.
 
 Duratele și locul cercului sunt în `film/montaj.json`. Înregistrările terminalului rămân în afara repo-ului (`film/luari/`).
