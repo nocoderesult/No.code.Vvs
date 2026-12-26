@@ -59,15 +59,18 @@ Scrie comenzile exact ca aici, una câte una: așa merg fără să mai ceară vo
 | `compas` | un compas auriu deschide filmarea într-un cerc | un gest, un detaliu |
 | `macheta` | zbor printr-un oraș de machetă până la un ecran, cu literele turnate în aur | mijlocul; nu poate fi prima |
 | `lumina` | beznă, apoi filmarea se vede doar prin litere și camera intră prin ele | înainte de ofertă |
+| `beat` | 3–7 filmări tăiate fix pe bătaie, cu salturi și lumini; cuvântul mare stă pe loc | unde muzica lovește, ca prima scenă sau după `lumina` |
 | `plansa` | toate filmările pe o planșă, una încercuită cu roșu | o singură dată, când ai mult material |
 | `oferta` | `titlu` (ce vinzi), `rand` (când, unde, cât), `buton` dacă omul vrea un îndemn | penultima |
 | `final` | monograma S&T sau, cu `"nume": "Cafeneaua Ana"`, numele firmei în același auriu | ultima |
 
 - 4–6 scene, 10–18 secunde. Nu e nevoie de toate tipurile; nu pune aceeași scenă de două ori la rând.
 - `de`: secunda din filmare de unde pornește scena. `marime`: cât de aproape (1 e normal, 1.3 mai aproape). `lumina`: mai luminos sau mai întunecat (1 e normal). `viteza`: 0.5 la filmările cu încetinitorul.
+- `beat` are `cadre` în loc de `film`: `"cadre": [{ "film": "../roata.mp4", "de": 1.2, "subiect": [0.4, 0.5], "batai": 0.5 }, …]`. Fiecare ține o bătaie dacă nu scrii altfel. Alege cadre apropiate, cu mișcare, fiecare diferit de cel de dinainte.
 - `batai`: durata scenei în bătăi. Lasă-l nescris; adaugă-l doar când proba spune că un text stă prea puțin.
 - `continua: true` duce mai departe filmarea din scena de dinainte, fără tăietură.
 - `muzica`: melodia pusă de om în folder; `vezi` îți spune dacă e una, iar atunci o folosești. Ritmul se găsește singur, iar tăieturile cad pe bătaie. Fără melodie se folosește tema S&T, făcută de skill.
+- `"paleta": true`, sus în plan, la filmări cu neon sau culori foarte tari: le aduce spre oțel, auriu și roșu, ca toată reclama să fie dintr-o bucată.
 - Culorile și fonturile sunt fixe: asta face reclamele să semene între ele. Nu le schimba.
 - `"semn": false` scoate monograma mică S&T de sus, dacă omul o cere.
 

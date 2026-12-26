@@ -2,7 +2,7 @@
 
 Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat de Blup: alt folder, alt stil, alte conturi.
 
-**Stadiu:** trei clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: Claude pe ecran, apoi reclama întreagă. Al treilea (003) e primul în marca S&T, cu skillul pe care îl trimitem celor care comentează RUN. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
+**Stadiu:** patru clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: Claude pe ecran, apoi reclama întreagă. Al treilea (003) e primul în marca S&T, cu skillul pe care îl trimitem celor care comentează RUN. Al patrulea (004) e fără voce, tăiat pe melodia dată de proprietar. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
 
 ## Reguli
 
@@ -34,6 +34,7 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 | `brand/` | marca S&T: culori, litere, final, și verificarea lor în cod |
 | `skill/reclama/` | skillul „Reclama by S&T”: face reclame din filmările oricui, dintr-un mesaj |
 | `clipuri/003-un-rand/` | clipul cu skillul: scenariul, sursele, înregistrarea terminalului, scenele 3D, sunetul |
+| `clipuri/004-pe-beat/` | clipul pe beat, fără voce: lumea 3D cu ploaie, markerul roșu, planul reclamei, mixajul cu sunete adevărate |
 | `docs/STUDIU.md`, `studiu/` | ce am învățat din trei conturi mari despre AI, cu măsurătorile |
 | `verifica.py` | verificarea clipului gata, la ambele feluri de clip |
 
@@ -77,6 +78,18 @@ Se adaugă la lista din `GRESELI.md`, doar pentru contul acesta.
 | Claude scria planul prin terminal și rămânea la o cerere de permisiune. | Skillul spune cu ce unealtă se scrie, iar comenzile lui au voie din start. | un Claude nou, cu un singur mesaj, până la mp4 |
 | Vitrinele se ascundeau una după alta, iar strada era doar acoperișuri. | Într-o scenă 3D cu multe obiecte, fața care contează se vede de la fiecare. | planșa cu cadre, înainte de randare |
 
+## Greșeli noi, prinse la al patrulea clip
+
+| Ce s-a întâmplat | Regula | Verificare |
+|---|---|---|
+| În locul reclamei rula filmarea brută: o imagine mare fusese pusă peste textura unei imagini mici. | Fiecare mărime de imagine are textura ei. | mesajele WebGL din consolă se citesc, nu se sar |
+| Când un cadru se deschidea, în spate era negru: se vedea cutia ecranului. | Ce se deschide arată scena următoare din prima clipă. | trecerile, cadru cu cadru |
+| La saltul de cameră, două cadre erau goale. | Primul cadru de după salt are deja ce arăta. | la fel |
+| Cerneala împrăștiată se oprea pe o linie dreaptă. | O explozie pleacă din mijlocul a ce explodează. | cadrul de la 0,05 s după lovitură |
+| Întrebarea roșie se termina de scris cu o jumătate de secundă înainte de tăietură, iar ceața roșie o înghițea. | Textul scris literă cu literă rămâne întreg cel puțin 0,8 s, iar în jurul lui e negru. | automat pentru timp: `film/texte.py` și `verifica.py`; cu ochiul pentru rest |
+| Liniile subțiri din „RUN” dispăreau, iar cercul tăia litera N. | Cuvântul pe care omul trebuie să-l scrie e cel mai gros și are loc întreg în cerc. | cadrul micșorat la mărimea de pe telefon |
+| Emblema mașinii se vedea pe capacul roții. | Se șterge la sursă, pe toate decupajele din aceeași filmare. | cadre mărite, la fiecare a opta imagine |
+
 ## Refacerea clipului 001
 
 ```bash
@@ -88,6 +101,6 @@ cd .. && PY=python3 bash fa_clipul.sh film/cadre lucru        # cere manim, nump
 python3 ../../verifica.py lucru/cablurile.mp4 ../../remotion/src/Cabluri.tsx ../../remotion/src/plan.json lucru/foi
 ```
 
-## Refacerea clipurilor 002 și 003
+## Refacerea clipurilor 002, 003 și 004
 
-Pentru 003, comenzile sunt la sfârșitul lui `clipuri/003-un-rand/SCENARIU.md`. Pentru 002, pașii sunt în `clipuri/002-un-singur-mesaj/`: `aduce.sh` descarcă fonturile, bibliotecile și modelul de decupare, iar `film/fa_clipul.sh` merge de la filmarea terminalului la mp4.
+Pentru 003 și 004, comenzile sunt la sfârșitul fișierului `SCENARIU.md` din folderul fiecăruia. Pentru 002, pașii sunt în `clipuri/002-un-singur-mesaj/`: `aduce.sh` descarcă fonturile, bibliotecile și modelul de decupare, iar `film/fa_clipul.sh` merge de la filmarea terminalului la mp4.

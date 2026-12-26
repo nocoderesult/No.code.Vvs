@@ -7,7 +7,7 @@ import { info, scoate, POZA, SUNET } from './cadre.mjs';
 import { ritm } from './ritm.mjs';
 
 // cât ține de obicei fiecare scenă, în secunde; durata reală se rotunjește la bătăi
-export const TIPURI = { schita: 2.05, compas: 2.05, macheta: 3.1, lumina: 2.6, plansa: 3.1, oferta: 2.6, final: 2.7 };
+export const TIPURI = { schita: 2.05, compas: 2.05, macheta: 3.1, lumina: 2.6, beat: 2.4, plansa: 3.1, oferta: 2.6, final: 2.7 };
 const LITERE = new Set(Object.keys(JSON.parse(fs.readFileSync(new URL('./bodoni.json', import.meta.url), 'utf8')).glyphs));
 const curat = (s) =>
     String(s || '')
@@ -54,6 +54,14 @@ export function verifica(P, dir) {
         if (cuvinte(s.text) > 8) av.push(`Scena ${i}: ${cuvinte(s.text)} cuvinte sunt prea multe pentru o scenă. Lasă cel mult 6–7.`);
       }
     }
+    if (s.tip === 'beat') {
+      if (!Array.isArray(s.cadre) || s.cadre.length < 2)
+        return er.push(`Scena ${i}: „beat” are nevoie de „cadre”, cel puțin două: [{ "film": "../a.mp4", "de": 1 }, …].`);
+      s.cadre.forEach((c, j) => {
+        if (!c.film || !fs.existsSync(path.resolve(dir, c.film))) er.push(`Scena ${i}, cadrul ${j + 1}: nu găsesc „${c.film || 'film'}” în ${dir}.`);
+      });
+      return;
+    }
     const f = filmul(S, k);
     if (!f) return er.push(`Scena ${i}: lipsește „film”.`);
     const cale = path.resolve(dir, f.film);
@@ -63,7 +71,11 @@ export function verifica(P, dir) {
       if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) er.push(`Scena ${i}: „subiect” se scrie [x, y], de la 0 la 1.`);
   });
   if (!P.muzica) {
-    const D = new Set(S.map((s) => s.film && path.dirname(path.resolve(dir, s.film))).filter((d) => d && fs.existsSync(d))),
+    const D = new Set(
+        S.flatMap((s) => [s.film, ...(s.cadre || []).map((c) => c.film)])
+          .map((f) => f && path.dirname(path.resolve(dir, f)))
+          .filter((d) => d && fs.existsSync(d)),
+      ),
       m = [...D].flatMap((d) =>
         fs
           .readdirSync(d)
@@ -73,7 +85,7 @@ export function verifica(P, dir) {
     if (m.length) av.push(`Omul a pus muzică în folder, dar planul nu o folosește. Adaugă "muzica": "${m[0]}".`);
   }
   if (S.filter((s) => s.tip === 'plansa').length > 1) av.push('Cercul roșu are putere o singură dată. Lasă o singură „plansa”.');
-  if (!/schita|compas|lumina/.test(S[0].tip)) av.push('Prima scenă merge cel mai bine „schita” sau „lumina”: oprește degetul.');
+  if (!/schita|compas|lumina|beat/.test(S[0].tip)) av.push('Prima scenă merge cel mai bine „schita”, „lumina” sau „beat”: oprește degetul.');
   return { er, av };
 }
 // filmarea unei scene; „continua”: true ia filmarea scenei de dinainte, de unde a rămas
@@ -90,6 +102,7 @@ const asezare = (s, i) => {
   const lat = i.w >= i.h,
     m = s.marime || 1,
     c = s.subiect || [0.5, 0.5];
+  if (s.tip === 'beat') return { inalt: 1920 * Math.max(1, m), centru: c, fy: s.linie || 1120, sus: 460, liber: true };
   if (s.tip === 'macheta')
     return lat
       ? { inalt: 1010 * m, centru: c, fy: 660, sus: 420, jos: 200 }
@@ -97,6 +110,7 @@ const asezare = (s, i) => {
   return { inalt: (lat ? 1420 : 1920) * m, centru: c, fy: s.linie || DE[s.tip] };
 };
 
+const cl0 = (v, max) => Math.max(0, Math.min(v, max));
 export async function pregateste(fisier, { spune = () => {} } = {}) {
   const P = JSON.parse(fs.readFileSync(fisier, 'utf8')),
     dir = path.dirname(path.resolve(fisier)),
@@ -117,6 +131,16 @@ export async function pregateste(fisier, { spune = () => {} } = {}) {
   }
   let t = 0;
   const sc = S.map((s) => {
+    // „beat”: fiecare filmare ține o bătaie; la piesele lente, o jumătate
+    const cadre = s.tip === 'beat' ? s.cadre.map((c) => ({ ...c, batai: c.batai || (bataie > 0.55 ? 0.5 : 1) })) : null;
+    if (cadre) {
+      let q = 0;
+      for (const c of cadre) {
+        Object.assign(c, { t0: q * bataie, dur: c.batai * bataie });
+        q += c.batai;
+      }
+      s = { ...s, cadre, batai: q };
+    }
     const batai = s.batai || Math.max(3, Math.round(TIPURI[s.tip] / bataie)),
       dur = s.tip === 'final' ? s.dur || TIPURI.final : batai * bataie;
     const o = { ...s, t0: t, dur, batai: s.tip === 'final' ? undefined : batai };
@@ -126,7 +150,7 @@ export async function pregateste(fisier, { spune = () => {} } = {}) {
   // scenele legate între ele folosesc aceeași bucată de filmare, scoasă o singură dată
   const cap = [];
   sc.forEach((s, k) => {
-    if (s.tip === 'final') return;
+    if (s.tip === 'final' || s.tip === 'beat') return;
     if (s.continua && cap.at(-1)) cap.at(-1).push(k);
     else cap.push([k]);
   });
@@ -154,11 +178,32 @@ export async function pregateste(fisier, { spune = () => {} } = {}) {
       for (const k of G) {
         const s = sc[k],
           a = k === G[0] || s.subiect || s.marime ? asezare({ ...s0, ...s }, o) : { ...a0, fy: s.tip === 'macheta' ? 660 : a0.fy };
-        s.film = { ...a, dir: `/l/${G[0]}`, w: o.w, h: o.h, n: o.n, dupa, tot, ...(s.lumina ? { lumina: s.lumina } : {}) };
+        s.film = { ...a, pal: P.paleta ? 1 : 0, dir: `/l/${G[0]}`, w: o.w, h: o.h, n: o.n, dupa, tot, ...(s.lumina ? { lumina: s.lumina } : {}) };
         delete s.lumina;
         dupa += s.dur;
       }
     }),
+  );
+  await Promise.all(
+    sc.flatMap((s, k) =>
+      (s.tip === 'beat' ? s.cadre : []).map(async (c, j) => {
+        const f = path.resolve(dir, c.film),
+          i = info(f),
+          viteza = c.viteza || 1,
+          de = POZA.test(f) ? 0 : cl0(c.de || 0, i.dur - c.dur * viteza),
+          o = await scoate({ film: f, de, dur: c.dur, iesire: `${L}/${k}-${j}`, viteza });
+        c.film = {
+          ...asezare({ ...c, tip: 'beat' }, o),
+          pal: P.paleta ? 1 : 0,
+          dir: `/l/${k}-${j}`,
+          w: o.w,
+          h: o.h,
+          n: o.n,
+          tot: c.dur,
+          ...(c.lumina ? { lumina: c.lumina } : {}),
+        };
+      }),
+    ),
   );
   // planșa cu multe cadre: ia cadre din toate filmările planului, cu cel ales în mijloc
   for (const s of sc)

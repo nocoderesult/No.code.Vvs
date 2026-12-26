@@ -9,7 +9,7 @@ export const C = {
   aurSus: '#f4e9cf',
   aur: '#cdb68a',
   aurJos: '#8a7048', // auriul monogramei
-  rosu: '#d4372c', // markerul: o singură dată în clip
+  rosu: '#d4372c', // doar markerul: cerc, X, scris de mână
 };
 export const FONT = { mare: 'Bodoni', titlu: 'BodoniTitlu', text: 'Manrope', mono: 'Mono' };
 export const fonturi = () =>

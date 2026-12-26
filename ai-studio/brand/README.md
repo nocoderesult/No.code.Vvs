@@ -10,7 +10,7 @@ Aceleași culori, aceleași litere și aceeași lume în fiecare clip. Valorile 
 | hârtie | `#eef0f2` | macheta, foaia, textul care contează |
 | text, ceață | `#c3c9d2` `#8f98a4` | textul mic, liniile planșei |
 | aur | `#f4e9cf` → `#cdb68a` → `#8a7048` | cuvântul mare, monograma, lumina caldă |
-| roșu | `#d4372c` | cercul de marker, **o singură dată în clip** |
+| roșu | `#d4372c` | **doar markerul**: un cerc, un X sau o întrebare scrisă de mână. Lumina lui poate cădea pe asfalt, dar în jur rămâne negru. Niciodată litere de tipar sau fundal |
 
 Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă culoare apare numai dacă e a altcuiva și trebuie recunoscută: portocaliul lui Claude, doar în fereastra terminalului.
 
@@ -20,11 +20,12 @@ Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă c
 |---|---|
 | Bodoni Moda | un singur cuvânt mare pe ecran (cel mult două, dacă nu se despart), auriu; cursiv, rândul de sub ofertă |
 | Manrope | restul propoziției |
+| Sedgwick Ave Display | scrisul cu markerul roșu: apare trăgând linia, literă cu literă, cel mult două propoziții în clip |
 | JetBrains Mono | terminalul, numele fișierelor, cotele |
 
 ## Lumea
 
-Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc.
+Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc. A doua lume, din 004: noapte, ploaie, asfalt ud în care se reflectă totul, litere de aur în 3D. Un clip stă într-o singură lume.
 
 ## S&T în clip
 
@@ -42,4 +43,4 @@ Puține cuvinte, „tu”, propoziții care se înțeleg din prima. Fără super
 python3 brand/verifica.py skill/reclama clipuri/003-un-rand/film
 ```
 
-Citește codul și spune fiecare culoare și fiecare font din afara mărcii. Nu vede filmările și nici dacă roșul apare o singură dată: asta se verifică pe cadre.
+Citește codul și spune fiecare culoare și fiecare font din afara mărcii. Nu vede filmările și nici dacă roșul rămâne doar la marker: asta se verifică pe cadre.

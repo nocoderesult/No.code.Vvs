@@ -77,6 +77,7 @@ export class Film {
       t: { value: 0 },
       lum: { value: 1 },
       expu: { value: 1 },
+      pal: { value: this.pal ? 1 : 0 },
     };
   }
   async masoara() {
@@ -126,19 +127,21 @@ export class Film {
     cx = cl(cx, lw, 1 - lw);
     this.s = s;
     let fy = this.fy;
-    if (this.h * s >= H - 1) fy = cl(fy, H - (1 - cy) * this.h * s, cy * this.h * s);
+    if (this.h * s >= H - 1 && !this.liber) fy = cl(fy, H - (1 - cy) * this.h * s, cy * this.h * s);
     this.u.poz.value.set(cx * this.w, cy * this.h, fy, s);
     this.u.t.value = u;
     return this;
   }
 }
-const FILM = `varying vec2 u; uniform sampler2D tF,tL; uniform vec2 src,fade; uniform vec4 poz; uniform float t,lum,expu; ${ZGOMOT}${SPOT}
+const FILM = `varying vec2 u; uniform sampler2D tF,tL; uniform vec2 src,fade; uniform vec4 poz; uniform float t,lum,expu,pal; ${ZGOMOT}${SPOT}
+  vec3 paleta(vec3 s){ vec3 l=pow(s,vec3(2.2)); float m=max(l.r,max(l.g,l.b)), L=dot(l,vec3(.36,.40,.24)); float d=(l.r-l.b)/(m+.012), g=smoothstep(.16,.42,l.g/(l.r+.004)), w=mix(smoothstep(.05,.34,d),smoothstep(.10,.95,d),g);
+  vec3 cald=mix(vec3(l.r*1.04,l.g*.90+max(l.b-l.g,0.)*.22,l.b*.55-max(l.b-l.g,0.)*.45), L*vec3(1.22,1.00,.70), g*.85); return pow(mix(L*vec3(.90,.99,1.10),cald,w)*1.5,vec3(1.14)); }
   vec2 px(){ return vec2(u.x*${W}.,(1.-u.y)*${H}.); }
   vec2 laSursa(vec2 p){ return (poz.xy+(p-vec2(${W / 2}.,poz.z))/poz.w)/src; }
   float margine(vec2 p){ float a=poz.z-poz.y*poz.w,b=a+src.y*poz.w; float s=a>1.?smoothstep(a+4.,a+fade.x,p.y):1., j=b<${H - 1}.?smoothstep(b-4.,b-fade.y,p.y):1.; return s*s*j; }
   vec3 grad(vec3 c, vec2 p){ float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,mix(.55,.90,smoothstep(.03,.45,l))); c=pow(max(c,0.),vec3(.90)); c=c*c*(3.-2.*c)*.55+c*.45; c*=mix(vec3(.80,.92,1.10),vec3(1.045,1.0,.925),smoothstep(.04,.5,l)); c=mix(vec3(.018,.023,.032),c,smoothstep(-.02,.16,l)*.94+.06); return c; }
   vec3 noapte(vec2 p){ return mix(vec3(.0135,.0165,.0225),vec3(.026,.034,.047),(1.-p.y/${H}.)*.8); }
-  vec3 real(vec2 p){ vec2 q=laSursa(p); vec3 c=grad(texture2D(tF,vec2(q.x,1.-q.y)).rgb*expu,p); vec2 d=(p-vec2(${W / 2}.,poz.z))/vec2(900.,1050.); c*=mix(1.10,.62,smoothstep(.15,1.15,length(d))); return mix(noapte(p),c*lum,margine(p)); }
+  vec3 real(vec2 p){ vec2 q=laSursa(p); vec3 o=texture2D(tF,vec2(q.x,1.-q.y)).rgb*expu, c=pal>.5?pow(1.-exp(-1.9*paleta(o)),vec3(.70)):grad(o,p); vec2 d=(p-vec2(${W / 2}.,poz.z))/vec2(900.,1050.); c*=mix(1.10,.62,smoothstep(.15,1.15,length(d))); return mix(noapte(p),c*lum,margine(p)); }
   float caroiaj(vec2 p, float pasul, float gr){ vec2 g=abs(fract(p/pasul-.5)-.5)*pasul; return 1.-smoothstep(gr*.5,gr*.5+1.,min(g.x,g.y)); }
   float linii(vec2 p){ float b=floor(t*9.); vec2 w=vec2(vn(p*.013+b*7.1),vn(p*.013+b*3.7+40.))-.5; vec2 q=laSursa(p+w*3.2); if(q.x<0.||q.x>1.||q.y<0.||q.y>1.) return 0.; float l=texture2D(tL,vec2(q.x,1.-q.y)).r; l=clamp(l*1.95-.06,0.,1.); return l*(.62+.62*vn(p*.55+b*11.))*margine(p); }
   vec3 plansa(vec2 p, float al){ vec3 c=noapte(p)*1.25+vec3(.006,.009,.014); c+=vec3(.55,.66,.80)*(caroiaj(p-vec2(${W / 2}.,960.),24.,1.)*.022+caroiaj(p-vec2(${W / 2}.,960.),120.,1.2)*.055)*al; return c; }
@@ -1282,6 +1285,86 @@ export class Lumina {
   }
   repede(u) {
     return u > this.ies - 0.62 && u < this.ies ? 8 : 1;
+  }
+}
+
+// ---- BEAT: mai multe filmări tăiate pe bătaie. La fiecare tăietură imaginea sare spre tine, culorile se despart o clipă și trece o lumină peste cadru
+export class Beat {
+  constructor(A, d) {
+    this.d = d;
+    this.L = d.cadre.map((c) => new Film(c.film));
+    this.z = new Fraza(d.text, { y: 366, latime: 900, max: 420, mic: 66, ...d.fraza });
+    const v = (value) => ({ value });
+    this.q = { zm: v(1), rot: v(0), ca: v(0), rad: v(0), fl: v(0), tr: v(-999), sus: v(0), dir: v(new T.Vector2()) };
+    this.E = this.L.map(
+      (f) =>
+        new Ecran(
+          `${FILM} uniform float zm,rot,ca,rad,fl,tr,sus; uniform vec2 dir;
+          vec3 ia(vec2 d){ return real(vec2(${W / 2}.,${H / 2}.)+d); }
+          void main(){ vec2 p=px(), q=(p-vec2(${W / 2}.,${H / 2}.))/zm; float c=cos(rot),s=sin(rot); q=mat2(c,-s,s,c)*q;
+            vec3 r=vec3(0.); float j=h21(u*913.+t); int n=abs(rad)+length(dir)*.002>.004?9:1;
+            for(int i=0;i<9;i++){ if(i>=n) break; float k=n>1?(float(i)+j)/9.-.5:0.; vec2 d=q*(1.+k*rad)+dir*k; r+=ca>.0006?vec3(ia(d*(1.+ca)).r,ia(d).g,ia(d*(1.-ca)).b):ia(d); }
+            r/=float(n); r=mix(r,r*.18+noapte(p)*.6,smoothstep(.52,.24,p.y/${H}.)*sus);
+            float x=(p.x+p.y*.3-tr)/110.; r+=vec3(1.,.84,.58)*exp(-x*x)*.9*fl+vec3(1.,.95,.86)*fl;
+            gl_FragColor=vec4(min(r+(h21(p+t)-.5)/255.,vec3(1.)),1.); }`,
+          { ...f.u, ...this.q },
+        ),
+    );
+  }
+  async pregateste() {
+    for (const f of this.L) await f.masoara();
+  }
+  get repere() {
+    return { taie: this.d.cadre.map((c) => c.t0) };
+  }
+  async desen(x, gl, r, u) {
+    const L = this.d.cadre,
+      i = Math.max(
+        0,
+        L.findLastIndex((c) => u >= c.t0 - 1e-4),
+      ),
+      c = L[i],
+      v = u - c.t0,
+      f = this.L[i],
+      q = this.q,
+      s = i % 2 ? 1 : -1,
+      e = Math.exp(-v * 11),
+      ies = L[i + 1] ? intra(pas(u, L[i + 1].t0 - 0.07, L[i + 1].t0)) : 0;
+    await f.pune(v, c.dur);
+    q.zm.value = 1.06 + 0.32 * e + (0.05 * v) / c.dur + 0.14 * ies;
+    q.rot.value = s * (0.06 * e - 0.006);
+    q.ca.value = 0.024 * e;
+    q.rad.value = 0.4 * Math.exp(-v * 15) + 0.22 * ies;
+    q.dir.value.set(i % 3 === 1 ? s * 760 * Math.exp(-v * 22) : 0, i % 3 === 2 ? 760 * Math.exp(-v * 22) : 0);
+    q.fl.value = (i ? 0.34 : 0.6) * Math.exp(-v * 24);
+    q.tr.value = mix(-500, 2300, pas(v, 0, 0.42));
+    q.sus.value = io(pas(u, 0, 0.1));
+    curata(r);
+    this.E[i].desen(r);
+    x.drawImage(gl, 0, 0);
+    // cuvântul de aur intră din față și tresare la fiecare tăietură
+    const z = this.z,
+      M = z.mare,
+      [a, b, w, h] = M.cutie,
+      k = z.k * (1 + 0.55 * Math.exp(-u * 17) + 0.035 * e);
+    curata(r);
+    M.metal.desen(r, {
+      x: z.x + (a + w / 2) * (z.k - k),
+      y: z.yb + (b + h / 2) * (z.k - k),
+      k,
+      front: M.lat + 400,
+      luciu: mix(-1200, M.lat + 1200, pas(v, 0, 0.5)),
+    });
+    x.globalAlpha = cl(u / 0.05);
+    umbra(x, gl, 14);
+    x.globalAlpha = cl(u / 0.05);
+    x.drawImage(gl, 0, 0);
+    x.globalAlpha = 1;
+    aura(x, gl, 0.45 + 0.5 * e);
+    z.mici(x, u + 0.1);
+  }
+  repede(u) {
+    return this.d.cadre.some((c) => (u >= c.t0 && u < c.t0 + 0.07) || (u > c.t0 - 0.05 && u < c.t0)) ? 5 : 1;
   }
 }
 

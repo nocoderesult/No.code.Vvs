@@ -1,0 +1,90 @@
+{
+  "muzica": "../Playboy.m4a",
+  "bpm": 154.1,
+  "start": 0.01,
+  "paleta": true,
+  "scene": [
+    {
+      "tip": "lumina",
+      "text": "Afară *plouă*.",
+      "film": "../stergatoare.mp4",
+      "de": 23.6,
+      "subiect": [
+        0.36,
+        0.34
+      ],
+      "batai": 6
+    },
+    {
+      "tip": "beat",
+      "text": "Mașina ta *lucește*.",
+      "cadre": [
+        {
+          "film": "../rotire.mp4",
+          "de": 1.6,
+          "subiect": [
+            0.3,
+            0.34
+          ],
+          "batai": 0.5
+        },
+        {
+          "film": "../usa.mp4",
+          "de": 1.2,
+          "subiect": [
+            0.8,
+            0.5
+          ]
+        },
+        {
+          "film": "../lateral.mp4",
+          "de": 6,
+          "subiect": [
+            0.3,
+            0.5
+          ]
+        },
+        {
+          "film": "../rotire.mp4",
+          "de": 9.6,
+          "subiect": [
+            0.57,
+            0.4
+          ],
+          "batai": 0.5
+        },
+        {
+          "film": "../aproape.mp4",
+          "de": 8.8,
+          "subiect": [
+            0.27,
+            0.45
+          ],
+          "lumina": 1.2
+        },
+        {
+          "film": "../far.mp4",
+          "de": 1.5,
+          "subiect": [
+            0.52,
+            0.42
+          ]
+        }
+      ]
+    },
+    {
+      "tip": "oferta",
+      "titlu": "Detailing auto",
+      "film": "../ploaie.mp4",
+      "de": 5,
+      "subiect": [
+        0.385,
+        0.52
+      ],
+      "batai": 7
+    },
+    {
+      "tip": "final"
+    }
+  ]
+}

@@ -142,7 +142,7 @@ const citire = (S) =>
   S.filter((s) => s.text || s.titlu)
     .map((s) => {
       const n = `${s.text || ''} ${s.titlu || ''} ${s.rand || ''}`.trim().split(/\s+/).length,
-        apare = s.tip === 'macheta' ? s.dur * 0.55 : s.tip === 'lumina' ? 0.35 : 0.45,
+        apare = s.tip === 'beat' ? 0.1 : s.tip === 'macheta' ? s.dur * 0.55 : s.tip === 'lumina' ? 0.35 : 0.45,
         pleaca = s.tip === 'lumina' ? 0.75 : s.tip === 'plansa' ? s.dur * 0.3 : 0,
         are = s.dur - apare - pleaca,
         cere = 0.45 + 0.2 * n;
@@ -161,7 +161,14 @@ async function proba(f) {
   fs.rmSync(D, { recursive: true, force: true });
   fs.mkdirSync(D, { recursive: true });
   const T = plan.scene.flatMap((q, k) =>
-    (q.tip === 'final' ? [0.55, 0.97] : q.tip === 'macheta' ? [0.2, 0.42, 0.72, 0.97] : [0.24, 0.62, 0.97]).map((u) => ({ t: q.t0 + q.dur * u, k })),
+    (q.tip === 'final'
+      ? [0.55, 0.97]
+      : q.tip === 'macheta'
+        ? [0.2, 0.42, 0.72, 0.97]
+        : q.tip === 'beat'
+          ? q.cadre.map((c) => (c.t0 + c.dur * 0.55) / q.dur)
+          : [0.24, 0.62, 0.97]
+    ).map((u) => ({ t: q.t0 + q.dur * u, k })),
   );
   let i = 0;
   const un = async () => {

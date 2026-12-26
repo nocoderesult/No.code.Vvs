@@ -16,7 +16,7 @@ Dacă nu ai Google Chrome, Claude mai descarcă și un browser fără fereastră
 
 1. Pune într-un folder 3–6 filmări, făcute și cu telefonul, în picioare sau culcat. Merg și poze.
 2. Deschide Claude Code în folderul acela și spune-i ce vinzi și când.
-3. Dacă vrei muzica ta, pune și fișierul audio. Altfel pune el una.
+3. Dacă vrei muzica ta, pune și fișierul audio: tăieturile cad pe bătaia ei. Altfel pune el una.
 4. Reclama apare în folderul `reclama`, ca `reclama.mp4`.
 
 Randarea se face pe calculatorul tău și ține câteva minute. Filmările nu se încarcă de skill nicăieri; Claude vede doar planșele cu cadre.

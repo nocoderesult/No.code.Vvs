@@ -104,6 +104,14 @@ export function coloana({ scene, dur, muzica, start = 0, bataie = 60 / 117, iesi
       pune(r.gata - 0.8, urcare(0.8), -15);
       pune(r.gata, lovitura(0.7), -6);
     }
+    if (tip === 'beat') {
+      pr(t0, 16000);
+      r.taie.forEach((t, i) => {
+        pune(t, obturator(), -15, i % 2 ? 0.35 : -0.35);
+        pune(t, i ? bloc(105) : lovitura(0.7), i ? -14 : -6);
+      });
+      pune(0.02, sclipire(0.45), -17, 0.2);
+    }
     if (tip === 'plansa') {
       pr(t0, 16000);
       for (let i = 0; i < 7; i++) pune(r.apar[0] + (i * (r.apar[1] - r.apar[0])) / 6.5, obturator(), -17 + (i % 2) * 2, ((i % 3) - 1) * 0.4);
