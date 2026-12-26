@@ -241,6 +241,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 4.26 | Filmul 19: „Mov!” nu se auzea: o vorbă scurtă pornită odată cu bufnitura aterizării. | O vorbă de o silabă începe la 2–3 cadre după lovitură, iar efectele coboară la jumătate cât vorbește cineva. | Whisper, pe montajul întreg |
 | 4.27 | Filmul 23: „Gura!” și „Dispari!”, spuse singure, înseamnă „taci” și „pleacă de aici”. | Fiecare vorbă de un cuvânt se citește și ca și cum ar fi strigată unui copil. În română spunem „Gurița!”, „Mânuțele!”, „Dispare Blup!”. În engleză la fel: fără „Blow harder!”, fără „He turned blue”. | cu voce tare, înainte de înregistrare |
 | 4.28 | Filmul 23, în engleză: „Boo!”, peste lovitura muzicii, se auzea ca o înjurătură. | Surpriza se spune „Peekaboo!”. Orice strigăt scurt se ascultă în mixul întreg, cu Whisper, nu singur. | `kids_film_check … --asculta` |
+| 4.29 | „Care e contrariul?”, în engleză: „Up!” se auzea ca o înjurătură, iar cu un model mai slab și „Hot!” suna urât. Vocea singură se înțelegea perfect; foșnetul săriturii și tobele lipite de începutul cuvântului făceau din el altul. A doua oară după 4.28. | În jurul unui cuvânt de o silabă, muzica și efectele coboară aproape de tot, de la șase cadre înaintea lui până se termină. Când un cuvânt se aude greșit, se ascultă întâi vocea singură: dacă acolo e clar, se repară amestecul, nu vocea. | automat: `kids_film_check --asculta` caută vorbe urâte (`urat`) în tot clipul și la fiecare replică; `kids_check` probează lista |
 
 ## 5. Sunetul și muzica
 
@@ -261,6 +262,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 5.13 | Filmul 21: clicul clanței ieșea din rest cu 1,5 dB și împingea vârful la −0,2 dBFS în română, deși tăria medie era bună. | Un clic scurt stă la cel mult .30, iar amestecul întreg trece prin `limita(…, .86)` înainte de salvare. | automat: `kids_film_check` (vârful cel mult −0,8 dBFS) |
 | 5.14 | Filmul 22: bufnitura de sub „Ham!” era mai tare decât lătratul, deci se pierdea chiar sunetul pe care îl învață copilul. | Sunetul învățat e cu cel puțin 3 dB peste tot restul (muzică și efecte la un loc). | cu cifre: animalul și fundalul, măsurate separat pe fiecare fereastră |
 | 5.15 | Filmul 22: după măsurare am mai pus un efect (ușa grajdului), iar el a acoperit „Ham!”. | După orice sunet adăugat sau mutat, cifrele de la 5.14 se iau din nou, pe toate ferestrele. | cu cifre, ultima dată chiar înainte de randarea finală |
+| 5.16 | Un sunet care pornește brusc din primul cadru, codat încă o dată în AAC, ieșea stricat în primele 12 milisecunde: vârful sărea la +0,7 dBFS, deși filmul avea −1,8. Așa lucrează codorul obișnuit din ffmpeg. | Când sunetul unui film gata se mai codează o dată (ceasul de ghicit), se folosește `-aac_coder fast`, iar vârful se măsoară pe fișierul codat, nu pe cel dinainte. | automat: `kids_check` (`check_ceas`) măsoară tăria, vârful și lungimea fiecărui clip cu ceas |
 
 ## 6. Scrisul de pe ecran
 
@@ -365,6 +367,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 11.8 | Numele altor conturi într-un jurnal public. | În depozit intră doar concluzii adunate. | înainte de commit |
 | 11.9 | În aceeași seară am schimbat patru lucruri deodată (titlul mare, sondajul, „doar în Reels”, trei postări la 5 minute). Cele cinci postări s-au oprit la cel mult 170 de vizualizări, după trei filme cu peste 1.000, și nu se mai putea spune care a stricat. | Se schimbă un singur lucru o dată. Ce se îndoiește de el se probează pe jumătate din postări: același film, cu el într-o limbă și fără el în cealaltă, pe rând. | automat: `kids_film.cu_titlu` împarte, `kids_report` compară |
 | 11.10 | Două conturi de glume erau socotite lecții, pentru un „colors” și un „name” din semnătura fiecărei postări: contul din mijloc ieșea cu 131 de urmăritori la mia de aprecieri în loc de 230. | O lecție cere cel puțin două cuvinte diferite din listă. | automat: `kids_creators.fel`, test în `kids_check` |
+| 11.11 | În timpul probei titlului am pus lecția pe nume tocmai în postările fără titlu, chiar de Crăciun. Mediana „fără titlu” a urcat la 50%, deci titlul părea mai bun; fără cele trei postări era egalitate (44,5% și 45%). | Cât ține o probă, orice altă schimbare intră în ambele brațe deodată sau așteaptă. La citire se numără separat zilele de sărbătoare. | la fiecare probă: se scrie ce altceva s-a schimbat între timp |
 
 ## 12. Codul și calculatorul
 

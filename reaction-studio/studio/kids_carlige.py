@@ -22,6 +22,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from . import kids_ceas as ceas
 from . import kids_lectii as lectii
 from . import kids_scris as T
 
@@ -283,15 +284,15 @@ def titlu(film: str, lang: str, tip: str) -> Image.Image:
 
 
 def deasupra(film: str, lang: str, tip: str, f: int, im: Image.Image) -> Image.Image:
-    """Ce se pune la postare peste filmul gata: plăcuța cu numele lecției, titlul mare și ultima vorbă. Un tip care nu e în TIPURI
-    („curat”, filmele fără titlu din probă) lasă doar plăcuța."""
+    """Ce se pune la postare peste filmul gata: plăcuța cu numele lecției, titlul mare, ceasul de ghicit și ultima vorbă. Un tip care
+    nu e în TIPURI („curat”, filmele fără titlu din probă) lasă doar plăcuța și ceasul."""
     p = FILM[film]; cu = tip in TIPURI
     if f < p["pana"] and (cu or lectii.are(film)):
         im = im.convert("RGBA")
         if cu: T.pune_titlu(im, titlu(film, lang, tip), f, p["y"], p["pana"])
         lectii.pune(im, film, lang, f, p["pana"])
     elif cu and p["capat"] and f >= p["capat"]: im = im.convert("RGBA"); T.pune_vorba(im, [(p["capat"], p["n"], LEGA[lang][tip], "alb")], f, p.get("yc", p["y"]))
-    return im
+    return ceas.pune(im, film, lang, f)
 
 
 # ---------------------------------------------------------------- nimic peste fețe
@@ -307,15 +308,21 @@ def fete(modul: str) -> dict:
     p = ROOT / "blender" / "fete" / f"{SCENA.get(modul, modul)}.json"; return json.loads(p.read_text()) if p.exists() else {}
 
 
-def peste_fete(film: str, lang: str) -> list[str]:
-    """Vorbele și titlurile care ar acoperi o față: „PRIMUL!” 200–210 (72%)."""
-    p = FILM[film]; J = fete(p["modul"]); o = []
-    if not J: s = SCENA.get(p["modul"], p["modul"]); return [f"lipsește blender/fete/{s}.json (din blender/: python fete.py {s})"]
-    C = [(a, b, t, *T.masuri_vorba(t, fel)[1:], y) for a, b, t, fel, y in vorbe(film, lang)]
+def scrise(film: str, lang: str) -> list[tuple]:
+    """Tot ce se scrie peste film, fără ceas: (de la, până la, text, x0, y0, x1, y1)."""
+    p = FILM[film]; C = [(a, b, t, *T.masuri_vorba(t, fel)[1:], y) for a, b, t, fel, y in vorbe(film, lang)]
     for tip in TIPURI: s, j = ECRAN[film][lang][tip][:2]; _, _, _, h, w = T.masuri(s, j); C.append((0, p["pana"], f"{s} / {j}", w, h, p["y"]))
     if p["capat"]: C += [(p["capat"], p["n"], LEGA[lang][tip], *T.masuri_vorba(LEGA[lang][tip])[1:], p.get("yc", p["y"])) for tip in TIPURI]
     C = [(a, b, t, W / 2 - w / 2, y - h / 2, W / 2 + w / 2, y + h / 2) for a, b, t, w, h, y in C]
     if lectii.are(film): C.append((0, p["pana"], "plăcuța cu lecția", *lectii.cutia(film, lang)))
+    return C
+
+
+def peste_fete(film: str, lang: str) -> list[str]:
+    """Vorbele, titlurile și ceasul, când ar acoperi o față: „PRIMUL!” 200–210 (72%)."""
+    p = FILM[film]; J = fete(p["modul"]); o = []
+    if not J: s = SCENA.get(p["modul"], p["modul"]); return [f"lipsește blender/fete/{s}.json (din blender/: python fete.py {s})"]
+    C = scrise(film, lang) + [(a, b, "ceasul", *q) for a, b, *q in ceas.cutii(film, lang)]
     for a, b, t, x0, y0, x1, y1 in C:
         L = []
         for f in range(-(-a // J["pas"]) * J["pas"], b, J["pas"]):
@@ -398,8 +405,12 @@ def _treci(src: Path, sunet: Path, dst: Path, n: int, peste, crf: int, preset: s
 
 
 def compune(film_mp4: Path, film: str, lang: str, tip: str, dst: Path) -> Path:
-    """Filmul gata + numele lecției și titlul ales = clipul de postat."""
-    return _treci(film_mp4, film_mp4, dst, FILM[film]["n"], lambda f, im: deasupra(film, lang, tip, f, im), 17, "medium")
+    """Filmul gata + numele lecției, titlul ales și ceasul de ghicit (cu sunetul lui) = clipul de postat."""
+    sunet = film_mp4
+    if ceas.are(film):
+        try: sunet = ceas.sunet(film_mp4, film, lang, dst.with_name(f"{dst.stem}-sunet.m4a"))
+        except Exception as e: print(f"{film} {lang}: ceasul rămâne mut ({type(e).__name__}: {str(e)[:120]})", flush=True)  # noqa: BLE001 — un „toc” care nu se poate pune nu oprește postarea
+    return _treci(film_mp4, sunet, dst, FILM[film]["n"], lambda f, im: deasupra(film, lang, tip, f, im), 17, "medium")
 
 
 def gata(film: str, lang: str, curat: Path, sunet: Path, out: Path) -> Path:

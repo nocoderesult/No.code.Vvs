@@ -422,6 +422,54 @@ def check_lectii():
                     bad(f"lecții: coperta {film} {lang}: {q}")
 
 
+def check_ceas():
+    """Ceasul de ghicit (studio/kids_ceas.py): cifrele cad pe bătăi, stă în partea care se vede, nu calcă nimic scris, iar cu el clipul rămâne
+    la aceeași tărie și la aceeași lungime. (Fețele le verifică kids_carlige.peste_fete, la „greșeli”.)"""
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+
+    from PIL import Image
+
+    from . import kids_carlige as C, kids_ceas as K, kids_film
+
+    for film in K.CEAS:
+        if film not in kids_film.FILMS:
+            bad(f"ceas: {film} nu e un film")
+            continue
+        for lang in ("ro", "en"):
+            W, S = K.CEAS[film][lang], C.scrise(film, lang)
+            for w, (a, b, x0, y0, x1, y1) in zip(W, K.cutii(film, lang)):
+                if w[0] % K.BATAIE or not 2.5 * K.BATAIE < w[1] - w[0] <= 3.5 * K.BATAIE or not 0 <= a <= w[0] or b > C.FILM[film]["n"]:
+                    bad(f"ceas: {film} {lang}: {w[0]}–{w[1]} nu începe pe o bătaie sau nu ține trei bătăi")
+                # sus trece numele contului (până la ~215), în dreapta sunt butoanele (de la 925, între 1038 și 1613); coperta nu are ceas
+                if x0 < C.T.MARGINE or y0 < 250 or y1 > 1635 or x1 > (925 if y1 > 1038 and y0 < 1613 else C.T.W - C.T.MARGINE):
+                    bad(f"ceas: {film} {lang}: la {w[0]} iese din partea care se vede ({x0}–{x1} × {y0}–{y1})")
+                for c, d, t, u0, v0, u1, v1 in S:
+                    if a < d and c < b and x0 < u1 and u0 < x1 and y0 < v1 and v0 < y1:
+                        bad(f"ceas: {film} {lang}: la {w[0]} stă peste „{t}”")
+            if any(q[1] > p[0] for q, p in zip(K.cutii(film, lang), K.cutii(film, lang)[1:])):
+                bad(f"ceas: {film} {lang}: două ceasuri deodată")
+        im, w = Image.new("RGB", (C.T.W, C.T.H)), K.CEAS[film]["ro"][-1]
+        if K.pune(im, film, "ro", w[1]) is not im or K.pune(im, film, "ro", w[0] + 6) is im:
+            bad(f"ceas: {film}: nu apare la întrebare sau nu pleacă la răspuns")
+
+    def tarie(x):
+        t = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(x), "-map", "0:a", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+        s = t.rsplit("Summary:", 1)[1]
+        return float(re.search(r"I:\s+(-?[\d.]+)", s)[1]), float(re.search(r"Peak:\s+(-?[\d.]+)", s)[1]), re.findall(r"time=(\S+)", t)[-1]
+
+    def proba(q):
+        film, lang = q
+        src = ROOT / "filme" / f"{film}-{lang}.mp4"
+        a, b = tarie(src), tarie(K.sunet(src, film, lang, tmp / f"{film}-{lang}.m4a"))
+        if abs(a[0] - b[0]) > .3 or not -15 <= b[0] <= -13 or b[1] > -.8 or a[2] != b[2]:
+            bad(f"ceas: {film} {lang}: cu ceasul, sunetul are {b[0]} LUFS, vârful {b[1]} dB și {b[2]} (filmul: {a})")
+
+    tmp = Path(tempfile.mkdtemp())
+    with ThreadPoolExecutor(3) as e:
+        list(e.map(proba, [(f, q) for f in K.CEAS for q in ("ro", "en") if kids_film.ready(f, q)]))
+
+
 def check_film():
     """Clipurile din Blender (studio/kids_film.py): textele, amprenta fișierelor, fiecare film o singură dată pe cont."""
     from . import kids_carlige, kids_film
@@ -569,6 +617,9 @@ def check_greseli():
             if x["modul"] != "trei":  # clipul făcut în afara Blenderului nu are lista fețelor
                 for q in C.peste_fete(film, lang):
                     bad(f"greșeli 6.1: {film} {lang}: scrisul trece peste o față: {q}")
+    urat = kids_film_check.urat
+    if not urat("Hot. Cold. F" + "uck. Down.", "en") or urat("Can you count? One, two. Cock-a-doodle-doo! Duck. Pass!", "en") or urat("Mov! Pui! Pisica face miau! Cutie!", "ro"):
+        bad("4.29: o vorbă urâtă nu e prinsă la ascultare sau una curată e luată drept urâtă")
     doc = (ROOT / "docs" / "GRESELI.md").read_text()
     nr = re.findall(r"^\| (\d+\.\d+) \|", doc, re.M)
     if len(set(nr)) != len(nr) or any(int(b.split(".")[1]) != int(a.split(".")[1]) + 1 for a, b in zip(nr, nr[1:]) if a.split(".")[0] == b.split(".")[0]):
@@ -1431,7 +1482,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("ceas", check_ceas), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

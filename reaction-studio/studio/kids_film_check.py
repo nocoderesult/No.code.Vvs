@@ -32,6 +32,8 @@ MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amest
           "strans": "studio.kids_film_strans", "sunete": "studio.kids_film_sunete"}
 MB_MAX = 95  # GitHub refuză fișierele peste 100 MB
 GB_LIBER = 2.0  # sub atât, un montaj sau o descărcare rămâne tăiată la jumătate (docs/GRESELI.md, 12.13)
+URATE = {"en": r"\b(?:[a-z]\*{2,}\w*|f[au]ck\w*|fuk\w*|shit\w*|bitch\w*|cock\b(?!-a)|dick\w*|cunts?\b|ass\b|asshole|damn\w*|sex\w*|kill\w*)",
+         "ro": r"\b(?:[a-z]\*{2,}\w*|pul[aăei]\b|pizd\w*|muie\b|fut\w*|c[aă]cat\w*|curv\w*|dracu\w*|proast\w*|prostu\w*)"}  # ce nu are voie să se audă într-un clip pentru copii
 
 
 def montaj(film: str):
@@ -128,14 +130,24 @@ def proba(v: Path, d: Path, lang: str, dif: float = 38, cate: int = 5) -> list[s
     return [f"cadre altfel decât în previzualizare: {', '.join(rau[:12])}"] if rau else ([] if vazute else ["proba: niciun cadru de comparat"])
 
 
-def asculta(v: Path, say, fps: int, lang: str, model) -> None:
-    """Ce înțelege un model de recunoaștere a vocii din clipul gata, cu muzica și efectele peste replici."""
+def urat(auzit: str, lang: str) -> list[str]:
+    """Vorbele urâte dintr-o transcriere („Up!” se auzea ca o înjurătură peste foșnetul săriturii: docs/GRESELI.md, 4.28 și 4.29)."""
+    return re.findall(URATE[lang], auzit.lower())
+
+
+def asculta(v: Path, say, fps: int, lang: str, model) -> list[str]:
+    """Ce înțelege un model de recunoaștere a vocii din clipul gata, cu muzica și efectele peste replici; întoarce vorbele urâte."""
     y = np.frombuffer(_ff("-v", "error", "-i", str(v), "-ac", "1", "-ar", "16000", "-f", "f32le", "-", text=False).stdout, np.float32)
     aude = lambda x: " ".join(s.text.strip() for s in model.transcribe(x, language=lang, vad_filter=False, condition_on_previous_text=False)[0])  # noqa: E731
-    print("  tot clipul:", aude(y))
+    tot = aude(y)
+    print("  tot clipul:", tot)
+    rau = [f"în tot clipul se aude „{x}”" for x in urat(tot, lang)]
     for k, f in (say.items() if isinstance(say, dict) else say):
         t = f / fps
-        print(f"    {k} ({t:.2f} s):", aude(y[max(0, int((t - .25) * 16000)):int((t + 1.6) * 16000)]))
+        s = aude(y[max(0, int((t - .25) * 16000)):int((t + 1.6) * 16000)])
+        print(f"    {k} ({t:.2f} s):", s)
+        rau += [f"la „{k}” ({t:.2f} s) se aude „{x}”" for x in urat(s, lang)]
+    return rau
 
 
 def _text(x: tuple[str, str, int]) -> str:
@@ -178,7 +190,10 @@ def main() -> int:
         for x in p:
             print("  ✗", x)
         if model:
-            asculta(v, M.SAY, M.FPS, lang, model)
+            r = asculta(v, M.SAY, M.FPS, lang, model)
+            rau += len(r)
+            for x in r:
+                print("  ✗", x)
     print(f"\n{f'{rau} PROBLEME; foile sunt în' if rau else 'FĂRĂ PROBLEME: mai rămân de privit foile din'} {d / 'ver'}")
     return 1 if rau else 0
 

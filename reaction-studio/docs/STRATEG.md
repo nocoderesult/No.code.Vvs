@@ -102,6 +102,11 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
   (`kids_film.cu_titlu`). După patru postări măsurate de fiecare fel, două din trei filme noi îl primesc singure pe cel la care trec mai
   departe mai puțini. Dacă diferența e sub 5 puncte, hotărăsc vizualizările la 24 de ore (după o zi un clip mai câștigă cam 1%): scrii ce a
   ieșit în `docs/KNOWHOW.md`. Compari doar în interiorul aceluiași cont: RO merge mult mai bine decât EN la același film.
+  **Verdict, 26 dec.: egal.** În primele 3 secunde pleacă 45% cu titlu și 44,5% fără; la 24 de ore, vizualizările din mijloc sunt aceleași pe
+  fiecare cont. Titlul rămâne pentru că îl vrea proprietarul și nu strică; împărțirea merge singură mai departe, deci nu se mai lucrează la ea.
+- Rândul **„cu ceasul de ghicit”** (`studio/kids_ceas.py`, din 26 dec.) compară la 6 ore filmele cu 3–2–1 la întrebare cu celelalte. Hotărăști după
+  patru postări măsurate, pe același cont. Se uită omul mai mult și pleacă mai puțini: îl pui și pe filmele deja postate, înainte de reluare. Dacă
+  nu se vede nimic, rămâne doar unde întrebarea ține mai mult de două secunde.
 - Tot acolo, ultimele două rânduri compară la 6 ore **postările „doar în Reels”** și **reluările** cu celelalte. Reluările se opresc
   singure la rezultate slabe. „Doar în Reels” ține întreg Blup-ul mare din șase coperte: dacă după opt postări pierde peste jumătate din
   vizualizări, îi spui proprietarului cifrele și îi dai de ales, nu schimbi singur.
@@ -453,6 +458,9 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    **Coperta de Instagram** (`studio/kids_coperti.py`): o intrare în `FILM` cu cel mai bun cadru din film, fără scris pe el, și numele jocului pe
    două rânduri, în ambele limbi; `python -m studio.kids_coperti SURSE.json film` scrie imaginile în `brand/coperte/` și spune dacă titlul acoperă
    o față. Te uiți la ele la mărimea grilei. Trebuie să fie pe `main` înainte de postare: Instagram le ia de acolo.
+   **Ceasul de ghicit** (`studio/kids_ceas.py`): dacă filmul pune o întrebare, un rând în `CEAS` cu prima bătaie, cadrul răspunsului și locul.
+   Începe pe o bătaie (multiplu de 12), ține trei și dispare exact când vine răspunsul; stă pe un perete, pe cer sau peste „?”, nu peste o față
+   și nu peste un scris. Se pune la postare, peste filmul gata; `kids_check` oprește ce nu respectă regula.
    **Lecția pe nume** (`studio/kids_lectii.py`): un rând în `FILM` (ce lecție e și primul rând al textului, în ambele limbi, numai cu ce se
    aude în film) sau motivul pentru care nu are, în `FARA`. Plăcuța din primele două secunde, numele de pe copertă și primul rând al
    textului se pun singure; `kids_check` oprește o lecție care nu e în film sau o plăcuță care acoperă o față ori titlul.
@@ -476,6 +484,7 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
 | Scrisul de pe ecran la filme (litere, titluri, vorbe) | `studio/kids_scris.py`, `studio/kids_carlige.py` |
 | Coperta de Instagram a fiecărui film (numele jocului și cel mai bun cadru) | `studio/kids_coperti.py`, `brand/coperte/` |
 | Lecția fiecărui film, pe nume: plăcuța din clip, coperta, primul rând al textului | `studio/kids_lectii.py` |
+| Ceasul de ghicit: 3–2–1, văzut și auzit, cât se gândește copilul la răspuns | `studio/kids_ceas.py` |
 | Blup mare din șase coperte de Instagram | `blender/mozaic.py`, `brand/mozaic/`, `studio/kids_mozaic.py` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul „Cine se ascunde?” (primele cuvinte), în 3D | `studio/kids_words.py`, `remotion/src/kids/three/` |

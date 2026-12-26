@@ -124,6 +124,16 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
     pentru „Series”, Reels-urile cu episoade ([Geekout](https://geekout.mattnavarra.com/instagram-updates);
     [TechCrunch](https://techcrunch.com/2026/06/02/meta-tests-series-for-episodic-reels-on-instagram-and-facebook/)). La noi: când „Series”
     apare pe conturile noastre, „Zidul cu forme” și lecțiile de culori intră acolo ca episoade.
+    **Citit pe 26 dec.**: „Series” e tot în probe, cu creatori aleși de Meta, și se face doar de mână, din aplicație: „+” pe profil, apoi
+    „Series” ([CreatorFlow](https://creatorflow.so/blog/instagram-series-feature/)). La fel „Link a reel”, legătura dintre două Reels-uri
+    ([inDM](https://indm.social/blog/instagram-content-series)). Prin API nu se poate niciuna, deci robotul nu le poate pune.
+  - **Citit pe 26 dec.**: Mosseri, 18 dec.: cuvintele „link in bio”, „sale” sau „algorithm” nu scad vizualizările
+    ([Social Media Today, 20 dec.](https://www.socialmediatoday.com/news/instagram-chief-says-adding-link-in-bio-wont-impact-reach/886394/)). Eticheta
+    AI se pune și după urmele lăsate în fișier de programul de montaj, iar înainte de publicare aplicația spune dacă postarea o primește
+    ([Storyboard18, 23 dec.](https://www.storyboard18.com/digital/adam-mosseri-explains-editing-software-ai-labels-on-instagram-ws-l-117370.htm)); filmele
+    noastre ies din Blender și ffmpeg, fără asemenea urme. „Features”: clipuri pe lat de până la 90 de minute, deocamdată doar pentru unii
+    ([Dawn Images](https://images.dawn.com/news/1196065/instagram-is-introducing-some-new-features-including-long-form-videos-of-up-to-90-minutes)). Nimic
+    nou despre sondaje, coperte sau postarea prin API.
   - **Citit pe 24 dec.**: între 10 și 24 decembrie, nimic nou despre lungimea Reels-urilor, clipurile de probă, sondaje, coperte sau
     postarea prin API. Ce s-a văzut: un aviz înainte de publicare când fișierul are urme de AI
     ([Social Media Today](https://www.socialmediatoday.com/news/instagram-expands-enforcement-of-ai-content-labels/876230/); n-am putut
@@ -223,6 +233,7 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Profilul de Instagram: șase coperte la rând fac un Blup mare; le pune proprietarul, de mână, iar de la prima bucată postările noi apar doar în fila Reels (pe contul fără nicio bucată apar și pe profil) | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
 | Coperta de Instagram a fiecărui film: numele jocului pe două rânduri, în același loc, și cel mai bun cadru dedesubt; profilul arată ca o colecție | studiul creatorilor, 24 dec.: conturile care fac urmăritori din aprecieri arată așa | `kids_coperti.py`, `brand/coperte/` |
 | Lecția se spune pe nume: o plăcuță în primele două secunde, chiar deasupra butonului „Urmărește”, numele scurt pe copertă și primul rând al textului; tot ce numește se aude în film | studiul creatorilor, 24 și 25 dec.: conturile care fac asta primesc peste 200 de urmăritori la mia de aprecieri, cele cu glume 4 | `kids_lectii.py`, `kids_check.check_lectii` |
+| Unde filmul întreabă, un ceas de ghicit: 3–2–1, pe bătaia muzicii, văzut și auzit, gata exact când vine răspunsul | ghidul oficial Instagram (întrebarea întâi, răspunsul câteva secunde mai târziu); studiul creatorilor, 24–26 dec.: clipul cu numărătoare inversă a strâns de 19 ori mediana contului. La noi, efectul e nedovedit | `kids_ceas.py` |
 | Promisiunea din primul cadru se ține în clip: întrebarea primește răspuns, „fii atent la creangă” chiar se întâmplă | momeala cinstită ține omul până la capăt; cea falsă îl pierde | `studio/kids_film.py` |
 
 ## 3. Ce evităm
@@ -307,6 +318,11 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-25 | [Blender 5.3](https://www.cgchannel.com/?p=180007), din 10 noiembrie: materialul principal poate despărți lumina în culori, ca o prismă | GPL, gratuit | un jeleu cu margini de curcubeu | de urmărit: toate filmele sunt randate cu 5.2.5, iar o trecere le-ar schimba lumina |
 | 2026-12-25 | Buze mișcate după sunet, în Blender: [Audio Lip Sync Pro](https://www.blendernation.com/2026/11/28/audio-lip-sync-pro-audio-driven-lip-sync-blendshape-animation/), [Parrot Lipsync](https://blender-addons.org/parrot-lipsync/), [lip-sync de la guen-studio](https://github.com/guen-studio/lip-sync) | primul are partea bună pe bani; al doilea nu spune licența; al treilea e GPL v3, dar pentru 2D | — | **nu**: cer o față cu forme gata făcute, iar gura lui Blup e sculptată din formula corpului |
 | 2026-12-25 | [WORLD](https://github.com/mmorise/World), prin [pyworld](https://github.com/JeremyCCHsu/Python-Wrapper-for-World-Vocoder) 0.3.5: desface vocea în înălțime și timbru și o reface, cu aceeași durată | gratuit, licență BSD modificată (WORLD) și MIT (pyworld) | vocea EN mai de copil și mai vie, fără motor nou și fără să se strice potrivirea buzelor | **probat pe 8 replici EN**: din vocea de acum (251 Hz, 6,9 semitonuri în interiorul unei replici) ies 308 Hz și 9,2 semitonuri (înălțime 300, urcușuri ×1,4, timbru ×1,08); Whisper înțelege aceleași cuvinte ca înainte, iar curățenia sunetului nu scade (DNSMOS 4,09 față de 3,84). În amestecul întreg al filmului „Stop the music!” se aud toate cele 10 replici, cu durata neschimbată. Candidat pentru 26 decembrie |
+| 2026-12-26 | Ceasul de ghicit (`studio/kids_ceas.py`): cadran alb cu inel roz, 3–2–1 pe bătăi, cu un „toc” de lemn care urcă; se pune la postare, peste filmul gata | al nostru, gratuit, fără randare | copilul vede cât timp are de ghicit, iar omul așteaptă răspunsul | **adoptat** la cinci filme cu întrebare, RO și EN; se compară la 6 ore în `kids_report` |
+| 2026-12-26 | ffmpeg, `-aac_coder fast` ([documentația codorului AAC](https://ffmpeg.org/ffmpeg-codecs.html#aac)) | gratuit, e deja în ffmpeg | un sunet care pornește brusc din primul cadru rămâne curat; codorul obișnuit îi strica primele 12 milisecunde | **adoptat** la sunetul cu ceas (`docs/GRESELI.md`, 5.16) |
+| 2026-12-26 | Muzica și efectele coborâte aproape de tot cu șase cadre înaintea unui cuvânt scurt | al nostru, gratuit | „Up!” și „Hot!” se înțeleg în amestecul întreg, cu aceeași voce | **adoptat** la „Care e contrariul?”, în engleză; de încercat la celelalte cuvinte scurte înainte de a schimba vocea |
+| 2026-12-26 | Voce în română cu folos comercial: [Ro-Grad-TTS](https://huggingface.co/adrianstanea/Ro-Grad-TTS/blob/main/README.md) (Apache-2.0, antrenat pe SWARA), [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (Apache-2.0; n-am aflat dacă știe română) | gratuit | înlocuitor pentru vocea de acum, când Blup aduce bani | rezervă: Ro-Grad are vocile lui, nu a lui Blup; MOSS-TTS rămâne primul de probat. [F5-TTS](https://huggingface.co/eduardem/f5-tts-romanian) și [Piper](https://huggingface.co/eduardem/piper-tts-romanian) în română sunt necomerciale, deci nu |
+| 2026-12-26 | Buze după sunet, din nou căutate: [Lip Sync de la Charley3d](https://github.com/Charley3d/lip-sync), pentru Blender, vreo 25 de limbi | gratuit; licența neverificată | gura potrivită pe sunete | **nu**: gura lui Blup e deja pusă din timpii vocii; în decembrie n-a apărut nimic mai bun |
 
 ## 6. Jurnal de studiu
 

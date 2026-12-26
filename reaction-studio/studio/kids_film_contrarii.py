@@ -219,7 +219,8 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for a, b in ((214, 218), (236, 243), (248, 256)):
         for i, f in enumerate(np.arange(a, b, .95)): put(F, R.tic(.5, i % 2 == 0)[:int(.05 * S.SR)], f, .20, .5 + .06 * (-1) ** i)
     # SUS: țâșnește, plutește… se uită în jos
-    put(F, S.swish(.8, 300, 5600, 95), 263, .26); put(F, S.whistle(420, 1500, .72, 7, .8), 266, .09); put(F, S.boing(240, .3, 1.2), 285, .20)
+    if lang != "en": put(F, S.swish(.8, 300, 5600, 95), 263, .26)  # în engleză, foșnetul („fff”) lipit de „Up!” se aude ca o înjurătură (docs/GRESELI.md, 4.29)
+    put(F, S.whistle(420, 1500, .72, 7, .8), 266, .09); put(F, S.boing(240, .3, 1.2), 285, .20)
     for f in (290, 296): put(F, S.swish(.14, 700, 3200, 100 + f), f, .12, .3 if f == 290 else .7)
     put(F, S.bloop(520, 380, .12), 304, .34); put(F, S.bloop(380, 300, .12), 309, .26); put(F, A.gulp(), GULP, .58); put(F, S.bloop(900, 1100, .04), 318, .16)
     d = (SPLASH - CADE) / FPS; put(F, S.whistle(1750, 300, d, 6, 1.3) * np.linspace(.5, 1, int(S.SR * d))[:len(S.whistle(1750, 300, d, 6, 1.3))], CADE, .24); put(F, S.swish(d + .05, 400, 5200, 104) * np.linspace(.1, 1, int(S.SR * (d + .05))) ** 1.5, CADE, .40)
@@ -248,7 +249,11 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i, f in enumerate(NU): x = clip("nu"); zi(tunde(glas(x, 1.04)) if i == 0 else urias(x, (.86, .74)[i - 1], ecou=(.12, .28)[i - 1]), f, (1.0, 1.08, 1.22)[i])
     act = np.abs(V) > .15 * np.abs(V).max(); V *= 10 ** (-14.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
-    e = e * .70; Mz *= 1 - e; F *= 1 - e; X = limita(Mz + F + np.stack([V, V], 1)); S.save(out, X); return {"muzica": Mz.mean(1), "efecte": F.mean(1), "voce": V}
+    e = e * .70; Mz *= 1 - e; F *= 1 - e
+    if lang == "en":  # „Small!”, „Hot!” și „Up!” sunt scurte: o tobă sau un efect lipit de ele le face alt cuvânt, chiar o înjurătură (docs/GRESELI.md, 4.29)
+        for k in ("mic", "cald", "sus"):
+            f = SAY[k]; w = np.interp(np.arange(len(V)) / S.SR * FPS, (f - 7, f - 6, f + tracks[k]["duration"] * G[k][1] * FPS, f + tracks[k]["duration"] * G[k][1] * FPS + 3), (0, 1, 1, 0))[:, None]; Mz *= 1 - .85 * w; F *= 1 - .90 * w
+    X = limita(Mz + F + np.stack([V, V], 1)); S.save(out, X); return {"muzica": Mz.mean(1), "efecte": F.mean(1), "voce": V}
 
 
 def clear(parts: dict, tracks: dict) -> dict: return B.clear(parts, tracks, SAY)
