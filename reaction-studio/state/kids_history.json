@@ -854,6 +854,7 @@
    "series": "film",
    "film": "cea-mai-tare-jucarie",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -874,6 +875,7 @@
    "series": "film",
    "film": "cand-se-opreste-muzica",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -887,6 +889,27 @@
     "film": "cand-se-opreste-muzica"
    },
    "time": "2026-12-25T15:10:54+00:00"
+  },
+  {
+   "id": "film-cine-a-mancat-capsuna",
+   "format": "film",
+   "series": "film",
+   "film": "cine-a-mancat-capsuna",
+   "langs": [
+    "en",
+    "ro"
+   ],
+   "objects": [
+    "fructe",
+    "căpșună",
+    "capac",
+    "picnic"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "cine-a-mancat-capsuna"
+   },
+   "time": "2026-12-26T02:02:37+00:00"
   }
  ]
 }
