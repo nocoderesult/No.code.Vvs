@@ -164,23 +164,11 @@ def glas(x: np.ndarray, ton=1.0, timp=1.0, timbru=False) -> np.ndarray:
     return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(S.SR), "-ac", "1", "-i", "-", "-af", f"rubberband=pitch={ton:.3f}:tempo={timp:.3f}" + (":formant=preserved" if timbru else ""), "-f", "f32le", "-ar", str(S.SR), "-"], input=x.astype(np.float32).tobytes(), check=True, capture_output=True).stdout, np.float32).astype(float)
 
 
-def glas_curat(x: np.ndarray, ton=1.0, timp=1.0, tract=1.0) -> np.ndarray:
-    """Ce face `glas`, fără filtru de ton: WORLD desface vocea în înălțime, timbru și suflu și o reface cu alte valori. tract > 1 = personaj mai mic,
-    < 1 = mai mare. Cere `pip install pyworld==0.3.5` (doar la montaj)."""
-    if ton == 1 and timp == 1 and tract == 1: return x
-    import pyworld as pw
-    x = np.ascontiguousarray(x, np.float64); f0, t = pw.harvest(x, S.SR, f0_floor=130, f0_ceil=750); f0 = pw.stonemask(x, f0, t, S.SR); sp, ap = pw.cheaptrick(x, f0, t, S.SR), pw.d4c(x, f0, t, S.SR)
-    k = np.arange(sp.shape[1]); z = np.minimum(k / tract, sp.shape[1] - 1); i = z.astype(int); a = z - i; j = np.minimum(i + 1, sp.shape[1] - 1); sp = np.exp((1 - a) * np.log(sp[:, i] + 1e-16) + a * np.log(sp[:, j] + 1e-16)); ap = (1 - a) * ap[:, i] + a * ap[:, j]
-    q = np.clip(np.round(np.arange(int(round(len(f0) / timp))) * timp).astype(int), 0, len(f0) - 1); y = pw.synthesize(f0[q] * ton, np.ascontiguousarray(sp[q]), np.ascontiguousarray(ap[q]), S.SR); n = int(round(len(x) / timp)); y = np.pad(y[:n], (0, max(0, n - len(y))))
-    if timp != 1: return y
-    v = np.interp(np.arange(n) / S.SR, np.arange(len(f0)) * .005, np.clip(np.convolve((f0 > 0).astype(float), np.ones(5) / 5, "same") * 1.25, 0, 1)); return y * v + x * (1 - v)  # consoanele surde rămân cele înregistrate
-
-
 def alt_glas(x: np.ndarray, track: dict, lang: str, ton=1.0, timp=1.0, timbru=False, prag=None) -> np.ndarray:
-    """Replica `track` spusă de alt personaj (cel mic, prietenii, corul, uriașul), fără filtru de ton: filtrul strică vocea (docs/GRESELI.md, 4.29). În
-    engleză o spune chiar modelul (kids_kokoro.py), cu alt ton; în română, `glas_curat`, pe x = replica încărcată și pregătită de film."""
+    """Replica `track` spusă de alt personaj (cel mic, prietenii, corul, uriașul). În engleză o spune chiar modelul (kids_kokoro.py), cu alt ton, nu un
+    filtru pus peste vocea gata: filtrul o strică (docs/GRESELI.md, 4.29). În română rămâne `glas`, pe x = replica încărcată și pregătită de film."""
+    if lang != "en" or track.get("voce") != "blup": return glas(x, ton, timp, timbru)
     if ton == 1 and timp == 1: return x
-    if lang != "en" or track.get("voce") != "blup": return glas_curat(x, ton, timp, 1.0 if timbru else ton ** .55)
     from .kids_kokoro import replica
     y = replica(track, ton, timp).astype(float); return y if prag is None else tunde(y, prag)
 
@@ -264,14 +252,9 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
 
     def zi(x, f, g=1.0): x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); put(V, fade(x), f, g)
     def al(k): return lambda x, ton, timp=1.0, timbru=False: alt_glas(x, tracks[k], lang, ton, timp, timbru)
-    def prima(x):  # în română, prima consoană se ridică: în amestec, „Rece!” se auzea „Trece”, iar „Jos!” „Sos!”
-        if lang != "ro": return x
-        from .kids_film_cine import atac
-        return atac(x, 2.2)
-
     G = GLAS[lang]; zi(urias(clip("mare"), *G["mare"], .12, .20, g=al("mare")), SAY["mare"], 1.35); zi(clip("intreb"), SAY["intreb"]); zi(tunde(al("mic")(clip("mic"), *G["mic"], True), .008), SAY["mic"], 1.12)
-    x = tunde(al("cald")(clip("cald"), *G["cald"]), .02); zi(R.banda(np.stack([x, x], 1), (0, 1.04), (len(x) / S.SR * .45, 1.0), (len(x) / S.SR * 1.2, .84))[:, 0], SAY["cald"], 1.0); zi(tremura(clip("rece"), *G["rece"], g=lambda *q: prima(al("rece")(*q))), SAY["rece"], 1.05)
-    zi(tunde(al("sus")(clip("sus"), *G["sus"], True), .02), SAY["sus"], 1.38); zi(prima(tunde(al("jos")(clip("jos"), *G["jos"]), .02)), SAY["jos"], .95); zi(clip("da"), SAY["da"])
+    x = tunde(al("cald")(clip("cald"), *G["cald"]), .02); zi(R.banda(np.stack([x, x], 1), (0, 1.04), (len(x) / S.SR * .45, 1.0), (len(x) / S.SR * 1.2, .84))[:, 0], SAY["cald"], 1.0); zi(tremura(clip("rece"), *G["rece"], g=al("rece")), SAY["rece"], 1.05)
+    zi(tunde(al("sus")(clip("sus"), *G["sus"], True), .02), SAY["sus"], 1.38); zi(tunde(al("jos")(clip("jos"), *G["jos"]), .02), SAY["jos"], .95); zi(clip("da"), SAY["da"])
     for i, f in enumerate(NU): x = clip("nu"); zi(tunde(al("nu")(x, 1.04)) if i == 0 else urias(x, (.86, .74)[i - 1], ecou=(.12, .28)[i - 1], g=al("nu")), f, (1.0, 1.08, 1.22)[i])
     act = np.abs(V) > .15 * np.abs(V).max(); V *= 10 ** (-14.0 / 20) / (np.sqrt((V[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None]
