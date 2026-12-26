@@ -917,6 +917,7 @@
    "series": "film",
    "film": "nu-lasa-turnul-sa-cada",
    "langs": [
+    "en",
     "ro"
    ],
    "objects": [
@@ -930,6 +931,26 @@
     "film": "nu-lasa-turnul-sa-cada"
    },
    "time": "2026-12-26T15:00:29+00:00"
+  },
+  {
+   "id": "film-nu-i-lasa-sa-se-imbratiseze",
+   "format": "film",
+   "series": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "culori",
+    "amestec de culori",
+    "prieteni",
+    "zăpadă"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "nu-i-lasa-sa-se-imbratiseze"
+   },
+   "time": "2026-12-26T19:25:35+00:00"
   }
  ]
 }

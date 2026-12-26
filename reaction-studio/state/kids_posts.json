@@ -4058,5 +4058,142 @@
   },
   "id": "2268827090510617",
   "ok": true
+ },
+ {
+  "time": "2026-12-26T19:25:35+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "nu-lasa-turnul-sa-cada-en-avertisment.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "oN1hOmFoM1w",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:25:37+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "nu-lasa-turnul-sa-cada-en-avertisment.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "18122986871325700",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:26:56+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "nu-lasa-turnul-sa-cada-en-avertisment.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "1037228119438716",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:27:06+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "nu-i-lasa-sa-se-imbratiseze-ro-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "L9VvV40Rw5w",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:27:08+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "nu-i-lasa-sa-se-imbratiseze-ro-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "18351159895277365",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:28:28+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "nu-i-lasa-sa-se-imbratiseze-ro-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "4596599060578288",
+  "ok": true
  }
 ]
