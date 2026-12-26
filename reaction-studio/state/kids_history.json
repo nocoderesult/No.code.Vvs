@@ -910,6 +910,26 @@
     "film": "cine-a-mancat-capsuna"
    },
    "time": "2026-12-26T02:02:37+00:00"
+  },
+  {
+   "id": "film-nu-lasa-turnul-sa-cada",
+   "format": "film",
+   "series": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "culori",
+    "curcubeu",
+    "turn",
+    "fulg de nea"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "nu-lasa-turnul-sa-cada"
+   },
+   "time": "2026-12-26T15:00:29+00:00"
   }
  ]
 }

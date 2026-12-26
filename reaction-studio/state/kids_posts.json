@@ -3991,5 +3991,72 @@
   },
   "id": "3040532259647024",
   "ok": true
+ },
+ {
+  "time": "2026-12-26T15:00:29+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "nu-lasa-turnul-sa-cada-ro-curiozitate.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "SCkaRaGAWnc",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T15:00:32+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "nu-lasa-turnul-sa-cada-ro-curiozitate.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "18084660890473775",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T15:02:05+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "nu-lasa-turnul-sa-cada-ro-curiozitate.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "2268827090510617",
+  "ok": true
  }
 ]

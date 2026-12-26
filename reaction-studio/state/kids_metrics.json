@@ -16808,13 +16808,6 @@
   "posted": "2026-12-18T19:03:04+00:00",
   "snaps": [
    {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 31.3,
-    "views": 0,
-    "likes": 0,
-    "comments": 0
-   },
-   {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 37.4,
     "views": 0,
@@ -17086,6 +17079,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 187.8,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -17109,13 +17109,6 @@
   "episode": "parada-mare-20261219-070806",
   "posted": "2026-12-19T07:10:23+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 19.2,
-    "views": 0,
-    "likes": 0,
-    "comments": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 25.3,
@@ -17388,6 +17381,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 175.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -17411,13 +17411,6 @@
   "episode": "parada-livada-20261219-173417",
   "posted": "2026-12-19T17:38:45+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 8.7,
-    "views": 0,
-    "likes": 0,
-    "comments": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 14.8,
@@ -17717,6 +17710,16 @@
     "avg_pct": 4.08,
     "shares": 0,
     "subs": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 165.2,
+    "views": 1,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 4.08,
+    "shares": 0,
+    "subs": 0
    }
   ],
   "at6": {
@@ -17740,16 +17743,6 @@
   "episode": "parada-livada-20261219-173417",
   "posted": "2026-12-19T17:38:47+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 8.7,
-    "views": 131,
-    "likes": 1,
-    "comments": 0,
-    "shares": 0,
-    "saves": 0,
-    "avg_watch_ms": 9415.0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 14.8,
@@ -18193,6 +18186,18 @@
     "avg_watch_ms": 9214.0,
     "reach": 119,
     "skip_rate": 59.5
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 165.2,
+    "views": 135,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 9214.0,
+    "reach": 119,
+    "skip_rate": 59.5
    }
   ],
   "at6": {
@@ -18222,15 +18227,6 @@
   "episode": "parada-livada-20261219-173417",
   "posted": "2026-12-19T17:40:32+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 8.7,
-    "views": 87,
-    "avg_watch_ms": 4840.0,
-    "shares": 0,
-    "comments": 0,
-    "likes": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 14.8,
@@ -18581,6 +18577,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 165.2,
+    "views": 113,
+    "avg_watch_ms": 4769.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -18608,13 +18613,6 @@
   "episode": "parada-livada-20261219-173417",
   "posted": "2026-12-19T17:40:41+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 8.7,
-    "views": 0,
-    "likes": 0,
-    "comments": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 14.8,
@@ -18887,6 +18885,13 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 165.2,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -18910,16 +18915,6 @@
   "episode": "parada-livada-20261219-173417",
   "posted": "2026-12-19T17:40:44+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 8.7,
-    "views": 44,
-    "likes": 4,
-    "comments": 0,
-    "shares": 0,
-    "saves": 0,
-    "avg_watch_ms": 10293.0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 14.8,
@@ -19390,6 +19385,19 @@
     "reach": 112,
     "reposts": 1,
     "skip_rate": 56.5
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 165.2,
+    "views": 141,
+    "likes": 7,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 10247.0,
+    "reach": 112,
+    "reposts": 1,
+    "skip_rate": 56.5
    }
   ],
   "at6": {
@@ -19419,15 +19427,6 @@
   "episode": "parada-livada-20261219-173417",
   "posted": "2026-12-19T17:42:24+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 8.6,
-    "views": 1,
-    "avg_watch_ms": 146.0,
-    "shares": 0,
-    "comments": 0,
-    "likes": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 14.8,
@@ -19778,6 +19777,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 165.2,
+    "views": 1,
+    "avg_watch_ms": 146.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -19806,13 +19814,6 @@
   "posted": "2026-12-19T20:18:17+00:00",
   "snaps": [
    {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 6.0,
-    "views": 0,
-    "likes": 0,
-    "comments": 0
-   },
-   {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 12.2,
     "views": 0,
@@ -20081,6 +20082,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 155.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 162.6,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -20108,16 +20116,6 @@
   "posted": "2026-12-19T20:18:19+00:00",
   "snaps": [
    {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 6.0,
-    "views": 140,
-    "likes": 0,
-    "comments": 0,
-    "shares": 0,
-    "saves": 0,
-    "avg_watch_ms": 11188.0
-   },
-   {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 12.2,
     "views": 140,
@@ -20578,6 +20576,19 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 155.7,
+    "views": 149,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10706.0,
+    "reach": 118,
+    "reposts": 1,
+    "skip_rate": 65.5
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 162.6,
     "views": 149,
     "likes": 0,
     "comments": 0,
@@ -20616,15 +20627,6 @@
   "episode": "parada-legume-20261219-201433",
   "posted": "2026-12-19T20:19:39+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 6.0,
-    "views": 80,
-    "avg_watch_ms": 6797.0,
-    "shares": 0,
-    "comments": 0,
-    "likes": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 12.2,
@@ -20975,6 +20977,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 162.5,
+    "views": 103,
+    "avg_watch_ms": 6059.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -21002,13 +21013,6 @@
   "episode": "parada-legume-20261219-201433",
   "posted": "2026-12-19T20:19:48+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 6.0,
-    "views": 0,
-    "likes": 0,
-    "comments": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 12.2,
@@ -21281,6 +21285,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 162.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -21304,16 +21315,6 @@
   "episode": "parada-legume-20261219-201433",
   "posted": "2026-12-19T20:19:50+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 6.0,
-    "views": 115,
-    "likes": 3,
-    "comments": 0,
-    "shares": 0,
-    "saves": 0,
-    "avg_watch_ms": 10464.0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 12.2,
@@ -21784,6 +21785,19 @@
     "reach": 112,
     "reposts": 1,
     "skip_rate": 63.4
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 162.5,
+    "views": 124,
+    "likes": 3,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10544.0,
+    "reach": 112,
+    "reposts": 1,
+    "skip_rate": 63.4
    }
   ],
   "at6": {
@@ -21813,15 +21827,6 @@
   "episode": "parada-legume-20261219-201433",
   "posted": "2026-12-19T20:21:06+00:00",
   "snaps": [
-   {
-    "t": "2026-12-20T02:19:44+00:00",
-    "age_h": 6.0,
-    "views": 0,
-    "avg_watch_ms": 0.0,
-    "shares": 0,
-    "comments": 0,
-    "likes": 0
-   },
    {
     "t": "2026-12-20T08:29:03+00:00",
     "age_h": 12.1,
@@ -22172,6 +22177,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 162.5,
+    "views": 1,
+    "avg_watch_ms": 897.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -22468,6 +22482,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 149.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 156.4,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -22964,6 +22985,19 @@
     "reach": 197,
     "reposts": 1,
     "skip_rate": 57.8
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 156.4,
+    "views": 230,
+    "likes": 6,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 21118.0,
+    "reach": 197,
+    "reposts": 1,
+    "skip_rate": 57.8
    }
   ],
   "at6": {
@@ -23346,6 +23380,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 156.4,
+    "views": 111,
+    "avg_watch_ms": 10341.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -23628,6 +23671,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 137.2,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 144.0,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -24104,6 +24154,19 @@
     "reach": 116,
     "reposts": 1,
     "skip_rate": 47.0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 144.0,
+    "views": 130,
+    "likes": 2,
+    "comments": 0,
+    "shares": 1,
+    "saves": 0,
+    "avg_watch_ms": 9700.0,
+    "reach": 116,
+    "reposts": 1,
+    "skip_rate": 47.0
    }
   ],
   "at6": {
@@ -24468,6 +24531,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 144.0,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -24743,6 +24815,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 133.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 139.8,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -25209,6 +25288,19 @@
     "reach": 130,
     "reposts": 1,
     "skip_rate": 55.8
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 139.8,
+    "views": 146,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 6151.0,
+    "reach": 130,
+    "reposts": 1,
+    "skip_rate": 55.8
    }
   ],
   "at6": {
@@ -25564,6 +25656,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 139.8,
+    "views": 25,
+    "avg_watch_ms": 5698.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -25839,6 +25940,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 132.9,
+    "views": 4,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 139.8,
     "views": 4,
     "likes": 0,
     "comments": 0
@@ -26305,6 +26413,19 @@
     "reach": 110,
     "reposts": 1,
     "skip_rate": 65.1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 139.8,
+    "views": 114,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 5544.0,
+    "reach": 110,
+    "reposts": 1,
+    "skip_rate": 65.1
    }
   ],
   "at6": {
@@ -26660,6 +26781,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 139.7,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -26928,6 +27058,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 129.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 136.4,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -27384,6 +27521,19 @@
     "reach": 126,
     "reposts": 1,
     "skip_rate": 43.5
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 136.4,
+    "views": 137,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10053.0,
+    "reach": 126,
+    "reposts": 1,
+    "skip_rate": 43.5
    }
   ],
   "at6": {
@@ -27730,6 +27880,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 136.4,
+    "views": 86,
+    "avg_watch_ms": 6038.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -27991,6 +28150,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 126.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 133.3,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -28437,6 +28603,19 @@
     "reach": 111,
     "reposts": 1,
     "skip_rate": 47.7
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 133.3,
+    "views": 123,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 7153.0,
+    "reach": 111,
+    "reposts": 1,
+    "skip_rate": 47.7
    }
   ],
   "at6": {
@@ -28774,6 +28953,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 133.3,
+    "views": 112,
+    "avg_watch_ms": 3693.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -29059,6 +29247,16 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 125.1,
+    "views": 55,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 21.45,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 132.0,
     "views": 55,
     "likes": 0,
     "comments": 0,
@@ -29369,6 +29567,16 @@
     "avg_pct": 4.66,
     "shares": 0,
     "subs": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 129.6,
+    "views": 21,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 4.66,
+    "shares": 0,
+    "subs": 0
    }
   ],
   "at6": {
@@ -29612,6 +29820,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 122.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 128.9,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -30038,6 +30253,19 @@
     "reach": 115,
     "reposts": 1,
     "skip_rate": 40.5
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 128.9,
+    "views": 126,
+    "likes": 3,
+    "comments": 1,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10253.0,
+    "reach": 115,
+    "reposts": 1,
+    "skip_rate": 40.5
    }
   ],
   "at6": {
@@ -30357,6 +30585,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 128.9,
+    "views": 2,
+    "avg_watch_ms": 1073.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -30590,6 +30827,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 110.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 117.3,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -30969,6 +31213,18 @@
     "avg_watch_ms": 7233.0,
     "reach": 101,
     "skip_rate": 55.8
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 117.3,
+    "views": 118,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 7233.0,
+    "reach": 101,
+    "skip_rate": 55.8
    }
   ],
   "at6": {
@@ -31269,6 +31525,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 117.3,
+    "views": 1,
+    "avg_watch_ms": 2538.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -31502,6 +31767,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 109.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 116.5,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -31881,6 +32153,18 @@
     "avg_watch_ms": 9256.0,
     "reach": 67,
     "skip_rate": 47.8
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 116.5,
+    "views": 73,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 9256.0,
+    "reach": 67,
+    "skip_rate": 47.8
    }
   ],
   "at6": {
@@ -32181,6 +32465,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 116.5,
+    "views": 184,
+    "avg_watch_ms": 4686.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -32400,6 +32693,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 106.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 112.8,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -32759,6 +33059,18 @@
     "avg_watch_ms": 9520.0,
     "reach": 107,
     "skip_rate": 40.0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 112.8,
+    "views": 123,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 9520.0,
+    "reach": 107,
+    "skip_rate": 40.0
    }
   ],
   "at6": {
@@ -33038,6 +33350,15 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 106.0,
+    "views": 81,
+    "avg_watch_ms": 4111.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 112.8,
     "views": 81,
     "avg_watch_ms": 4111.0,
     "shares": 0,
@@ -33419,6 +33740,19 @@
     "reach": 1008,
     "reposts": 1,
     "skip_rate": 40.7
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 108.5,
+    "views": 1509,
+    "likes": 9,
+    "comments": 0,
+    "shares": 0,
+    "saves": 2,
+    "avg_watch_ms": 12463.0,
+    "reach": 1010,
+    "reposts": 1,
+    "skip_rate": 40.7
    }
   ],
   "at6": {
@@ -33696,6 +34030,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 108.5,
+    "views": 178,
+    "avg_watch_ms": 9890.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -33908,6 +34251,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 101.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 108.5,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -34283,6 +34633,19 @@
     "reach": 116,
     "reposts": 1,
     "skip_rate": 48.8
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 108.5,
+    "views": 158,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8321.0,
+    "reach": 116,
+    "reposts": 1,
+    "skip_rate": 48.8
    }
   ],
   "at6": {
@@ -34560,6 +34923,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 108.5,
+    "views": 2,
+    "avg_watch_ms": 684.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -34765,6 +35137,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 99.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 105.8,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -34993,6 +35372,16 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 99.0,
+    "views": 2,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 52.28,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 105.8,
     "views": 2,
     "likes": 0,
     "comments": 0,
@@ -35359,6 +35748,19 @@
     "reach": 1303,
     "reposts": 1,
     "skip_rate": 26.3
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 105.8,
+    "views": 2071,
+    "likes": 8,
+    "comments": 0,
+    "shares": 2,
+    "saves": 2,
+    "avg_watch_ms": 14527.0,
+    "reach": 1303,
+    "reposts": 1,
+    "skip_rate": 26.3
    }
   ],
   "at6": {
@@ -35627,6 +36029,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 105.8,
+    "views": 67,
+    "avg_watch_ms": 8313.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -35825,6 +36236,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 96.4,
+    "views": 4,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 103.3,
     "views": 4,
     "likes": 0,
     "comments": 0
@@ -36175,6 +36593,19 @@
     "reach": 139,
     "reposts": 2,
     "skip_rate": 36.4
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 103.3,
+    "views": 196,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10250.0,
+    "reach": 139,
+    "reposts": 2,
+    "skip_rate": 36.4
    }
   ],
   "at6": {
@@ -36434,6 +36865,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 103.2,
+    "views": 3,
+    "avg_watch_ms": 1626.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -36638,6 +37078,16 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 96.4,
+    "views": 25,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 312.21,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 103.2,
     "views": 25,
     "likes": 0,
     "comments": 0,
@@ -36991,6 +37441,19 @@
     "reach": 1209,
     "reposts": 2,
     "skip_rate": 24.9
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 103.2,
+    "views": 2181,
+    "likes": 10,
+    "comments": 0,
+    "shares": 0,
+    "saves": 2,
+    "avg_watch_ms": 19512.0,
+    "reach": 1212,
+    "reposts": 2,
+    "skip_rate": 24.9
    }
   ],
   "at6": {
@@ -37250,6 +37713,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 2
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 103.2,
+    "views": 207,
+    "avg_watch_ms": 2609.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 2
    }
   ],
   "at6": {
@@ -37430,6 +37902,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -37603,6 +38082,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 87.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.6,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -38046,6 +38532,25 @@
      "Dad": 0,
      "Nobody can reach it": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.6,
+    "views": 147,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 8460.0,
+    "reach": 106,
+    "skip_rate": 61.7,
+    "votes": 0,
+    "poll": {
+     "The little one": 0,
+     "Mom": 0,
+     "Dad": 0,
+     "Nobody can reach it": 0
+    }
    }
   ],
   "at6": {
@@ -38287,6 +38792,15 @@
     "age_h": 87.7,
     "views": 205,
     "avg_watch_ms": 3752.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
+    "views": 207,
+    "avg_watch_ms": 3747.0,
     "shares": 0,
     "comments": 0,
     "likes": 0
@@ -38734,6 +39248,25 @@
      "Dimineața, pe 25": 0,
      "Le-am deschis deja": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
+    "views": 218,
+    "likes": 6,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 11439.0,
+    "reach": 159,
+    "reposts": 1,
+    "skip_rate": 46.8,
+    "votes": 0,
+    "poll": {
+     "În Ajun, seara": 0,
+     "Dimineața, pe 25": 0,
+     "Le-am deschis deja": 0
+    }
    }
   ],
   "at6": {
@@ -38978,6 +39511,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
+    "views": 130,
+    "avg_watch_ms": 2370.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -39158,6 +39700,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -39331,6 +39880,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 87.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -39752,6 +40308,24 @@
      "Christmas morning": 0,
      "We already did": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
+    "views": 132,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8835.0,
+    "reach": 103,
+    "skip_rate": 57.4,
+    "votes": 0,
+    "poll": {
+     "Christmas Eve": 0,
+     "Christmas morning": 0,
+     "We already did": 0
+    }
    }
   ],
   "at6": {
@@ -39989,6 +40563,15 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 87.6,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
     "views": 0,
     "avg_watch_ms": 0.0,
     "shares": 0,
@@ -40460,6 +41043,26 @@
      "La a zecea": 100,
      "Eu nu adorm!": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.5,
+    "views": 170,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 5927.0,
+    "reach": 114,
+    "reposts": 1,
+    "skip_rate": 59.8,
+    "votes": 1,
+    "poll": {
+     "La prima": 0,
+     "La a treia": 0,
+     "La a zecea": 100,
+     "Eu nu adorm!": 0
+    }
    }
   ],
   "at6": {
@@ -40706,6 +41309,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.4,
+    "views": 112,
+    "avg_watch_ms": 1898.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -40886,6 +41498,13 @@
     "views": 4,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.4,
+    "views": 4,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -41059,6 +41678,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 87.6,
+    "views": 2,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.4,
     "views": 2,
     "likes": 0,
     "comments": 0
@@ -41502,6 +42128,25 @@
      "The tenth": 0,
      "I never do!": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.4,
+    "views": 151,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 6244.0,
+    "reach": 104,
+    "skip_rate": 56.5,
+    "votes": 0,
+    "poll": {
+     "The first": 0,
+     "The third": 0,
+     "The tenth": 0,
+     "I never do!": 0
+    }
    }
   ],
   "at6": {
@@ -41746,6 +42391,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.4,
+    "views": 2,
+    "avg_watch_ms": 535.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -41977,6 +42631,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 94.4,
+    "views": 132,
+    "avg_watch_ms": 1820.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -42133,6 +42796,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 74.1,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 81.0,
     "views": 1,
     "likes": 0,
     "comments": 0
@@ -42538,6 +43208,26 @@
      "Amândoi odată": 0,
      "Nimeni": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 81.0,
+    "views": 425,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 17906.0,
+    "reach": 241,
+    "reposts": 2,
+    "skip_rate": 30.5,
+    "votes": 1,
+    "poll": {
+     "Cel mic": 100,
+     "Eu": 0,
+     "Amândoi odată": 0,
+     "Nimeni": 0
+    }
    }
   ],
   "at6": {
@@ -42757,6 +43447,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 80.9,
+    "views": 2,
+    "avg_watch_ms": 524.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -42900,6 +43599,13 @@
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 60.3,
     "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 67.2,
+    "views": 2,
     "likes": 0,
     "comments": 0
    }
@@ -43247,6 +43953,25 @@
      "Both at once": 0,
      "Nobody": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 67.2,
+    "views": 148,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 8542.0,
+    "reach": 108,
+    "skip_rate": 45.8,
+    "votes": 0,
+    "poll": {
+     "The little one": 0,
+     "Me": 0,
+     "Both at once": 0,
+     "Nobody": 0
+    }
    }
   ],
   "at6": {
@@ -43446,6 +44171,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 67.1,
+    "views": 1,
+    "avg_watch_ms": 2189.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -43588,6 +44322,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 60.3,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 67.1,
     "views": 1,
     "likes": 0,
     "comments": 0
@@ -43919,6 +44660,24 @@
      "Să-l scot": 0,
      "Amândouă": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 67.1,
+    "views": 425,
+    "likes": 4,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10661.0,
+    "reach": 292,
+    "skip_rate": 32.2,
+    "votes": 0,
+    "poll": {
+     "Să-l bag": 0,
+     "Să-l scot": 0,
+     "Amândouă": 0
+    }
    }
   ],
   "at6": {
@@ -44116,6 +44875,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 67.1,
+    "views": 149,
+    "avg_watch_ms": 2301.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -44251,6 +45019,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 56.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 63.0,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -44564,6 +45339,24 @@
      "Getting out": 0,
      "Both": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 63.0,
+    "views": 114,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 5325.0,
+    "reach": 97,
+    "skip_rate": 53.6,
+    "votes": 0,
+    "poll": {
+     "Getting in": 0,
+     "Getting out": 0,
+     "Both": 0
+    }
    }
   ],
   "at6": {
@@ -44752,6 +45545,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 63.0,
+    "views": 1,
+    "avg_watch_ms": 1929.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -44862,12 +45664,26 @@
     "views": 10,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 51.5,
+    "views": 10,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
    "t": "2026-12-24T17:58:01+00:00",
    "age_h": 6.6,
    "views": 0,
+   "likes": 0,
+   "comments": 0
+  },
+  "at48": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 51.5,
+   "views": 10,
    "likes": 0,
    "comments": 0
   }
@@ -45104,6 +45920,25 @@
      "Triunghiul": 0,
      "Inima": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 51.5,
+    "views": 3171,
+    "likes": 16,
+    "comments": 0,
+    "shares": 0,
+    "saves": 2,
+    "avg_watch_ms": 17744.0,
+    "reach": 1737,
+    "reposts": 2,
+    "skip_rate": 29.6,
+    "votes": 1,
+    "poll": {
+     "Pătratul": 100,
+     "Triunghiul": 0,
+     "Inima": 0
+    }
    }
   ],
   "at6": {
@@ -45121,6 +45956,25 @@
    "votes": 0,
    "poll": {
     "Pătratul": 0,
+    "Triunghiul": 0,
+    "Inima": 0
+   }
+  },
+  "at48": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 51.5,
+   "views": 3171,
+   "likes": 16,
+   "comments": 0,
+   "shares": 0,
+   "saves": 2,
+   "avg_watch_ms": 17744.0,
+   "reach": 1737,
+   "reposts": 2,
+   "skip_rate": 29.6,
+   "votes": 1,
+   "poll": {
+    "Pătratul": 100,
     "Triunghiul": 0,
     "Inima": 0
    }
@@ -45239,6 +46093,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 51.5,
+    "views": 106,
+    "avg_watch_ms": 3180.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -45246,6 +46109,15 @@
    "age_h": 6.6,
    "views": 58,
    "avg_watch_ms": 3046.0,
+   "shares": 0,
+   "comments": 0,
+   "likes": 0
+  },
+  "at48": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 51.5,
+   "views": 106,
+   "avg_watch_ms": 3180.0,
    "shares": 0,
    "comments": 0,
    "likes": 0
@@ -45333,11 +46205,25 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 48.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
    "t": "2026-12-24T22:47:08+00:00",
    "age_h": 8.7,
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  },
+  "at48": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 48.7,
    "views": 0,
    "likes": 0,
    "comments": 0
@@ -45549,6 +46435,25 @@
      "Ochelari": 0,
      "Nas roșu": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 48.7,
+    "views": 472,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 22384.0,
+    "reach": 264,
+    "reposts": 1,
+    "skip_rate": 36.5,
+    "votes": 1,
+    "poll": {
+     "Mustață": 100,
+     "Ochelari": 0,
+     "Nas roșu": 0
+    }
    }
   ],
   "at6": {
@@ -45565,6 +46470,25 @@
    "votes": 0,
    "poll": {
     "Mustață": 0,
+    "Ochelari": 0,
+    "Nas roșu": 0
+   }
+  },
+  "at48": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 48.7,
+   "views": 472,
+   "likes": 1,
+   "comments": 0,
+   "shares": 0,
+   "saves": 0,
+   "avg_watch_ms": 22384.0,
+   "reach": 264,
+   "reposts": 1,
+   "skip_rate": 36.5,
+   "votes": 1,
+   "poll": {
+    "Mustață": 100,
     "Ochelari": 0,
     "Nas roșu": 0
    }
@@ -45674,6 +46598,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 48.7,
+    "views": 108,
+    "avg_watch_ms": 5697.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -45681,6 +46614,15 @@
    "age_h": 8.6,
    "views": 100,
    "avg_watch_ms": 6024.0,
+   "shares": 0,
+   "comments": 0,
+   "likes": 0
+  },
+  "at48": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 48.7,
+   "views": 108,
+   "avg_watch_ms": 5697.0,
    "shares": 0,
    "comments": 0,
    "likes": 0
@@ -45752,6 +46694,13 @@
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 38.9,
     "views": 2,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 45.7,
+    "views": 5,
     "likes": 0,
     "comments": 0
    }
@@ -45931,6 +46880,24 @@
      "The triangle": 0,
      "The heart": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 45.7,
+    "views": 215,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 12107.0,
+    "reach": 135,
+    "skip_rate": 45.5,
+    "votes": 0,
+    "poll": {
+     "The square": 0,
+     "The triangle": 0,
+     "The heart": 0
+    }
    }
   ],
   "at6": {
@@ -46038,6 +47005,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 45.7,
+    "views": 2,
+    "avg_watch_ms": 2171.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -46115,6 +47091,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 38.8,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 45.7,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -46298,6 +47281,25 @@
      "Da, mai devreme": 0,
      "Deloc!": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 45.7,
+    "views": 170,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8316.0,
+    "reach": 136,
+    "reposts": 1,
+    "skip_rate": 44.4,
+    "votes": 1,
+    "poll": {
+     "Da, la balon": 100,
+     "Da, mai devreme": 0,
+     "Deloc!": 0
+    }
    }
   ],
   "at6": {
@@ -46405,6 +47407,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 45.7,
+    "views": 87,
+    "avg_watch_ms": 1282.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -46475,6 +47486,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 33.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 40.0,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -46637,6 +47655,24 @@
      "Glasses": 0,
      "A red nose": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 40.0,
+    "views": 239,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 13043.0,
+    "reach": 138,
+    "skip_rate": 44.9,
+    "votes": 0,
+    "poll": {
+     "A mustache": 0,
+     "Glasses": 0,
+     "A red nose": 0
+    }
    }
   ],
   "at6": {
@@ -46735,6 +47771,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 40.0,
+    "views": 2,
+    "avg_watch_ms": 1388.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -46798,6 +47843,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 29.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 35.9,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -46942,6 +47994,24 @@
      "Yes, before that": 0,
      "Not once!": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 35.9,
+    "views": 147,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 9680.0,
+    "reach": 104,
+    "skip_rate": 56.7,
+    "votes": 0,
+    "poll": {
+     "Yes, at the pop": 0,
+     "Yes, before that": 0,
+     "Not once!": 0
+    }
    }
   ],
   "at6": {
@@ -47031,6 +48101,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 35.9,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -47081,6 +48160,13 @@
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 22.4,
     "views": 11,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 29.2,
+    "views": 17,
     "likes": 0,
     "comments": 0
    }
@@ -47191,6 +48277,25 @@
      "Cu cutia": 0,
      "Cu hârtia de ambalaj": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 29.2,
+    "views": 183,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 13456.0,
+    "reach": 123,
+    "reposts": 1,
+    "skip_rate": 50.4,
+    "votes": 0,
+    "poll": {
+     "Cu robotul": 0,
+     "Cu cutia": 0,
+     "Cu hârtia de ambalaj": 0
+    }
    }
   ],
   "at6": {
@@ -47262,6 +48367,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 29.2,
+    "views": 189,
+    "avg_watch_ms": 2340.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -47297,6 +48411,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 16.8,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 23.7,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -47372,6 +48493,25 @@
      "Verde": 100,
      "Buline!": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 23.7,
+    "views": 188,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 6336.0,
+    "reach": 130,
+    "reposts": 1,
+    "skip_rate": 65.4,
+    "votes": 1,
+    "poll": {
+     "Albastru": 0,
+     "Verde": 100,
+     "Buline!": 0
+    }
    }
   ],
   "at6": {
@@ -47426,6 +48566,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 23.7,
+    "views": 82,
+    "avg_watch_ms": 1046.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -47461,6 +48610,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 15.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 21.9,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -47533,6 +48689,24 @@
      "The box": 0,
      "The wrapping paper": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 21.9,
+    "views": 150,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 5897.0,
+    "reach": 109,
+    "skip_rate": 57.4,
+    "votes": 0,
+    "poll": {
+     "The robot": 0,
+     "The box": 0,
+     "The wrapping paper": 0
+    }
    }
   ],
   "at6": {
@@ -47586,6 +48760,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 21.9,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -47614,6 +48797,13 @@
    {
     "t": "2026-12-26T08:01:16+00:00",
     "age_h": 10.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 16.9,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -47668,6 +48858,24 @@
      "Green": 0,
      "Polka dots!": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 16.9,
+    "views": 217,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 9730.0,
+    "reach": 154,
+    "skip_rate": 61.2,
+    "votes": 0,
+    "poll": {
+     "Blue": 0,
+     "Green": 0,
+     "Polka dots!": 0
+    }
    }
   ],
   "at6": {
@@ -47712,6 +48920,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 16.9,
+    "views": 1,
+    "avg_watch_ms": 3392.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -47736,8 +48953,22 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 12.8,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
-  ]
+  ],
+  "at6": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 12.8,
+   "views": 1,
+   "likes": 0,
+   "comments": 0
+  }
  },
  "instagram:18116000744315185": {
   "platform": "instagram",
@@ -47763,8 +48994,46 @@
      "The little one": 0,
      "Me!": 0
     }
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 12.8,
+    "views": 152,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8370.0,
+    "reach": 107,
+    "reposts": 1,
+    "skip_rate": 59.8,
+    "votes": 0,
+    "poll": {
+     "Blup": 0,
+     "The little one": 0,
+     "Me!": 0
+    }
    }
-  ]
+  ],
+  "at6": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 12.8,
+   "views": 152,
+   "likes": 1,
+   "comments": 0,
+   "shares": 0,
+   "saves": 0,
+   "avg_watch_ms": 8370.0,
+   "reach": 107,
+   "reposts": 1,
+   "skip_rate": 59.8,
+   "votes": 0,
+   "poll": {
+    "Blup": 0,
+    "The little one": 0,
+    "Me!": 0
+   }
+  }
  },
  "facebook:2168174674070820": {
   "platform": "facebook",
@@ -47780,7 +49049,119 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 12.8,
+    "views": 164,
+    "avg_watch_ms": 9021.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
-  ]
+  ],
+  "at6": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 12.8,
+   "views": 164,
+   "avg_watch_ms": 9021.0,
+   "shares": 0,
+   "comments": 0,
+   "likes": 1
+  }
+ },
+ "youtube:uUi2vLoUeAs": {
+  "platform": "youtube",
+  "lang": "ro",
+  "episode": "film-cine-a-mancat-capsuna",
+  "posted": "2026-12-26T08:10:33+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 6.7,
+    "views": 4,
+    "likes": 0,
+    "comments": 0
+   }
+  ],
+  "at6": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 6.7,
+   "views": 4,
+   "likes": 0,
+   "comments": 0
+  }
+ },
+ "instagram:17898673155653428": {
+  "platform": "instagram",
+  "lang": "ro",
+  "episode": "film-cine-a-mancat-capsuna",
+  "posted": "2026-12-26T08:10:35+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 6.7,
+    "views": 180,
+    "likes": 3,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 12000.0,
+    "reach": 124,
+    "reposts": 1,
+    "skip_rate": 45.1,
+    "votes": 1,
+    "poll": {
+     "Blup": 0,
+     "Cel mic": 100,
+     "Eu!": 0
+    }
+   }
+  ],
+  "at6": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 6.7,
+   "views": 180,
+   "likes": 3,
+   "comments": 0,
+   "shares": 0,
+   "saves": 0,
+   "avg_watch_ms": 12000.0,
+   "reach": 124,
+   "reposts": 1,
+   "skip_rate": 45.1,
+   "votes": 1,
+   "poll": {
+    "Blup": 0,
+    "Cel mic": 100,
+    "Eu!": 0
+   }
+  }
+ },
+ "facebook:3040532259647024": {
+  "platform": "facebook",
+  "lang": "ro",
+  "episode": "film-cine-a-mancat-capsuna",
+  "posted": "2026-12-26T08:12:02+00:00",
+  "snaps": [
+   {
+    "t": "2026-12-26T14:52:18+00:00",
+    "age_h": 6.7,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
+   }
+  ],
+  "at6": {
+   "t": "2026-12-26T14:52:18+00:00",
+   "age_h": 6.7,
+   "views": 0,
+   "avg_watch_ms": 0.0,
+   "shares": 0,
+   "comments": 0,
+   "likes": 0
+  }
  }
 }
