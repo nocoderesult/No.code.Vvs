@@ -4335,5 +4335,78 @@
   },
   "id": "1487134602945726",
   "ok": true
+ },
+ {
+  "time": "2026-12-27T09:33:11+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cine-e-la-usa-ro-curat.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "LUsPREeK0vc",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T09:33:13+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cine-e-la-usa-ro-curat.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "18124940084609743",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T09:34:25+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cine-e-la-usa-ro-curat.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "2109394216397753",
+  "ok": true
  }
 ]
