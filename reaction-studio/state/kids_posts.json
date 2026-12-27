@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-26T22:59:59+00:00"
+  "thumb_try": "2026-12-27T16:46:17+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-26T22:59:59+00:00",
+  "thumb_try": "2026-12-27T16:46:17+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2568,7 +2568,7 @@
   },
   "id": "c1oKloD-n0E",
   "privacy": "public",
-  "thumb_try": "2026-12-26T22:59:59+00:00",
+  "thumb_try": "2026-12-27T16:46:17+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2590,7 +2590,7 @@
   },
   "id": "kYUow1rte18",
   "privacy": "public",
-  "thumb_try": "2026-12-26T22:59:59+00:00",
+  "thumb_try": "2026-12-27T16:46:17+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -4407,6 +4407,152 @@
    "lectie": "animale"
   },
   "id": "2109394216397753",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:41:39+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "pisica-face-muu-en-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "lWYiElO937E",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:41:41+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "pisica-face-muu-en-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "18104580737536592",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:43:48+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "pisica-face-muu-en-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "2263722484552744",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:43:58+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "pisica-face-muu-ro-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "WidXYhY-q-Q",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:44:00+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "pisica-face-muu-ro-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "18119661848590243",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:46:07+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "pisica-face-muu-ro-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "1721093212695417",
   "ok": true
  }
 ]
