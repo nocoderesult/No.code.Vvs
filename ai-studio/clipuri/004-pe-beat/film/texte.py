@@ -9,7 +9,7 @@ TEXTE = [
     (0, k(b(6)), "Nu știi să montezi?", 330, 700, 930),
     (k(b(6)), k(b(10)), "Nici nu trebuie.", 1180, 1640, 900),
     (k(b(10)) + 1, k(b(17)), "Scrii un singur mesaj.", 350, 700, 800),
-    (k(b(17)) + 4, k(b(25)), "Claude o montează singur.", 350, 700, 800),
+    (k(b(17)) + 4, k(b(25)), "Reclama se montează singură.", 350, 700, 800),
     (k(b(25)) + 1, k(b(30)), "Mașina ta lucește.", 366, 700, 900),
     (k(b(30)) + 1, k(b(33.5)), "Reclama e gata.", 350, 700, 700),
     (k(b(33.5)), k(b(38)), "Tu cât mai aștepți?", 600, 1400, 900),

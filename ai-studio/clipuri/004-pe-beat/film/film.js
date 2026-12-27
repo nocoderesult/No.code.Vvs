@@ -218,7 +218,7 @@ const construieste = () => {
   O.intrebare = new Scris(['Nu știi', 'să montezi?'], { y: 520, em: 190, inter: 0.95 });
   O.asteptare = new Scris(['Tu', 'cât mai', 'aștepți?'], { y: 700, em: 282, inter: 1.0 });
   O.tC = new Titlu('Scrii un singur', 'mesaj.', S.C - 0.02, S.D);
-  O.tD = new Titlu('Claude o montează', 'singur.', S.D + 0.1, S.E);
+  O.tD = new Titlu('Reclama se montează', 'singură.', S.D + 0.1, S.E);
   O.tE = new Titlu('Reclama e', 'gata.', S.E2 + 0.02, b(33.5), { iute: 21 });
   O.tG = new Titlu('Comentează', 'RUN', S.G - 0.15, 99, { y: 767, lat: 712, max: 400, sus: 70, iute: 27, taie: S.G, plus: 0.009 });
   O.tG.yMic = 388;

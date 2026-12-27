@@ -17,7 +17,7 @@ Melodia are 154,1 bătăi pe minut. Bătaia `n` cade la `0,01 + n × 0,38936` s,
 | 0,0–2,35 s | 0–6 | **Nu știi să montezi?** (marker roșu) | Primul cadru e un fulger, cu tunet: o mașină în beznă, în ploaie. Întrebarea se scrie singură, iar demarorul se chinuie |
 | 2,35–3,9 s | 6–10 | Nici nu trebuie. | Motorul prinde și farurile se aprind pe lovitura melodiei, cerneala roșie explodează, literele de aur cad pe asfalt |
 | 3,9–6,6 s | 10–17 | Scrii un singur *mesaj.* | Mesajul „Fă-mi o reclamă pentru detailing auto.” se scrie în lumină; patru ecrane se aprind pe rând. Ploaia îngheață, apoi Enter |
-| 6,6–9,7 s | 17–25 | Claude o montează *singur.* | Camera trece prin cadre. Filmarea devine un bloc de timp, tăiat de lame de lumină. Bucățile zboară într-un ecran uriaș; una primește un X roșu și cade |
+| 6,6–9,7 s | 17–25 | Reclama se montează *singură.* | Camera trece prin cadre. Filmarea devine un bloc de timp, tăiat de lame de lumină. Bucățile zboară într-un ecran uriaș; una primește un X roșu și cade |
 | 9,7–11,7 s | 25–30 | (reclama) Mașina ta *lucește.* | Reclama adevărată, pe tot ecranul, tăiată pe bătaie |
 | 11,7–12,9 s | 30–33 | Reclama e *gata.* | Camera se retrage: reclama rula pe ecranul din ploaie |
 | 12,9–14,8 s | 33–38 | **Tu cât mai aștepți?** (marker roșu) | Ecranul se stinge, markerul scrie cu lumină, asfaltul o reflectă. Melodia se aude ca din altă cameră |
@@ -57,7 +57,7 @@ Regula Meta: în scop comercial, muzica se folosește doar cu licență; altfel 
 - În cadrele din lumea 3D, emblema de pe capacul roții e ștearsă. În reclamă, roata e încadrată fără ea.
 - Detailingul e un exemplu, nu un client.
 
-„Singur” e adevărat despre montaj: cadrele, textul, tăieturile și sunetul le alege Claude. Filmările le aduce omul.
+„Singură” e adevărat despre montaj: cadrele, textul, tăieturile și sunetul le alege Claude. Filmările le aduce omul. Unealta nu se numește în clip; o află cine comentează RUN.
 
 ## Refacerea
 
