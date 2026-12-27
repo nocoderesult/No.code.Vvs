@@ -37,6 +37,22 @@ Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă a
 
 Puține cuvinte, „tu”, propoziții care se înțeleg din prima. Fără superlative, emoji, cifre sau rezultate inventate. Când vocea e făcută pe calculator, se spune.
 
+Arătăm, nu lăudăm unealta. În profil și în descrieri nu scriem că trebuie să montezi cu AI și nu numim Claude; în clip, numele apare cel mult o dată. Cine comentează RUN primește în mesaj ce și cum: unealta, pe nume, și ce îi trebuie. Eticheta AI a Instagramului rămâne pornită la clipurile care o cer.
+
+## Profilul
+
+Propunere, încă neaprobată de proprietar.
+
+```
+Nume:       S&T | Hybrid Cinema
+Categorie:  Agenție de publicitate
+Bio:        Reclame video pentru afaceri locale
+            Din clipul tău obișnuit, o reclamă de cinema
+            Comentează RUN și îți trimitem ce și cum
+```
+
+Primul rând spune ce facem și pentru cine, al doilea e promisiunea S&T, al treilea ce primește cine comentează. Bio-ul are 121 de caractere din 150, iar fiecare rând încape întreg pe un telefon îngust. Numele lung, „S&T Advertising | Hybrid Cinema”, are 31 de caractere, iar câmpul primește 30.
+
 ## Verificarea
 
 ```bash

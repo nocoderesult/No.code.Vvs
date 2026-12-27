@@ -9,7 +9,8 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 - Fără vocea OmniVoice (licență necomercială). Nimic plătit fără acordul proprietarului contului. Conturile lui Blup nu se ating.
 - Clipul se arată înainte de orice postare.
 - Culorile, literele și finalul sunt cele din `brand/README.md`, aceleași în fiecare clip. S&T se vede în fiecare scenă, iar numele și fețele partenerilor nu apar.
-- La sfârșit, un singur îndemn: „Comentează RUN și îți trimit skillul.”
+- La sfârșit, un singur îndemn: „Comentează RUN și îți trimit ce și cum.” Pe ecran, 003 și 004 spun încă „skillul”.
+- Arătăm rezultatul, nu lăudăm unealta: fără „montezi cu AI”, iar Claude se numește rar (`brand/README.md`, „Vocea”).
 - Titlurile, scrisul pe ecran și sunetul urmează `../reaction-studio/docs/KNOWHOW.md` și `../reaction-studio/docs/GRESELI.md`.
 - Pentru fiecare tool se citesc două licențe: a codului și a modelului.
 - Ce apare în clip e filmat din tool-ul real. Ce e montat peste se scrie în `SCENARIU.md`.

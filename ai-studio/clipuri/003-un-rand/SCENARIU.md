@@ -25,9 +25,9 @@ Clip de 28,5 s, 1080×1920, cu voce, muzică și efecte. **Nepostat.**
 ## Descrierea postării
 
 ```
-Nu știi să montezi? Claude a făcut reclama din clip din patru filmări și un singur mesaj, cu skillul nostru.
+Nu știi să montezi? Reclama din clip a ieșit din patru filmări și un singur mesaj.
 
-Comentează RUN și îți trimit skillul.
+Comentează RUN și îți trimit ce și cum.
 ```
 
 ## Mesajul pentru cine comentează RUN

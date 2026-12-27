@@ -27,9 +27,9 @@ Melodia are 154,1 bătăi pe minut. Bătaia `n` cade la `0,01 + n × 0,38936` s,
 ## Descrierea postării
 
 ```
-Nu știi să montezi? Nici nu trebuie. Scrii un singur mesaj și Claude îți montează reclama din filmările tale.
+Nu știi să montezi? Nici nu trebuie. Scrii un singur mesaj și primești reclama, făcută din filmările tale.
 
-Comentează RUN și îți trimit skillul.
+Comentează RUN și îți trimit ce și cum.
 ```
 
 Mesajul pentru cine comentează RUN e cel din `../003-un-rand/SCENARIU.md`.
