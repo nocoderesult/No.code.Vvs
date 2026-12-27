@@ -4554,5 +4554,81 @@
   },
   "id": "1721093212695417",
   "ok": true
+ },
+ {
+  "time": "2026-12-27T21:08:59+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "si-a-pierdut-culoarea-en-rezultat.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "DHsFb2sI_b4",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T21:09:00+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "si-a-pierdut-culoarea-en-rezultat.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "18356751529281973",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T21:11:04+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "si-a-pierdut-culoarea-en-rezultat.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "1207938572090742",
+  "ok": true
  }
 ]
