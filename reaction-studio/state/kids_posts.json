@@ -4265,5 +4265,75 @@
   },
   "id": "2085453948818765",
   "ok": true
+ },
+ {
+  "time": "2026-12-27T02:36:07+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cine-e-la-usa-en-curiozitate.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curiozitate",
+   "lectie": "animale"
+  },
+  "id": "6OItjmWxgAE",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T02:36:08+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cine-e-la-usa-en-curiozitate.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curiozitate",
+   "lectie": "animale"
+  },
+  "id": "18229945777339707",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T02:37:23+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cine-e-la-usa-en-curiozitate.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curiozitate",
+   "lectie": "animale"
+  },
+  "id": "1487134602945726",
+  "ok": true
  }
 ]

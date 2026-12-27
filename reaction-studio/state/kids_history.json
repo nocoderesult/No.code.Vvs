@@ -952,6 +952,27 @@
     "film": "nu-i-lasa-sa-se-imbratiseze"
    },
    "time": "2026-12-26T19:25:35+00:00"
+  },
+  {
+   "id": "film-cine-e-la-usa",
+   "format": "film",
+   "series": "film",
+   "film": "cine-e-la-usa",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "pisică",
+    "iepuraș",
+    "elefant",
+    "umbre",
+    "ușă"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "cine-e-la-usa"
+   },
+   "time": "2026-12-27T02:36:07+00:00"
   }
  ]
 }
