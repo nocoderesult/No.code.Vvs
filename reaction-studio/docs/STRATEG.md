@@ -101,12 +101,18 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
 - Rândul **„proba titlului”**: din 23 dec. fiecare film nou iese cu titlul mare într-o limbă și fără în cealaltă, pe rând
   (`kids_film.cu_titlu`). După patru postări măsurate de fiecare fel, două din trei filme noi îl primesc singure pe cel la care trec mai
   departe mai puțini. Dacă diferența e sub 5 puncte, hotărăsc vizualizările la 24 de ore (după o zi un clip mai câștigă cam 1%): scrii ce a
-  ieșit în `docs/KNOWHOW.md`. Compari doar în interiorul aceluiași cont: RO merge mult mai bine decât EN la același film.
+  ieșit în `docs/KNOWHOW.md`. Compari doar prime copii între ele: a doua limbă a unui film aproape nu mai e arătată (28 dec.).
   **Verdict, 26 dec.: egal.** În primele 3 secunde pleacă 45% cu titlu și 44,5% fără; la 24 de ore, vizualizările din mijloc sunt aceleași pe
   fiecare cont. Titlul rămâne pentru că îl vrea proprietarul și nu strică; împărțirea merge singură mai departe, deci nu se mai lucrează la ea.
 - Rândul **„cu ceasul de ghicit”** (`studio/kids_ceas.py`, din 26 dec.) compară la 6 ore filmele cu 3–2–1 la întrebare cu celelalte. Hotărăști după
   patru postări măsurate, pe același cont. Se uită omul mai mult și pleacă mai puțini: îl pui și pe filmele deja postate, înainte de reluare. Dacă
   nu se vede nimic, rămâne doar unde întrebarea ține mai mult de două secunde.
+- Rândurile **„același film pe ambele conturi”** (din 28 dec.) compară, pe Instagram și pe Facebook, limba ieșită prima cu cea ieșită a doua. A
+  doua e tratată ca o copie: nu o socoti la nicio concluzie despre titlu, oră, voce sau cont. `python -m studio.kids_coada` scrie „a doua copie”
+  lângă filmele care au ieșit deja dincolo. Când apar primele episoade diferite pe fiecare cont, urmărești dacă trec și ele de 300 cam la
+  jumătate din încercări, ca primele copii; după patru, scrii verdictul.
+- Rândul **„primul răspuns al lecției”** (din 28 dec.) desparte filmele după cât de repede apare primul răspuns. E o presupunere pusă la probă:
+  predicțiile celor patru filme rămase sunt scrise în `docs/KNOWHOW.md`, la 28 decembrie. După ce au o zi, compari și scrii dacă s-au adeverit.
 - Tot acolo, ultimele două rânduri compară la 6 ore **postările „doar în Reels”** și **reluările** cu celelalte. Reluările se opresc
   singure la rezultate slabe. „Doar în Reels” ține întreg Blup-ul mare din șase coperte: dacă după opt postări pierde peste jumătate din
   vizualizări, îi spui proprietarului cifrele și îi dai de ales, nu schimbi singur.
@@ -426,13 +432,19 @@ ca să intre în clipul lung, iar verticalul trebuie să rămână identic.
 ### Un film nou făcut în Blender
 
 Filmele („Toboganul culorilor”, apoi „Ce culoare iese?”) arată cel mai bine dintre toate formatele. Fiecare e o poveste
-scurtă, cu un joc simplu, făcută o singură dată și postată o singură dată pe fiecare cont. Faci unul nou doar după ce precedentul a fost
-postat și măsurat; unul bun e mai valoros decât trei grăbite.
+scurtă, cu un joc simplu. Faci unul nou doar după ce precedentul a fost postat și măsurat; unul bun e mai valoros decât trei grăbite.
+
+**Din 28 dec., fiecare cont primește episodul lui.** La noi, din două clipuri cu aceeași imagine, doar primul a fost arătat mai
+departe; vocea și vorbele în altă limbă n-au ajuns ca al doilea să fie altul. Deci același loc și același joc, dar alte forme, culori sau animale, altă ordine, altă oră din zi: un copil
+care le vede pe amândouă trebuie să le simtă ca pe două episoade. Episodul are cheia lui în `kids_film.FILMS`, cu amprentă doar pentru limba lui.
+Întâi se fac episoade noi din filmele care au prins, pe contul care n-a avut decât copia. Nu se schimbă pe ascuns un fișier vechi
+(oglindit, viteză, margini) ca să pară nou.
 
 0. **Greșelile**: citești secțiunile 1–6 din `docs/GRESELI.md` și bifezi lista scurtă de acolo, pe parcurs.
 1. **Ideea**, din rețeta clipurilor scurte de top (`docs/KNOWHOW.md`, jurnalul din 22 dec.): un loc 3D adevărat, Blup
    mare în cadru, emoție puternică, un joc pe care un copil de 2 ani îl înțelege fără cuvinte, 15–30 s, aproape fără text,
-   aceeași imagine în ambele limbi. Primul cadru e fața lui Blup, de aproape.
+   câte un episod diferit pe limbă. Primul cadru e fața lui Blup, de aproape. **Primul răspuns al lecției** (prima culoare, primul număr, primul
+   nume) se vede până în secunda 2: de probat, dar filmele care o fac pierd cei mai puțini oameni.
 2. **Filmul**: `blender/` (`blup.py` personajul, `lume.py` decorul și lumina, un fișier pe film, după `tobogan.py` sau
    `amestec.py`, cel mai nou). Mișcarea
    merge pe ritmul muzicii (120 bpm = 12 cadre), camera se schimbă la 1–2 secunde.
@@ -442,7 +454,7 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    Previzualizarea întreagă (`0:N:2 --w 216 --h 384 --spp 3 --fin .05`) se păstrează: cu ea se compară filmul la pasul 6. Apoi
    `python fete.py NUME` scrie unde e fiecare față pe ecran; după ea se verifică singur scrisul (pasul 7).
 3. **Vocea**: `studio/kids_slide_voice.py` (replicile pe limbi). Fiecare replică trebuie să se termine înainte de ultimul cadru.
-   Unde nu vorbește, imaginea e aceeași în ambele limbi și se randează o singură dată.
+   La filmele vechi, unde nu vorbește, imaginea e aceeași în ambele limbi și se randează o singură dată; episoadele diferite se randează întregi.
 4. **Randarea** pornește când `blender/randare.json` ajunge pe ramura `claude/…` („film” = numele fișierului din `blender/`,
    „cadre” = `0:N:1`): întâi 360×640 cu 8 mostre (~6 minute, vezi mișcarea), apoi 1080×1920 cu 12 mostre (~50 de minute pe 18
    mașini pentru 20 s). O schimbare nouă în fișier oprește randarea în curs.
@@ -462,7 +474,7 @@ postat și măsurat; unul bun e mai valoros decât trei grăbite.
    Începe pe o bătaie (multiplu de 12), ține trei și dispare exact când vine răspunsul; stă pe un perete, pe cer sau peste „?”, nu peste o față
    și nu peste un scris. Se pune la postare, peste filmul gata; `kids_check` oprește ce nu respectă regula.
    **Lecția pe nume** (`studio/kids_lectii.py`): un rând în `FILM` (ce lecție e și primul rând al textului, în ambele limbi, numai cu ce se
-   aude în film) sau motivul pentru care nu are, în `FARA`. Plăcuța din primele două secunde, numele de pe copertă și primul rând al
+   aude în film) sau motivul pentru care nu are, în `FARA`. În `RASPUNS`, secunda în care se vede primul răspuns. Plăcuța din primele două secunde, numele de pe copertă și primul rând al
    textului se pun singure; `kids_check` oprește o lecție care nu e în film sau o plăcuță care acoperă o față ori titlul.
 8. **Postarea**: fișierele intră în `filme/`, iar titlul, textele și amprenta lor în `studio/kids_film.py`: trei prime rânduri, de același fel
    cu titlurile, și răspunsurile sondajului de sub Reel (`sondaj`). Textul are o singură întrebare, în primul paragraf, iar răspunsurile te

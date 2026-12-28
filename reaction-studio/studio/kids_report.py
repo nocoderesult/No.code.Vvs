@@ -71,10 +71,13 @@ def followers(now: dt.datetime) -> list[str]:
     return [*out, f"| **total** | **{tot[0]}** | **{tot[1]:+d}** | **{tot[2]:+d}** |"]
 
 
+MARE = {"instagram": 300, "facebook": 50}  # de la câte vizualizări un clip a fost arătat și altora, nu doar de probă
+
+
 def films() -> list[str]:
     """Filmele, ultima măsurătoare a fiecărei postări: ce aduce aprecieri și distribuiri la mia de vizualizări, cu ce fel de titlu
     (și prim rând), dacă e o reluare și dacă a apărut în grila profilului sau doar în fila Reels."""
-    from . import kids_film
+    from . import kids_film, kids_lectii
     posts = {f"{p.get('platform')}:{p.get('video_id') or p.get('id')}": p for p in _load("kids_posts.json", [])}
     rows = []
     for k, r in _load("kids_metrics.json", {}).items():
@@ -88,7 +91,7 @@ def films() -> list[str]:
             rows.append({"film": film, "cont": f"{r['platform']} {r['lang'].upper()}", "titlu": ch.get("ecran") if ch.get("ecran") in kids_film.TIPURI else "fără titlu",
                          "reluare": bool(ch.get("reluare")), "lectie": bool(ch.get("lectie")), "ceas": bool(ch.get("ceas")), "reels": p.get("grila") is False, "ore": m["age_h"], "viz": m["views"], "la6": (r.get("at6") or {}).get("views"),
                          "apr": mie("likes"), "duse": mie("shares", "reposts", "saves"), "skip": m.get("skip_rate"),
-                         "s": (m.get("avg_watch_ms") or 0) / 1000, "votes": m.get("votes"), "poll": m.get("poll") or {}})
+                         "s": (m.get("avg_watch_ms") or 0) / 1000, "pus": str(r.get("posted") or ""), "votes": m.get("votes"), "poll": m.get("poll") or {}})
     if not rows:
         return ["(niciun film cu minim 20 de vizualizări încă)"]
     out = ["| Film | Cont | Titlul | Ore | Vizualizări | Aprecieri la mie | Distribuiri + salvări la mie | Pleacă în 3 s | Privit în medie |", "|---|---|---|---|---|---|---|---|---|"]
@@ -117,16 +120,33 @@ def films() -> list[str]:
         da, nu = [r["la6"] for r in ig if r[camp] and r["la6"] is not None], [r["la6"] for r in ig if not r[camp] and r["la6"] is not None]
         if da and nu:
             out.append(f"- {nume}: {median(da):.0f} vizualizări la 6 ore (mediana a {len(da)} postări), față de {median(nu):.0f} la celelalte {len(nu)}")
-    # același film pe contul RO și pe cel EN, după prima zi (până atunci un clip își strânge 99% din vizualizări)
-    per: dict[str, dict] = {}
-    for r in ig:
-        if r["ore"] >= 20 and not r["reluare"]:
-            per.setdefault(r["film"], {})[r["cont"][-2:]] = r
-    ro, en = ([v[c] for v in per.values() if len(v) == 2] for c in ("RO", "EN"))
-    if ro:
-        sk = [[r["skip"] for r in x if r["skip"] is not None] for x in (ro, en)]
-        out.append(f"- același film pe ambele conturi ({len(ro)}): RO are mai multe vizualizări la {sum(a['viz'] > b['viz'] for a, b in zip(ro, en))}; medianele RO "
-                   f"{median(r['viz'] for r in ro):.0f}, EN {median(r['viz'] for r in en):.0f}" + (f"; pleacă în 3 s RO {median(sk[0]):.0f}%, EN {median(sk[1]):.0f}%" if all(sk) else ""))
+    # cât de repede vine primul răspuns al lecției: tiparul găsit pe 28 dec., despărțit de postările care îl verifică
+    for cand, dupa in (("postările din care l-am găsit", False), ("de la probă încoace", True)):
+        g: dict[str, list[float]] = {}
+        for r in ig:
+            if r["skip"] is not None and r["ore"] >= 5 and not r["reluare"] and (r["pus"] >= kids_lectii.PROBA_RASPUNS) == dupa:
+                g.setdefault(kids_lectii.cand_raspunde(r["film"]), []).append(r["skip"])
+        if g:
+            out.append(f"- primul răspuns al lecției ({cand}), câți pleacă în 3 s: " + "; ".join(
+                f"{k} {median(g[k]):.0f}% (mediana a {len(g[k])})" for k in ("până în 2 s", "la 2–3,4 s", "mai târziu sau deloc") if k in g))
+    return [*out, *copii(posts)]
+
+
+def copii(posts: dict[str, dict]) -> list[str]:
+    """Același film pe contul RO și pe cel EN, după prima zi: cât adună cel ieșit primul și cât al doilea. Pe Facebook, Meta scrie că
+    arată mai puțin clipurile duble; la noi, a doua limbă a avut aproape mereu sub 10 vizualizări (docs/KNOWHOW.md, 28 dec.)."""
+    per: dict[tuple[str, str], dict[str, tuple]] = {}
+    for k, r in sorted(_load("kids_metrics.json", {}).items(), key=lambda x: str(x[1].get("posted") or "")):
+        ep, ch = str(r.get("episode", "")), (posts.get(k, {}).get("choices") or {})
+        if ep.startswith("film-") and r.get("platform") in MARE and r.get("snaps") and not r.get("private") and not ch.get("reluare") and r["snaps"][-1]["age_h"] >= 20:
+            per.setdefault((r["platform"], ep), {}).setdefault(r["lang"], (str(r.get("posted") or ""), r["snaps"][-1].get("views", 0)))
+    out = []
+    for plat, prag in MARE.items():
+        z = [[v for _, v in sorted(x.values(), key=lambda q: q[0])] for (p, _), x in per.items() if p == plat and len(x) == 2]
+        if z:
+            a, b = zip(*z)
+            out.append(f"- același film pe ambele conturi ({plat}, {len(z)}): ieșit primul {median(a):.0f} vizualizări, al doilea {median(b):.0f} (medianele); "
+                       f"peste {prag} ajung {sum(v > prag for v in a)}, respectiv {sum(v > prag for v in b)}")
     return out
 
 
