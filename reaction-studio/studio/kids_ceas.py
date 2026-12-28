@@ -5,8 +5,8 @@
 - Se pune la postare, peste filmul gata (kids_carlige.deasupra și kids_carlige.compune), ca titlul: nu cere altă randare. Dacă sunetul
   nu se poate pune, clipul iese cu sunetul lui.
 - Unde „?” e deja scris în film, ceasul stă chiar peste el: acolo apare apoi răspunsul.
-- De ce: ghidul Instagram cere o întrebare la început și răspunsul câteva secunde mai târziu, iar clipul care a sărit cel mai mult la cei
-  50 de creatori pe 26 decembrie e un cadou care se deschide cu numărătoare inversă (docs/KNOWHOW.md)."""
+- De ce: ghidul Instagram cere o întrebare la început și răspunsul câteva secunde mai târziu, iar la cei 50 de creatori un cadou care se
+  deschide cu numărătoare inversă a strâns de peste 19 ori mediana contului (docs/KNOWHOW.md)."""
 from __future__ import annotations
 
 import subprocess

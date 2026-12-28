@@ -1,5 +1,5 @@
 """Coada: ce film iese, când și pe ce limbă, după regulile de acum. Data spusă proprietarului se citește de aici, nu din memorie
-(docs/GRESELI.md, 13.9). Nu postează și nu schimbă nimic.
+(docs/GRESELI.md, 13.9). Nu postează și nu schimbă nimic. Întâi spune ce e gata doar la noi, pe ramură: robotul postează ce e pe main (10.22).
 
   python -m studio.kids_coada [zile]   (implicit 6; postările și cifrele se citesc din ramura main, unde le scrie automatizarea)"""
 from __future__ import annotations
@@ -15,6 +15,7 @@ from . import kids_film as F
 from . import kids_guard as G
 
 ROOT, UTC, CANALE = Path(__file__).resolve().parent.parent, dt.timezone.utc, ["youtube", "instagram", "facebook"]
+POSTAREA = ("filme", "studio", "rules", "brand/coperte", "remotion/src", "remotion/public/kids")  # de aici se face o postare
 ZILE = ("luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică")
 
 
@@ -22,6 +23,13 @@ def stare(nume: str):
     """Fișierul de stare din main; dacă nu se poate citi de acolo, cel de aici."""
     p = subprocess.run(["git", "show", f"origin/main:{ROOT.name}/state/{nume}.json"], capture_output=True, text=True, cwd=ROOT)
     return json.loads(p.stdout or (ROOT / "state" / f"{nume}.json").read_text())
+
+
+def nepublicat() -> list[str]:
+    """Fișierele de care ține o postare, schimbate la noi și încă neajunse pe main. O reparație uitată aici iese tot stricată."""
+    g = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    baza = g("merge-base", "origin/main", "HEAD")
+    return g("diff", "--name-only", "--relative", baza, "--", *POSTAREA).splitlines() if baza else []
 
 
 def coada(zile: int = 6, acum: dt.datetime | None = None) -> list[tuple[dt.datetime, str, str | None, str | None]]:
@@ -38,5 +46,6 @@ def coada(zile: int = 6, acum: dt.datetime | None = None) -> list[tuple[dt.datet
 
 
 if __name__ == "__main__":
+    if L := nepublicat(): print(f"NEPUBLICAT: {len(L)} fișiere de care ține postarea sunt doar pe ramură, nu și pe main: {', '.join(L[:6])}{' …' if len(L) > 6 else ''}\n")
     for t, lg, film, fel in coada(int(sys.argv[1]) if len(sys.argv) > 1 else 6):
         r = t.astimezone(ZoneInfo("Europe/Bucharest")); print(f"{ZILE[r.weekday()]:9} {r:%d.%m %H:%M} (ora României)  {lg}  {film or '— nimic nou'}{f'  [{fel}]' if fel else ''}")

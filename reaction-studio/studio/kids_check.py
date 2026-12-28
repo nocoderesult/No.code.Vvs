@@ -1123,9 +1123,9 @@ def check_films_report():
         bad(f"bilanț: tabelul filmelor e greșit ({t[2:]})")
     if f"- sondajul „{f1}” (instagram RO): 12 voturi, 12.0 la mia de vizualizări (Nu 75%, Da 25%)" not in t or sum("sondajul" in x for x in t) != 1:
         bad(f"bilanț: voturile de la sondaj sunt greșite ({t[4:]})")
-    if not any("titlul „rezultat”" in x and "5.0 aprecieri" in x and "19% trec" in x for x in t):
+    if not any("titlul „rezultat”" in x and "5.0 aprecieri" in x and "19% pleacă" in x for x in t):
         bad(f"bilanț: aprecierile pe felul titlului sunt greșite ({t[4:]})")
-    if "- același film pe ambele conturi (1): RO are mai multe vizualizări la 1; medianele RO 1000, EN 200; trec în 3 s RO 19%, EN 49%" not in t:
+    if "- același film pe ambele conturi (1): RO are mai multe vizualizări la 1; medianele RO 1000, EN 200; pleacă în 3 s RO 19%, EN 49%" not in t:
         bad(f"bilanț: comparația RO/EN pe același film e greșită ({t[4:]})")
     for nume in ("doar în fila Reels", "reluările"):
         if f"- {nume}: 300 vizualizări la 6 ore (mediana a 1 postări), față de 100 la celelalte 1" not in t:
