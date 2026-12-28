@@ -1,11 +1,11 @@
-"""Verifică dacă tot ce desenăm rămâne în marca S&T: culori numai din familiile paletei, fonturi numai cele patru.
+"""Verifică dacă tot ce desenăm rămâne în marca S&T: culori numai din familiile paletei, fonturi numai cele din README.
 Citește codul, nu filmul: filmările au culorile lor.
 
     python verifica.py DOSAR_SAU_FIȘIER …"""
 import colorsys, re, sys
 from pathlib import Path
 
-FONTURI = {"Bodoni", "BodoniTitlu", "Manrope", "Mono"}
+FONTURI = {"Bodoni", "BodoniTitlu", "Manrope", "Mono", "Anton"}
 STRAINE = {"#d77757": "portocaliul lui Claude, doar în fereastra terminalului"}
 
 

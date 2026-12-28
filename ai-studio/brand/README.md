@@ -9,7 +9,9 @@ Aceleași culori, aceleași litere și aceeași lume în fiecare clip. Valorile 
 | noapte, fond, oțel | `#050608` `#090c11` `#10151d` | fundalul: negru rece, cu ceață |
 | hârtie | `#eef0f2` | macheta, foaia, textul care contează |
 | text, ceață | `#c3c9d2` `#8f98a4` | textul mic, liniile planșei |
-| aur | `#f4e9cf` → `#cdb68a` → `#8a7048` | cuvântul mare, monograma, lumina caldă |
+| aur | `#f4e9cf` → `#cdb68a` → `#8a7048` | cuvântul mare pe fundal negru, monograma, lumina caldă |
+| alb cald | `#ffffff` → `#ffe6bd` | cuvântul mare peste foc sau peste o poză |
+| galben | `#ffc52e` | **doar RUN** și ce ține de el: tasta, cursorul, liniile etichetelor |
 | roșu | `#d4372c` | **doar markerul**: un cerc, un X sau o întrebare scrisă de mână. Lumina lui poate cădea pe asfalt, dar în jur rămâne negru. Niciodată litere de tipar sau fundal |
 
 Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă culoare apare numai dacă e a altcuiva și trebuie recunoscută: portocaliul lui Claude, doar în fereastra terminalului.
@@ -18,14 +20,17 @@ Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă c
 
 | Fontul | Unde |
 |---|---|
-| Bodoni Moda | un singur cuvânt mare pe ecran (cel mult două, dacă nu se despart), auriu; cursiv, rândul de sub ofertă |
+| Bodoni Moda | pe negru: un singur cuvânt mare pe ecran (cel mult două, dacă nu se despart), auriu; cursiv, rândul de sub ofertă |
+| Anton | peste foc, poze și filmări: cuvântul mare, cu majuscule, alb cald, cu margine și umbră închise |
 | Manrope | restul propoziției |
 | Sedgwick Ave Display | scrisul cu markerul roșu: apare trăgând linia, literă cu literă, cel mult două propoziții în clip |
 | JetBrains Mono | terminalul, numele fișierelor, cotele |
 
+Contrastul bate stilul: dacă un cuvânt nu se citește dintr-o privire pe coperta micșorată cât pe telefon, se schimbă litera sau culoarea.
+
 ## Lumea
 
-Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc. A doua lume, din 004: noapte, ploaie, asfalt ud în care se reflectă totul, litere de aur în 3D. Un clip stă într-o singură lume.
+Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc. A doua lume, din 004: noapte, ploaie, asfalt ud în care se reflectă totul, litere de aur în 3D. A treia, din 005: foc, masă de lemn, fum și scântei, cu un singur produs în mijloc. Un clip stă într-o singură lume.
 
 ## S&T în clip
 

@@ -3,7 +3,7 @@ import { C, W, H, cl, zar } from '/m/st.js';
 let M, stic;
 const [pz, px] = [document.createElement('canvas')].map((c) => ((c.width = W), (c.height = H), [c, c.getContext('2d')]))[0];
 export const markerul = async () => {
-  M = await (await fetch('/f/marker.json')).json();
+  M = await (await fetch(new URL('./marker.json', import.meta.url))).json();
   // urme uscate de marker: dungi fine care lasă fundalul să se vadă
   stic = document.createElement('canvas');
   stic.width = stic.height = 512;

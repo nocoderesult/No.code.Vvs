@@ -4,7 +4,8 @@ de privit cu ochiul: nimic nu se arată doar pe baza cifrelor.
 
     python verifica.py clip.mp4 montaj.tsx plan.json foi/      montaj în Remotion: textele se citesc din cod
     python verifica.py clip.mp4 montaj.json - foi/             orice alt montaj: {"cadre": N, "texte": [[de, până, "text", y sus, y jos, lățime, "propoziția"], …], "schimbari": [cadre], "titlu": [y sus, y jos],
-                                                       "blitz": [cadre cu blitz voit], "ingaduite": {"textul": "de ce are voie să iasă din zona sigură sau să aibă peste trei cuvinte"}}"""
+                                                       "blitz": [cadre cu blitz voit], "ingaduite": {"textul": "de ce are voie să iasă din zona sigură sau să aibă peste trei cuvinte"},
+                                                       "repezi": {"textul": "de ce are voie până la 20 de semne pe secundă"}}"""
 import json, re, subprocess, sys
 from pathlib import Path
 
@@ -45,7 +46,9 @@ else:
 for n, (a, b, t, y0, y1, lat, prop) in enumerate(T):   # bucățile aceleiași propoziții (vin pe voce, 1–3 cuvinte odată) pot sta împreună; două propoziții diferite, nu (cel mult două cadre, cât trece una în alta)
     s = (b - a) / FPS
     print(f"   {a / FPS:5.2f}–{b / FPS:5.2f} s  {t:20s} {s:.2f} s, {len(t) / s:4.1f} semne/s | y {y0:.0f}–{y1:.0f}, lat {lat:.0f}")
-    if s < .65 or len(t) / s > 17: o.append(f"text prea scurt pe ecran: {t}")
+    repede = (gata or {}).get("repezi", {}).get(t)
+    if s < .65 or len(t) / s > (20 if repede else 17): o.append(f"text prea scurt pe ecran: {t}")
+    elif len(t) / s > 17: print(f"         ↳ peste 17 semne pe secundă, îngăduit: {repede}")
     motiv = (gata or {}).get("ingaduite", {}).get(t)
     if len(t.split()) > 3: print(f"         ↳ peste trei cuvinte, îngăduit: {motiv}") if motiv else o.append(f"text de peste trei cuvinte: {t}")
     if any(b > c + 2 and prop != q for c, _, _, _, _, _, q in T[n + 1:]) or (not gata and n == len(T) - 1 and b > N): o.append(f"două texte odată, la cadrul {b}")
