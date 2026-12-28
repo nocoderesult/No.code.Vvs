@@ -197,7 +197,7 @@ const straturi = (t) => {
           d = 1;
         } else {
           const peste = { carne: CADE.salata, salata: CADE.bacon, bacon: CADE.chifla }[n]; // rămâne întreg până îl acoperă următorul
-          d = peste && t < peste ? 1 : 0;
+          d = peste ? 1 - pas(t, peste, peste + 0.1) : 0;
         }
       } else d = t < CADE.carne ? (n === 'muraturi' ? 1 : 0) : 0;
     } else if (faza === 2) rel = 1 - io(pas(t, T2, b(17.5)));
@@ -353,8 +353,8 @@ const camera = (t) => {
     ]);
     d = drum(t, [
       [T3, 2.62],
-      [b(24.8), 3.3, iese],
-      [b(27.4), 4.0, io],
+      [b(24.8), 3.55, iese],
+      [b(27.4), 4.3, io],
       [b(31.2), 3.7, io],
       [T4, 2.85, cade],
     ]);
@@ -425,11 +425,18 @@ const camera = (t) => {
 };
 const palpaie = (t, s = 0) => 0.86 + 0.16 * zg(t * 9, s) + 0.08 * zg(t * 23, s + 5);
 const cartea = (t) => {
-  // poza: apare peste burger, se întoarce o dată de tot ca să se vadă că e plată, apoi așteaptă
-  const k = io(pas(t, b(18.0), b(20.1)));
+  // poza: apare peste burger, se răsucește într-o parte ca să se vadă că e plată, apoi așteaptă
   return {
     al: pas(t, b(17.42), b(17.66)) * (t < T3 ? 1 : 1 - pas(t, T3 + 0.05, b(26.6))),
-    ry: 2 * Math.PI * k + 0.06 * Math.sin((t - b(20.1)) * 3.1) * pas(t, b(20.1), b(20.4)) * (1 - io(pas(t, b(22.7), b(23.6)))),
+    ry:
+      drum(t, [
+        [b(18.2), 0],
+        [b(19.05), -1.16, io],
+        [b(19.8), 0.24, io],
+        [b(20.4), -0.05, io],
+        [b(20.95), 0, io],
+      ]) +
+      0.05 * Math.sin((t - b(20.9)) * 3.1) * pas(t, b(20.9), b(21.2)) * (1 - io(pas(t, b(22.7), b(23.6)))),
     urca: io(pas(t, b(19.6), b(20.5))),
   };
 };
@@ -437,6 +444,7 @@ const cartea = (t) => {
 const construieste = async () => {
   const R = await (await fetch('/l/str/relief.json')).json();
   O.contur = await (await fetch('/l/str/contur.json')).json();
+  const DOUA = ['chifla', 'carne', 'salata']; // au și varianta desfăcută: miezul, crusta și foaia de cașcaval
   const F = {
     jos: { luc: 0.8 },
     muraturi: { luc: 0.9 },
@@ -445,8 +453,18 @@ const construieste = async () => {
     chifla: { luc: 0.75 },
     bacon: { luc: 0.8 },
   };
-  await Promise.all(NUME.map(async (n) => (S[n] = await Promise.all([incarca(`/l/str/${n}.webp`, { premul: true }), incarca(`/l/str/${n}_n.png`)]))));
-  NUME.forEach((n, i) => (O[n] = A.strat(n, R[n], ...S[n], 20 + i, F[n])));
+  await Promise.all(
+    NUME.map(
+      async (n) =>
+        (S[n] = await Promise.all(
+          (DOUA.includes(n) ? ['', '_d'] : ['']).flatMap((v) => [
+            incarca(`/l/str/${n}${v}.webp`, { premul: true }),
+            incarca(`/l/str/${n}${v}_n.png`),
+          ]),
+        )),
+    ),
+  );
+  NUME.forEach((n, i) => (O[n] = A.strat(n, R[n], S[n], 20 + i, F[n])));
   const tG = (A.uM.tF.value = await incarca('/l/str/fundal.jpg')),
     tP = await incarca('/l/str/poza.jpg');
   tK = new T.CanvasTexture(plansa);
@@ -487,7 +505,7 @@ const construieste = async () => {
     poza1: new Mare('SINGURĂ POZĂ.', -1, T1, { y: 604, lat: 930, max: 260 }),
     asta: new Mare('POZA.', b(18.15), b(20.1), { y: 1610, lat: 620, max: 205 }),
     strat: new Mare('STRAT.', b(24.6), b(27.75), { y: 604, lat: 640, max: 185 }),
-    trei: new Mare('LUMINĂ. FOC. FUM.', b(28), b(31.4), { y: 510, lat: 960, max: 300, bat: [b(28), b(29), b(30)] }),
+    trei: new Mare('LUMINĂ, FOC, FUM.', b(28), b(31.4), { y: 584, lat: 960, max: 300, bat: [b(28), b(29), b(30)] }),
     tau: new Mare('TĂU.', T4 + 0.22, T5 - 0.1, { y: 700, lat: 700, max: 250 }),
     run: new Mare('RUN', TR - 0.05, TF, { y: 832, lat: 700, max: 380, sus: '#ffd84f', jos: '#ffad14' }),
   };
@@ -564,11 +582,6 @@ const lumini = (t, c) => {
   set(3, [X - 1.4, Y + 1.3, -0.2], RECE, 0.5 * kL * pal, 0.5);
   L.foc.value = Math.hypot(c.p[0] - c.la[0], c.p[1] - c.la[1], c.p[2] - c.la[2] - 0.12);
   L.dia.value = 0.045 * (t > b(4.5) && t < b(11.8) ? 1 : 0);
-  const cta = io(pas(t, T5, T5 + 0.4));
-  if (cta > 0) {
-    L.foc.value = mix(L.foc.value, 1.15, cta);
-    L.dia.value = 0.034 * cta;
-  }
   A.uJ.t.value = tt;
   A.uJ.al.value = 0.9 * (t < T2 ? 1 : t < T3 ? 1 - pas(t, T2 + 0.1, b(18.2)) : 0.16 + 0.84 * pas(t, b(29), b(29.6)));
 };
@@ -593,13 +606,13 @@ const stare = (t) => {
   // cascavalul se întinde cât stă aparatul pe el
   O.salata.u.intins.value =
     t < T1
-      ? 40 * pas(t, b(0), T1)
+      ? 30 * pas(t, b(0), T1)
       : t < CADE.salata
-        ? 170 * io(pas(t, b(8.2), b(10.3)))
+        ? 80 * io(pas(t, b(8.2), b(10.3)))
         : t < T2
-          ? 60 * pas(t, b(14), T2)
+          ? 40 * pas(t, b(14), T2)
           : t > T4
-            ? 60 * pas(t, T4, T5)
+            ? 45 * pas(t, T4, T5)
             : 0;
   // poza
   O.carte.visible = q.al > 0.004;
@@ -822,22 +835,22 @@ const etichete = (t) => {
     ['bacon', 'bacon', -1, -0.4, 0.02],
     ['salata', 'cheddar', 1, 0.44, 0.02],
     ['carne', 'carne', -1, -0.5, 0.0],
-    ['muraturi', 'castraveți', 1, 0.46, 0.0, 26],
+    ['muraturi', 'murături', 1, 0.46, 0.0, 26],
   ];
   const ies = 1 - io(pas(t, b(27.6), b(28)));
   E.forEach(([n, s, d, dx, dy, jos = -46], i) => {
-    const k = iese5((t - b(25.6) - i * 0.07) / 0.35) * ies;
+    const k = iese5((t - b(24.55) - i * 0.07) / 0.35) * ies;
     if (k <= 0) return;
     const p = A.pe([O[n].position.x + dx, O[n].position.y + dy, O[n].position.z + 0.1]),
-      X = d > 0 ? 1030 : 50,
+      X = d > 0 ? 990 : 60,
       Y = p[1] + jos;
     x.save();
     x.globalAlpha = k;
-    x.strokeStyle = GALBEN;
+    x.strokeStyle = C.hartie;
     x.lineWidth = 3;
     x.shadowColor = 'rgba(0,0,0,.9)';
     x.shadowBlur = 8;
-    x.font = `700 42px ${FONT.mono}`;
+    x.font = `700 50px ${FONT.mono}`;
     const w = x.measureText(s).width,
       z = d > 0 ? X - w : X + w;
     x.beginPath();
@@ -845,9 +858,9 @@ const etichete = (t) => {
     x.lineTo(mix(p[0], z - d * 14, k), mix(p[1], Y + 14, k));
     x.lineTo(mix(p[0], X, k), Y + 14);
     x.stroke();
-    x.fillStyle = GALBEN;
+    x.fillStyle = C.hartie;
     x.beginPath();
-    x.arc(p[0], p[1], 6, 0, 7);
+    x.arc(p[0], p[1], 8, 0, 7);
     x.fill();
     x.fillStyle = C.hartie;
     x.textAlign = d > 0 ? 'right' : 'left';
@@ -867,7 +880,7 @@ const peste = (t) => {
   x.clearRect(0, 0, W, H);
   if (t >= TF) {
     const u = t - TF;
-    fin.desen(x, gl, u);
+    fin.desen(x, gl, u + 0.5); // compasul lucrează încă din spatele flăcărilor, iar aurul se aprinde pe bătaia b(41)
     // ultimele scântei ale focului
     x.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 46; i++) {
@@ -906,7 +919,7 @@ const peste = (t) => {
       x.globalAlpha = 1;
     }
     x.globalCompositeOperation = 'source-over';
-    const kc = iese5((u - 0.9) / 0.35);
+    const kc = iese5((u - 0.5) / 0.35);
     if (kc > 0) {
       x.save();
       x.globalAlpha = kc;
@@ -923,7 +936,7 @@ const peste = (t) => {
     }
     return;
   }
-  if (t < T1) scrie('Reclama asta e făcută dintr-o', O.t.poza1.sus, t + 0.6, { px: 64 });
+  if (t < T1) scrie('Reclama asta a pornit de la o', O.t.poza1.sus, t + 0.6, { px: 66 });
   OPRIRI.forEach(([n, sosire, z, , mic, , , jos]) => {
     const a = sosire - (n === 'chifla' ? 0.13 : 0.02); // prima oprire e cea mai scurtă
     if (t < a || t > z + 0.02) return;
@@ -934,7 +947,8 @@ const peste = (t) => {
   if (t >= b(18.0) && t < b(20.1)) scrie('Asta e', O.t.asta.sus, t - b(18.0), { px: 84 });
   cutie(t);
   if (t >= b(24.45) && t < b(27.75)) scrie('Strat cu', O.t.strat.sus, t - b(24.45), { px: 78 });
-  if (t >= b(25.5) && t < b(28.05)) etichete(t);
+  if (t >= b(24.5) && t < b(28.05)) etichete(t);
+  if (t >= b(28) - 0.02 && t < b(31.4)) scrie('Am pus', O.t.trei.sus, t - b(28) + 0.02, { px: 84 });
   if (t >= T4 + 0.1 && t < T5 - 0.1) scrie('Putea fi burgerul', O.t.tau.sus, t - T4 - 0.1, { px: 78 });
   if (t >= T5) {
     scrie('Comentează', 420, t - T5, { px: 92 });

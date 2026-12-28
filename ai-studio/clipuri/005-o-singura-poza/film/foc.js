@@ -59,6 +59,7 @@ export class Foc extends Asfalt {
     this.S.add(this.camera_);
   }
   ploaie() {
+    this.uP = { value: 0 };
     this.uL = {
       lp: { value: Array.from({ length: LUM }, () => v3(0, 0, 2)) },
       lc: { value: Array.from({ length: LUM }, () => v3()) },
@@ -85,7 +86,7 @@ export class Foc extends Asfalt {
     this.cam.clearViewOffset();
   }
   // un strat al burgerului: relief din harta de adâncime, partea ascunsă apare doar când se desprinde
-  strat(nume, q, tC, tN, ord, { luc = 0.6, pic = 0, mg = [120, 120, 120, 120] } = {}) {
+  strat(nume, q, [tC, tN, tD, tM], ord, { luc = 0.6, pic = 0, mg = [120, 120, 120, 120] } = {}) {
     const { gw, gh, w, h } = q,
       cen = v3((q.x + w / 2 - CX) / 1000, (CY - q.y - h / 2) / 1000, -0.12),
       pos = [],
@@ -116,8 +117,10 @@ export class Foc extends Asfalt {
       new T.ShaderMaterial(
         amestec({
           depthWrite: true,
+          defines: { ...(tD && { DESF: 1 }), ...(pic && { PIC: 1 }) }, // DESF: are și o variantă desfăcută, din desfacut.py
           uniforms: {
             ...this.uL,
+            ...(tD && { tD: { value: tD }, tM: { value: tM } }),
             tC: { value: tC },
             tN: { value: tN },
             dim: { value: new T.Vector2(w * 2, h * 2) },
@@ -137,9 +140,34 @@ export class Foc extends Asfalt {
               ? `vec2 p=vec2(col.x+q.x*dim.x*.5, col.y+(1.-q.y)*dim.y*.5); float y=p.y-846.; if(y>0.&&p.x>1060.&&p.x<1160.){ float L0=196.,Lt=74.,L1=L0+intins; float s=y>L1-Lt?y-intins:y*(L0-Lt)/(L1-Lt); float g=clamp(y/(L1-Lt),0.,1.); float xc=mix(1096.,1106.,clamp(s/L0,0.,1.)); p.x=xc+(p.x-xc)*(1.+.9*intins/300.*sin(3.1416*g)*step(y,L1-Lt)); p.y=846.+s; } return vec2((p.x-col.x)/(dim.x*.5),1.-(p.y-col.y)/(dim.y*.5));`
               : 'return q;'
           } }
-          void main(){ vec2 q=cura(u); float ds=length(P-cameraPosition), rc=dia*abs(1./ds-1./foc)*900.; vec2 dx=dFdx(u*dim),dy=dFdy(u*dim); float sc=sqrt(max(abs(dx.x*dy.y-dx.y*dy.x),1e-6)); vec4 c;
-            if(rc<.7) c=texture2D(tC,q); else { float R=rc*sc, lo=log2(max(1.,R*.55)); c=textureLod(tC,q,lo)*1.5; for(int i=0;i<9;i++){ float a=float(i)*2.39996,k=sqrt((float(i)+.6)/9.); c+=textureLod(tC,q+vec2(cos(a),sin(a))*k*R/dim,lo); } c/=10.5; }
-            vec3 nt=texture2D(tN,q,rc>.7?1.5:0.).rgb; vec2 e=step(vec2(0.),q)*step(q,vec2(1.)); float A=c.a*mix(nt.b,1.,desf)*al*mix(1.,e.x*e.y,step(rc,.7)); if(A<.012) discard;
+          #ifdef DESF
+          uniform sampler2D tD,tM;
+          #endif
+          float ks;
+          #ifdef DESF
+          vec4 ct(vec2 q,float lo){ if(ks>.999) return textureLod(tD,q,lo); vec4 c=textureLod(tC,q,lo)*textureLod(tN,q,max(lo-1.,0.)).b; return ks<.001?c:mix(c,textureLod(tD,q,lo),ks); }
+          #else
+          vec4 ct(vec2 q,float lo){ vec4 c=textureLod(tC,q,lo); return ks>.999?c:c*mix(textureLod(tN,q,max(lo-1.,0.)).b,1.,ks); }
+          #endif
+          void main(){ vec2 q=cura(u); ks=desf;
+          #ifdef PIC
+            { vec2 p=vec2(col.x+q.x*dim.x*.5,col.y+(1.-q.y)*dim.y*.5); ks=max(ks,(1.-mort)*step(1008.,p.x)*step(p.x,1166.)*smoothstep(812.,828.,p.y)); } // scurgerea groasă rămâne și la burgerul strâns
+          #endif
+            float ds=length(P-cameraPosition), rc=dia*abs(1./ds-1./foc)*900.; vec2 dx=dFdx(u*dim),dy=dFdy(u*dim); float sc=sqrt(max(abs(dx.x*dy.y-dx.y*dy.x),1e-6)); vec4 c;
+            vec3 nt; float l0=max(log2(max(1.,sc))-.35,0.), l1=max(l0-1.,0.);
+            if(rc<.7){
+            #ifdef DESF
+              if(ks>.999){ c=textureLod(tD,q,l0); nt=textureLod(tM,q,l1).rgb; }
+              else { nt=textureLod(tN,q,l1).rgb; c=textureLod(tC,q,l0)*nt.b; if(ks>.001){ c=mix(c,textureLod(tD,q,l0),ks); nt.rg=mix(nt.rg,textureLod(tM,q,l1).rg,ks); } }
+            #else
+              nt=textureLod(tN,q,l1).rgb; c=textureLod(tC,q,l0)*mix(nt.b,1.,ks);
+            #endif
+            } else { float R=rc*sc, lo=log2(max(1.,R*.55)); c=ct(q,lo)*1.5; for(int i=0;i<9;i++){ float a=float(i)*2.39996,k=sqrt((float(i)+.6)/9.); c+=ct(q+vec2(cos(a),sin(a))*k*R/dim,lo); } c/=10.5; nt=textureLod(tN,q,l1+1.5).rgb;
+            #ifdef DESF
+              if(ks>.001) nt.rg=mix(nt.rg,textureLod(tM,q,l1+1.5).rg,ks);
+            #endif
+            }
+            vec2 e=step(vec2(0.),q)*step(q,vec2(1.)); float A=c.a*al*mix(1.,e.x*e.y,step(rc,.7)); if(A<.012) discard;
             vec3 s=clamp(c.rgb/max(c.a,.004),0.,1.), a=pow(s,vec3(2.2))*cul; float L=dot(a,vec3(.3,.59,.11)); vec2 n2=(nt.rg*2.-1.)*rel; vec3 N=normalize(tx*n2.x+ty*n2.y+tz*sqrt(max(1.-dot(n2,n2),.02))), V=normalize(cameraPosition-P);
             vec3 o=a*foto; for(int i=0;i<${LUM};i++){ vec3 l=lp[i]-P; float d2=dot(l,l); l*=inversesqrt(d2); float at=1./(1.+d2*lf[i]), df=clamp((dot(N,l)+.30)/1.30,0.,1.); vec3 hh=normalize(l+V); float sp=pow(max(dot(N,hh),0.),34.); o+=lc[i]*at*(a*df*df*2.4+sp*luc*(.03+L*.85)); }
             float mg=1.-smoothstep(.40,.97,textureLod(tC,q,5.2).a); o+=rimc*rim*mg*(a*1.6+.035)*(.35+.65*max(dot(N,normalize(vec3(N.x,N.y*.6-.2,.15))),0.));
@@ -255,13 +283,14 @@ export class Foc extends Asfalt {
           jos: { value: MASA },
           al: { value: 1 },
           gr: { value: 1 },
+          pasi: this.uP,
         },
         transparent: true,
         depthTest: true,
         depthWrite: true,
-        vertexShader: `attribute vec4 a,c; varying vec3 N,P; varying float k; uniform float t,plut,jos,gr; uniform vec3 o,lat,put; mat3 rot(vec3 u,float g){ float s=sin(g),q=cos(g),i=1.-q; return mat3(q+u.x*u.x*i,u.y*u.x*i+u.z*s,u.z*u.x*i-u.y*s,u.x*u.y*i-u.z*s,q+u.y*u.y*i,u.z*u.y*i+u.x*s,u.x*u.z*i+u.y*s,u.y*u.z*i-u.x*s,q+u.z*u.z*i); }
+        vertexShader: `attribute vec4 a,c; varying vec3 N,P; varying float k; uniform float t,plut,jos,gr,pasi; uniform vec3 o,lat,put; mat3 rot(vec3 u,float g){ float s=sin(g),q=cos(g),i=1.-q; return mat3(q+u.x*u.x*i,u.y*u.x*i+u.z*s,u.z*u.x*i-u.y*s,u.x*u.y*i-u.z*s,q+u.y*u.y*i,u.z*u.y*i+u.x*s,u.x*u.z*i+u.y*s,u.y*u.z*i-u.x*s,q+u.z*u.z*i); }
           void main(){ k=c.x; float u=max(t,0.); vec3 s=${MAR}; vec3 p0=o+vec3((a.x-.5)*lat.x,(a.y-.5)*lat.y,(a.z-.5)*lat.z); vec3 v=vec3((a.x-.5)*3.2+(c.y-.5)*.8,.6+a.w*2.6,(a.z-.42)*3.)*put; vec3 p=p0+v*u-vec3(0.,gr*2.6*u*u,0.); if(plut<.5&&p.y<jos+.008){ p.y=jos+.008; }
-            p=mix(p,p0+vec3(sin(u*.7+a.x*9.)*.05,cos(u*.6+a.y*9.)*.05+(c.z-.5)*u*.12,sin(u*.5+a.z*9.)*.04),plut); mat3 R=rot(normalize(c.xyz-.5+1e-3),a.w*20.+u*(3.+9.*c.w)*mix(1.,.22,plut)); vec3 q=position*s; ${fel === 'seminte' ? 'q.xz*=mix(1.15,.35,smoothstep(-.2,1.,position.y));' : ''} N=R*normalize(position/s*.01); P=p+R*q; if(t<0.) P=vec3(0.,-99.,0.); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`,
+            p=mix(p,p0+vec3(sin(u*.7+a.x*9.)*.05,cos(u*.6+a.y*9.)*.05+(c.z-.5)*u*.12,sin(u*.5+a.z*9.)*.04),plut); mat3 R=rot(normalize(c.xyz-.5+1e-3),a.w*20.+u*(3.+9.*c.w)*mix(1.,.22,plut)); vec3 q=position*s; ${fel === 'seminte' ? 'q.xz*=mix(1.15,.35,smoothstep(-.2,1.,position.y));' : ''} N=R*normalize(position/s*.01); P=p+R*q; vec3 dp=(v-vec3(0.,gr*5.2*u,0.))*pasi*(1.-plut)*step(jos+.0081,p.y); float ld=length(dp); if(ld>1e-5){ vec3 d=dp/ld; float c=dot(N,d); P+=dp*.55*clamp(c*3.,-1.,1.); N=normalize(N-d*c*clamp(ld*140.,0.,.94)+vec3(0.,0.,.02)); } if(t<0.) P=vec3(0.,-99.,0.); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`,
         fragmentShader: `varying vec3 N,P; varying float k; uniform vec3 foto; uniform float al; uniform vec3 lp[${LUM}],lc[${LUM}]; uniform float lf[${LUM}]; void main(){ vec3 n=normalize(N),V=normalize(cameraPosition-P),a=${CUL}; vec3 o=a*foto*(.10+.55*max(dot(n,normalize(vec3(.5,.8,.6))),0.)); for(int i=0;i<${LUM};i++){ vec3 l=lp[i]-P; float d2=dot(l,l); l*=inversesqrt(d2); float at=1./(1.+d2*lf[i]); o+=lc[i]*at*(a*clamp((dot(n,l)+.4)/1.4,0.,1.)*1.3+pow(max(dot(n,normalize(l+V)),0.),${fel === 'picaturi' ? '60.)*1.4' : '26.)*.12'}); } gl_FragColor=vec4(o,al); }`,
       }),
     );
@@ -405,6 +434,7 @@ export class Foc extends Asfalt {
     super.trece(e, m, tinta, u);
   }
   arata(t, n, stare, ov) {
+    this.uP.value = 0.62 / 30 / n; // cât durează o copie: boabele se întind pe drumul lor, ca să nu lase urme în trepte
     for (const k of ['hz', 'hy', 'sat', 'hal']) this.eFi.u[k].value = this.p[k] ?? { hz: 0, hy: 0.4, sat: 0.1, hal: 1 }[k];
     this.eFi.u.tx.value.set(...(this.p.tx ?? [2, 2]));
     super.arata(t, n, stare, ov);

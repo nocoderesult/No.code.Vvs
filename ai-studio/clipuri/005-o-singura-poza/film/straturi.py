@@ -218,6 +218,8 @@ def strat(n, vis, ext, E, d):
     cv2.imwrite(str(STR / f"{n}_n.png"), (np.dstack([vz, N[..., 1] * 0.5 + 0.5, N[..., 0] * 0.5 + 0.5]).clip(0, 1) * 255 + 0.5).astype(np.uint8))
     gw, gh = max(24, round(w / 11)), max(16, round(H / 11))
     g = cv2.resize(moale(q, 5), (gw + 1, gh + 1), interpolation=cv2.INTER_AREA)
+    if n == "chifla":  # miezul din dreapta iese mult mai departe decât marginea glazurată: fără limită, plasa 3D scoate acolo un cioc
+        g = moale(np.maximum(g, 3.2).astype(np.float32), 1.0)
     if n == "salata":  # la capătul din dreapta frunza e subțire: fără netezire, plasa 3D se pliază și iese un vârf negru
         c = np.clip((np.arange(gw + 1) - 106) / 8, 0, 1)[None]
         g = g * (1 - c) + moale(g.astype(np.float32), 3.2) * c

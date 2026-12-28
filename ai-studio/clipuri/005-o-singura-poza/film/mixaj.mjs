@@ -203,7 +203,7 @@ pe(T3, 'lovit', -9, { la: 0.52, de: 0.52, dur: 3, z: 1.5 });
 pe(T3, 'bas', -6, { bat: 0.06 });
 pe(T3 + 0.05, 'foaie', -12, { la: 0.32, rata: 0.85 });
 pe(T3 + 0.12, 'tunel', -13, { la: 0.62, dur: 3, z: 1.6 });
-[0, 1, 2, 3, 4].forEach((i) => pe(b(25.6) + i * 0.07 + 0.05, 'clic', -18, { bat: 0, rata: 1 + 0.09 * i, p: i % 2 ? -0.5 : 0.5 }));
+[0, 1, 2, 3, 4].forEach((i) => pe(b(24.55) + i * 0.07 + 0.05, 'clic', -18, { bat: 0, rata: 1 + 0.09 * i, p: i % 2 ? -0.5 : 0.5 }));
 // ---- G: lumină, foc, fum
 pe(b(28), 'bec', -7, { bat: 0 });
 ef(b(28), lampa(), -9);
@@ -227,7 +227,7 @@ ef(TR + 0.25, marker(0.55), -10);
 // ---- J: focul umple cadrul și se stinge peste semnul S&T
 pe(TF - 0.03, 'focScurt', -5, { la: 0.68 });
 pe(TF, 'adanc', -9, { bat: 0.01, dur: 2, z: 1.4 });
-final(fx, TF, -3);
+final(fx, TF - 0.5, -3); // aurul se aprinde pe b(41)
 
 // ---- melodia
 const mz = new Banda(T),

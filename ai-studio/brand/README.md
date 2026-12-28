@@ -11,7 +11,7 @@ Aceleași culori, aceleași litere și aceeași lume în fiecare clip. Valorile 
 | text, ceață | `#c3c9d2` `#8f98a4` | textul mic, liniile planșei |
 | aur | `#f4e9cf` → `#cdb68a` → `#8a7048` | cuvântul mare pe fundal negru, monograma, lumina caldă |
 | alb cald | `#ffffff` → `#ffe6bd` | cuvântul mare peste foc sau peste o poză |
-| galben | `#ffc52e` | **doar RUN** și ce ține de el: tasta, cursorul, liniile etichetelor |
+| galben | `#ffc52e` | **doar RUN** și ce ține de el: tasta și cursorul. Liniile etichetelor sunt `hartie` |
 | roșu | `#d4372c` | **doar markerul**: un cerc, un X sau o întrebare scrisă de mână. Lumina lui poate cădea pe asfalt, dar în jur rămâne negru. Niciodată litere de tipar sau fundal |
 
 Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă culoare apare numai dacă e a altcuiva și trebuie recunoscută: portocaliul lui Claude, doar în fereastra terminalului.
