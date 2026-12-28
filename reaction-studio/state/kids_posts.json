@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-26T08:12:13+00:00"
+  "thumb_try": "2026-12-28T08:10:20+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-26T08:12:13+00:00",
+  "thumb_try": "2026-12-28T08:10:20+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2568,7 +2568,7 @@
   },
   "id": "c1oKloD-n0E",
   "privacy": "public",
-  "thumb_try": "2026-12-26T08:12:13+00:00",
+  "thumb_try": "2026-12-28T08:10:20+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2590,7 +2590,7 @@
   },
   "id": "kYUow1rte18",
   "privacy": "public",
-  "thumb_try": "2026-12-26T08:12:13+00:00",
+  "thumb_try": "2026-12-28T08:10:20+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -3990,6 +3990,806 @@
    "lectie": "fructe"
   },
   "id": "3040532259647024",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T15:00:29+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "nu-lasa-turnul-sa-cada-ro-curiozitate.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "SCkaRaGAWnc",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T15:00:32+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "nu-lasa-turnul-sa-cada-ro-curiozitate.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "18084660890473775",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T15:02:05+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "nu-lasa-turnul-sa-cada-ro-curiozitate.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "2268827090510617",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:25:35+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "nu-lasa-turnul-sa-cada-en-avertisment.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "oN1hOmFoM1w",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:25:37+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "nu-lasa-turnul-sa-cada-en-avertisment.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "18122986871325700",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:26:56+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "nu-lasa-turnul-sa-cada-en-avertisment.mp4",
+  "episode": "film-nu-lasa-turnul-sa-cada",
+  "objects": [
+   "culori",
+   "curcubeu",
+   "turn",
+   "fulg de nea"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-lasa-turnul-sa-cada",
+   "ecran": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "1037228119438716",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:27:06+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "nu-i-lasa-sa-se-imbratiseze-ro-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "L9VvV40Rw5w",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:27:08+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "nu-i-lasa-sa-se-imbratiseze-ro-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "18351159895277365",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T19:28:28+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "nu-i-lasa-sa-se-imbratiseze-ro-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "culori"
+  },
+  "id": "4596599060578288",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T22:58:08+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "nu-i-lasa-sa-se-imbratiseze-en-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "2nyuHqNPlyw",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T22:58:10+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "nu-i-lasa-sa-se-imbratiseze-en-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "18122904545592953",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-26T22:59:48+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "nu-i-lasa-sa-se-imbratiseze-en-curat.mp4",
+  "episode": "film-nu-i-lasa-sa-se-imbratiseze",
+  "objects": [
+   "culori",
+   "amestec de culori",
+   "prieteni",
+   "zăpadă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "nu-i-lasa-sa-se-imbratiseze",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "2085453948818765",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T02:36:07+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cine-e-la-usa-en-curiozitate.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curiozitate",
+   "lectie": "animale"
+  },
+  "id": "6OItjmWxgAE",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T02:36:08+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cine-e-la-usa-en-curiozitate.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curiozitate",
+   "lectie": "animale"
+  },
+  "id": "18229945777339707",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T02:37:23+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cine-e-la-usa-en-curiozitate.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curiozitate",
+   "lectie": "animale"
+  },
+  "id": "1487134602945726",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T09:33:11+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cine-e-la-usa-ro-curat.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "LUsPREeK0vc",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T09:33:13+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cine-e-la-usa-ro-curat.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "18124940084609743",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T09:34:25+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cine-e-la-usa-ro-curat.mp4",
+  "episode": "film-cine-e-la-usa",
+  "objects": [
+   "pisică",
+   "iepuraș",
+   "elefant",
+   "umbre",
+   "ușă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cine-e-la-usa",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "2109394216397753",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:41:39+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "pisica-face-muu-en-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "lWYiElO937E",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:41:41+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "pisica-face-muu-en-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "18104580737536592",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:43:48+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "pisica-face-muu-en-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "2263722484552744",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:43:58+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "pisica-face-muu-ro-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "WidXYhY-q-Q",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:44:00+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "pisica-face-muu-ro-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "18119661848590243",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T16:46:07+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "pisica-face-muu-ro-curat.mp4",
+  "episode": "film-pisica-face-muu",
+  "objects": [
+   "pisică",
+   "câine",
+   "vacă",
+   "sunetele animalelor",
+   "fermă"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "pisica-face-muu",
+   "ecran": "curat",
+   "rand": "avertisment",
+   "lectie": "animale"
+  },
+  "id": "1721093212695417",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T21:08:59+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "si-a-pierdut-culoarea-en-rezultat.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "DHsFb2sI_b4",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T21:09:00+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "si-a-pierdut-culoarea-en-rezultat.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "18356751529281973",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-27T21:11:04+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "si-a-pierdut-culoarea-en-rezultat.mp4",
+  "episode": "film-si-a-pierdut-culoarea",
+  "objects": [
+   "alb",
+   "albastru",
+   "galben",
+   "roșu",
+   "roz",
+   "margaretă",
+   "curcubeu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "si-a-pierdut-culoarea",
+   "ecran": "rezultat",
+   "lectie": "culori"
+  },
+  "id": "1207938572090742",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T01:05:36+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "care-e-contrariul-en-avertisment.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "avertisment",
+   "lectie": "contrarii"
+  },
+  "id": "wbbkYFeApQI",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T01:05:38+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "care-e-contrariul-en-avertisment.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "avertisment",
+   "lectie": "contrarii"
+  },
+  "id": "18123936376954362",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T01:06:45+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "care-e-contrariul-en-avertisment.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "avertisment",
+   "lectie": "contrarii"
+  },
+  "id": "1525154672910932",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T08:08:54+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "care-e-contrariul-ro-curat.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "contrarii"
+  },
+  "id": "BcsAN15hQFA",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T08:08:56+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "care-e-contrariul-ro-curat.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "contrarii"
+  },
+  "id": "18117542654165045",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T08:10:14+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "care-e-contrariul-ro-curat.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "contrarii"
+  },
+  "id": "1167533949242515",
   "ok": true
  }
 ]
