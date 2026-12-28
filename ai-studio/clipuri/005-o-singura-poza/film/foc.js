@@ -287,11 +287,15 @@ export class Foc extends Asfalt {
         },
         transparent: true,
         depthTest: true,
-        depthWrite: true,
-        vertexShader: `attribute vec4 a,c; varying vec3 N,P; varying float k; uniform float t,plut,jos,gr,pasi; uniform vec3 o,lat,put; mat3 rot(vec3 u,float g){ float s=sin(g),q=cos(g),i=1.-q; return mat3(q+u.x*u.x*i,u.y*u.x*i+u.z*s,u.z*u.x*i-u.y*s,u.x*u.y*i-u.z*s,q+u.y*u.y*i,u.z*u.y*i+u.x*s,u.x*u.z*i+u.y*s,u.y*u.z*i-u.x*s,q+u.z*u.z*i); }
+        depthWrite: false,
+        // M: elipsa pe care o face bobul pe ecran; D: drumul lui cât ține o copie
+        vertexShader: `attribute vec4 a,c; varying vec3 N,P,C,M; varying vec2 D; varying float k; uniform float t,plut,jos,gr,pasi; uniform vec3 o,lat,put; mat3 rot(vec3 u,float g){ float s=sin(g),q=cos(g),i=1.-q; return mat3(q+u.x*u.x*i,u.y*u.x*i+u.z*s,u.z*u.x*i-u.y*s,u.x*u.y*i-u.z*s,q+u.y*u.y*i,u.z*u.y*i+u.x*s,u.x*u.z*i+u.y*s,u.y*u.z*i-u.x*s,q+u.z*u.z*i); }
           void main(){ k=c.x; float u=max(t,0.); vec3 s=${MAR}; vec3 p0=o+vec3((a.x-.5)*lat.x,(a.y-.5)*lat.y,(a.z-.5)*lat.z); vec3 v=vec3((a.x-.5)*3.2+(c.y-.5)*.8,.6+a.w*2.6,(a.z-.42)*3.)*put; vec3 p=p0+v*u-vec3(0.,gr*2.6*u*u,0.); if(plut<.5&&p.y<jos+.008){ p.y=jos+.008; }
-            p=mix(p,p0+vec3(sin(u*.7+a.x*9.)*.05,cos(u*.6+a.y*9.)*.05+(c.z-.5)*u*.12,sin(u*.5+a.z*9.)*.04),plut); mat3 R=rot(normalize(c.xyz-.5+1e-3),a.w*20.+u*(3.+9.*c.w)*mix(1.,.22,plut)); vec3 q=position*s; ${fel === 'seminte' ? 'q.xz*=mix(1.15,.35,smoothstep(-.2,1.,position.y));' : ''} N=R*normalize(position/s*.01); P=p+R*q; vec3 dp=(v-vec3(0.,gr*5.2*u,0.))*pasi*(1.-plut)*step(jos+.0081,p.y); float ld=length(dp); if(ld>1e-5){ vec3 d=dp/ld; float c=dot(N,d); P+=dp*.55*clamp(c*3.,-1.,1.); N=normalize(N-d*c*clamp(ld*140.,0.,.94)+vec3(0.,0.,.02)); } if(t<0.) P=vec3(0.,-99.,0.); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`,
-        fragmentShader: `varying vec3 N,P; varying float k; uniform vec3 foto; uniform float al; uniform vec3 lp[${LUM}],lc[${LUM}]; uniform float lf[${LUM}]; void main(){ vec3 n=normalize(N),V=normalize(cameraPosition-P),a=${CUL}; vec3 o=a*foto*(.10+.55*max(dot(n,normalize(vec3(.5,.8,.6))),0.)); for(int i=0;i<${LUM};i++){ vec3 l=lp[i]-P; float d2=dot(l,l); l*=inversesqrt(d2); float at=1./(1.+d2*lf[i]); o+=lc[i]*at*(a*clamp((dot(n,l)+.4)/1.4,0.,1.)*1.3+pow(max(dot(n,normalize(l+V)),0.),${fel === 'picaturi' ? '60.)*1.4' : '26.)*.12'}); } gl_FragColor=vec4(o,al); }`,
+            p=mix(p,p0+vec3(sin(u*.7+a.x*9.)*.05,cos(u*.6+a.y*9.)*.05+(c.z-.5)*u*.12,sin(u*.5+a.z*9.)*.04),plut); mat3 R=rot(normalize(c.xyz-.5+1e-3),a.w*20.+u*(3.+9.*c.w)*mix(1.,.22,plut)); vec3 dp=(v-vec3(0.,gr*5.2*u,0.))*pasi*(1.-plut)*step(jos+.0081,p.y); float ld=length(dp); float rp=smoothstep(.3,1.2,ld/(2.*s.x)); vec3 q=position*s*(1.+.12*rp); ${fel === 'seminte' ? 'q.xz*=mix(mix(1.15,.35,smoothstep(-.2,1.,position.y)),1.,rp);' : ''} N=R*normalize(position/s*.01); P=p+R*q; if(ld>1e-5){ vec3 d=dp/ld; float c=dot(N,d); P+=dp*.55*clamp(c*3.,-1.,1.); N=normalize(N-d*c*clamp(ld*140.,0.,.94)+vec3(0.,0.,.02)); } mat3 vr=mat3(viewMatrix)*R; vec3 e0=vr[0]*s.x,e1=vr[1]*s.y,e2=vr[2]*s.z; vec3 Q=vec3(e0.x*e0.x+e1.x*e1.x+e2.x*e2.x,e0.x*e0.y+e1.x*e1.y+e2.x*e2.y,e0.y*e0.y+e1.y*e1.y+e2.y*e2.y); M=vec3(Q.z,-Q.y,Q.x)/max(Q.x*Q.z-Q.y*Q.y,1e-14); C=(viewMatrix*vec4(p,1.)).xyz; D=(mat3(viewMatrix)*dp).xy; if(t<0.) P=vec3(0.,-99.,0.); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`,
+        fragmentShader: `varying vec3 N,P,C,M; varying vec2 D; varying float k; uniform vec3 foto; uniform float al; uniform vec3 lp[${LUM}],lc[${LUM}]; uniform float lf[${LUM}]; void main(){ vec3 n=normalize(N),V=normalize(cameraPosition-P),a=${CUL}; vec3 o=a*foto*(.10+.55*max(dot(n,normalize(vec3(.5,.8,.6))),0.)); for(int i=0;i<${LUM};i++){ vec3 l=lp[i]-P; float d2=dot(l,l); l*=inversesqrt(d2); float at=1./(1.+d2*lf[i]); o+=lc[i]*at*(a*clamp((dot(n,l)+.4)/1.4,0.,1.)*1.3+pow(max(dot(n,normalize(l+V)),0.),${fel === 'picaturi' ? '60.)*1.4' : '26.)*.12'}); }
+          // cât din timp stă bobul peste punctul ăsta: așa se topește pe drumul lui, ca într-o filmare, fără trepte și fără margini tăiate
+          vec3 w=(viewMatrix*vec4(P,1.)).xyz; vec2 x=w.xy*(C.z/w.z)-C.xy, md=vec2(M.x*D.x+M.y*D.y,M.y*D.x+M.z*D.y), mx=vec2(M.x*x.x+M.y*x.y,M.y*x.x+M.z*x.y); float A=dot(D,md),B=dot(x,md),q=sqrt(max(B*B-A*(dot(x,mx)-1.),0.));
+          gl_FragColor=vec4(o,al*(A>.02?mix(1.,clamp(min((B+q)/A,.5)-max((B-q)/A,-.5),0.,1.),smoothstep(.02,.3,A)):1.)); }`,
       }),
     );
     m.frustumCulled = false;
@@ -434,7 +438,7 @@ export class Foc extends Asfalt {
     super.trece(e, m, tinta, u);
   }
   arata(t, n, stare, ov) {
-    this.uP.value = 0.62 / 30 / n; // cât durează o copie: boabele se întind pe drumul lor, ca să nu lase urme în trepte
+    this.uP.value = 0.62 / 30 / n; // cât durează o copie: atât se întind boabele pe drumul lor
     for (const k of ['hz', 'hy', 'sat', 'hal']) this.eFi.u[k].value = this.p[k] ?? { hz: 0, hy: 0.4, sat: 0.1, hal: 1 }[k];
     this.eFi.u.tx.value.set(...(this.p.tx ?? [2, 2]));
     super.arata(t, n, stare, ov);

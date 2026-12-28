@@ -30,7 +30,7 @@ const T1 = b(4), // sare în aer
   T5 = b(35.2), // comentează…
   TR = b(36), // …RUN: cade pe cea mai tare bătaie din a doua parte a melodiei
   TF = b(40), // monograma
-  DUR = TF + 2.35;
+  DUR = TF + 1.95;
 const RUN = b(22.7);
 // loviturile mari: când și cât de tare
 const LOV = [
@@ -444,7 +444,7 @@ const cartea = (t) => {
 const construieste = async () => {
   const R = await (await fetch('/l/str/relief.json')).json();
   O.contur = await (await fetch('/l/str/contur.json')).json();
-  const DOUA = ['chifla', 'carne', 'salata']; // au și varianta desfăcută: miezul, crusta și foaia de cașcaval
+  const DOUA = ['chifla', 'carne', 'salata', 'jos']; // au și varianta desfăcută: miezul, crusta, foaia de cașcaval și felia de jos
   const F = {
     jos: { luc: 0.8 },
     muraturi: { luc: 0.9 },

@@ -25,7 +25,7 @@ LOVITURI = [0, 4, 12, 12.75, 13.4, 14, 17, 17.6, 24, 28, 29, 30, 32, 36, 40]
 TRECERI = [4.4, 4.6, 6, 6.2, 8, 8.2, 10, 10.2]  # aparatul sare de la un ingredient la altul: cuvântul alb trece repede prin cadru
 json.dump(
     {
-        "cadre": 661,
+        "cadre": 649,
         "texte": TEXTE,
         "ingaduite": {t[2]: motiv for t in TEXTE},
         "repezi": {

@@ -1,7 +1,8 @@
 """Straturile desfăcute: ce se vede doar când burgerul se desface, refăcut din bucăți adevărate din aceeași poză.
-    python3 desfacut.py MODELE LUCRU        după straturi.py; citește LUCRU/str și scrie acolo chifla_d, carne_d și salata_d (.webp și _n.png)
+    python3 desfacut.py MODELE LUCRU        după straturi.py; citește LUCRU/str și scrie acolo chifla_d, carne_d, salata_d și jos_d (.webp și _n.png)
 
-Chifla primește miezul de dedesubt, carnea crusta de deasupra, cu urme de grătar, iar salata o foaie întreagă de cașcaval și o scurgere groasă.
+Chifla primește miezul de dedesubt, carnea crusta de sus, cu urme de grătar, și marginea de jos, salata o frunză în plus, o foaie întreagă
+de cașcaval și o scurgere groasă, iar chifla de jos o felie de cașcaval pe miezul prăjit.
 Straturile vechi rămân neatinse: burgerul strâns e chiar cel din poză, iar filmul trece la cele de aici doar când straturile se despart.
 Coordonatele sunt pentru poza din SURSE.md, ca în straturi.py."""
 import sys
@@ -20,6 +21,9 @@ LUM = np.array([0.114, 0.587, 0.299], np.float32)
 def trep(a, b, x):
     q = np.clip((x - a) / (b - a), 0, 1)
     return q * q * (3 - 2 * q)
+
+
+def hsv(z): return [cv2.cvtColor((z.clip(0, 1) * 255 + 0.5).astype(np.uint8), cv2.COLOR_BGR2HSV)[..., i] for i in range(3)]
 
 
 def citeste(n):
@@ -135,7 +139,18 @@ def carne():
     q = q * (1 - 0.72 * g[..., None]) * (1 - g[..., None] * np.array([0.25, 0.12, 0], np.float32))
     w = (1 - trep(0.085, 0.17, Lb)) * (1 - trep(330, 470, yy + 6 * zgomot(H, W, 18, 1))) * (1 - trep(1650, 1790, xx - (yy - 150) * 0.05))
     w = moale(w.astype(np.float32), 7)[..., None]
-    scrie("carne", rgb * (1 - w) + q * w, A, moale(N, 9))
+    out = rgb * (1 - w) + q * w
+    # dedesubt: aceeași crustă, în umbră, cu o margine neregulată în locul celei drepte
+    vz &= A > 0.5
+    fund = np.where(vz.any(0), H - 1 - vz[::-1].argmax(0), 0).astype(np.float32)
+    fund = cv2.GaussianBlur(fund[None], (0, 0), 22)[0]
+    val = lambda s, sem: (lambda z: z / z.std())(cv2.GaussianBlur(np.random.default_rng(sem).standard_normal((1, W)).astype(np.float32), (0, 0), s)[0])
+    fund += 32 + 3 * val(5, 31) + 6 * val(17, 32) + 6 * val(60, 33)
+    sub = cv2.remap(c, xx, np.clip(yy - 470, 0, 469).astype(np.float32), cv2.INTER_LINEAR) * (0.62 - 0.40 * trep(-70, 0, yy - fund[None]))[..., None]
+    loc = trep(290, 340, xx) * (1 - trep(1690, 1760, xx))
+    w = (moale(dilata((A > 0.3) & ~vz & (yy > 520), 5).astype(np.float32), 5) * loc)[..., None]
+    taie = 1 - loc * trep(-1.5, 1.5, yy - fund[None])
+    scrie("carne", out * (1 - w) + sub * w, A * taie, moale(N, 9))
 
 
 def salata():
@@ -143,7 +158,6 @@ def salata():
     H, W = A.shape
     vz &= A > 0.5
     asc = (A > 0.5) & ~vz
-    hsv = lambda z: [cv2.cvtColor((z.clip(0, 1) * 255 + 0.5).astype(np.uint8), cv2.COLOR_BGR2HSV)[..., i] for i in range(3)]
     nu, sa, va = hsv(rgb)
     cas = ((nu >= 8) & (nu <= 26) & (sa > 95) & (va > 120) | ((nu <= 30) & (va > 225) & (xx > 1500))) & vz & (yy < 640) & (xx > 1380)
     cas = cv2.morphologyEx(cv2.morphologyEx(cas.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)) > 0
@@ -159,6 +173,13 @@ def salata():
     w = np.maximum(w, ((xx > 205) & (xx < 330) & (yy > 158) & (yy < 258)).astype(np.float32))
     w = moale(dilata(w > 0.5, 2).astype(np.float32), 5)[..., None]
     baza = rgb * (1 - w) + (verde * np.array([0.80, 1.06, 0.86], np.float32) * (1 + 0.10 * zgomot(H, W, 13, 7) + 0.13 * zgomot(H, W, 34, 8))[..., None]).clip(0, 1) * w
+    # frunza din mijloc, în oglindă, în locul petecului neted din stânga
+    mx, my = (2247 - xx).astype(np.float32), (yy + 85).astype(np.float32)
+    frunza = (A > 0.5) & ~dilata(cas | (nu < 24) & (sa > 120) & (va > 110), 3) & (xx > 1163) & (xx < 1556) & (yy > 290)
+    Mf = np.clip((moale(cv2.remap(frunza.astype(np.float32), mx, my, cv2.INTER_LINEAR), 1.5) - 0.5) * 2.2 + 0.5, 0, 1)
+    loc = (xx > 700) & (xx < 1092) & (yy > 215)
+    baza = baza * (1 - Mf[..., None] * loc[..., None]) + cv2.remap(rgb, mx, my, cv2.INTER_CUBIC) * Mf[..., None] * loc[..., None]
+    A = np.where(loc & (yy > 330) & (xx < 1040), np.minimum(A, np.maximum(Mf, (xx > 1010) * vz)), np.maximum(A, Mf * loc))
     # 2. cașcavalul din dreapta, întors în oglindă, întins și înclinat, pus și în stânga
     x0, x1, X = 1400, 2025, 560
     a, Xc = np.radians(-5.5), X + (x1 - x0) / 2 + 18
@@ -216,8 +237,45 @@ def salata():
     scrie("salata", out, Ad, N)
 
 
+def jos():
+    """chifla de jos: în locul petecului de deasupra, o felie de cașcaval topit, cu margine groasă, așezată pe miezul prăjit"""
+    rgb, A, vz, N, yy, xx = citeste("jos")
+    H, W = A.shape
+    vz &= A > 0.5
+    asc, xs = (yy < 420) & ~vz, np.arange(W, dtype=np.float32)
+    nu, sa, va = hsv(rgb)
+    cas = vz & (nu >= 8) & (nu <= 24) & (sa > 90) & (va > 135) & ((xx < 330) & (yy < 330) | (xx > 990) & (xx < 2140) & (yy < 470))
+    cas = eroda(cv2.morphologyEx(cas.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)) > 0, 4)
+    # marginea din spate e un arc, cea din față merge puțin în urma cojii prăjite
+    u = ((xs - 1355) / 1120).clip(-1, 1)
+    spate = (75 + (xs - 235) / 2240 * 53 - 80 * np.sqrt(1 - u**2) + 1.6 * np.sin(xs / 83) + 1.2 * np.sin(xs / 31 + 1))[None]
+    fata = (PchipInterpolator([200, 285, 400, 600, 800, 930, 1010, 1100, 2150], [96, 110, 124, 146, 172, 194, 262, 420, 420])(xs.clip(200, 2150)) + 3 * np.sin(xs / 33) + 2 * np.sin(xs / 14))[None]
+    felie = ((yy > spate) & (yy < fata) & (xx > 215) & (xx < 2150)).astype(np.float32)
+    ms = np.clip((moale(moale(felie, 3.2), 1.6) - 0.5) * 2.2 + 0.5, 0, 1)
+    k = ((yy - spate) / 190).clip(0, 1)
+    val = moale(zgomot(H, W, 110, 19, 26), 4)
+    p = cv2.Sobel(val, cv2.CV_32F, 0, 1, ksize=5) * 0.9 + cv2.Sobel(val, cv2.CV_32F, 1, 0, ksize=5) * 0.35
+    p /= p.std()
+    c = moale(intinde(rgb, cas), 6) * (0.52 + 0.40 * trep(0, 0.8, k) + 0.10 * np.tanh(p) + 0.34 * np.exp(-(((yy - spate - 9) / 5) ** 2)))[..., None] * np.array([0.72, 0.82, 0.96], np.float32)
+    c += (np.array([0.80, 0.95, 1.0], np.float32) - c) * (trep(0.95, 1.9, p) * trep(0.10, 0.4, k) * 0.7)[..., None]
+    # grosimea feliei: muchia prinde lumină, iar fața de sub ea e mai închisă
+    d = (fata - yy) * (xx < 985) + 99 * (xx >= 985)
+    c *= (1 - 0.34 * (1 - trep(9, 15, d)) + 0.16 * np.exp(-(((d - 19) / 5) ** 2)))[..., None]
+    # miezul prăjit dintre coajă și felie, cu umbra feliei pe el
+    coaja = np.where(vz[:420].any(0), vz[:420].argmax(0), 0).astype(np.float32)
+    dc, por = coaja[None] - yy, moale(np.random.default_rng(23).standard_normal((H, W)).astype(np.float32), 1.6)
+    miez = np.array([0.10, 0.25, 0.46], np.float32) * (0.40 + 0.75 * trep(-4, 26, dc) + 0.10 * por / por.std())[..., None]
+    miez *= (1 - 0.6 * np.exp(-((yy - fata).clip(0) / 9)))[..., None]
+    baza = np.where((xx < 1010)[..., None], miez, rgb)
+    q = baza * (1 - ms[..., None]) + c * ms[..., None]
+    w = moale(dilata(asc, 3).astype(np.float32), 3)[..., None]
+    sus = np.clip((1 - w[..., 0]) * 2, 0, 1)[::2, ::2, None]
+    panta = moale(N, 9) * sus + np.dstack([np.zeros_like(N[..., 0]) - 0.10 * np.tanh(p)[::2, ::2], np.full_like(N[..., 0], 0.42)]) * (1 - sus)
+    scrie("jos", rgb * (1 - w) + q * w, np.maximum(A, ms * asc), panta)
+
+
 if __name__ == "__main__":
     T.MODELE, STR = Path(sys.argv[1]), Path(sys.argv[2]) / "str"
     T.LAMA = T.sesiune("lama")
-    chifla(), carne(), salata()
+    chifla(), carne(), salata(), jos()
     print("gata:", STR)

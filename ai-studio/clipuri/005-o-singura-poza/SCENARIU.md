@@ -1,6 +1,6 @@
 # 005 · O singură poză
 
-Clip de 22 s, 1080×1920, fără voce, cu muzică și sunete adevărate. **Nepostat.**
+Clip de 21,6 s, 1080×1920, fără voce, cu muzică și sunete adevărate. **Nepostat.**
 
 **Ideea într-o frază:** o reclamă la burger ca la televizor, iar la jumătate afli că a pornit de la o singură poză.
 
@@ -25,7 +25,7 @@ Melodia are exact 125 de bătăi pe minut. Bătaia `n` cade la `0,48 × (n + 1)`
 | 13,9–15,8 s | 28–32 | Am pus **LUMINĂ, FOC, FUM.** | Fiecare cuvânt aprinde exact ce spune |
 | 15,8–17,4 s | 32–35 | Putea fi burgerul **TĂU.** | Se adună la loc, cea mai tare lovitură din clip |
 | 17,4–19,7 s | 35–40 | Comentează **RUN** și îți trimit ce și cum. | RUN galben cade la 17,76 s, pe cea mai tare bătaie din partea asta; cerc cu markerul roșu. Focul umple cadrul |
-| 19,7–22,0 s | 40– | (final) Comentează RUN | Compasul desenează deja în spatele flăcărilor; aurul se aprinde pe bătaia 41 |
+| 19,7–21,6 s | 40– | (final) Comentează RUN | Compasul desenează deja în spatele flăcărilor; aurul se aprinde pe bătaia 41 |
 
 ## Descrierea postării
 
@@ -68,7 +68,7 @@ Proprietarul a cerut litere mai groase și contrast mai bun. Literele subțiri d
 ## Ce e real și ce e montaj
 
 - **Burgerul vine tot dintr-o poză.** Straturile, adâncimea și masa fără burger sunt scoase din ea. Strâns, burgerul e chiar cel din poză, cu o scurgere de cașcaval mai groasă.
-- **Ce nu se vedea în poză e completat**, din bucăți ale aceleiași poze: miezul chiflei, crusta de sus a cărnii cu urme de grătar, foaia întreagă de cașcaval. Se vede doar când straturile se desfac.
+- **Ce nu se vedea în poză e completat**, din bucăți ale aceleiași poze: miezul chiflei, crusta cărnii cu urme de grătar, foaia întreagă de cașcaval, o frunză de salată și felia de pe chifla de jos. Se vede doar când straturile se desfac.
 - **Peste poză am pus** lumini, relief, semințe, firimituri și stropi 3D, flăcări și fum filmate pe negru. De asta scrie „a pornit de la o singură poză”, nu „e făcută dintr-o”, iar clipul spune și ce s-a adăugat: „Am pus lumină, foc, fum.”
 - **Poza e dintr-o bibliotecă gratuită și e făcută cu AI**, după cum scrie pe site. Eticheta AI a Instagramului rămâne pornită. Burgerul e un exemplu, nu un client.
 - **Cererea scrisă e o scenă**, nu o înregistrare de ecran. În clip durează două secunde; în realitate a fost muncă de ore, iar mesajul de mai sus o spune.
@@ -81,7 +81,7 @@ Din `film/`, cu poza și filmările din `../SURSE.md` și cu skillul instalat:
 ```bash
 export MOTOR=…/skills/reclama/motor
 python3 straturi.py POZA.jpg FOLDER_FLĂCĂRI MODELE LUCRU                    # straturile, relieful, masa fără burger, cadrele focului
-python3 desfacut.py MODELE LUCRU                                            # ce se vede doar când burgerul se desface: miezul, crusta, cașcavalul
+python3 desfacut.py MODELE LUCRU                                            # ce se vede doar când burgerul se desface: miezul, crusta, salata, cașcavalul
 node mixaj.mjs MELODIE.mp3 FOLDER_SUNETE cu-melodie.wav doar-efecte.wav
 node cadre.mjs LUCRU cadre 0 5.8 9.35 12.1 19.6                             # cadre de probă
 node randeaza.mjs LUCRU cu-melodie.wav film.mp4 4                           # vreo 15 minute pe 4 nuclee, fără placă video

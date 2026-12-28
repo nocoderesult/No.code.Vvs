@@ -104,6 +104,7 @@ Se adaugă la lista din `GRESELI.md`, doar pentru contul acesta.
 | Unda de șoc răsucea imaginea în punctul din care pleca, ca într-un ochi. | Un efect care împinge imaginea nu trece de propriul centru. | primele trei cadre după fiecare lovitură, mărite |
 | RUN apărea între două bătăi. | Cuvântul pe care omul trebuie să-l scrie cade pe cea mai tare bătaie din partea lui. | loviturile din melodie, măsurate |
 | Prima propoziție spunea „e făcută dintr-o singură poză”, deși focul și fumul erau filmate separat. | Prima propoziție spune exact ce s-a întâmplat: „a pornit de la”. | cineva care n-a lucrat la clip caută ce nu e adevărat |
+| Semințele rapide lăsau o urmă în trepte, apoi păreau bețe de chibrit. | Ce se mișcă repede se topește pe drumul lui: fiecare punct e acoperit cât stă obiectul peste el, nu desenat de câteva ori. | cadrele de după fiecare lovitură, mărite de două ori |
 | Partea ascunsă a straturilor era un petec închis: carnea părea arsă, cheddarul se pierdea. | Ce apare când obiectul se desface se face la fel de frumos ca partea din poză, din bucăți adevărate din ea. | fiecare strat singur, pe fond gri |
 | Etichetele stăteau împreună doar 0,7 s și erau mici. | Toate odată cel puțin 0,8 s, la 50 px, în golurile dintre obiecte. | mijlocul scenei, micșorat cât pe telefon |
 | Cât scria „Asta e POZA.”, cartonașul stătea cu spatele. | Lucrul numit de text se vede tot timpul cât stă textul. | toate cadrele cu textul |

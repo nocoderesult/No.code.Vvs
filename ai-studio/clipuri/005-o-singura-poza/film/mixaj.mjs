@@ -20,7 +20,7 @@ const TB = 0.48,
   TR = b(36),
   TF = b(40),
   RUN = b(22.7),
-  T = TF + 2.35,
+  T = TF + 1.95,
   DROP = 15.36; // în melodie, aici intră bătaia
 const S = {
   friptura: 123, foc: 1333, trosnet: 1330, flacara: 1327, aprinde: 1328, focScurt: 1345, focMoale: 1346, explozie: 1705,
