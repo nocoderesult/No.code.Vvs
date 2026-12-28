@@ -50,9 +50,10 @@ Pe Instagram și Facebook, dacă sunt luate: `meet.blup` și `salut.blup`.
 - **Username**: `salutblup` (pe Instagram: `salut.blup`)
 - **Pagina de Facebook**, categoria Video Creator. Bio:
   `Culori, numere și contrarii, în 15 secunde. Un desen nou în fiecare zi, pentru copii de 2–6 ani.`
-- **Instagram**: Professional, Creator, categoria Video Creator, legat de Pagina RO. Bio:
+- **Instagram**: Professional, Creator, categoria Video Creator, legat de Pagina RO. Bio (primul rând e scris de proprietar, văzut pe 28 dec.; nu se
+  schimbă fără el):
   ```
-  Culori, numere și contrarii, în 15 secunde 💖
+  Comunitatea copiilor din | Romania
   Un desen nou în fiecare zi, pentru 2–6 ani
   Cel mic ghicește, Blup îi răspunde
   👇 Toate desenele

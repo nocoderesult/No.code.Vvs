@@ -989,5 +989,10 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **Cel mai bun cont cu lecții repetă mereu aceeași imagine**: zece prieteni la rând pe o cărare, numele lecției pe un semn sus, fiecare se prezintă pe
     rând. Clipurile acestea au la mijloc 11.866 de aprecieri (14 clipuri), cele cu „1–10” 9.842 (16), iar toate cele fără „prieteni” 418 (72). Cel mai nou
     salt, zece fructe uscate, a strâns 49.590 în două zile, de 91 de ori mediana contului; după el vin numărătoarea cu animale și animalele de fermă.
-    Contul câștigă 11.313 urmăritori pe zi. **De probat la noi**, cu animale de jeleu, după episoadele noi: toți zece în primul cadru, primul nume în
-    prima secundă.
+    Contul câștigă cam 11.200 de urmăritori pe zi. **De probat la noi**, cu animale de jeleu, după episoadele noi: toți zece în primul cadru, primul nume
+    în prima secundă.
+  - **Cei 50 de creatori, pe ultimele trei zile**: lecțiile aduc 201 urmăritori la mia de aprecieri (2 conturi), „pune degetul pe ecran” 9 (1 cont), glumele
+    și poveștile 4 (26 de conturi, contul din mijloc). A patra citire cu același rezultat.
+  - **„Pune pauză când…”** (omul oprește clipul la momentul potrivit) nu e un tipar: patru clipuri, de 19,8, 2,3, 0,5 și 0,4 ori mediana contului lor.
+  - **Idee, de urmărit**: cel mic e bolnav și cineva îl ajută. La un serial cunoscut, două clipuri la rând despre asta au sărit de 67 și de 8 ori peste
+    mediana contului. Un singur cont, deci doar o idee: „Doctorul Blup”.
