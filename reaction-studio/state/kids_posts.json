@@ -4630,5 +4630,84 @@
   },
   "id": "1207938572090742",
   "ok": true
+ },
+ {
+  "time": "2026-12-28T01:05:36+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "care-e-contrariul-en-avertisment.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "avertisment",
+   "lectie": "contrarii"
+  },
+  "id": "wbbkYFeApQI",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T01:05:38+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "care-e-contrariul-en-avertisment.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "avertisment",
+   "lectie": "contrarii"
+  },
+  "id": "18123936376954362",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T01:06:45+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "care-e-contrariul-en-avertisment.mp4",
+  "episode": "film-care-e-contrariul",
+  "objects": [
+   "mare",
+   "mic",
+   "cald",
+   "rece",
+   "sus",
+   "jos",
+   "da",
+   "nu"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "care-e-contrariul",
+   "ecran": "avertisment",
+   "lectie": "contrarii"
+  },
+  "id": "1525154672910932",
+  "ok": true
  }
 ]
