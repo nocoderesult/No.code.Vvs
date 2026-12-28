@@ -4791,5 +4791,151 @@
   },
   "id": "1167533949242515",
   "ok": true
+ },
+ {
+  "time": "2026-12-28T19:05:20+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "apara-l-10-secunde-en-curiozitate.mp4",
+  "episode": "film-apara-l-10-secunde",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "nor",
+   "bile",
+   "numere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "apara-l-10-secunde",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "4k6hMRa5E1k",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T19:05:23+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "apara-l-10-secunde-en-curiozitate.mp4",
+  "episode": "film-apara-l-10-secunde",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "nor",
+   "bile",
+   "numere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "apara-l-10-secunde",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "18369640516221432",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T19:06:37+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "apara-l-10-secunde-en-curiozitate.mp4",
+  "episode": "film-apara-l-10-secunde",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "nor",
+   "bile",
+   "numere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "apara-l-10-secunde",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "2435249793678759",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T19:06:45+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "apara-l-10-secunde-ro-curiozitate.mp4",
+  "episode": "film-apara-l-10-secunde",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "nor",
+   "bile",
+   "numere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "apara-l-10-secunde",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "BUbHwy0nc-U",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T19:06:48+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "apara-l-10-secunde-ro-curiozitate.mp4",
+  "episode": "film-apara-l-10-secunde",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "nor",
+   "bile",
+   "numere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "apara-l-10-secunde",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "17963550648267383",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-28T19:08:02+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "apara-l-10-secunde-ro-curiozitate.mp4",
+  "episode": "film-apara-l-10-secunde",
+  "objects": [
+   "roșu",
+   "galben",
+   "albastru",
+   "nor",
+   "bile",
+   "numere"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "apara-l-10-secunde",
+   "ecran": "curiozitate",
+   "lectie": "culori"
+  },
+  "id": "1190123527081250",
+  "ok": true
  }
 ]
