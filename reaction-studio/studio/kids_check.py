@@ -394,6 +394,8 @@ def check_lectii():
     from . import kids_carlige as C, kids_coperti, kids_film, kids_lectii as L, kids_scris
 
     fara = [f for f in kids_film.FILMS if (f in L.FILM) == (f in L.FARA)]
+    if set(L.RASPUNS) != set(kids_film.FILMS) or any(s is not None and not 0 < s < 30 for s in L.RASPUNS.values()):
+        bad(f"lecții: fiecare film are scrisă secunda primului răspuns (kids_lectii.RASPUNS): {set(L.RASPUNS) ^ set(kids_film.FILMS)}")
     if fara or not all(L.FARA.values()):
         bad(f"lecții: fiecare film are o lecție (kids_lectii.FILM) sau motivul pentru care nu are (FARA): {fara}")
     for film in L.FILM:
@@ -1107,8 +1109,10 @@ def check_films_report():
         "youtube:3": {"platform": "youtube", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=3, likes=0)},
         "instagram:4": {"platform": "instagram", "lang": "ro", "episode": "umbre-7", "snaps": snap(views=900, likes=9)},
         "instagram:5": {"platform": "instagram", "lang": "ro", "episode": f"film-{f1}", "snaps": snap(views=400, likes=4), "at6": {"views": 300}},
-        "instagram:6": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "snaps": snap(views=30, likes=0), "at6": {"views": 100}},
-        "instagram:7": {"platform": "instagram", "lang": "en", "episode": f"film-{f1}", "snaps": snap(views=200, likes=0, skip_rate=48.6)}}))
+        "instagram:6": {"platform": "instagram", "lang": "ro", "episode": f"film-{f2}", "posted": "2026-12-29T07:00:00+00:00", "snaps": snap(views=30, likes=0, skip_rate=31.0), "at6": {"views": 100}},
+        "instagram:7": {"platform": "instagram", "lang": "en", "episode": f"film-{f1}", "posted": "2026-12-22T07:00:00+00:00", "snaps": snap(views=200, likes=0, skip_rate=48.6)},
+        "facebook:8": {"platform": "facebook", "lang": "ro", "episode": f"film-{f1}", "posted": "2026-12-23T07:00:00+00:00", "snaps": snap(views=3)},
+        "facebook:9": {"platform": "facebook", "lang": "en", "episode": f"film-{f1}", "posted": "2026-12-22T07:00:00+00:00", "snaps": snap(views=180)}}))
     (tmp / "kids_posts.json").write_text(json.dumps([
         {"platform": "instagram", "id": "1", "choices": {"film": f1, "ecran": "rezultat"}, "grila": True},
         {"platform": "instagram", "id": "5", "choices": {"film": f1, "ecran": "curiozitate", "reluare": True}, "grila": False}]))
@@ -1125,8 +1129,14 @@ def check_films_report():
         bad(f"bilanț: voturile de la sondaj sunt greșite ({t[4:]})")
     if not any("titlul „rezultat”" in x and "5.0 aprecieri" in x and "19% pleacă" in x for x in t):
         bad(f"bilanț: aprecierile pe felul titlului sunt greșite ({t[4:]})")
-    if "- același film pe ambele conturi (1): RO are mai multe vizualizări la 1; medianele RO 1000, EN 200; pleacă în 3 s RO 19%, EN 49%" not in t:
-        bad(f"bilanț: comparația RO/EN pe același film e greșită ({t[4:]})")
+    for x in ("- același film pe ambele conturi (instagram, 1): ieșit primul 1000 vizualizări, al doilea 200 (medianele); peste 300 ajung 1, respectiv 0",
+              "- același film pe ambele conturi (facebook, 1): ieșit primul 180 vizualizări, al doilea 3 (medianele); peste 50 ajung 1, respectiv 0"):
+        if x not in t:
+            bad(f"bilanț: comparația dintre prima și a doua copie e greșită ({t[4:]})")
+    for x in ("- primul răspuns al lecției (postările din care l-am găsit), câți pleacă în 3 s: mai târziu sau deloc 34% (mediana a 2)",
+              "- primul răspuns al lecției (de la probă încoace), câți pleacă în 3 s: până în 2 s 31% (mediana a 1)"):
+        if x not in t:
+            bad(f"bilanț: comparația după primul răspuns e greșită ({t[4:]})")
     for nume in ("doar în fila Reels", "reluările"):
         if f"- {nume}: 300 vizualizări la 6 ore (mediana a 1 postări), față de 100 la celelalte 1" not in t:
             bad(f"bilanț: comparația „{nume}” e greșită ({t[4:]})")

@@ -32,20 +32,21 @@ def nepublicat() -> list[str]:
     return g("diff", "--name-only", "--relative", baza, "--", *POSTAREA).splitlines() if baza else []
 
 
-def coada(zile: int = 6, acum: dt.datetime | None = None) -> list[tuple[dt.datetime, str, str | None, str | None]]:
-    """[(ora UTC, limba, filmul sau None, felul titlului sau „curat”)], presupunând că fiecare oră bună iese la timp."""
+def coada(zile: int = 6, acum: dt.datetime | None = None) -> list[tuple[dt.datetime, str, str | None, str | None, bool]]:
+    """[(ora UTC, limba, filmul sau None, felul titlului sau „curat”, a ieșit deja pe celălalt cont?)], presupunând că fiecare oră
+    bună iese la timp. A doua copie a unui film aproape nu mai e arătată (docs/KNOWHOW.md, 28 dec.)."""
     P, M, acum, o = list(stare("kids_posts")), stare("kids_metrics"), acum or dt.datetime.now(UTC), []
     ore = sorted((acum.replace(hour=h, minute=2, second=0, microsecond=0) + dt.timedelta(days=z), lg) for lg in ("ro", "en") for h in G.best_hours(lg, G.daily_cap("instagram", lg, P, acum)) for z in range(zile + 1))
     for t, lg in ore:
         if not acum <= t < acum + dt.timedelta(days=zile): continue
         r = F.pending({lg: CANALE}, P, t).get(lg)
-        if not r: o.append((t, lg, None, None)); continue
-        tip = F.alege_tip(r[0], lg, P, M); cu = F.cu_titlu(r[0], lg, P, M); o.append((t, lg, r[0], tip if cu else F.CURAT))
+        if not r: o.append((t, lg, None, None, False)); continue
+        tip = F.alege_tip(r[0], lg, P, M); cu = F.cu_titlu(r[0], lg, P, M); o.append((t, lg, r[0], tip if cu else F.CURAT, bool(F._postate(P, "en" if lg == "ro" else "ro", r[0]))))
         P += [dict(ok=True, id="x", lang=lg, platform=p, time=t.isoformat(), choices=dict(film=r[0], ecran=tip if cu else F.CURAT, rand=tip)) for p in r[1]]
     return o
 
 
 if __name__ == "__main__":
     if L := nepublicat(): print(f"NEPUBLICAT: {len(L)} fișiere de care ține postarea sunt doar pe ramură, nu și pe main: {', '.join(L[:6])}{' …' if len(L) > 6 else ''}\n")
-    for t, lg, film, fel in coada(int(sys.argv[1]) if len(sys.argv) > 1 else 6):
-        r = t.astimezone(ZoneInfo("Europe/Bucharest")); print(f"{ZILE[r.weekday()]:9} {r:%d.%m %H:%M} (ora României)  {lg}  {film or '— nimic nou'}{f'  [{fel}]' if fel else ''}")
+    for t, lg, film, fel, copie in coada(int(sys.argv[1]) if len(sys.argv) > 1 else 6):
+        r = t.astimezone(ZoneInfo("Europe/Bucharest")); print(f"{ZILE[r.weekday()]:9} {r:%d.%m %H:%M} (ora României)  {lg}  {film or '— nimic nou'}{f'  [{fel}]' if fel else ''}{'  (a doua copie: a ieșit pe celălalt cont)' if copie else ''}")

@@ -134,6 +134,13 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
     noastre ies din Blender și ffmpeg, fără asemenea urme. „Features”: clipuri pe lat de până la 90 de minute, deocamdată doar pentru unii
     ([Dawn Images](https://images.dawn.com/news/1196065/instagram-is-introducing-some-new-features-including-long-form-videos-of-up-to-90-minutes)). Nimic
     nou despre sondaje, coperte sau postarea prin API.
+  - **Citit pe 28 dec.**: din 18–22 decembrie încoace, nimic nou despre Reels, sondaje, coperte sau postarea prin API
+    ([istoricul API-ului Instagram](https://developers.facebook.com/docs/instagram-platform/changelog), ultima intrare din 5 octombrie). Desenele
+    animate tot nu cer eticheta AI ([Net Influencer](https://www.netinfluencer.com/instagram-bars-unlabeled-realistic-ai-content-from-recommendations/)).
+    În săptămâna 15–21 decembrie prindeau listele „ce lăsăm în 2026” și anul în poze ([Chatfuel](https://chatfuel.com/blog/instagram-reels-trends)):
+    nu sunt pentru copii, deci nu le luăm. YouTube a pus „[FIXED]” în titlul discuției despre Shorts-urile cu 0 vizualizări
+    ([discuția oficială](https://support.google.com/youtube/thread/482113939)), dar mulți scriu acolo că la ei continuă. La noi, Shorts-urile din
+    24–28 decembrie au între 0 și 28 de vizualizări.
   - **Citit pe 24 dec.**: între 10 și 24 decembrie, nimic nou despre lungimea Reels-urilor, clipurile de probă, sondaje, coperte sau
     postarea prin API. Ce s-a văzut: un aviz înainte de publicare când fișierul are urme de AI
     ([Social Media Today](https://www.socialmediatoday.com/news/instagram-expands-enforcement-of-ai-content-labels/876230/); n-am putut
@@ -156,6 +163,13 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
   - conturile care postează mai ales conținut neoriginal nu mai sunt recomandate; revin când, în ultimele 30 de zile, o parte mare e originală;
   - **filmele noastre sunt originale**. Despre reluarea propriului clip pagina nu spune nimic, nici că e voie, nici că e pedepsită. Reluările
     noastre se opresc singure dacă merg slab (`kids_film.reluarile_merg`).
+- **Clipurile duble** (citit pe 28 dec.; la noi a doua limbă a unui film pățește exact asta, vezi jurnalul din 28 dec.):
+  - Facebook: când găsește clipuri duble, „reduce distribuția copiilor”; același conținut pe mai multe pagini ale tale e permis, dar nu e
+    recompensat ([blogul oficial, 14 iul. 2025](https://creators.facebook.com/blog/combating-unoriginal-content/));
+  - Instagram: din două sau mai multe clipuri identice, după sunet și imagine, „recomandă doar originalul”, cât timp originalul e destul de nou; un
+    clip povestit cu altă voce nu ar trebui înlocuit ([blogul oficial, 30 apr. 2024](https://creators.instagram.com/blog/recommendations-and-originality)).
+    Despre aceeași echipă cu două conturi în limbi diferite nu spune nimic.
+  - Nu ocolim regula cu schimbări ascunse în fișier (oglindit, viteză, margini). Facem episoade cu adevărat diferite.
 - **Ghidul oficial Instagram pentru Reels** ([how to make Instagram Reels](https://about.instagram.com/blog/tips-and-tricks/how-to-make-instagram-reels),
   citit pe 22 dec. și, neschimbat, pe 25 dec.; despre urmărire nu spune nimic):
   - „un prim rând puternic, scris în primul cadru, poate fi la fel de bun ca o copertă grozavă”;
@@ -323,6 +337,9 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-26 | Muzica și efectele coborâte aproape de tot cu șase cadre înaintea unui cuvânt scurt | al nostru, gratuit | „Up!” și „Hot!” se înțeleg în amestecul întreg, cu aceeași voce | **adoptat** la „Care e contrariul?”, în engleză; de încercat la celelalte cuvinte scurte înainte de a schimba vocea |
 | 2026-12-26 | Voce în română cu folos comercial: [Ro-Grad-TTS](https://huggingface.co/adrianstanea/Ro-Grad-TTS/blob/main/README.md) (Apache-2.0, antrenat pe SWARA), [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (Apache-2.0; n-am aflat dacă știe română) | gratuit | înlocuitor pentru vocea de acum, când Blup aduce bani | rezervă: Ro-Grad are vocile lui, nu a lui Blup; MOSS-TTS rămâne primul de probat. [F5-TTS](https://huggingface.co/eduardem/f5-tts-romanian) și [Piper](https://huggingface.co/eduardem/piper-tts-romanian) în română sunt necomerciale, deci nu |
 | 2026-12-26 | Buze după sunet, din nou căutate: [Lip Sync de la Charley3d](https://github.com/Charley3d/lip-sync), pentru Blender, vreo 25 de limbi | gratuit; licența neverificată | gura potrivită pe sunete | **nu**: gura lui Blup e deja pusă din timpii vocii; în decembrie n-a apărut nimic mai bun |
+| 2026-12-28 | Voce: [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini), 43 de limbi, cu româna; vârsta, timbrul, emoția și ritmul se dau în cuvinte | Apache-2.0, deci și pentru bani; încă nu e în `transformers` (căutat în 5.26.0 și 5.27.1), merge în browser sau cu un program de compilat | aceeași voce de copil pe RO și EN, cu drept de folosire când Blup câștigă | **primul candidat** când se reia lucrul la voce; neprobat |
+| 2026-12-28 | Voci în română văzute și lăsate: [Pocket TTS în română](https://huggingface.co/Julian31415/pocket-tts-ro) (7 voci de adult), [amami-357m-ro](https://huggingface.co/surogate/amami-357m-ro) | CC-BY-NC, doar necomercial | – | **nu**: aceeași problemă de licență ca vocea de acum și nicio voce de copil |
+| 2026-12-28 | Două rânduri noi în raport: cât de repede vine primul răspuns al lecției (`kids_lectii.RASPUNS`) și prima copie față de a doua (`kids_report.copii`); coada scrie „a doua copie” | ale noastre, gratuite | vedem de ce pleacă lumea și de ce un film nu e arătat | **adoptat** ca măsurători |
 
 ## 6. Jurnal de studiu
 
@@ -914,6 +931,7 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     zece filme, comparate după ce am văzut cifrele, deci nedovedit. Pe contul EN nu se vede nicio legătură cu ora. **Orele rămân cum sunt**: am rejucat
     pornirile reale ale GitHub din 18–25 decembrie, iar cu ore de dimineață ar fi ieșit tot opt postări dimineața, fiindcă el alege minutul. Iar
     clipul din 25 decembrie, ieșit la 11:39, avea 46 de vizualizări după o oră, față de 165 la „Zidul cu forme” după 54 de minute.
+    **28 dec.**: patru dintre filmele RO erau a doua copie; socotit numai pe primele copii, semnul rămâne, vezi mai jos.
 - **2026-12-25: același film merge mult mai bine pe contul RO.** Zece filme puse pe ambele conturi de Instagram, comparate la aceeași vârstă:
   RO are mai multe vizualizări la nouă din zece; filmul din mijloc are 410 pe RO și 150 pe EN. În primele trei secunde pleacă 35% pe RO și 50% pe EN.
   - Titlul mare nu explică diferența: RO câștigă și la filmele cu titlu pe RO, și la cele cu titlu pe EN. Cu filmul ținut pe loc (20 de postări),
@@ -927,6 +945,49 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     unei replici glasul urcă și coboară cu 6,6 semitonuri față de 11,3. În RO vorbește un copil, în EN un adult blând. E a treia explicație
     posibilă și singura pe care o putem proba singuri: vocea EN ridicată spre 300 Hz și mai vie la primele cuvinte, restul clipului neschimbat.
   - `kids_report` scrie de acum comparația în fiecare zi.
+  - **Corectat pe 28 dec.: nu contul conta, ci ordinea.** La cele nouă filme câștigate de RO, RO fusese primul. La al zecelea, „Toboganul culorilor”,
+    primul a fost EN, și a câștigat EN. Deci nici vocea EN nu e frâna: cu ea, „Cioc-cioc! Cine e?” a făcut 2.037 de vizualizări.
 - **2026-12-25: soarta unui clip se joacă în prima zi.** Pe Instagram, vizualizările de la 48 de ore sunt cu 1% peste cele de la 24 (mediana a 11
   filme), iar la 72 de ore cu 2%. Deci judecăm un film după **o zi**, nu după două. La cel mai bun cont cu lecții nu e așa: clipurile vechi de trei
   săptămâni strâng mii de aprecieri pe zi. La noi încă nu se întâmplă.
+- **2026-12-26: ceasul de ghicit.** Trei clipuri care au sărit mult peste contul lor aveau un timp numărat: cadoul care se deschide după „3, 2, 1”
+  (1,33 milioane de aprecieri, de peste 19 ori mediana contului), un exercițiu de respirație cu secunde numărate (52×) și „Mă găsești? Runda 1, ușor”
+  (7×). Sunt trei clipuri, deci un semn. Ghidul oficial Instagram cere același lucru: întrebarea în primul cadru, răspunsul câteva secunde mai târziu.
+  - **Aplicat** la cinci filme, în ambele limbi (`studio/kids_ceas.py`): 3–2–1 sub întrebare, pe bătăile muzicii. A ajuns pe `main` abia pe 28
+    decembrie (`docs/GRESELI.md` 10.22); prima postare cu el e „Îl găsești pe Blup?”.
+  - **Proba titlului, încheiată: egal.** La 24 de ore, vizualizările din mijloc sunt 425 și 425 pe RO, 149 și 147 pe EN, cu și fără titlu.
+  - **Textul de sub clip contează puțin.** În 9.275 de postări de la 132 de conturi, cu o întrebare în primul rând trec de patru ori peste mediană 15,7%,
+    fără ea 14,3%.
+  - **Ce nu explică plecările** din primele trei secunde, pe filmele noastre: câtă mișcare e, cât de tare e sunetul, cât de mare e Blup.
+  - Crăciunul a coborât cifrele tuturor: între 24 și 26 decembrie, cel mai bun salt din primele 25 de conturi a fost de 2,3 ori mediana.
+- **2026-12-28: al doilea cont primește o copie, iar copia nu mai e arătată.** Fiecare film al nostru a ieșit pe contul RO și pe cel EN, cu altă voce și
+  alte vorbe pe ecran, dar cu aceeași imagine. Toate postările de cel puțin cinci ore:
+
+  | Același film | Ieșit primul | Ieșit al doilea |
+  |---|---|---|
+  | Facebook, vizualizări la mijloc | 149 (19 postări) | 2 (18 postări) |
+  | Facebook, trec de 50 | 18 din 19 | 1 din 18 |
+  | Instagram, vizualizări la mijloc | 327 (18 postări) | 172 (18 postări) |
+  | Instagram, trec de 300 | 9 din 18 | 0 din 18 |
+
+  - **Ține și cu contul pe loc.** Pe Instagram EN, ieșite primele: 2.037, 1.511, 168, 158, 146; ieșite a doua oară, toate cele 14 au cel mult 241. Pe RO,
+    ieșite a doua oară: cel mult 185. Pe Facebook nu ajută nici să aștepți: „Hap-ciu!” în engleză, la cinci zile după cel în română, are 0.
+  - **Cât de sigur e.** Pe Facebook e aproape o regulă (întâmplarea ar da asta o dată la zeci de milioane) și se potrivește cu ce scrie Meta despre
+    clipurile duble. Pe Instagram cifrele sunt la fel de clare (o dată la două mii), dar pagina oficială spune că un clip cu altă voce nu e înlocuit;
+    deci acolo e foarte probabil, nu dovedit.
+  - **Ce facem de acum: fiecare cont primește episodul lui.** Același loc și același joc, dar alte forme, culori sau animale. Începem cu cele patru
+    care au prins, fiecare pe contul care n-a avut decât copia: „Zidul cu forme” și „Ce culoare iese?” pe EN, „Cioc-cioc! Cine e?” și „Toboganul
+    culorilor” pe RO. Dacă explicația e bună, un episod nou trece de 300 cam la jumătate din încercări, ca primele copii.
+  - **La clipurile ieșite primele, hotărăsc primele trei secunde.** Unde pleacă sub 42% din oameni, toate nouă au între 429 și 3.192 de vizualizări; unde
+    pleacă mai mulți, toate nouă au între 146 și 225 (corelație −0,88). Pragul e ales după ce am văzut cifrele.
+  - **Presupunere pusă la probă: contează cât de repede vine primul răspuns al lecției** (prima culoare, primul număr, primul nume). Toate postările: până
+    în secunda 2 pleacă 34%, la 2–3,4 secunde 46%, mai târziu sau deloc 53% (8, 10 și 18 postări); numai primele copii: 30%, 44%, 51%.
+    **Scris înainte de postare**, pe 28 decembrie dimineața: „Câți sunt în pat?” (primul număr la 0,7 s) pierde sub 40%; „Treaz până la miezul nopții”
+    (fără lecție) peste 45%; „Îl găsești pe Blup?” și „Apără-l” între ele. A doua limbă a fiecăruia rămâne sub 300 pe Instagram și sub 50 pe Facebook.
+  - **Ora, pe Instagram RO, numai primele copii**: din cele șase ieșite până la 16:30 (ora României), cinci au trecut de 300; din cele șapte de mai târziu,
+    două. E tot un semn (se poate întâmpla din noroc de opt ori din o sută). Orele rămân cum sunt.
+  - **Cel mai bun cont cu lecții repetă mereu aceeași imagine**: zece prieteni la rând pe o cărare, numele lecției pe un semn sus, fiecare se prezintă pe
+    rând. Clipurile acestea au la mijloc 11.866 de aprecieri (14 clipuri), cele cu „1–10” 9.842 (16), iar toate cele fără „prieteni” 418 (72). Cel mai nou
+    salt, zece fructe uscate, a strâns 49.590 în două zile, de 91 de ori mediana contului; după el vin numărătoarea cu animale și animalele de fermă.
+    Contul câștigă 11.313 urmăritori pe zi. **De probat la noi**, cu animale de jeleu, după episoadele noi: toți zece în primul cadru, primul nume în
+    prima secundă.

@@ -54,6 +54,17 @@ FARA = {
     "impodobim-bradul": "glumă de Crăciun", "cadourile-abia-maine": "glumă de Crăciun", "cea-mai-tare-jucarie": "glumă de Crăciun",
     "treaz-pana-la-miezul-noptii": "glumă de Revelion", "nu-vreau-la-baie": "glumă despre ora de baie",
 }
+# Secunda în care copilul vede primul răspuns al lecției (culoarea, cifra, forma sau numele), citită din cadre; None = n-are ce răspunde.
+# Pe primele 36 de postări, cu cât vine mai repede, cu atât pleacă mai puțini în primele 3 secunde. Tiparul a fost găsit după ce am văzut
+# cifrele, deci se verifică pe postările de după PROBA_RASPUNS: `kids_report` le compară singur (docs/KNOWHOW.md, 28 dec.)
+RASPUNS = {
+    "toboganul-culorilor": 3.6, "ce-culoare-iese": 1.7, "impodobim-bradul": None, "cadourile-abia-maine": None, "trei-oite": 2.9, "numara-oile": .7,
+    "nu-vreau-la-baie": None, "zidul-cu-forme": 3.3, "nu-l-trezi-pe-blup": 2.8, "nu-clipi": 2.5, "cand-se-opreste-muzica": 4.2,
+    "cine-a-mancat-capsuna": 5.0, "nu-lasa-turnul-sa-cada": 2.8, "nu-i-lasa-sa-se-imbratiseze": 1.7, "cine-e-la-usa": 1.8, "pisica-face-muu": 3.6,
+    "cea-mai-tare-jucarie": None, "treaz-pana-la-miezul-noptii": None, "si-a-pierdut-culoarea": 5.0, "care-e-contrariul": 3.7,
+    "apara-l-10-secunde": 3.3, "il-gasesti-pe-blup": 3.0, "cati-sunt-in-pat": .7,
+}
+PROBA_RASPUNS = "2026-12-28T10:00"
 MARE, SCURT = 50, 84          # mărimea literelor în clip și pe copertă
 X, Y = 84, 1590               # în clip: marginea din stânga (ca poza contului) și mijlocul; în dreapta stau butoanele aplicației
 Y_JOS, Y_SUS = 1556, 355      # pe copertă: jos sau, la filmele cu titlul jos, sus (partea care se vede și pe profil: 285–1635)
@@ -69,6 +80,12 @@ def are(film: str) -> bool:
 def rand(film: str, lang: str) -> str | None:
     """Primul rând al textului: ce învață copilul din filmul ăsta."""
     return FILM[film][1 if lang == "ro" else 2] if film in FILM else None
+
+
+def cand_raspunde(film: str) -> str:
+    """Cât de repede vine primul răspuns al lecției, în trei trepte."""
+    s = RASPUNS.get(film)
+    return "mai târziu sau deloc" if s is None or s >= 3.4 else "până în 2 s" if s <= 2 else "la 2–3,4 s"
 
 
 @lru_cache(None)
