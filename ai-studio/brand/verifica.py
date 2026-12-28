@@ -5,7 +5,7 @@ Citește codul, nu filmul: filmările au culorile lor.
 import colorsys, re, sys
 from pathlib import Path
 
-FONTURI = {"Bodoni", "BodoniTitlu", "Manrope", "Mono", "Anton"}
+FONTURI = {"Bodoni", "BodoniTitlu", "Manrope", "Mono", "Anton", "Geist"}
 STRAINE = {"#d77757": "portocaliul lui Claude, doar în fereastra terminalului"}
 
 

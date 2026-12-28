@@ -18,8 +18,13 @@ Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă c
 
 ## Literele
 
+**Stilul nou, „produs”, de la 006 încoace:** o singură familie, **Geist**. 600 la titluri, 500 la rândul mic, literă mare doar la început, spații strânse (−0,045 din mărime), totul pe aceeași margine din stânga, la 84 de pixeli. Fără umbră, contur, strălucire sau semn de exclamare. Textul stă pe loc gol, niciodată peste produs. De ce arată așa scrie în [../docs/PREMIUM.md](../docs/PREMIUM.md).
+
+Clipurile 003–005 și scenele din filmări folosesc literele de mai jos. Într-un clip nu se amestecă cele două stiluri.
+
 | Fontul | Unde |
 |---|---|
+| Geist | stilul „produs”, singur |
 | Bodoni Moda | pe negru: un singur cuvânt mare pe ecran (cel mult două, dacă nu se despart), auriu; cursiv, rândul de sub ofertă |
 | Anton | peste foc, poze și filmări: cuvântul mare, cu majuscule, alb cald, cu margine și umbră închise |
 | Manrope | restul propoziției |
@@ -30,12 +35,12 @@ Contrastul bate stilul: dacă un cuvânt nu se citește dintr-o privire pe coper
 
 ## Lumea
 
-Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc. A doua lume, din 004: noapte, ploaie, asfalt ud în care se reflectă totul, litere de aur în 3D. A treia, din 005: foc, masă de lemn, fum și scântei, cu un singur produs în mijloc. Un clip stă într-o singură lume.
+Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc. A doua lume, din 004: noapte, ploaie, asfalt ud în care se reflectă totul, litere de aur în 3D. A treia, din 005: foc, masă de lemn, fum și scântei, cu un singur produs în mijloc. A patra, din 006: un produs, o lampă, întuneric și loc gol. Un clip stă într-o singură lume.
 
 ## S&T în clip
 
-- Monograma mică, sus la mijloc, în fiecare scenă, mai jos de butoanele aplicației.
-- La sfârșit, monograma mare de aur: compasul o desenează, apoi prinde lumină. Fără oameni și fără nume.
+- Monograma mică, sus la mijloc, în fiecare scenă, mai jos de butoanele aplicației. În stilul „produs” stă în stânga, pe marginea textului.
+- La sfârșit, monograma mare de aur: compasul o desenează, apoi prinde lumină. În stilul „produs” apare simplu, lângă „S&T Advertising”. Fără oameni și fără numele lor.
 - Numele partenerilor și fețele lor nu apar.
 
 ## Vocea
@@ -62,6 +67,7 @@ Primul rând spune ce facem și pentru cine, al doilea e promisiunea S&T, al tre
 
 ```bash
 python3 brand/verifica.py skill/reclama clipuri/003-un-rand/film
+python3 brand/verifica.py clipuri/006-ramane-burgerul/film/{film.js,hartie.js,film.html}    # afis.js nu: afișul vechi încalcă regulile dinadins
 ```
 
 Citește codul și spune fiecare culoare și fiecare font din afara mărcii. Nu vede filmările și nici dacă roșul rămâne doar la marker: asta se verifică pe cadre.
