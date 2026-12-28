@@ -986,3 +986,8 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     (fără lecție) peste 45%; „Îl găsești pe Blup?” și „Apără-l” între ele. A doua limbă a fiecăruia rămâne sub 300 pe Instagram și sub 50 pe Facebook.
   - **Ora, pe Instagram RO, numai primele copii**: din cele șase ieșite până la 16:30 (ora României), cinci au trecut de 300; din cele șapte de mai târziu,
     două. E tot un semn (se poate întâmpla din noroc de opt ori din o sută). Orele rămân cum sunt.
+  - **Cel mai bun cont cu lecții repetă mereu aceeași imagine**: zece prieteni la rând pe o cărare, numele lecției pe un semn sus, fiecare se prezintă pe
+    rând. Clipurile acestea au la mijloc 11.866 de aprecieri (14 clipuri), cele cu „1–10” 9.842 (16), iar toate cele fără „prieteni” 418 (72). Cel mai nou
+    salt, zece fructe uscate, a strâns 49.590 în două zile, de 91 de ori mediana contului; după el vin numărătoarea cu animale și animalele de fermă.
+    Contul câștigă 11.313 urmăritori pe zi. **De probat la noi**, cu animale de jeleu, după episoadele noi: toți zece în primul cadru, primul nume în
+    prima secundă.
