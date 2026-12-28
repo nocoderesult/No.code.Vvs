@@ -86,12 +86,12 @@ def films() -> list[str]:
         if m.get("views", 0) >= 20:
             mie = lambda *k, m=m: 1000 * sum(m.get(x) or 0 for x in k) / m["views"]  # noqa: E731
             rows.append({"film": film, "cont": f"{r['platform']} {r['lang'].upper()}", "titlu": ch.get("ecran") if ch.get("ecran") in kids_film.TIPURI else "fără titlu",
-                         "reluare": bool(ch.get("reluare")), "lectie": bool(ch.get("lectie")), "reels": p.get("grila") is False, "ore": m["age_h"], "viz": m["views"], "la6": (r.get("at6") or {}).get("views"),
+                         "reluare": bool(ch.get("reluare")), "lectie": bool(ch.get("lectie")), "ceas": bool(ch.get("ceas")), "reels": p.get("grila") is False, "ore": m["age_h"], "viz": m["views"], "la6": (r.get("at6") or {}).get("views"),
                          "apr": mie("likes"), "duse": mie("shares", "reposts", "saves"), "skip": m.get("skip_rate"),
                          "s": (m.get("avg_watch_ms") or 0) / 1000, "votes": m.get("votes"), "poll": m.get("poll") or {}})
     if not rows:
         return ["(niciun film cu minim 20 de vizualizări încă)"]
-    out = ["| Film | Cont | Titlul | Ore | Vizualizări | Aprecieri la mie | Distribuiri + salvări la mie | Trec în 3 s | Privit în medie |", "|---|---|---|---|---|---|---|---|---|"]
+    out = ["| Film | Cont | Titlul | Ore | Vizualizări | Aprecieri la mie | Distribuiri + salvări la mie | Pleacă în 3 s | Privit în medie |", "|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(rows, key=lambda r: -r["viz"]):
         skip = "–" if r["skip"] is None else f"{r['skip']:.0f}%"
         nota = r["titlu"] + (", reluare" if r["reluare"] else "") + (", doar în Reels" if r["reels"] else "")
@@ -106,14 +106,14 @@ def films() -> list[str]:
         if g:
             v, sk = sum(r["viz"] for r in g), [r["skip"] for r in g if r["skip"] is not None]
             out.append(f"- titlul „{t}” (Instagram, {len(g)} postări, {v} vizualizări): {sum(r['apr'] * r['viz'] for r in g) / v:.1f} aprecieri și "
-                       f"{sum(r['duse'] * r['viz'] for r in g) / v:.1f} distribuiri + salvări la mie" + (f", {median(sk):.0f}% trec în 3 s (mediana)" if sk else ""))
+                       f"{sum(r['duse'] * r['viz'] for r in g) / v:.1f} distribuiri + salvări la mie" + (f", {median(sk):.0f}% pleacă în 3 s (mediana)" if sk else ""))
     pr = kids_film.proba_titlului(list(posts.values()), _load("kids_metrics.json", {}))
     if any(pr.values()):
         out.append("- proba titlului (Instagram, la 6 ore, câți trec mai departe în 3 s): " + "; ".join(
             f"{'fără titlu' if k == kids_film.CURAT else k} " + (f"{median(v):.0f}% (mediana a {len(v)})" if v else "încă nemăsurat") for k, v in pr.items())
             + f". Se alege după {kids_film.PROBA_CATE} de fiecare fel")
-    # schimbările care ar putea costa vizualizări (postările care nu apar în grila profilului, reluările) și numele lecției pus la început, la aceeași vârstă
-    for nume, camp in (("doar în fila Reels", "reels"), ("reluările", "reluare"), ("cu numele lecției", "lectie")):
+    # schimbările care ar putea costa vizualizări (postările care nu apar în grila profilului, reluările) numele lecției pus la început și ceasul de ghicit, la aceeași vârstă
+    for nume, camp in (("doar în fila Reels", "reels"), ("reluările", "reluare"), ("cu numele lecției", "lectie"), ("cu ceasul de ghicit", "ceas")):
         da, nu = [r["la6"] for r in ig if r[camp] and r["la6"] is not None], [r["la6"] for r in ig if not r[camp] and r["la6"] is not None]
         if da and nu:
             out.append(f"- {nume}: {median(da):.0f} vizualizări la 6 ore (mediana a {len(da)} postări), față de {median(nu):.0f} la celelalte {len(nu)}")
@@ -126,7 +126,7 @@ def films() -> list[str]:
     if ro:
         sk = [[r["skip"] for r in x if r["skip"] is not None] for x in (ro, en)]
         out.append(f"- același film pe ambele conturi ({len(ro)}): RO are mai multe vizualizări la {sum(a['viz'] > b['viz'] for a, b in zip(ro, en))}; medianele RO "
-                   f"{median(r['viz'] for r in ro):.0f}, EN {median(r['viz'] for r in en):.0f}" + (f"; trec în 3 s RO {median(sk[0]):.0f}%, EN {median(sk[1]):.0f}%" if all(sk) else ""))
+                   f"{median(r['viz'] for r in ro):.0f}, EN {median(r['viz'] for r in en):.0f}" + (f"; pleacă în 3 s RO {median(sk[0]):.0f}%, EN {median(sk[1]):.0f}%" if all(sk) else ""))
     return out
 
 

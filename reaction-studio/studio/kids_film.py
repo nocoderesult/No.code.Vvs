@@ -860,7 +860,7 @@ FILMS: dict[str, dict] = {
         },
     },
     "care-e-contrariul": {
-        "sha256": {"ro": "3cdcfae854db876fc556980d343fae70917515017b93f711c5092d069513e53b", "en": "03feb4a7c7f26513e1f237ec7e7dd3e2caa33a7076001ab40d0e75934a008997"},
+        "sha256": {"ro": "3cdcfae854db876fc556980d343fae70917515017b93f711c5092d069513e53b", "en": "226bc96cae94cf09d07dccd0e59947e382fb0f0f67591ced1285089213f901ec"},
         "sondaj": {"ro": ("NU!", "MAI!", "AL MEU!", "DE CE?"), "en": ("NO!", "MORE!", "MINE!", "WHY?")},
         "objects": ["mare", "mic", "cald", "rece", "sus", "jos", "da", "nu"],
         "secunde": 22.0,
@@ -1210,20 +1210,22 @@ def fetch(film: str, lang: str) -> Path:
 
 def _episod(film: str, lang: str, tip: str, reluare: bool = False, titlu: bool = True) -> dict:
     """Un clip de postat: filmul verificat, cu numele lecției și titlul mare puse peste primele două secunde (cele fără titlu din probă au
-    doar lecția). Dacă nu se pot pune, filmul iese fără ele (primul rând din text rămâne)."""
-    from . import kids_carlige, kids_lectii
+    doar lecția), plus ceasul de ghicit la filmele cu întrebare. Dacă nu se pot pune, filmul iese fără ele (primul rând din text rămâne)."""
+    from . import kids_carlige, kids_ceas, kids_lectii
     src, ch = fetch(film, lang), {"format": "film", "film": film, "ecran": tip, **({"reluare": True} if reluare else {})}
     fel, clip, ms = tip if titlu else CURAT, src, FILMS[film].get("cover_ms")
     if not titlu:
         ch |= {"ecran": CURAT, "rand": tip}
     try:
-        if titlu or kids_lectii.are(film):
+        if titlu or kids_lectii.are(film) or kids_ceas.are(film):
             kids_match.OUT.mkdir(parents=True, exist_ok=True)
             clip = kids_carlige.compune(src, film, lang, fel, kids_match.OUT / f"{film}-{lang}-{fel}.mp4")
         if titlu:
             ms = FILMS[film].get("coperta_ms", COPERTA_MS)
         if kids_lectii.are(film):
             ch["lectie"] = kids_lectii.FILM[film][0]
+        if kids_ceas.are(film):
+            ch["ceas"] = True
     except Exception as e:  # noqa: BLE001 — un scris care nu se poate pune nu oprește postarea
         print(f"[{lang}] {film}: scrisul de la început nu s-a putut pune ({type(e).__name__}: {str(e)[:200]}); clipul iese fără el")
         clip, ch["ecran"] = src, "fara" if titlu else CURAT
