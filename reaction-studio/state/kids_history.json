@@ -1045,6 +1045,27 @@
     "film": "apara-l-10-secunde"
    },
    "time": "2026-12-28T19:04:54+00:00"
+  },
+  {
+   "id": "film-il-gasesti-pe-blup",
+   "format": "film",
+   "series": "film",
+   "film": "il-gasesti-pe-blup",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "căpșună",
+    "portocală",
+    "pepene",
+    "bol",
+    "fructe"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "il-gasesti-pe-blup"
+   },
+   "time": "2026-12-29T02:29:02+00:00"
   }
  ]
 }
