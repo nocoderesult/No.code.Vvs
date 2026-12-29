@@ -40,7 +40,10 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 | `clipuri/005-o-singura-poza/` | reclama la burger: poza desfăcută în straturi, lumea cu foc, sunetul, plus ce am luat de la reclamele mari |
 | `clipuri/006-ramane-burgerul/` | „Lasă burgerul”: afișul dezlipit, reclama nouă, comparația, oferta; scenariul, sursele, sunetul |
 | `clipuri/007-o-gatim/` | „O gătim”: reclama gătită ca un burger, din filmări, cu litere din carne, castravete, cașcaval, ketchup și chiflă; scenele, straturile cu cuvinte, sunetul |
+| `clipuri/008-cum-am-gatit-o/` | „Cum am gătit-o”: filmarea din 007 lângă reclamă, despărțite de o linie aurie |
+| `coperti/` | coperțile de probă ale contului (cafenea, frizerie, detailing, sală), caruselul cu rețeta, poza de profil |
 | `docs/PREMIUM.md` | ce face o reclamă să pară premium: textul, oferta, așezarea în pagină, cu surse |
+| `docs/CONT.md` | contul S&T: ce luăm de la 20 de conturi mari, profilul, săptămâna, drumul până la client |
 | `docs/STUDIU.md`, `studiu/` | ce am învățat din trei conturi mari despre AI, cu măsurătorile |
 | `verifica.py` | verificarea clipului gata, la ambele feluri de clip |
 

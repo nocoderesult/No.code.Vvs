@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:640,height:640}});const D=(process.env.ATELIER||'atelier')+'/cei20/coperti-noi/';await p.goto('file://'+__dirname+'/poza.html');await p.waitForTimeout(200);await (await p.$('#p')).screenshot({path:D+'poza.png'});await b.close()})()

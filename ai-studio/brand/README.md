@@ -50,17 +50,18 @@ Arătăm, nu lăudăm unealta. În profil și în descrieri nu scriem că trebui
 
 ## Profilul
 
-Propunere, încă neaprobată de proprietar.
+Propunere din studiul celor 20 de conturi, încă neaprobată de proprietar. De ce e așa și ce postăm: [`../docs/CONT.md`](../docs/CONT.md).
 
 ```
-Nume:       S&T | Hybrid Cinema
+Nume:       S&T | Reclame video
 Categorie:  Agenție de publicitate
-Bio:        Reclame video pentru afaceri locale
-            Din clipul tău obișnuit, o reclamă de cinema
-            Comentează RUN și îți trimitem ce și cum
+Bio:        Facem reclame din ce vinzi tu 🍔☕💈
+            Vrei rețeta? Comentează RUN
+            Vrei s-o facem noi? Scrie-ne 👇
+Link:       Spune-ne ce vinzi
 ```
 
-Primul rând spune ce facem și pentru cine, al doilea e promisiunea S&T, al treilea ce primește cine comentează. Bio-ul are 121 de caractere din 150, iar fiecare rând încape întreg pe un telefon îngust. Numele lung, „S&T Advertising | Hybrid Cinema”, are 31 de caractere, iar câmpul primește 30.
+Primul rând spune ce facem, al doilea ce primești, al treilea ce faci tu. Numele conține cuvintele după care caută un patron și încape în cele 30 de caractere ale câmpului. Fără cifre și fără „cei mai buni” până nu avem clienți.
 
 ## Verificarea
 
