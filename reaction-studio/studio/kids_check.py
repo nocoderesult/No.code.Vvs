@@ -399,7 +399,7 @@ def check_lectii():
     if fara or not all(L.FARA.values()):
         bad(f"lecții: fiecare film are o lecție (kids_lectii.FILM) sau motivul pentru care nu are (FARA): {fara}")
     for film in L.FILM:
-        for lang in ("ro", "en"):
+        for lang in kids_film.limbi(film):
             r = L.rand(film, lang)
             if len(r) > 64 or "Blup" not in r[:40] or not r.endswith(".") or "?" in r or kids_texts.emoji_count(r) or guard.lint(r):
                 bad(f"lecții: {film} {lang}: primul rând are cel mult 64 de caractere, cu „Blup” în primele 40, fără întrebare și fără emoji („{r}”)")
@@ -438,7 +438,7 @@ def check_ceas():
         if film not in kids_film.FILMS:
             bad(f"ceas: {film} nu e un film")
             continue
-        for lang in ("ro", "en"):
+        for lang in kids_film.limbi(film):
             W, S = K.CEAS[film][lang], C.scrise(film, lang)
             for w, (a, b, x0, y0, x1, y1) in zip(W, K.cutii(film, lang)):
                 if w[0] % K.BATAIE or not 2.5 * K.BATAIE < w[1] - w[0] <= 3.5 * K.BATAIE or not 0 <= a <= w[0] or b > C.FILM[film]["n"]:
@@ -451,8 +451,9 @@ def check_ceas():
                         bad(f"ceas: {film} {lang}: la {w[0]} stă peste „{t}”")
             if any(q[1] > p[0] for q, p in zip(K.cutii(film, lang), K.cutii(film, lang)[1:])):
                 bad(f"ceas: {film} {lang}: două ceasuri deodată")
-        im, w = Image.new("RGB", (C.T.W, C.T.H)), K.CEAS[film]["ro"][-1]
-        if K.pune(im, film, "ro", w[1]) is not im or K.pune(im, film, "ro", w[0] + 6) is im:
+        im, lg = Image.new("RGB", (C.T.W, C.T.H)), kids_film.limbi(film)[0]
+        w = K.CEAS[film][lg][-1]
+        if K.pune(im, film, lg, w[1]) is not im or K.pune(im, film, lg, w[0] + 6) is im:
             bad(f"ceas: {film}: nu apare la întrebare sau nu pleacă la răspuns")
 
     def tarie(x):
@@ -479,7 +480,11 @@ def check_film():
     if kids_carlige.TIPURI != kids_film.TIPURI or set(kids_carlige.FILM) != set(kids_film.FILMS):
         bad("film: titlurile mari (kids_carlige) nu se potrivesc cu filmele (kids_film)")
     for film, x in kids_film.FILMS.items():
-        for lang in ("ro", "en"):
+        L = kids_film.limbi(film)  # un episod făcut pentru un singur cont are totul doar în limba lui
+        if not L or not set(L) == set(x["sha256"]) == set(x["sondaj"]) == set(kids_carlige.limbi(film)) == set(kids_carlige.VORBE[film]):
+            bad(f"film {film}: limbile textelor, ale fișierelor, ale sondajului și ale scrisului nu se potrivesc")
+            continue
+        for lang in L:
             for tip in kids_film.TIPURI:
                 t = kids_film.texts(film, lang, tip)
                 check_post(f"film {film} {lang} {tip}", t, own_music=True)
@@ -581,7 +586,7 @@ def check_greseli():
 
     for film in kids_film_check.MONTAJ:
         M = kids_film_check.montaj(film)
-        for lang in ("ro", "en"):
+        for lang in C.limbi(M.NUME) if M.NUME in C.ECRAN else ("ro", "en"):
             seturi = [json.loads((PUB / "kids" / "v" / lang / f"{q}.json").read_text()) for q in M.SETURI]
             if duble := sorted({k for a, b in itertools.combinations(seturi, 2) for k in a.keys() & b.keys()}):
                 bad(f"greșeli 4.11: {film} {lang}: aceeași cheie în două seturi de voci ({duble})")
@@ -600,9 +605,9 @@ def check_greseli():
             if "render.render(" in corp and "altfel(" not in corp:
                 bad(f"greșeli 3.1: blender/{p.name} randează fără lume.altfel")
     for film, x in C.FILM.items():
-        if not 370 <= x["y"] <= 1550 or not all(285 <= v[4] <= 1635 for lang in ("ro", "en") for v in C.vorbe(film, lang)):  # grila 3:4 de pe Instagram
+        if not 370 <= x["y"] <= 1550 or not all(285 <= v[4] <= 1635 for lang in C.limbi(film) for v in C.vorbe(film, lang)):  # grila 3:4 de pe Instagram
             bad(f"greșeli 6.4: {film}: un titlu sau o vorbă iese din partea care se vede în grilă")
-        if (lung := max([C.T.masuri(*C.ECRAN[film][lang][tip][:2])[4] for lang in ("ro", "en") for tip in C.TIPURI] + [C.T.masuri_vorba(v[2], v[3])[1] for lang in ("ro", "en") for v in C.vorbe(film, lang)])) > (sigur := C.T.W - 2 * C.T.MARGINE - 60):
+        if (lung := max([C.T.masuri(*C.ECRAN[film][lang][tip][:2])[4] for lang in C.limbi(film) for tip in C.TIPURI] + [C.T.masuri_vorba(v[2], v[3])[1] for lang in C.limbi(film) for v in C.vorbe(film, lang)])) > (sigur := C.T.W - 2 * C.T.MARGINE - 60):
             bad(f"greșeli 6.16: {film}: un scris lat de {lung:.0f} px ajunge în marginea pe care o taie telefoanele înalte (cel mult {sigur})")
         if x["modul"] != "trei" and C.fete(x["modul"]).get("pas", 2) > 2:
             bad(f"greșeli 8.9: {film}: lista fețelor e prea rară, se face din 2 în 2 cadre")
@@ -610,7 +615,7 @@ def check_greseli():
             bad(f"greșeli 2.33: {film}: marginea ecranului taie o față: {q}")
         for q in C.fete_acoperite(film):
             bad(f"greșeli 2.67: {film}: brațul sau trupul cuiva trece prin fața altuia: {q}")
-        for lang in ("ro", "en"):
+        for lang in C.limbi(film):
             for a, b, t, *_ in C.vorbe(film, lang):
                 if b - a < 5:  # cea mai scurtă vorbă rostită are 5 cadre
                     bad(f"greșeli 6.9: {film} {lang}: „{t}” stă doar {b - a} cadre")
@@ -1285,10 +1290,12 @@ def check_coperti():
     fara = {"impodobim-bradul", "cadourile-abia-maine", "trei-oite"}  # ieșite deja cu un cadru din ele, nu mai vin
     for film in F.FILMS:
         if film not in K.FILM:
-            if film not in fara and F.ready(film, "ro"):  # la un film neterminat, coperta vine odată cu randarea finală
+            if film not in fara and any(F.ready(film, q) for q in F.limbi(film)):  # la un film neterminat, coperta vine odată cu randarea finală
                 bad(f"copertă: {film} nu are una (studio/kids_coperti.py)")
             continue
-        for lang in ("ro", "en"):
+        if not any(F.ready(film, q) for q in F.limbi(film)):  # filmul e în lucru
+            continue
+        for lang in F.limbi(film):
             f = K.fisier(film, lang)
             if not f.exists() or f.stat().st_size > 8_000_000 or Image.open(f).size != (1080, 1920):
                 bad(f"copertă: {f.name} lipsește, e prea mare sau nu e 1080×1920")

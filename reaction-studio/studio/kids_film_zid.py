@@ -94,9 +94,10 @@ def music(path: Path):
 
 
 # ---------------------------------------------------------------- sunetele
-def rulaj(i: int, f0: int, f1: int, seed=1) -> np.ndarray:
-    """Zidul care vine pe role: huruit moale, tot mai tare cu cât e mai aproape."""
-    m = int((f1 - f0) / FPS * S.SR); t = np.arange(m) / S.SR; r = np.random.default_rng(seed); y = np.array([F.zid_y(i, f0 + q * FPS) if F.zid_y(i, f0 + q * FPS) is not None else 18.0 for q in np.arange(0, t[-1] + .05, .02)]); d = np.interp(t, np.arange(0, t[-1] + .05, .02), np.abs(y + 1.0)); v = np.abs(np.gradient(d, 1 / S.SR)); v = np.convolve(v, np.ones(2205) / 2205, "same")
+def rulaj(i: int, f0: int, f1: int, seed=1, loc=None) -> np.ndarray:
+    """Zidul care vine pe role: huruit moale, tot mai tare cu cât e mai aproape. „loc(i, cadru)” = unde e zidul (altfel, cele din episodul 1)."""
+    loc = loc or F.zid_y
+    m = int((f1 - f0) / FPS * S.SR); t = np.arange(m) / S.SR; r = np.random.default_rng(seed); y = np.array([y if (y := loc(i, f0 + q * FPS)) is not None else 18.0 for q in np.arange(0, t[-1] + .05, .02)]); d = np.interp(t, np.arange(0, t[-1] + .05, .02), np.abs(y + 1.0)); v = np.abs(np.gradient(d, 1 / S.SR)); v = np.convolve(v, np.ones(2205) / 2205, "same")
     a = (1 / (1 + (d / 4.2) ** 2)) * np.clip(v / 3.0, .15, 1.6); x = R.trece_banda(r.standard_normal(m), 55, 330); x /= np.abs(x).max(); ph = 2 * np.pi * np.cumsum(5.0 + 1.6 * v) / S.SR; toc = R.trece_banda(r.standard_normal(m), 500, 1800); toc = toc / np.abs(toc).max() * np.clip(np.sin(ph), 0, 1) ** 12
     return (x * (.75 + .25 * np.sin(ph)) + .22 * toc) * a * np.minimum(1, t / .06) * np.minimum(1, (t[-1] - t) / .06)
 

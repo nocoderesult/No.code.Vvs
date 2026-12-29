@@ -29,13 +29,14 @@ W, H, SUS = 1080, 1920, 430         # SUS = mijlocul titlului, același la toate
 GRILA = (285, 1635)                 # partea care se vede pe profil și la cea mai strânsă tăiere (4:5)
 # cadre făcute anume pentru copertă, cu camera mai departe, ca numele lecției să încapă sub fețe: lista fețelor din film nu li se potrivește, se verifică privind
 ANUME = {"nu-lasa-turnul-sa-cada", "cine-e-la-usa"}
-# film → cadrul, titlul pe două rânduri în fiecare limbă, culoarea rândului aprins, mijlocul titlului (None = SUS)
+# film → cadrul, titlul pe două rânduri în română și în engleză (None: episodul nu există în limba aceea), culoarea rândului aprins, mijlocul titlului (None = SUS)
 FILM = {
     "toboganul-culorilor": (417, ("TOBOGANUL", "CULORILOR"), ("THE COLOR", "SLIDE"), "galben", None),
     "ce-culoare-iese": (120, ("CE CULOARE", "IESE?"), ("WHAT COLOR", "IS IT?"), "galben", None),
     "numara-oile": (260, ("NUMĂRĂ", "OILE!"), ("COUNT", "THE SHEEP!"), "galben", 1500),
     "nu-vreau-la-baie": (14, ("NU VREAU", "LA BAIE!"), ("NO BATH", "FOR ME!"), "rosu", None),
     "zidul-cu-forme": (240, ("ZIDUL", "CU FORME"), ("THE SHAPE", "WALL"), "galben", None),
+    "zidul-cu-forme-2": (353, None, ("THE NEON", "SHAPE WALL"), "galben", None),
     "nu-l-trezi-pe-blup": (372, ("NU-L TREZI", "PE BLUP!"), ("DON'T WAKE", "BLUP!"), "rosu", None),
     "nu-clipi": (26, ("NU", "CLIPI!"), ("DON'T", "BLINK!"), "galben", None),
     "cand-se-opreste-muzica": (280, ("STOP", "MUZICA!"), ("FREEZE", "DANCE!"), "rosu", 1500),
@@ -107,7 +108,7 @@ def peste_fete(film: str, lang: str) -> list[str]:
 if __name__ == "__main__":
     S = json.loads(Path(sys.argv[1]).read_text()); COPERTE.mkdir(parents=True, exist_ok=True)
     for film in sys.argv[2:] or FILM:
-        x = S[film]; baza = Image.open(x).convert("RGBA") if x.endswith((".png", ".jpg")) else fond(film, x.format("ro"))
-        for lang in ("ro", "en"):
+        x = S[film]; L = [q for q, t in (("ro", FILM[film][1]), ("en", FILM[film][2])) if t]; baza = Image.open(x).convert("RGBA") if x.endswith((".png", ".jpg")) else fond(film, x.format(L[0]))
+        for lang in L:
             fa(film, lang, baza.copy()).save(fisier(film, lang), quality=92, subsampling=0, optimize=True)
             print(film, lang, f"{fisier(film, lang).stat().st_size / 1e3:.0f} KB", *peste_fete(film, lang))

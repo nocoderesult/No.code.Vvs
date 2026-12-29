@@ -73,6 +73,10 @@ LINES = {
     "forme": ("z", {
         "en": {"ce": "What shape?", "patrat": "Square!", "dar": "This one?", "triunghi": "Triangle!", "si": "And this?", "inima": "Heart!", "cerc": "Circle!", "sieu": "And me?!"},
         "ro": {"ce": "Ce formă e?", "patrat": "Pătrat!", "dar": "Dar asta?", "triunghi": "Triunghi!", "si": "Și asta?", "inima": "Inimă!", "cerc": "Cerc!", "sieu": "Și eu?!"}}),
+    # „Zidul cu forme 2” (blender/zid2.py), episod făcut doar pentru contul englez; „And this?” vine din „forme”
+    "forme2": ("zz", {
+        "en": {"romb": "Diamond!", "ceurmeaza": "What's next?", "oval": "Oval!", "dreptunghi": "Rectangle!", "faraforma": "Oh no! There's no shape!",
+               "romb2": "Diamond?", "oval2": "Oval?", "dreptunghi2": "Rectangle?!", "ceforma": "What shape is this?", "eblup": "It's Blup!"}}),
     # „Nu-l trezi pe Blup!” (blender/trezi.py); culorile vin din „culori” și „amestec”, „Și asta?” și „Dar asta?” din „forme”
     "trezi": ("y", {
         "en": {"ceculoare": "What color is it?"},

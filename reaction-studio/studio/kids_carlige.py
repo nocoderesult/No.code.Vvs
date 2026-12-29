@@ -41,6 +41,7 @@ FILM = {
     "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 560, "capat": 364},
     "nu-vreau-la-baie": {"modul": "cada", "n": 408, "y": 480, "pana": 44, "yv": 1410, "capat": 0},
     "zidul-cu-forme": {"modul": "zid", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 364},
+    "zidul-cu-forme-2": {"modul": "zid2", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 366, "cul": "galben"},
     "nu-l-trezi-pe-blup": {"modul": "trezi", "n": 408, "y": 1470, "pana": 43, "yv": 1530, "capat": 388},
     "nu-clipi": {"modul": "clipit", "n": 408, "y": 470, "pana": 43, "yv": 1590, "capat": 388},
     "cand-se-opreste-muzica": {"modul": "dans", "n": 408, "y": 370, "pana": 43, "yv": 1590, "capat": 392},
@@ -83,6 +84,8 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "zidul-cu-forme": {
         "ro": {"avertisment": ("NU SPUNE", "CERC!"), "rezultat": ("3 FORME,", "APOI BUF!"), "curiozitate": ("TRECE PRIN", "TOATE?")},
         "en": {"avertisment": ("DON'T SAY", "CIRCLE!"), "rezultat": ("3 SHAPES,", "THEN SPLAT!"), "curiozitate": ("CAN HE FIT", "THEM ALL?")}},
+    "zidul-cu-forme-2": {
+        "en": {"avertisment": ("WATCH OUT FOR", "THE LAST WALL!"), "rezultat": ("3 SHAPES,", "1 SURPRISE!"), "curiozitate": ("WHAT SHAPE IS", "THE LAST ONE?")}},
     "nu-l-trezi-pe-blup": {
         "ro": {"avertisment": ("NU-L TREZI", "PE BLUP!"), "rezultat": ("L-A PICTAT", "ÎN SOMN!"), "curiozitate": ("CE PĂȚEȘTI", "CÂND DORMI?")},
         "en": {"avertisment": ("DON'T WAKE", "HIM UP!"), "rezultat": ("HE GOT PAINTED", "IN HIS SLEEP!"), "curiozitate": ("WHAT IF YOU", "FALL ASLEEP?")}},
@@ -171,6 +174,10 @@ VORBE: dict[str, dict[str, tuple]] = {
                (185, 222, "ȘI ASTA?", "alb"), ("vocea", "forme", "inima", 223, "INIMĂ!", ("galben",)), ("vocea", "forme", "cerc", 284, "CERC!", ("galben",)), ("vocea", "forme", "sieu", 302, "ȘI EU?!", ("alb",)), (336, 354, "BUF!", "galben", 330)),
         "en": ((44, 78, "WHAT SHAPE?", "alb"), ("vocea", "forme", "patrat", 79, "SQUARE!", ("galben",)), (113, 150, "THIS ONE?", "alb"), ("vocea", "forme", "triunghi", 151, "TRIANGLE!", ("galben",)),
                (185, 222, "AND THIS?", "alb"), ("vocea", "forme", "inima", 223, "HEART!", ("galben",)), ("vocea", "forme", "cerc", 284, "CIRCLE!", ("galben",)), ("vocea", "forme", "sieu", 302, "AND ME?!", ("alb",)), (336, 354, "SPLAT!", "galben", 330))},
+    "zidul-cu-forme-2": {
+        "en": ((44, 90, "WHAT'S NEXT?", "alb"), ("vocea", "forme2", "oval", 91, "OVAL!", ("galben",)), (113, 162, "AND THIS?", "alb"), ("vocea", "forme2", "dreptunghi", 163, "RECTANGLE!", ("galben",)),
+               ("vocea", "forme2", "faraforma", 198, "OH NO!|THERE'S NO SHAPE!", ("alb", "alb")), ("vocea", "forme2", "romb2", 227, "DIAMOND?", ("galben",)), ("vocea", "forme2", "oval2", 239, "OVAL?", ("azur",)), ("vocea", "forme2", "dreptunghi2", 251, "RECTANGLE?!", ("portocaliu",)),
+               (276, 292, "POOF!", "galben"), ("vocea", "forme2", "ceforma", 300, "WHAT SHAPE|IS THIS?", ("alb", "alb")), ("vocea", "forme2", "eblup", 346, "IT'S BLUP!", ("roz",)))},
     "nu-l-trezi-pe-blup": {
         "ro": ((44, 65, "CE CULOARE E?", "alb"), ("vocea", "culori", "blue", 66, "ALBASTRU!", ("albastru",)), (121, 136, "ȘȘȘT!", "alb"), (141, 178, "ȘI ASTA?", "alb"), ("vocea", "amestec", "green", 179, "VERDE!", ("verde",)),
                (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
@@ -241,6 +248,11 @@ VORBE: dict[str, dict[str, tuple]] = {
 }
 # Ultima vorbă, neterminată: titlul de la început o continuă („De asta…” → „NU APRINDE LUMINA!”)
 LEGA = {"ro": {"avertisment": "DE ASTA…", "rezultat": "ȘI UITE-AȘA…", "curiozitate": "DECI…"}, "en": {"avertisment": "WHICH IS WHY…", "rezultat": "AND JUST LIKE THAT…", "curiozitate": "SO…"}}
+
+
+def limbi(film: str) -> tuple[str, ...]:
+    """Limbile în care are filmul titluri: unele episoade se fac doar pentru unul dintre conturi (kids_film.limbi)."""
+    return tuple(ECRAN[film])
 
 
 # ---------------------------------------------------------------- vorbele
@@ -437,8 +449,8 @@ if __name__ == "__main__":
     if c == "gata":
         src = json.loads(Path(sys.argv[2]).read_text()); out_ = Path(sys.argv[3]); out_.mkdir(parents=True, exist_ok=True)
         sunet_ = lambda k, q: v if (v := ROOT / "filme" / f"{k}-{q}.mp4").exists() else Path(src[k].format(q))  # un film nou își are sunetul în sursă  # noqa: E731
-        for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else ("ro", "en"))]
+        for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else limbi(k_))]
     elif c == "fete":
-        for k_ in sys.argv[2:] or list(FILM): [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for q in ("ro", "en")]; print(k_, "fețe tăiate de marginea ecranului:", *(fete_taiate(k_) or ["niciuna"])); print(k_, "fețe acoperite de un braț sau de un trup:", *(fete_acoperite(k_) or ["niciuna"]))
+        for k_ in sys.argv[2:] or list(FILM): [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for q in limbi(k_)]; print(k_, "fețe tăiate de marginea ecranului:", *(fete_taiate(k_) or ["niciuna"])); print(k_, "fețe acoperite de un braț sau de un trup:", *(fete_acoperite(k_) or ["niciuna"]))
     elif c == "foaie": foaie(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:7])
     elif c == "compune": print(compune(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], Path(sys.argv[6])))

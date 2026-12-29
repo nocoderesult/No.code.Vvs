@@ -112,17 +112,18 @@ def covoras(m):
     q = np.array(P); me = placa("covoras_" + m.name, [q], .14, m, .022); V = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3); me.vertices.foreach_set("co", np.stack([V[:, 0], V[:, 2], -V[:, 1] - .07], 1).ravel()); me.update(); return me
 
 
-def drum(c):
-    ms = [covoras(burete(n)) for n in ("turcoaz", "aqua", "galben", "mov")]; k = 0
+def drum(c, mat=None, margini=None, sub=(.004, .20, .24)):
+    """mat = cele patru feluri de covoraș, margini = cele două feluri de cârnat (fără ele, culorile de zi)."""
+    ms = [covoras(m) for m in (mat or [burete(n) for n in ("turcoaz", "aqua", "galben", "mov")])]; k = 0
     for j in range(-6, 14):
         for i in range(-2, 2):
             m = ms[(i + j) % 2] if (i * 5 + j * 3) % 7 else ms[2 + (j // 2) % 2]; L.obj(c, "covoras", m, (i * 1.4, j * 1.4, 0)); k += 1
-    L.obj(c, "podea", L.rbox(5.7, 28.2, .1, L.mat("sub_covoras", (.004, .20, .24), .9, 0), .02), (0, 5.6, -.062)); ca = [carnat(1.42, .30, folie(n)) for n in ("rosu", "alb")]
+    L.obj(c, "podea", L.rbox(5.7, 28.2, .1, L.mat("sub_covoras", sub, .9, 0), .02), (0, 5.6, -.062)); ca = [carnat(1.42, .30, m) for m in (margini or [folie(n) for n in ("rosu", "alb")])]
     for s in (-1, 1):
         for j in range(-6, 14): L.obj(c, "margine", ca[j % 2], (s * 3.12, j * 1.4, .24))
 
 
-def castel(c):
+def castel(c, cu_semne=True):
     Y = POARTA + .6; T = [perna_rotunda(1.32, 1.12, folie(n)) for n in ("galben", "portocaliu", "albastru")]; con = strung([(0, 0), (1.62, 0), (1.72, .10), (1.60, .24), (1.05, 1.05), (.55, 1.95), (.16, 2.75), (0, 2.86)], folie("mov"), "acoperis"); bi = L.ball_mesh("varf", .20, folie("galben"), 20)
     for s in (-1, 1):
         for i in range(6): L.obj(c, "turn", T[(i + (s > 0)) % 3], (s * 4.35, Y, i * 1.06))
@@ -132,7 +133,7 @@ def castel(c):
     # cele patru forme, deasupra porții
     import blup as B
     semne = []
-    for i, (f, cul, _) in enumerate(ZIDURI): P = B.contur(f); P = (P - (P.max(0) + P.min(0)) / 2) * .30; semne.append(L.obj(c, "semn", placa("semn_" + f, [P], .16, folie(("rosu", "albastru", "rosu", "turcoaz")[i]), .05), (-2.25 + i * 1.5, Y - .80, 4.93)))
+    for i, (f, cul, _) in enumerate(ZIDURI if cu_semne else ()): P = B.contur(f); P = (P - (P.max(0) + P.min(0)) / 2) * .30; semne.append(L.obj(c, "semn", placa("semn_" + f, [P], .16, folie(("rosu", "albastru", "rosu", "turcoaz")[i]), .05), (-2.25 + i * 1.5, Y - .80, 4.93)))
     # interiorul: întuneric moale, violet, cu fâșii care atârnă în poartă
     L.obj(c, "interior", L.rbox(7.4, .2, 5.0, L.mat("interior", (.035, .012, .12), .9, 0), .05), (0, Y + 3.4, 2.4))
     for s in (-1, 1): L.obj(c, "interior", L.rbox(.2, 4.0, 5.0, L.mat("interior", (.035, .012, .12), .9, 0), .05), (s * 3.2, Y + 1.8, 2.4))
@@ -148,11 +149,11 @@ def stegulete(c):
     return o
 
 
-def baloane(c):
-    """Baloane legate de turnuri și de margine; întoarce [(obiect, poziția, faza)]."""
+def baloane(c, mat=None):
+    """Baloane legate de turnuri și de margine; întoarce [(obiect, poziția, faza)]. mat(nume) = din ce sunt (fără el, folie)."""
     P = [(0, -1.0), (.10, -1.0), (.16, -.93), (.05, -.88)] + [(math.cos(t) ** .92 * 1.0 if math.cos(t) > 0 else 0, math.sin(t) * 1.0 + .16 * max(0, -math.sin(t)) * 0) for t in np.linspace(-1.45, math.pi / 2, 20)]; o = []; sf = L.mat("sfoara", (.90, .86, .78), .8, 0)
     for i, (x, y, z, r, n) in enumerate(((-5.9, 15.2, 6.1, .62, "rosu"), (-6.6, 15.6, 7.0, .66, "galben"), (-5.5, 15.4, 7.3, .60, "albastru"), (5.9, 15.2, 6.2, .64, "albastru"), (6.6, 15.6, 7.1, .62, "verde"), (5.4, 15.5, 7.4, .60, "portocaliu"), (-4.9, 6.0, 3.1, .42, "verde"), (5.0, 7.0, 3.3, .42, "rosu"))):
-        e = L.obj(c, "balon", strung(P, folie(n), "balon_" + n, 32), (x, y, z), (0, 0, 0), (r, r, r * 1.18)); o.append((e, (x, y, z), i * 1.7)); L.obj(c, "sfoara", L.tube([(x, y, z - r * 1.15), (x * .99, y, z - r * 1.15 - 1.0), (x * .97, y, .2)], .014, sf, "sfoara_b", 5))
+        e = L.obj(c, "balon", strung(P, (mat or folie)(n), "balon_" + n, 32), (x, y, z), (0, 0, 0), (r, r, r * 1.18)); o.append((e, (x, y, z), i * 1.7)); L.obj(c, "sfoara", L.tube([(x, y, z - r * 1.15), (x * .99, y, z - r * 1.15 - 1.0), (x * .97, y, .2)], .014, sf, "sfoara_b", 5))
     return o
 
 
