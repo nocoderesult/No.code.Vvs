@@ -1,0 +1,58 @@
+# A doua trecere a cadrelor 3D dintr-un clip S&T: doar părul, cu mai multe mostre. Nu postează nimic și nu folosește secrete.
+# Pornește doar când se schimbă fir.json pe ramura de lucru a contului S&T. Folosește simulările rulării mari (RULARE), ca firele să stea exact la fel.
+name: S&T film (părul, în paralel)
+on:
+  push:
+    branches: ["claude/wizardly-brown-izwyzq"]
+    paths: ["ai-studio/clipuri/*/film/fir.json"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: st-fir-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FILM: ai-studio/clipuri/012-la-frizer/film
+  RULARE: "52636358230"
+  PACHETE: bpy==5.2.6 numpy==2.5.5 scipy==1.18.1 numba==0.68.1 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 fonttools==4.69.1 brotli==1.2.1 skia-python==144.1
+  SISTEM: libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0
+jobs:
+  fir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ai-studio/clipuri/012-la-frizer/film
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: lucru
+          path: lucru
+          run-id: ${{ env.RULARE }}
+          github-token: ${{ github.token }}
+      - name: Programe
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq $SISTEM > /dev/null
+          pip install -q $PACHETE
+      - name: Părul
+        env:
+          ATELIER: ${{ github.workspace }}/lucru/
+        run: |
+          cp lucru/mediu.exr $FILM/mediu.exr
+          python $FILM/randare.py fir ${{ matrix.parte }} fir
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fir-${{ matrix.parte }}
+          path: fir
+          retention-days: 3
+          compression-level: 0
