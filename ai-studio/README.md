@@ -44,6 +44,7 @@ S&T e o **agenție de marketing hibridă**: filmăm ce ai, creăm ce lipsește. 
 | `coperti/` | coperțile de probă ale contului (cafenea, frizerie, detailing, sală), caruselele „Hibridă”, „Închis” și „Rețeta”, poza de profil |
 | `docs/PREMIUM.md` | ce face o reclamă să pară premium: textul, oferta, așezarea în pagină, cu surse |
 | `docs/CONT.md` | contul S&T: ce luăm de la 20 de conturi mari, profilul, săptămâna, drumul până la client |
+| `docs/MANUAL.md` | cum lucrează 23 de conturi mari, pe 13 teme: loc, idei, scris, filmat, montaj, serii, ritm, creștere, oameni, vânzare, bani, echipă, cifre |
 | `docs/STUDIU.md`, `studiu/` | ce am învățat din trei conturi mari despre AI, cu măsurătorile |
 | `verifica.py` | verificarea clipului gata, la ambele feluri de clip |
 
