@@ -18,7 +18,7 @@ CREM = (.93, .86, .72)
 # profilul (rază, înălțime); ochii (x, z, cât de mari) și gura (z); culoarea; țesătura; cât de turtită pe adâncime
 FEL = dict(
     caciula=dict(prof=((0, 0), (.80, 0), (1.06, .04), (1.13, .22), (1.12, .52), (1.07, .80), (.98, 1.08), (.82, 1.33), (.57, 1.52), (.29, 1.61), (0, 1.635)), x=.31, z=1.04, ok=.92, gura=.66, cul=(.33, .68, .03), tip="tricot"),
-    fular=dict(prof=((0, 0), (.80, 0), (1.00, .05), (1.08, .22), (1.09, .50), (1.07, .78), (1.02, 1.04), (.90, 1.24), (.70, 1.33), (.40, 1.30), (0, 1.28)), x=.31, z=.98, ok=.88, gura=.58, cul=(1.0, .30, .015), tip="tricot"),
+    fular=dict(prof=((0, 0), (.80, 0), (1.00, .05), (1.08, .22), (1.09, .50), (1.07, .78), (1.02, 1.04), (.90, 1.24), (.70, 1.33), (.40, 1.30), (0, 1.28)), x=.31, z=.93, ok=.88, gura=.54, cul=(1.0, .30, .015), tip="tricot"),
     geaca=dict(prof=((0, 0), (.78, 0), (.98, .05), (1.06, .22), (1.08, .50), (1.07, .80), (1.03, 1.12), (.92, 1.40), (.72, 1.60), (.40, 1.68), (0, 1.69)), x=.31, z=1.16, ok=.92, gura=.74, cul=(.86, .030, .028), tip="puf"),
     pulover=dict(prof=((0, 0), (.80, 0), (.97, .04), (1.03, .20), (1.03, .50), (1.02, .80), (.98, 1.12), (.88, 1.40), (.66, 1.60), (.36, 1.68), (0, 1.69)), x=.31, z=1.18, ok=.94, gura=.76, cul=(.30, .085, .74), tip="tricot"),
     cizma=dict(prof=((0, 0), (.62, 0), (.80, .05), (.87, .22), (.87, .55), (.87, .90), (.88, 1.25), (.89, 1.55), (.86, 1.70), (.50, 1.74), (0, 1.74)), x=.28, z=1.33, ok=.86, gura=.93, obr=.30, cul=(.006, .13, .74), tip="cauciuc"),
@@ -28,9 +28,11 @@ FEL = dict(
 # îmbrăcate pe cel mic: aceeași haină, croită pe corpul lui (în coordonatele lui, deci se turtește și se apleacă odată cu el); fața e mică, pe burtă
 FEL.update(
     pulover_p=dict(FEL["pulover"], prof=((0, 0), (.84, 0), (1.06, .05), (1.155, .20), (1.175, .40), (1.15, .57), (1.04, .66), (.55, .68), (0, .68)), x=.17, z=.43, ok=.44, gura=.22, obr=0),
-    geaca_p=dict(FEL["geaca"], prof=((0, .0), (.95, .0), (1.22, .03), (1.36, .11), (1.40, .20), (1.36, .30), (1.265, .355), (1.33, .42), (1.355, .50), (1.31, .60), (1.12, .68), (.55, .69), (0, .69)), x=.27, z=.47, ok=.46, gura=.17, obr=0),
-    fular_p=dict(FEL["fular"], prof=((0, .60), (.70, .60), (.88, .64), (.92, .74), (.88, .84), (.70, .88), (0, .88)), x=.2, z=.7, ok=.4, gura=.6, obr=0),
+    geaca_p=dict(FEL["geaca"], prof=((0, .0), (.95, .0), (1.22, .03), (1.36, .11), (1.40, .20), (1.36, .30), (1.265, .355), (1.33, .42), (1.355, .50), (1.31, .60), (1.12, .68), (.55, .69), (0, .69)), x=.27, z=.435, ok=.46, gura=.14, obr=0),
+    # miezul fularului stă adânc în corp: unul lat se vedea prin gura deschisă, ca niște dinți uriași (docs/GRESELI.md, 2.109)
+    fular_p=dict(FEL["fular"], prof=((0, .52), (.36, .52), (.46, .54), (.50, .59), (.46, .64), (.36, .66), (0, .66)), x=.2, z=.7, ok=.4, gura=.6, obr=0),
 )
+assert all(r <= .55 or z <= .70 for k, d in FEL.items() if k.endswith("_p") for r, z in d["prof"]), "miezul unei haine purtate ajunge în dreptul gurii (docs/GRESELI.md, 2.109)"
 TAB = {}
 
 
@@ -115,7 +117,7 @@ def tesatura(mat, fel, tip):
     if fel == "soseta":
         t = _m(N, L, "ADD", z, _m(N, L, "MULTIPLY", _m(N, L, "MINIMUM", _m(N, L, "ADD", y, .55), 0.0), .9)); u = _m(N, L, "SUBTRACT", _m(N, L, "PINGPONG", _m(N, L, "ADD", t, 3.02), .17), .085); masca.append((_moale(N, L, u), (.94, .90, .82)))
         varf = _m(N, L, "MAXIMUM", _m(N, L, "SUBTRACT", -1.10, y), _m(N, L, "SUBTRACT", y, _m(N, L, "ADD", .30, _m(N, L, "MULTIPLY", z, .9)))); masca.append((_moale(N, L, varf), (1.0, .25, .05)))
-    if fel == "fular" and purtat: masca.append((_moale(N, L, _m(N, L, "SUBTRACT", _m(N, L, "PINGPONG", _m(N, L, "ADD", a, 10.0), math.pi / 9), math.pi / 18), .03), CREM))
+    if fel == "fular" and purtat: masca.append((_moale(N, L, _m(N, L, "SUBTRACT", _m(N, L, "PINGPONG", _m(N, L, "ADD", a, 28 * math.pi / 9), math.pi / 9), math.pi / 18), .03), CREM))  # sub gură, o dungă portocalie
     elif fel == "fular": tura = _m(N, L, "MULTIPLY", _moale(N, L, _m(N, L, "SUBTRACT", z, .665), .01), math.pi / 11); masca.append((_moale(N, L, _m(N, L, "SUBTRACT", _m(N, L, "PINGPONG", _m(N, L, "ADD", _m(N, L, "ADD", a, tura), 10.0), math.pi / 9), math.pi / 18), .03), CREM))
     if fel == "pulover":
         zig = _m(N, L, "ADD", _m(N, L, "MULTIPLY", _m(N, L, "PINGPONG", _m(N, L, "ADD", a, 10.0), math.pi / 11), .30 if purtat else .42), .22 if purtat else .33)
@@ -154,14 +156,14 @@ class Haina(B.Blup):
             cu, gb = B.simple(nm + "guler", (.36, .008, .012), .55, .15, .08), B.simple(nm + "fermoar", (1.0, .56, .02), .25, .8); s._ob(coll, nm + "guler", cu, uneste([inel(1.04, .665, .10, .11, yk=yk), inel(1.18, .045, .12, .065, yk=yk)])); s._ob(coll, nm + "manseta", cu, lambda p: s._mansete(p, .215, 0))
             fz = lambda z: float(B.front(0, z)[0][1])  # cât de în față e stofa la înălțimea z
             s._ob(coll, nm + "fermoar", gb, uneste([bila((0, fz(z) - .008, z), (.050, .040, .034), nu=10, nv=16) for z in np.arange(.05, .66, .052)] + [bila((0, fz(.50) - .055, .50), (.058, .040, .105), nu=12, nv=18)]))
-        if fel == "fular_p": s._coada(coll, nm, ((.56, -1.06, .74), (.68, -1.24, .66), (.74, -1.36, .46), (.76, -1.37, .20), (.78, -1.35, .02)), (.86, .51, 0.0), .21)
+        if fel == "fular_p": s._coada(coll, nm, ((.56, -1.12, .68), (.68, -1.28, .60), (.74, -1.38, .43), (.76, -1.38, .20), (.78, -1.35, .02)), (.86, .51, 0.0), .21)
         if fel == "caciula":
             cr = lana(nm + "crem", CREM); s._ob(coll, nm + "banda", cr, inel(1.12, .24, .10, .25, 180, 45, .022, yk)); s._ob(coll, nm + "mot", cr, bila((0, .02, 1.80), .37, .055, 40, 64))
-        if fel == "fular": s._ob(coll, nm + "gol", inch("gol", (.10, .018, .004)), capac(.50, 1.415, yk)); s._coada(coll, nm); s._coada(coll, nm, ((-.78, -.60, 1.18), (-.98, -.74, 1.00), (-1.05, -.80, .74), (-1.07, -.82, .46), (-1.08, -.83, .30)), (.72, -.69, 0.0), .24, "st")
+        if fel == "fular": s._ob(coll, nm + "gol", inch("gol", (.52, .10, .008)), capac(.36, 1.395, yk)); s._coada(coll, nm); s._coada(coll, nm, ((-.78, -.60, 1.18), (-.98, -.74, 1.00), (-1.05, -.80, .74), (-1.07, -.82, .46), (-1.08, -.83, .30)), (.72, -.69, 0.0), .24, "st")
         if fel == "geaca":
             cu, gb = B.simple(nm + "guler", (.36, .008, .012), .55, .15, .08), B.simple(nm + "fermoar", (1.0, .56, .02), .25, .8)
             s._ob(coll, nm + "guler", cu, uneste([inel(.60, 1.74, .13, .20, yk=yk), inel(1.08, .085, .10, .085, yk=yk)])); s._ob(coll, nm + "gol", inch("gol", (.055, .003, .006)), capac(.58, 1.80, yk))
-            s._ob(coll, nm + "fermoar", gb, uneste([bila((0, -1.235 * yk + .10 * abs(z - .30), z), (.050, .045, .040), nu=10, nv=16) for z in np.arange(.05, .50, .062)] + [bila((0, -1.235 * yk - .03, .40), (.055, .035, .10), nu=12, nv=18)])); s._ob(coll, nm + "manseta", cu, lambda p: s._mansete(p, .215, 0))
+            s._ob(coll, nm + "fermoar", gb, uneste([bila((0, -1.235 * yk + .10 * abs(z - .30), z), (.050, .045, .040), nu=10, nv=16) for z in np.arange(.05, .50, .062)] + [bila((0, -1.235 * yk - .03, .40), (.055, .035, .10), nu=12, nv=18)] + [bila((0, float(np.interp(z, (1.30, 1.40, 1.50, 1.60), (-.914, -.866, -.807, -.704))) - .012, z), (.046, .042, .038), nu=10, nv=16) for z in np.arange(1.33, 1.62, .058)] + [bila((0, -.945, 1.27), (.050, .032, .085), nu=12, nv=18)])); s._ob(coll, nm + "manseta", cu, lambda p: s._mansete(p, .215, 0))
             s._ob(coll, nm + "buzunar", cu, uneste([cilindru(np.array([(q * math.sin(t) * 1.225, -math.cos(t) * 1.225 * yk, z) for t, z in ((.52, .20), (.55, .29), (.60, .38), (.66, .47))]), (.022, .032, .032, .022), 12) for q in (-1, 1)]))
         if fel == "pulover":
             m2 = lana(nm + "margine", (.95, .90, .84)); s._ob(coll, nm + "guler", m2, uneste([inel(.50, 1.72, .10, .19, 120, 30, .016, yk), inel(1.01, .11, .055, .125, 180, 48, .014, yk)])); s._ob(coll, nm + "gol", inch("gol", (.05, .012, .12)), capac(.50, 1.74, yk)); s._ob(coll, nm + "manseta", m2, lambda p: s._mansete(p, .225, 16))
@@ -190,6 +192,7 @@ class Haina(B.Blup):
 
     def pose(s, p, h=.026):
         fel, sd = s.fel, s.parte; p.brate = 0.0; p.blush = 0.0; p.obr = (s.d["gura"] - .80, s.d.get("obr", .62)); p.brow += (s.d["z"] - 1.245) * 10; plus = []
+        if fel in ("geaca", "fular"): p.spr = .001  # sprâncenele ar intra în guler, iar pe umărul abrupt al fularului s-ar rupe
         if fel in ("cizma", "soseta"): r, c = ((.80, .94, .38), (0, -.86, .32)) if fel == "cizma" else ((.72, .88, .37), (0, -.78, .31)); plus.append((lambda X, Y, Z: B.smax(B.sd_ell(X - c[0], Y - c[1], Z - c[2], r), -(Z + .0), .05), .20)); p.loc = ((-1.1, 1.1), (-2.0, 1.1), (-.08, 1.95))
         if fel == "manusa": P = np.array([(sd * .56, -.02, .62), (sd * 1.02, -.06, 1.00), (sd * 1.20, -.10, 1.50)], F); plus.append((lambda X, Y, Z: B.sd_brat(X, Y, Z, P, np.array([.30, .30, .275], F)), .13)); p.loc = ((-1.62, 1.62), (-1.1, 1.1), (-.08, 2.32))
         if fel in ("geaca", "pulover"):
@@ -242,8 +245,8 @@ def _ture(X, Y, Z):
 
 
 def _tura_p(X, Y, Z):
-    """Fularul pe el: o tură groasă, mai jos în față, ca să i se vadă gura."""
-    r = np.sqrt(X * X + (Y / B.YK) ** 2); return np.sqrt((r - 1.03) ** 2 * .9 + (Z - .815 - .13 * Y) ** 2) - .18
+    """Fularul pe el: o tură groasă, mai jos în față, ca gura să se deschidă toată deasupra lui."""
+    r = np.sqrt(X * X + (Y / B.YK) ** 2); return np.sqrt((r - 1.12) ** 2 * .9 + (Z - .815 - .19 * Y) ** 2) - .17
 
 
 class Mic(B.Blup):

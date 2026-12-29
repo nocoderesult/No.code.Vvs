@@ -119,7 +119,7 @@ def infundat(m: np.ndarray, a: float, b: float) -> np.ndarray:
     y = sosfiltfilt(butter(2, 520, "low", fs=S.SR, output="sos"), m, axis=0) * 1.15; f = np.arange(len(m)) / S.SR * FPS; k = np.interp(f, (a, a + 1.5, b, b + 4), (0, 1, 1, 0))[:, None]; return m * (1 - k) + y * k
 
 
-TON = {SOS: (1.24, 1.38), PUL: (.90,), CIZ: (.74, .82), GEA: (.84,), FUL: (1.10,), CAC: (1.0,), MAN: (1.30, 1.46)}  # vocile hainelor: perechile vorbesc în doi
+TON = {SOS: (1.18, 1.34), PUL: (.92,), CIZ: (.84, .94), GEA: (.84,), FUL: (1.10,), CAC: (1.0,), MAN: (1.30, 1.46)}  # vocile hainelor: perechile vorbesc în doi
 
 
 def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
@@ -139,7 +139,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for i in range(6): a = F.C0[i] + F.SARE; put(X, S.boing((300, 250, 170, 160, 290, 230)[i], .24, 1.2), a - 1, .17, st); put(X, S.swish(.34, 260, 2600, 20 + i), a, .15, .46)
     for q in (0, 1): put(X, S.thump(.10), LA[SOS] + 1.5 * q, .34, dr); put(X, lana(.12, 3 + q), LA[SOS] + 1.5 * q, .16, dr)
     put(X, lana(.30, 7), LA[PUL] - 4, .34, dr); put(X, fx["pop"], LA[PUL], .34, dr); put(X, S.boing(210, .26, .8), LA[PUL], .15, dr)
-    for q in (0, 1): put(X, S.thump(.30), LA[CIZ] + 2.2 * q, .62, dr); put(X, lemn(240, 40 + q), LA[CIZ] + 2.2 * q, .34, dr); put(X, cauciuc(.12, 420, 300, 4 + q), LA[CIZ] + 1 + 2.2 * q, .10, dr)
+    for q in (0, 1): put(X, S.thump(.30), LA[CIZ] + 2.2 * q, .46, dr); put(X, lemn(240, 40 + q), LA[CIZ] + 2.2 * q, .34, dr); put(X, cauciuc(.12, 420, 300, 4 + q), LA[CIZ] + 1 + 2.2 * q, .10, dr)
     put(X, C.fosnet(.34, 3, 900, 6500, 90), LA[GEA] - 5, .24, dr); put(X, puf(2), LA[GEA], .40, dr); put(X, S.boing(120, .34, 1.0), LA[GEA], .20, dr); put(X, fermoar(.36), LA[GEA] + 2.5, .26, dr)
     for q in range(3): put(X, S.swish(.20, 300 + 160 * q, 1900 + 500 * q, 31 + q), LA[FUL] - 5 + 3 * q, .22, .40 + .14 * q)
     put(X, lana(.22, 9), LA[FUL], .24, dr); put(X, S.boing(260, .22, .8), LA[FUL], .12, dr)
@@ -168,16 +168,16 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     # vocile
     G = dict(vreaubaie=1.10, gata=1.05, iar=1.05)
     for k, cine, f in F.SAY:
-        x = tunde(S.load(P / tracks[k]["audio"]), .02); x = x if cine in (F.BLUP, F.TOATE) else atac(x, 1.4)
+        x = tunde(S.load(P / tracks[k]["audio"]), .02); x = x if cine in (F.BLUP, F.TOATE) else atac(x, 2.6 if cine == FUL else 1.4)  # „F” e cea mai slabă consoană: se auzea „Bularul”
 
         def pune(ton, d=0.0, g=1.0, p=.5, x=x, k=k, f=f): z = glas(x, ton, 1.0, True); z = z / (np.sqrt((z[np.abs(z) > .15 * np.abs(z).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); z[:a] *= np.linspace(0, 1, a); z[-b:] *= np.linspace(1, 0, b); put(V, z, f + d, g * G.get(k, 1.0), p)
         if cine == F.BLUP: pune(1.0)
         elif cine == F.MIC: pune(1.20, p=.54)
-        elif cine == F.TOATE: [pune(t, d, g, p) for t, d, p, g in ((1.0, 0, .5, .80), (1.30, .30, .30, .46), (.78, .15, .66, .46), (1.46, .50, .74, .28), (.90, .40, .40, .30))]
-        else: T_ = TON[cine]; [pune(t, .5 * j, (1.0, .55)[j] * (1.0 if len(T_) == 1 else .86), .46 + .06 * j) for j, t in enumerate(T_)]
+        elif cine == F.TOATE: [pune(t, d, g, p) for t, d, p, g in ((1.0, 0, .5, .92), (1.30, .25, .30, .32), (.80, .12, .66, .32), (1.46, .40, .74, .18), (.90, .30, .40, .20))]
+        else: T_ = TON[cine]; [pune(t, .5 * j, (1.0, .40)[j] * (1.0 if len(T_) == 1 else .93), .46 + .06 * j) for j, t in enumerate(T_)]
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
-    e = np.convolve((np.abs(V).max(1) > .012).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .76
-    Mz *= 1 - e; X *= 1 - 1.02 * e; S.save(out, limita(Mz + X + V, .88)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
+    e = np.convolve((np.abs(V).max(1) > .012).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .64  # valsul se aude și sub nume: fiecare haină îi adaugă un instrument
+    Mz *= 1 - e; X *= 1 - 1.15 * e; S.save(out, limita(Mz + X + V, .88)); return {"muzica": Mz.mean(1), "efecte": X.mean(1), "voce": V.mean(1)}
 
 
 def clear(parts: dict, tracks: dict) -> dict: return B.clear(parts, tracks, dict(SAY))

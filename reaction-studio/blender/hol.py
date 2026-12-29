@@ -109,6 +109,23 @@ def gheata():
     tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); K.new(a.outputs[0], mx.inputs[0]); K.new(tr.outputs[0], mx.inputs[1]); K.new(em, mx.inputs[2]); K.new(mx.outputs[0], out.inputs[0]); return gm
 
 
+def ninge_pe_geam(coll, r, n=44, seed=4):
+    """Fulgi care cad domol dincolo de geamul mat: pete deschise, puse chiar pe el (prin el nu se vede afară)."""
+    me = bpy.data.meshes.new("fulgi_geam"); me.materials.append(O.lumina_proprie("fulg_geam", (.95, .985, 1.0), 1.22)); o = bpy.data.objects.new("fulgi_geam", me); coll.objects.link(o); o.parent = r["foaie"]; q = np.random.default_rng(seed)
+    r["ninge"] = o; r["fulg"] = np.stack([q.uniform(-GW, GW, n), (np.arange(n) + q.uniform(0, 1, n)) / n, q.uniform(.020, .050, n), q.uniform(0, 1, n), q.integers(2, 5, n)], 1)
+
+
+def ninge(r, t, T):
+    """Fulgii la momentul t dintr-un film de T cadre: fiecare străbate geamul de un număr întreg de ori, ca reluarea să nu se vadă."""
+    from blup import set_mesh
+    a = np.linspace(0, 2 * math.pi, 14, endpoint=False); V, K, m = [], [], 0; H = UH + GW - G0 + .2
+    for x0, z0, k, f, v in r["fulg"]:
+        k = k * (.75 + .125 * v); z = G0 - .1 + H * (1 - (z0 + v * t / T) % 1); x = x0 + .09 * math.sin(2 * math.pi * (2 * v * t / T + f)); e = min(GW - math.hypot(x, max(0.0, z - UH)), z - G0)
+        if e < k + .03: continue
+        V.append(np.stack([x - UW + k * np.cos(a), np.full(14, -.045), z + k * np.sin(a)], 1)); K += [(m, m + j, m + j + 1) for j in range(1, 13)]; m += 14
+    set_mesh(r["ninge"].data, np.concatenate(V).astype(F), np.array(K, np.int32))
+
+
 def afara(coll):
     """Curtea: prispa cu zăpadă, dealuri, brazi și cerul de seară din odaie."""
     fer, O.FER = O.FER, (UX, 1, 1, 2); O.cer_de_seara(coll); O.FER = fer
@@ -242,4 +259,6 @@ def scara(coll):
 
 def construieste(sc, cu_scara=False):
     c = sc.collection; O.podea(c); perete(c, arc(SX, SI * SN, SG, SZ) if cu_scara else None); r = usa(c); afara(c); cuier(c); r["mana"] = scara(c) if cu_scara else (rotunda(c), lampa(c)); r["pendul"] = tablouri(c); r["bec"] = ghirlanda(c); cizme(c); O.covor(c, .1, -.55, ((.36, .20, .52), (.80, .70, .60), (.50, .32, .62), (.80, .70, .60), (.42, .24, .56))); r["lumini"] = lumini(sc, c)
-    fer, O.FER = O.FER, (RX, 1, 1, 2); r["fulgi"] = [] if cu_scara else O.ninsoare(c, 60); O.FER = (UX, 1, 1, 2); r["fulgi"] += O.ninsoare(c, 50); O.FER = fer; return r
+    fer, O.FER = O.FER, (RX, 1, 1, 2); r["fulgi"] = [] if cu_scara else O.ninsoare(c, 60); O.FER = (UX, 1, 1, 2); r["fulgi"] += O.ninsoare(c, 50); O.FER = fer
+    if cu_scara: ninge_pe_geam(c, r)
+    return r

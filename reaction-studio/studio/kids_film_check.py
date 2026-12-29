@@ -13,6 +13,7 @@ foile cu cadre, de privit cu ochiul: nimic nu se postează doar pe baza cifrelor
 from __future__ import annotations
 
 import importlib
+import json
 import re
 import shutil
 import subprocess
@@ -22,6 +23,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+from . import kids_ceas as ceas
 
 ROOT = Path(__file__).resolve().parent.parent
 MONTAJ = {"tobogan": "studio.kids_film_make", "amestec": "studio.kids_film_amestec", "brad": "studio.kids_film_brad", "cadou": "studio.kids_film_cadou",
@@ -165,13 +168,28 @@ def texte(film: str, langs: list[str]) -> list[str]:
         return [e for e in ex.map(_text, [(film, lang, f) for lang in langs for f in range(montaj(film).N)], chunksize=12) if e]
 
 
+GANDIRE = 24  # cadre: cel puțin o secundă întreagă între sfârșitul întrebării și răspuns
+SCURTE = {"nu-i-lasa-sa-se-imbratiseze", "cine-e-la-usa", "pisica-face-muu", "il-gasesti-pe-blup", "zidul-cu-forme-2"}  # făcute înainte de regulă, cu 0–1 secunde de gândit
+
+
+def gandire(film: str, langs: list[str]) -> list[str]:
+    """Cât timp are copilul să răspundă: de la ultimul cuvânt al întrebării până la răspuns, cel puțin o secundă (GRESELI 1.24)."""
+    M, o = montaj(film), []
+    for lang in () if M.NUME in SCURTE else langs:
+        V = {k: v for s in M.SETURI for k, v in json.loads((ROOT / "remotion/public/kids/v" / lang / f"{s}.json").read_text()).items()}
+        S = [(k, f, f + V[k]["duration"] * M.FPS) for k, f in (M.SAY.items() if isinstance(M.SAY, dict) else ((x[0], x[-1]) for x in M.SAY))]
+        for w in ceas.CEAS.get(M.NUME, {}).get(lang, ()):
+            o += [f"{lang}: „{k}” se termină la {b:.0f}, iar răspunsul vine la {w[1]}: copilul are doar {(w[1] - b) / M.FPS:.1f} s de gândit" for k, a, b in S if a < w[1] - 2 and b > w[1] - GANDIRE]
+    return o
+
+
 def main() -> int:
     a, mici = sys.argv[1:], None
     if "--proba" in a: i = a.index("--proba"); mici = Path(a[i + 1]); del a[i:i + 2]
     a = [x for x in a if not x.startswith("--")]
     film, d, langs = a[0], Path(a[1]), (a[2] if len(a) > 2 else "ro,en").split(",")
     if "--texte" in sys.argv:
-        rau_ = texte(film, langs)
+        rau_ = texte(film, langs) + gandire(film, langs)
         print("\n".join(rau_[:12]) or f"textele filmului „{film}” se desenează pe toate cadrele ({', '.join(langs)})")
         return 1 if rau_ else 0
     if (gb := shutil.disk_usage(d).free / 1e9) < GB_LIBER:
@@ -182,6 +200,8 @@ def main() -> int:
     if "--asculta" in sys.argv:
         from faster_whisper import WhisperModel
         model = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=4)
+    rau += len(g := gandire(film, langs))
+    print("\n".join(f"  ✗ {x}" for x in g), end="\n" if g else "")
     for lang in langs:
         v = d / f"{M.NUME}-{lang}.mp4"
         print(v.name)

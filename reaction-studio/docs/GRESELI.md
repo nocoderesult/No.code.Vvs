@@ -14,6 +14,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 Înainte de randarea mare (32 de minute pe 18 mașini):
 
 - [ ] Previzualizarea întreagă, din 2 în 2 cadre, privită în foaie, fiecare cadru (1.6, 1.7, 2.15, 2.28).
+- [ ] Harta fețelor (`blender/fete.py FILM 2`) făcută pe mișcarea de acum, înainte de randarea mare: spune singură ce față e acoperită și ce braț stă ca un ciot (2.67, 2.104).
 - [ ] Clipele rapide (aterizări, bile în gură, strănut) privite cadru cu cadru (2.10, 2.30).
 - [ ] Trei cadre la calitatea finală, mărite: pete pe obraz, cifre, îmbinări (2.12–2.16).
 - [ ] La fiecare 1–2 secunde se schimbă ceva; nicio bucată moartă (1.9).
@@ -54,6 +55,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 1.21 | Filmul 21: umbra elefantului, văzută din față, semăna cu trei movile. Copilul n-avea ce ghici. | O umbră de ghicit se probează singură, fără restul cadrului. Animalul se vede din partea din care îl știu copiii din cărți (elefantul, din profil, cu trompa sus), iar urechile stau desprinse de corp. | cu ochiul, umbra mărită |
 | 1.22 | Filmul 21: cât se gândea copilul la prima umbră, două secunde, pisica din geam stătea ca o poză. | Umbra sau obiectul de ghicit se mișcă pe ritm cât ține gândirea (o ureche, coada, un legănat), iar mișcarea arată încă un indiciu. | cu ochiul: cadrele din pauza de gândire, unul lângă altul |
 | 1.23 | Filmul 23: în prima variantă a scenariului, Blup intra într-un cufăr cu capac. Un copil care îl imită se poate sufoca. | Nicio glumă pe care un copil o poate repeta cu pericol: fără cufere, saci și cutii care se închid, fără boabe înghițite întregi, fără lins ceva înghețat. Ce dispare, dispare după o perdea. | pe scenariu, înainte de primul desen |
+| 1.24 | În cinci filme cu ceas, întrebarea se termina cu 0–1 secunde înainte de răspuns: numărătoarea mergea peste voce, iar copilul n-avea când să răspundă. La filmul 25 era la fel în prima variantă: „Ce lipsește?” se termina la cadrul 251, iar răspunsul venea la 254. | De la ultimul cuvânt al întrebării până la răspuns e cel puțin o secundă; cel mai bine, o măsură întreagă, cât merge ceasul. Dacă nu încape, se lungește filmul, nu se taie gândirea. | automat: `kids_film_check.gandire`, și la `--texte`, înainte de randare |
 
 ## 2. Scena în Blender
 
@@ -179,10 +181,12 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.101 | Filmul 23: stelele care aduceau gura înapoi o acopereau chiar pe ea. | Efectul unei apariții pornește ca un cerc în jurul lucrului care apare, iar mijlocul rămâne liber din primul cadru. | cu ochiul, primele 6 cadre de după „puf” |
 | 2.102 | Filmul 23: iepurașul alb arăta cu laba lui albă, peste corpul alb: nu se vedea nimic. | Când mâna n-are pe ce fundal să se vadă, arată altă parte a corpului (aici urechea, ca o săgeată). | cu ochiul, gestul mărit |
 | 2.103 | Filmul 23: covorul din fața ferestrei ieșea ars, alb în loc de mov. Am schimbat de două ori lumina greșită. | Când ceva e prea luminat, se stinge pe rând câte o lumină, pe același cadru: așa se vede care e de vină. | același cadru randat cu fiecare lumină stinsă |
-| 2.104 | Filmul 23: brațul scurt al celui mic stătea jos, întins peste jobenul din fața lui: părea un ciot neted. **A doua oară, pe 29 dec.**: cel mic intra cu brațul întins spre gaura în care stătea Blup. | Un braț scurt nu stă niciodată jos peste alt obiect și nu arată spre altcineva: se ridică (`arm` peste .65) sau se face braț lung, cu degete. | automat, lângă un personaj: `blender/fete.py` și `kids_check`; lângă un obiect, cu ochiul |
+| 2.104 | Filmul 23: brațul scurt al celui mic stătea jos, întins peste jobenul din fața lui: părea un ciot neted. **A doua oară, pe 29 dec.**: cel mic intra cu brațul întins spre gaura în care stătea Blup. **A treia oară, tot pe 29 dec.** (filmul 25): brațul lui Blup, întins sub mănușa celui mic; harta fețelor nu era încă făcută. | Un braț scurt nu stă niciodată jos peste alt obiect și nu arată spre altcineva: se ridică (`arm` peste .65) sau se face braț lung, cu degete. | automat, lângă un personaj: `blender/fete.py` și `kids_check`; lângă un obiect, cu ochiul |
 | 2.105 | Filmul 23: Blup stătea multe cadre cu gura mică, rotundă și închisă la culoare: părea o gaură. | O gură rotundă ținută mai mult de câteva cadre se face mai mare, cu limba la vedere. | cu ochiul, foaia mărită |
 | 2.106 | Două gesturi la rând ale aceleiași mâini se desenau ca două brațe. | Un singur braț pe fiecare parte: între două gesturi mâna trece lin dintr-un loc în altul. Mâinile duse la obraji nu urcă peste gură. | cu ochiul, cadru cu cadru între gesturi |
 | 2.107 | La reluare, un film în buclă tresărea: legănatul și clipitul nu se terminau odată cu filmul. | Orice mișcare care se repetă face un număr întreg de cicluri pe toată durata filmului. | se compară primul cadru cu cel de după ultimul, mărime cu mărime |
+| 2.108 | Filmul 25: cel mic, îmbrăcat cu șapte haine, s-a făcut de două ori mai lat și îl acoperea pe Blup o treime din film. | Când un personaj crește (haine, umflat, stivă), celălalt se mută din timp pe partea liberă, cu o săritură care intră în poveste. Ochii lui Blup rămân la vedere în orice cadru, iar cine stă în spate stă și mai sus (aici, pe un taburet): altfel capul din față îi acoperă gura. | previzualizare, fiecare al doilea cadru; automat, fețele acoperite (2.67) |
+| 2.109 | Filmul 25: prin gura deschisă a celui mic se vedea miezul fularului, un disc cu dungi crem. Arăta ca niște dinți uriași, cu colți. Întâi am crezut că sunt dinții și am schimbat gura degeaba. | Miezul unei haine purtate stă adânc în corp, departe de gură: `haine.py` refuză unul mai lat de .55 la înălțimea gurii. Când o formă arată ciudat, se ascund pe rând piesele, ca să se afle care e, abia apoi se repară. | automat, la încărcarea lui `haine.py`; cu ochiul, un cadru mărit cu gura deschisă |
 
 ## 3. Randarea
 
@@ -209,6 +213,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 3.19 | Parcul de iarnă părea plat și gol: discul de zăpadă „de departe” trecea cu 55 cm pe deasupra terenului adevărat și îngropa sania și omul de zăpadă. | Un plan „de departe” începe abia unde se termină terenul. Când un obiect pus la nivelul solului pare îngropat, se caută al doilea sol. | cu ochiul, pe decorul gol, înainte de personaje |
 | 3.20 | Țepi albi peste personaje la prima probă a filmului 20: sclipirile zăpezii rămân la mărimea întreagă dacă nu sunt conduse la fiecare cadru. | Orice film din parcul de iarnă cheamă `iarna.sclipeste` la fiecare cadru și ascunde sclipirile din dreptul personajelor (`strans.ascunde_licar`). | cu ochiul, la prima probă |
 | 3.21 | Strălucirea neonului, pusă după culoarea pixelilor, aprindea și fruntea roz a lui Blup când în spatele lui era neon roz. | Un efect pus peste imagine ține cont de ce se vede din cameră, nu de culoare: `arena_noapte.se_vad` trimite câte o rază la fiecare punct. | cu ochiul, un cadru în care personajul trece prin fața luminii |
+| 3.22 | Capacul unui tub, făcut din fețe care se strâng toate într-un singur punct, lăsa o pată neagră în mijlocul deschizăturii (șosetă, cizmă, căciulă). | Capacele se fac în evantai de triunghiuri în jurul unui punct din mijloc: `haine.capac`. | cu ochiul, un cadru de sus, mărit |
 
 ## 4. Vocea
 

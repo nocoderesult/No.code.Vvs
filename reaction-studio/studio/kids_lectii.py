@@ -27,6 +27,7 @@ LECTII = {
     "numere": {"cul": (122, 62, 236), "ro": ("NUMERELE CU BLUP", "NUMERE"), "en": ("NUMBERS WITH BLUP", "NUMBERS")},
     "fructe": {"cul": (255, 104, 20), "ro": ("FRUCTELE CU BLUP", "FRUCTE"), "en": ("FRUITS WITH BLUP", "FRUITS")},
     "animale": {"cul": (18, 168, 92), "ro": ("ANIMALELE CU BLUP", "ANIMALE"), "en": ("ANIMALS WITH BLUP", "ANIMALS")},
+    "haine": {"cul": (196, 28, 62), "ro": ("HAINELE CU BLUP", "HAINE"), "en": ("CLOTHES WITH BLUP", "CLOTHES")},
     "contrarii": {"cul": (0, 160, 184), "ro": ("CONTRARIILE CU BLUP", "CONTRARII"), "en": ("OPPOSITES WITH BLUP", "OPPOSITES")},
 }
 # filmul → lecția și primul rând al textului, în română și în engleză (None: episodul nu există în limba aceea)
@@ -37,6 +38,7 @@ FILM = {
     "numara-oile": ("numere", "Învățăm să numărăm cu Blup: de la 1 la 5.", "Learn to count with Blup: from 1 to 5."),
     "zidul-cu-forme": ("forme", "Învățăm formele cu Blup: pătrat, triunghi, inimă, cerc.", "Learn shapes with Blup: square, triangle, heart, circle."),
     "zidul-cu-forme-2": ("forme", None, "Learn shapes with Blup: diamond, oval, rectangle."),
+    "cand-il-imbraci-de-iarna": ("haine", "Învățăm hainele de iarnă cu Blup: șosete, pulover, cizme, geacă.", None),
     "nu-l-trezi-pe-blup": ("culori", "Învățăm culorile cu Blup: albastru, verde, roșu.", "Learn colors with Blup: blue, green, red."),
     "nu-clipi": ("numere", "Învățăm să numărăm cu Blup: de la 1 la 10.", "Learn to count with Blup: from 1 to 10."),
     "cand-se-opreste-muzica": ("culori", "Învățăm culorile cu Blup: albastru, galben, verde.", "Learn colors with Blup: blue, yellow, green."),
@@ -60,7 +62,7 @@ FARA = {
 # cifrele, deci se verifică pe postările de după PROBA_RASPUNS: `kids_report` le compară singur (docs/KNOWHOW.md, 28 dec.)
 RASPUNS = {
     "toboganul-culorilor": 3.6, "ce-culoare-iese": 1.7, "impodobim-bradul": None, "cadourile-abia-maine": None, "trei-oite": 2.9, "numara-oile": .7,
-    "nu-vreau-la-baie": None, "zidul-cu-forme": 3.3, "zidul-cu-forme-2": .5, "nu-l-trezi-pe-blup": 2.8, "nu-clipi": 2.5, "cand-se-opreste-muzica": 4.2,
+    "nu-vreau-la-baie": None, "zidul-cu-forme": 3.3, "zidul-cu-forme-2": .5, "cand-il-imbraci-de-iarna": .2, "nu-l-trezi-pe-blup": 2.8, "nu-clipi": 2.5, "cand-se-opreste-muzica": 4.2,
     "cine-a-mancat-capsuna": 5.0, "nu-lasa-turnul-sa-cada": 2.8, "nu-i-lasa-sa-se-imbratiseze": 1.7, "cine-e-la-usa": 1.8, "pisica-face-muu": 3.6,
     "cea-mai-tare-jucarie": None, "treaz-pana-la-miezul-noptii": None, "si-a-pierdut-culoarea": 5.0, "care-e-contrariul": 3.7,
     "apara-l-10-secunde": 3.3, "il-gasesti-pe-blup": 3.0, "cati-sunt-in-pat": .7,
@@ -109,6 +111,8 @@ def semn(fel: str, d: int) -> Image.Image:
     elif fel == "animale":
         k = (112, 62, 210, 255); rot(50, 63, 19, k, 16)
         for x, y, r in ((24, 47, 8), (40, 31, 9), (60, 31, 9), (76, 47, 8)): rot(x, y, r, k, r * 1.25)
+    elif fel == "haine":
+        D.pieslice((25 * u, 29 * u, 75 * u, 93 * u), 180, 360, fill=verde); D.rounded_rectangle((19 * u, 57 * u, 81 * u, 74 * u), 8 * u, fill=galben); rot(50, 27, 9.5, galben)
     elif fel == "contrarii":
         for x, s, k in ((35, 1, rosu), (65, -1, albastru)):
             D.polygon([(x * u, (50 - 30 * s) * u), ((x - 15) * u, (50 - 7 * s) * u), ((x + 15) * u, (50 - 7 * s) * u)], fill=k); a, b = sorted(((50 - 9 * s) * u, (50 + 28 * s) * u)); D.rounded_rectangle(((x - 6) * u, a, (x + 6) * u, b), 3 * u, fill=k)
