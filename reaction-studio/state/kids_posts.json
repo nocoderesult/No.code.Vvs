@@ -5229,5 +5229,72 @@
   },
   "id": "1228910729566689",
   "ok": true
+ },
+ {
+  "time": "2026-12-29T22:57:33+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "treaz-pana-la-miezul-noptii-en-curiozitate.mp4",
+  "episode": "film-treaz-pana-la-miezul-noptii",
+  "objects": [
+   "ceas",
+   "coif",
+   "suflătoare",
+   "artificii",
+   "baloane"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "treaz-pana-la-miezul-noptii",
+   "ecran": "curiozitate"
+  },
+  "id": "vs-4qLTtJMM",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T22:57:35+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "treaz-pana-la-miezul-noptii-en-curiozitate.mp4",
+  "episode": "film-treaz-pana-la-miezul-noptii",
+  "objects": [
+   "ceas",
+   "coif",
+   "suflătoare",
+   "artificii",
+   "baloane"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "treaz-pana-la-miezul-noptii",
+   "ecran": "curiozitate"
+  },
+  "id": "18161350408460319",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T22:59:01+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "treaz-pana-la-miezul-noptii-en-curiozitate.mp4",
+  "episode": "film-treaz-pana-la-miezul-noptii",
+  "objects": [
+   "ceas",
+   "coif",
+   "suflătoare",
+   "artificii",
+   "baloane"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "treaz-pana-la-miezul-noptii",
+   "ecran": "curiozitate"
+  },
+  "id": "1453404013246785",
+  "ok": true
  }
 ]
