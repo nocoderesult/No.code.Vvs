@@ -20,7 +20,7 @@ Numele din `film/mixaj.py` și numerele lor de la Mixkit:
 | `2996` | 2996 | hârtie mototolită scurt |
 | `1097` | 1097 | pagina mare de ziar: desprinderea afișului |
 | `ha1` · `ha2` · `ha6` | 1530 · 1105 · 2384 | hârtie care alunecă · pagină mare · foaie tăiată scurt |
-| `wh3` · `wh9` | 1492 · 166 | trecere rapidă · mătură scurtă |
+| `wh3` · `wh9` | 1490 · 166 | trecere rapidă · mătură scurtă |
 | `im13` · `im15` | 2299 · 549 | lovitură joasă scurtă · tobă adâncă |
 | `cl1` · `cl3` | 2585 · 2582 | comutator de lumină · clic scurt: tastele și trimiterea |
 | `frige1` | 123 | prăjit în tigaie: sfârâitul |

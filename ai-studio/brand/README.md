@@ -18,13 +18,12 @@ Filmările își păstrează culorile, doar puțin mai reci în umbre. O altă c
 
 ## Literele
 
-**Stilul nou, „produs”, de la 006 încoace:** o singură familie, **Geist**. 600 la titluri, 500 la rândul mic, literă mare doar la început, spații strânse (−0,045 din mărime), totul pe aceeași margine din stânga, la 84 de pixeli. Fără umbră, contur, strălucire sau semn de exclamare. Textul stă pe loc gol, niciodată peste produs. De ce arată așa scrie în [../docs/PREMIUM.md](../docs/PREMIUM.md).
+**La clipurile din filmări, de la 007 încoace:** o singură familie, **Anybody**, groasă și îngustă, mare cât lățimea ecranului. Cuvântul care contează arată ca mâncarea din scenă (carne, castravete, cașcaval, sos), cu grosime, umbră și lumina scenei. Rândul de legătură e simplu, crem, puțin mai lat. S&T rămâne în Bodoni, auriu pe negru, pe un obiect din scenă: la 007, steagul din burger.
 
-Clipurile 003–005 și scenele din filmări folosesc literele de mai jos. Într-un clip nu se amestecă cele două stiluri.
+**Skillul și clipurile 003–005** folosesc literele de mai jos. Într-un clip nu se amestecă cele două stiluri. Geist a fost doar în 006, respins.
 
 | Fontul | Unde |
 |---|---|
-| Geist | stilul „produs”, singur |
 | Bodoni Moda | pe negru: un singur cuvânt mare pe ecran (cel mult două, dacă nu se despart), auriu; cursiv, rândul de sub ofertă |
 | Anton | peste foc, poze și filmări: cuvântul mare, cu majuscule, alb cald, cu margine și umbră închise |
 | Manrope | restul propoziției |
@@ -35,12 +34,12 @@ Contrastul bate stilul: dacă un cuvânt nu se citește dintr-o privire pe coper
 
 ## Lumea
 
-Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc. A doua lume, din 004: noapte, ploaie, asfalt ud în care se reflectă totul, litere de aur în 3D. A treia, din 005: foc, masă de lemn, fum și scântei, cu un singur produs în mijloc. A patra, din 006: un produs, o lampă, întuneric și loc gol. Un clip stă într-o singură lume.
+Reflector de sus, prin ceață. Planșă de arhitect, creion, compas, machetă albă. Camera zboară printre ele și nu stă niciodată pe loc. A doua lume, din 004: noapte, ploaie, asfalt ud în care se reflectă totul, litere de aur în 3D. A treia, din 005: foc, masă de lemn, fum și scântei, cu un singur produs în mijloc. A patra, din 006: un produs, o lampă, întuneric și loc gol. A cincea, din 007: bucătăria, cu tigaie în flăcări, tocător, plită, masă de lemn și perete aproape negru; culorile puternice vin doar din mâncare și din foc. Un clip stă într-o singură lume.
 
 ## S&T în clip
 
-- Monograma mică, sus la mijloc, în fiecare scenă, mai jos de butoanele aplicației. În stilul „produs” stă în stânga, pe marginea textului.
-- La sfârșit, monograma mare de aur: compasul o desenează, apoi prinde lumină. În stilul „produs” apare simplu, lângă „S&T Advertising”. Fără oameni și fără numele lor.
+- Monograma mică, sus la mijloc, în fiecare scenă, mai jos de butoanele aplicației. La 007 apare o singură dată, la sfârșit, pe steagul din burger: monograma pusă sus în fiecare scenă ar fi stricat imaginea.
+- La sfârșit, monograma mare de aur: compasul o desenează, apoi prinde lumină. Fără oameni și fără numele lor.
 - Numele partenerilor și fețele lor nu apar.
 
 ## Vocea

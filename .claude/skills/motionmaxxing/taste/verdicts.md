@@ -44,3 +44,14 @@ What this user has actually said about films made for them (2026-09-28 → 2026-
 
 ### Standing instruction for appending
 Date, film, quote, what they reacted to, narrowest lesson. Do not generalise beyond the film's context.
+
+---
+
+## Added 2026-12-29 (S&T Advertising, ai-studio reels)
+
+### Rejected
+- **006 „Lasă burgerul”** (24.8 s, one still photo of a burger, a shouting poster peeled off it, then a calm ad: Geist headline at the left margin, a lot of empty space). The user stopped it on sight: they want the strongest ads, captions, fonts and animations, made from video footage, and nothing like this one. Reacted to: a still photo instead of footage, small quiet type, too little animation. Lesson for this brand's reels: "premium minimal" reads as unfinished; build from real footage, with large type that is physically part of the scene.
+- **005 v3** (one burger photo split in layers, with fire). The user disliked the clarity, the quality, the fonts and the words. Reacted to: soft picture, weak type, weak copy.
+
+### Accepted
+- **004** (beat-cut edit on the user's own song, gold 3D type, red marker, real sound effects). The user moved on with an OK.

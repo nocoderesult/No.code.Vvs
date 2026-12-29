@@ -2,15 +2,15 @@
 
 Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat de Blup: alt folder, alt stil, alte conturi.
 
-**Stadiu:** șase clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: Claude pe ecran, apoi reclama întreagă. Al treilea (003) e primul în marca S&T, cu skillul pe care îl trimitem celor care comentează RUN. Al patrulea (004) e fără voce, tăiat pe melodia dată de proprietar. Al cincilea (005), o reclamă la burger dintr-o singură poză, a fost respins: neclar, litere și texte slabe, prea încărcat. Al șaselea (006) o ia de la capăt: un afiș care strigă e dezlipit până rămâne o reclamă bună, iar la sfârșit vinde skillul sau ajutorul nostru. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
+**Stadiu:** șapte clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: Claude pe ecran, apoi reclama întreagă. Al treilea (003) e primul în marca S&T, cu skillul pe care îl trimitem celor care comentează RUN. Al patrulea (004) e fără voce, tăiat pe melodia dată de proprietar. Al cincilea (005), o reclamă la burger dintr-o singură poză, a fost respins: neclar, litere și texte slabe, prea încărcat. Al șaselea (006), un afiș dezlipit până rămâne o reclamă bună, a fost respins și el: o poză care stă, titluri mici. Al șaptelea (007) e din filmări adevărate, cu litere care arată ca mâncarea din fiecare scenă, pe beat; la sfârșit vinde rețeta (skillul) sau ajutorul nostru. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
 
 ## Reguli
 
 - Fără vocea OmniVoice (licență necomercială). Nimic plătit fără acordul proprietarului contului. Conturile lui Blup nu se ating.
 - Clipul se arată înainte de orice postare.
-- Culorile, literele și finalul sunt cele din `brand/README.md`, aceleași în fiecare clip. S&T se vede în fiecare scenă, iar numele și fețele partenerilor nu apar.
+- Culorile, literele și finalul sunt cele din `brand/README.md`, aceleași în fiecare clip. S&T se vede undeva în clip, pe un obiect din scenă sau ca monogramă, iar numele și fețele partenerilor nu apar.
 - La sfârșit, un singur îndemn: „Comentează RUN și îți trimit ce și cum.” Pe ecran, 003 și 004 spun încă „skillul”.
-- Un clip vinde ceva anume, iar textul, literele și așezarea urmează `docs/PREMIUM.md`: o propoziție pe care o vezi în minte, o singură familie de litere, loc gol, niciun strigăt.
+- Un clip vinde ceva anume, cu propoziții pe care le vezi în minte (`docs/PREMIUM.md`). Imaginea e filmată, nu o poză care stă, iar literele sunt mari și fac parte din scenă (`docs/PREMIUM.md`, „După 006”).
 - Arătăm rezultatul, nu lăudăm unealta: fără „montezi cu AI”, iar Claude se numește rar (`brand/README.md`, „Vocea”).
 - Titlurile, scrisul pe ecran și sunetul urmează `../reaction-studio/docs/KNOWHOW.md` și `../reaction-studio/docs/GRESELI.md`.
 - Pentru fiecare tool se citesc două licențe: a codului și a modelului.
@@ -34,11 +34,12 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 | `clipuri/002-un-singur-mesaj/magazin/` | dosarul filmat: skillul `reclama` și uneltele care montează reclama |
 | `clipuri/002-un-singur-mesaj/film/` | clipul din jurul reclamei: terminalul redat, peretele, straturile, textele, sunetul |
 | `brand/` | marca S&T: culori, litere, final, și verificarea lor în cod |
-| `skill/reclama/` | skillul „Reclama by S&T”: face reclame din filmările sau dintr-o poză a oricui, dintr-un mesaj |
+| `skill/reclama/` | skillul „Reclama by S&T”: face reclame din filmările oricui, dintr-un mesaj |
 | `clipuri/003-un-rand/` | clipul cu skillul: scenariul, sursele, înregistrarea terminalului, scenele 3D, sunetul |
 | `clipuri/004-pe-beat/` | clipul pe beat, fără voce: lumea 3D cu ploaie, markerul roșu, planul reclamei, mixajul cu sunete adevărate |
 | `clipuri/005-o-singura-poza/` | reclama la burger: poza desfăcută în straturi, lumea cu foc, sunetul, plus ce am luat de la reclamele mari |
 | `clipuri/006-ramane-burgerul/` | „Lasă burgerul”: afișul dezlipit, reclama nouă, comparația, oferta; scenariul, sursele, sunetul |
+| `clipuri/007-o-gatim/` | „O gătim”: reclama gătită ca un burger, din filmări, cu litere din carne, castravete, cașcaval, ketchup și chiflă; scenele, straturile cu cuvinte, sunetul |
 | `docs/PREMIUM.md` | ce face o reclamă să pară premium: textul, oferta, așezarea în pagină, cu surse |
 | `docs/STUDIU.md`, `studiu/` | ce am învățat din trei conturi mari despre AI, cu măsurătorile |
 | `verifica.py` | verificarea clipului gata, la ambele feluri de clip |

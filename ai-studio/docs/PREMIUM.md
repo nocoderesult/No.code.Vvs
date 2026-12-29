@@ -1,6 +1,8 @@
 # Ce face o reclamă să pară premium
 
-Regulile după care e făcut clipul 006 și stilul „produs” din skill. Cercetare din 28 decembrie 2026, din rezultatele căutării pe web; paginile nu au fost citite toate cap-coadă. Unde o regulă e doar concluzia noastră, scrie.
+**Ce mai e valabil:** clipul 006, făcut după regulile astea, a fost respins de proprietar. Pentru clipurile contului rămân „Textul”, „Oferta” și „Clipul”. „Așezarea în pagină” (titlu mic în stânga, loc gol, o singură literă) nu se mai folosește; stilul „produs”, făcut după ea, a fost scos din skill (e în istoric, la `a156a2f`). Ce a luat locul ei scrie în „După 006”, la sfârșit.
+
+Regulile după care a fost făcut clipul 006. Cercetare din 28 decembrie 2026, din rezultatele căutării pe web; paginile nu au fost citite toate cap-coadă. Unde o regulă e doar concluzia noastră, scrie.
 
 ## Pe scurt
 
@@ -28,7 +30,7 @@ Trei întrebări, după Harry Dry, pe care le trece orice propoziție bună ([De
 
 Valoarea crește cu cât rezultatul e mai dorit și mai sigur și scade cu timpul și efortul cerute ([ecuația lui Alex Hormozi](https://medium.com/@joemcmahan/the-value-equation-436ad5fe5a3a), [exemple](https://coda.io/@mike-demko/hormozi-100-offers)). De aici, prin deducția noastră, cele două uși de la sfârșitul clipului:
 
-- **O faci tu, cu skillul nostru.** Efort mic: o poză și un mesaj.
+- **O faci tu, cu skillul nostru.** Efort mic: filmările tale și un mesaj.
 - **Sau o facem împreună.** Efort și mai mic, siguranță mai mare.
 
 Nu promitem vânzări, vizionări sau minute. Nu inventăm grabă: „doar azi” e tocmai ce dezlipim de pe afiș.
@@ -46,11 +48,13 @@ Nu promitem vânzări, vizionări sau minute. Nu inventăm grabă: „doar azi�
 - **Un loc, un personaj, un pic de umor** țin mai bine decât cuvintele și formele abstracte ([System1](https://system1group.com/look-out), [Orlando Wood](https://system1group.com/blog/the-timeless-importance-of-the-show)). Personajul nostru e afișul: strigă, e dezbrăcat și la sfârșit cade singur.
 - **Reclamele tipărite care iau premii** lasă produsul să spună o singură idee. La „Recycle Me”, de la Coca-Cola, sigla e strivită odată cu doza ([câștigătorii Cannes 2024](https://contagious.com/news-and-views/cannes-lions-print-publishing-winners-2024)).
 
-## Unde se aplică
+## După 006: ce facem la clipurile contului
 
-| Regula | În skill |
-|---|---|
-| Fără strigăt, fără vorbe goale | `proba` avertizează la „!”, majuscule, emoji și cuvinte ca „delicios”, „calitate”, „cel mai bun” |
-| O literă, două grosimi, o margine | stilul „produs” nu lasă alt font sau altă așezare |
-| Textul nu acoperă produsul | produsul e găsit în poză și așezat singur sub text |
-| Poza curată | fundalul e stins, produsul rămâne luminat |
+Proprietarul vrea cele mai tari reclame, texte, litere și animații, din filmări. Regulile de mai jos sunt concluziile noastre din respingere, puse în practică la [007](../clipuri/007-o-gatim/SCENARIU.md); urmează să vedem dacă îi plac.
+
+- **Filmare adevărată, nu o poză care stă.** Ceva se întâmplă în fiecare clipă, iar tăietura cade în mijlocul mișcării.
+- **Literele fac parte din scenă.** Sunt din materialul din cadru, primesc aceeași lumină, cad, sar, se topesc. Mari cât lățimea, în mijloc.
+- **Cuvântul face ce spune.** „TAI” e tăiat, „CULOARE” aduce culoarea, „SOS” e scris cu sos.
+- **Un moment de care să-ți aduci aminte**, chiar când intră basul. Înainte de el, o clipă de liniște.
+- **Fiecare lovitură se aude**, pe bătaia muzicii.
+- **Contrastul bate stilul.** Rândul de legătură rămâne crem, simplu, ca să se citească dintr-o privire.

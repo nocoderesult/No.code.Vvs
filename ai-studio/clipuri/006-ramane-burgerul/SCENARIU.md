@@ -1,6 +1,6 @@
 # 006 · Lasă burgerul
 
-Clip de 24,8 s, 1080×1920, fără voce, cu muzică și sunete adevărate. **Nepostat.**
+Clip de 24,8 s, 1080×1920, fără voce, cu muzică și sunete adevărate. **Respins de proprietar pe 29 decembrie 2026, nepostat:** o poză care stă, titluri mici în stânga, prea cuminte. L-a înlocuit [007](../007-o-gatim/SCENARIU.md).
 
 **Ideea într-o frază:** un afiș care strigă e dezlipit bucată cu bucată, iar sub el era tot timpul o reclamă bună.
 
