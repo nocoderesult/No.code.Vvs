@@ -106,7 +106,7 @@ async function vezi(folder) {
         rand: {
           titlu: `${k + 1}. ${F[k]}`,
           detalii: poza
-            ? 'poză'
+            ? `poză ${d.w}×${d.h}`
             : `${sec(d.dur)} · ${lat ? 'orizontală' : 'verticală'} ${d.w}×${d.h} · ${Math.round(d.fps)} fps${tai.length ? ` · se taie la ${tai.slice(0, 8).map(sec).join(', ')}` : ''}`,
           pe: lat ? 5 : 9,
           semne: true,
@@ -142,7 +142,18 @@ const citire = (S) =>
   S.filter((s) => s.text || s.titlu)
     .map((s) => {
       const n = `${s.text || ''} ${s.titlu || ''} ${s.rand || ''}`.trim().split(/\s+/).length,
-        apare = s.tip === 'beat' ? 0.1 : s.tip === 'macheta' ? s.dur * 0.55 : s.tip === 'lumina' ? 0.35 : 0.45,
+        apare =
+          s.tip === 'beat'
+            ? 0.1
+            : s.tip === 'aprinde'
+              ? 0
+              : s.tip === 'afis'
+                ? 0.3
+                : s.tip === 'macheta'
+                  ? s.dur * 0.55
+                  : s.tip === 'lumina'
+                    ? 0.35
+                    : 0.45,
         pleaca = s.tip === 'lumina' ? 0.75 : s.tip === 'plansa' ? s.dur * 0.3 : 0,
         are = s.dur - apare - pleaca,
         cere = 0.45 + 0.2 * n;
@@ -167,7 +178,11 @@ async function proba(f) {
         ? [0.2, 0.42, 0.72, 0.97]
         : q.tip === 'beat'
           ? q.cadre.map((c) => (c.t0 + c.dur * 0.55) / q.dur)
-          : [0.24, 0.62, 0.97]
+          : q.tip === 'aproape'
+            ? q.detalii.map((c) => (c.t0 + c.dur * 0.5) / q.dur)
+            : q.tip === 'aprinde'
+              ? [0.01, 0.42, 0.62, 0.92]
+              : [0.24, 0.62, 0.97]
     ).map((u) => ({ t: q.t0 + q.dur * u, k })),
   );
   let i = 0;

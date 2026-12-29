@@ -10,8 +10,9 @@ export const C = {
   aur: '#cdb68a',
   aurJos: '#8a7048', // auriul monogramei
   rosu: '#d4372c', // doar markerul: cerc, X, scris de mână
+  galben: '#ffc52e', // un singur cuvânt: RUN
 };
-export const FONT = { mare: 'Bodoni', titlu: 'BodoniTitlu', text: 'Manrope', mono: 'Mono' };
+export const FONT = { mare: 'Bodoni', titlu: 'BodoniTitlu', text: 'Manrope', mono: 'Mono', produs: 'Geist' }; // Geist: stilul „produs”, singură în toată reclama
 export const fonturi = () =>
   Promise.all(
     [
@@ -23,5 +24,7 @@ export const fonturi = () =>
       ['800 60px Manrope', 'aăîșț'],
       ['500 30px Mono', 'aăîșț'],
       ['700 30px Mono', 'aăîșț'],
+      ['600 122px Geist', 'AĂÎȘȚaăîșț'],
+      ['500 44px Geist', 'AĂÎȘȚaăîșț'],
     ].map(([f, s]) => document.fonts.load(f, s)),
   );
