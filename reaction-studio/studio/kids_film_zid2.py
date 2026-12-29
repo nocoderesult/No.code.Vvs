@@ -174,6 +174,7 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     G = dict(faraforma=1.05, eblup=1.08, ceforma=1.12)
     for k, f in SAY.items():
         x = tunde(glas(S.load(P / tracks[k]["audio"]), 1.0, 1.06 if k == "eblup" else 1.0), .02) if k not in MIC else tunde(glas(S.load(P / tracks[k]["audio"]), 1.26, 1.0), .02)
+        if k == "ceforma": x = x * np.interp(np.arange(len(x)) / S.SR, (.46, .55, .72, .85), (1, 1.45, 2.0, 2.3))  # „is this?” ieșea cu 10 dB sub „What”: se auzea „is best”
         x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b); put(V, x, f + .4, G.get(k, 1.0), st + .06 if k in MIC else .5)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .78
