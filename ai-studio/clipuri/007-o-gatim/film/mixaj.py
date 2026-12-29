@@ -123,7 +123,7 @@ for i in range(8): lovit(s(210 + 0.55 * i) + 0.004 * i, ia("po2", 0, 0.12, 0.80 
 # ==== 8–10 s: ketchupul
 pune(s(230.5), varf(filtru(jet(0.62), sus=1500), -9)); lovit(s(239), pleosc(0.3), -8)
 for a, b, p in ((241, 248, -0.35), (249, 255, 0.0), (256, 262, 0.35)): pune(s(a), varf(jet(s(b - a)), -11), p); lovit(s(b), pleosc(0.14), -14, p)
-lovit(s(269), pleosc(0.2), -9, 0.5)
+pune(s(264.5), varf(jet(s(4.5)), -14), 0.5); lovit(s(269), pleosc(0.2), -9, 0.5)
 lovit(s(287.2), pleosc(0.18), -11, -0.2); lovit(s(290), pleosc(0.18), -12, 0.1)
 lovit(s(295.6), picatura(760), -9, 0.1)
 
