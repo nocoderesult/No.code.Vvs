@@ -1,7 +1,6 @@
 // Pune scenele una după alta, după planul din /l/plan.json. window.gata → durata; window.seek(t) → desenează exact cadrul de la t.
 import { W, H, FPS, C, renderer, fonturi, Monograma, finisaj, cl } from '/m/st.js';
 import * as S from '/m/scene.js';
-import { Aprinde, Aproape, Afis } from '/m/produs.js';
 const TIP = {
   schita: S.Schita,
   compas: S.Compasul,
@@ -11,9 +10,6 @@ const TIP = {
   plansa: S.Plansa,
   oferta: S.Oferta,
   final: S.FinalST,
-  aprinde: Aprinde,
-  aproape: Aproape,
-  afis: Afis,
 };
 const v = document.getElementById('c').getContext('2d'),
   gl = document.createElement('canvas'),

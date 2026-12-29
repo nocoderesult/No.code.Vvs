@@ -56,7 +56,7 @@ export function coloana({ scene, dur, muzica, start = 0, bataie = 60 / 117, iesi
     tare = [[0, 0]];
   const pr = (t, f) => taie.push([t, Math.log(f)]),
     vo = (t, v) => tare.push([t, v]);
-  for (const [k, { tip, t0, dur: D, repere: r = {} }] of scene.entries()) {
+  for (const { tip, t0, dur: D, repere: r = {} } of scene) {
     const pune = (t, s, v, p = 0) => B.pune(t0 + t, varf(s, v), 0, p);
     if (tip === 'schita') {
       taie.length = t0 < 0.1 ? 0 : taie.length;
@@ -125,36 +125,6 @@ export function coloana({ scene, dur, muzica, start = 0, bataie = 60 / 117, iesi
       pune(r.titlu + 0.14, sclipire(0.5), -16);
       pune(r.rand, clinchet(1760, 1.2), -20, 0.25);
       if (r.buton) pune(r.buton, clic(1500), -13);
-    }
-    if (tip === 'aprinde') {
-      // întâi se aude ca de afară; când se aprinde lumina, intră tot
-      pr(t0, 320);
-      pr(t0 + r.aprinde - 0.35, 620);
-      pr(t0 + r.aprinde + 0.03, 16000);
-      vo(t0, -7);
-      vo(t0 + r.aprinde - 0.05, -7);
-      vo(t0 + r.aprinde + 0.03, 0);
-      pune(r.aprinde - 0.5, urcare(0.5), -19);
-      pune(r.aprinde - 0.02, lampa(), -10);
-      pune(r.aprinde, lovitura(0.7), -6);
-    }
-    if (tip === 'aproape') {
-      pr(t0, 16000);
-      r.taie.forEach((t, i) => {
-        pune(t, i ? bloc(98) : lovitura(0.55), i ? -12 : -8);
-        pune(t, suflu(0.24, 900, 260, 0.3), -21, i % 2 ? 0.3 : -0.3);
-      });
-    }
-    if (tip === 'afis') {
-      pr(t0, 16000);
-      pune(0, lovitura(0.6), -7);
-      if (r.rand) pune(r.rand, clinchet(1320, 1.1), -24, -0.2);
-      if (k === scene.length - 1) {
-        // cu ea se termină reclama: muzica se stinge, nu se taie
-        vo(t0 + D - 1.1, 0);
-        vo(t0 + D - 0.3, -10);
-        vo(t0 + D, -34);
-      }
     }
     if (tip === 'final') {
       pr(t0 - 0.02, 16000);

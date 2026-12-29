@@ -5,23 +5,9 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { info, scoate, POZA, SUNET } from './cadre.mjs';
 import { ritm } from './ritm.mjs';
-import { pregatestePoza } from './poza.mjs';
 
 // cât ține de obicei fiecare scenă, în secunde; durata reală se rotunjește la bătăi
-export const TIPURI = {
-  schita: 2.05,
-  compas: 2.05,
-  macheta: 3.1,
-  lumina: 2.6,
-  beat: 2.4,
-  plansa: 3.1,
-  oferta: 2.6,
-  final: 2.7,
-  aprinde: 3.6,
-  aproape: 2.4,
-  afis: 4.6,
-};
-const PRODUS = /^(aprinde|aproape|afis)$/; // stilul „produs”: o singură poză, o singură propoziție
+export const TIPURI = { schita: 2.05, compas: 2.05, macheta: 3.1, lumina: 2.6, beat: 2.4, plansa: 3.1, oferta: 2.6, final: 2.7 };
 const LITERE = new Set(Object.keys(JSON.parse(fs.readFileSync(new URL('./bodoni.json', import.meta.url), 'utf8')).glyphs));
 const curat = (s) =>
     String(s || '')
@@ -48,18 +34,6 @@ export function verifica(P, dir) {
     if (s.tip === 'final') {
       if (k !== S.length - 1) er.push(`Scena ${i}: „final” stă la sfârșit.`);
       if (s.nume) semne(s.nume, i);
-      return;
-    }
-    if (PRODUS.test(s.tip)) {
-      if (s.tip !== 'aproape' && !curat(s.text)) er.push(`Scena ${i}: „${s.tip}” are nevoie de „text”.`);
-      if (s.tip === 'aproape' && !(Array.isArray(s.detalii) && s.detalii.length && s.detalii.every((q) => q?.length >= 2)))
-        er.push(`Scena ${i}: „aproape” are nevoie de „detalii”: [[x, y, mărime], …], cu x și y de la 0 la 1.`);
-      const f = filmul(S, k);
-      if (!f) er.push(`Scena ${i}: lipsește „film”, adică poza.`);
-      else if (!POZA.test(f.film)) er.push(`Scena ${i}: „${s.tip}” merge cu o poză, nu cu o filmare.`);
-      else if (!fs.existsSync(path.resolve(dir, f.film))) er.push(`Scena ${i}: nu găsesc „${f.film}” în ${dir}.`);
-      for (const [camp, t] of Object.entries({ text: s.text, rand: s.rand })) av.push(...striga(t).map((q) => `Scena ${i}, „${camp}”: ${q}`));
-      if (cuvinte(s.text) > 8) av.push(`Scena ${i}: ${cuvinte(s.text)} cuvinte. O propoziție bună are cel mult 7.`);
       return;
     }
     if (s.tip === 'macheta' && !prev) er.push('Scena 1: „macheta” pleacă din imaginea scenei de dinainte, deci nu poate fi prima.');
@@ -111,27 +85,11 @@ export function verifica(P, dir) {
     if (m.length) av.push(`Omul a pus muzică în folder, dar planul nu o folosește. Adaugă "muzica": "${m[0]}".`);
   }
   if (S.filter((s) => s.tip === 'plansa').length > 1) av.push('Cercul roșu are putere o singură dată. Lasă o singură „plansa”.');
-  if (!/schita|compas|lumina|beat|aprinde|afis/.test(S[0].tip))
-    av.push('Prima scenă merge cel mai bine „schita”, „lumina” sau „beat”: oprește degetul.');
+  if (!/schita|compas|lumina|beat/.test(S[0].tip)) av.push('Prima scenă merge cel mai bine „schita”, „lumina” sau „beat”: oprește degetul.');
   return { er, av };
 }
-// ce face o reclamă să pară ieftină. Sunt sfaturi, nu erori: dacă omul chiar așa vrea, așa rămâne
-const GOALE =
-  /\b(cel mai (bun|bună|tare|mare)|cea mai (bună|tare|mare)|cele mai bune|delicios|delicioas[ăe]|calitate|premium|de top|excelent|perfect|unic|savuros|irezistibil|super|mega|gustul care|nu rata|profit[ăa] acum)/i;
-const striga = (t) => {
-  const s = curat(t),
-    o = [];
-  if (!s) return o;
-  if (/!/.test(s)) o.push('scoate semnul de exclamare; propoziția trebuie să țină și fără el.');
-  if (/\p{Lu}{4,}/u.test(s.replace(/\d[\dX ]*/g, ''))) o.push('fără majuscule; mărimea literei face treaba asta.');
-  const g = s.match(GOALE);
-  if (g) o.push(`„${g[0]}” poate spune oricine. Scrie ceva ce se vede în poză sau ce știe doar firma asta.`);
-  if (/\p{Extended_Pictographic}/u.test(s)) o.push('fără emoji.');
-  return o;
-};
-// filmarea unei scene; „continua”: true ia filmarea scenei de dinainte, de unde a rămas. În stilul „produs” poza se scrie o singură dată
+// filmarea unei scene; „continua”: true ia filmarea scenei de dinainte, de unde a rămas
 const filmul = (S, k) => {
-  if (PRODUS.test(S[k].tip)) while (k > 0 && !S[k].film) k--;
   while (k > 0 && S[k].continua) k--;
   return S[k].film ? S[k] : null;
 };
@@ -183,17 +141,6 @@ export async function pregateste(fisier, { spune = () => {} } = {}) {
       }
       s = { ...s, cadre, batai: q };
     }
-    if (s.tip === 'aproape') {
-      // fiecare detaliu ține un număr întreg de bătăi, cam 0,9 s: destul cât să-l vezi, tăiat fix pe muzică
-      let q = 0;
-      const detalii = s.detalii.map(([x, y, z = 2.4, b]) => {
-        const n = b || Math.max(1, Math.round(0.9 / bataie)),
-          o = { loc: [x, y, z], t0: q * bataie, dur: n * bataie };
-        q += n;
-        return o;
-      });
-      s = { ...s, detalii, batai: q };
-    }
     const batai = s.batai || Math.max(3, Math.round(TIPURI[s.tip] / bataie)),
       dur = s.tip === 'final' ? s.dur || TIPURI.final : batai * bataie;
     const o = { ...s, t0: t, dur, batai: s.tip === 'final' ? undefined : batai };
@@ -203,7 +150,7 @@ export async function pregateste(fisier, { spune = () => {} } = {}) {
   // scenele legate între ele folosesc aceeași bucată de filmare, scoasă o singură dată
   const cap = [];
   sc.forEach((s, k) => {
-    if (s.tip === 'final' || s.tip === 'beat' || PRODUS.test(s.tip)) return;
+    if (s.tip === 'final' || s.tip === 'beat') return;
     if (s.continua && cap.at(-1)) cap.at(-1).push(k);
     else cap.push([k]);
   });
@@ -258,28 +205,6 @@ export async function pregateste(fisier, { spune = () => {} } = {}) {
       }),
     ),
   );
-  // stilul „produs”: fiecare poză e pregătită o singură dată, chiar dacă apare în mai multe scene
-  const poze = new Map();
-  for (const [k, s] of sc.entries())
-    if (PRODUS.test(s.tip)) {
-      const f = path.resolve(dir, filmul(S, k).film);
-      if (!poze.has(f))
-        poze.set(f, { ...(await pregatestePoza(f, `${L}/p${poze.size}`, { loc: filmul(S, k).loc, spune })), dir: `/l/p${poze.size}` });
-      const { urma, ...m } = poze.get(f),
-        q = { ...m, ...(s.lumina ? { lumina: s.lumina } : {}), ...(s.stins != null ? { stins: s.stins } : {}) };
-      s.poza = q;
-      delete s.film;
-      if (s.tip === 'aproape')
-        for (const { loc } of s.detalii) {
-          const max = +(1.6 / Math.max(1080 / m.w, 1920 / m.h)).toFixed(1); // peste atât, poza nu mai are amănunte de arătat
-          if (loc[2] > max) {
-            av.push(
-              `Poza are ${m.original[0]}×${m.original[1]}: la mărimea ${loc[2]} iese neclară, am lăsat ${Math.max(1, max)}. Cu o poză mai mare se vede mai bine.`,
-            );
-            loc[2] = Math.max(1, max);
-          }
-        }
-    }
   // planșa cu multe cadre: ia cadre din toate filmările planului, cu cel ales în mijloc
   for (const s of sc)
     if (s.tip === 'plansa') {
@@ -288,7 +213,7 @@ export async function pregateste(fisier, { spune = () => {} } = {}) {
       s.ales = 4;
       s.cadre = (await planse(F, 12, `${L}/planse`, { ales: s.ales, primul: `${L}/${s.film.dir.slice(3)}/f/0001.jpg` })).map((n) => `/l/planse/${n}`);
     }
-  const plan = { dur: t, bataie, semn: P.semn !== false, ...(P.nume ? { nume: curat(P.nume) } : {}), scene: sc };
+  const plan = { dur: t, bataie, semn: P.semn !== false, scene: sc };
   fs.writeFileSync(`${L}/plan.json`, JSON.stringify(plan));
   return { plan, L, muzica: muz, start: P.start ?? q?.start ?? 0, av, dir };
 }
@@ -297,13 +222,11 @@ export const citit = (P) =>
     .map((s) =>
       s.tip === 'oferta'
         ? [s.titlu, s.rand, s.buton].filter(Boolean).map(curat).join(' · ')
-        : s.tip === 'afis'
-          ? [s.text, s.rand].filter(Boolean).map(curat).join(' · ')
-          : s.tip === 'final'
-            ? s.nume
-              ? curat(s.nume)
-              : 'S&T'
-            : curat(s.text),
+        : s.tip === 'final'
+          ? s.nume
+            ? curat(s.nume)
+            : 'S&T'
+          : curat(s.text),
     )
     .filter(Boolean)
     .join(' / ');
