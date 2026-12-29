@@ -41,6 +41,7 @@ FILM = {
     "numara-oile": {"modul": "oite", "n": 384, "y": 1395, "pana": 44, "yv": 560, "capat": 364},
     "nu-vreau-la-baie": {"modul": "cada", "n": 408, "y": 480, "pana": 44, "yv": 1410, "capat": 0},
     "zidul-cu-forme": {"modul": "zid", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 364},
+    "zidul-cu-forme-2": {"modul": "zid2", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 366, "cul": "galben"},
     "nu-l-trezi-pe-blup": {"modul": "trezi", "n": 408, "y": 1470, "pana": 43, "yv": 1530, "capat": 388},
     "nu-clipi": {"modul": "clipit", "n": 408, "y": 470, "pana": 43, "yv": 1590, "capat": 388},
     "cand-se-opreste-muzica": {"modul": "dans", "n": 408, "y": 370, "pana": 43, "yv": 1590, "capat": 392},
@@ -83,6 +84,8 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
     "zidul-cu-forme": {
         "ro": {"avertisment": ("NU SPUNE", "CERC!"), "rezultat": ("3 FORME,", "APOI BUF!"), "curiozitate": ("TRECE PRIN", "TOATE?")},
         "en": {"avertisment": ("DON'T SAY", "CIRCLE!"), "rezultat": ("3 SHAPES,", "THEN SPLAT!"), "curiozitate": ("CAN HE FIT", "THEM ALL?")}},
+    "zidul-cu-forme-2": {
+        "en": {"avertisment": ("WATCH OUT FOR", "THE LAST WALL!"), "rezultat": ("3 SHAPES,", "1 SURPRISE!"), "curiozitate": ("WHAT SHAPE IS", "THE LAST ONE?")}},
     "nu-l-trezi-pe-blup": {
         "ro": {"avertisment": ("NU-L TREZI", "PE BLUP!"), "rezultat": ("L-A PICTAT", "ÎN SOMN!"), "curiozitate": ("CE PĂȚEȘTI", "CÂND DORMI?")},
         "en": {"avertisment": ("DON'T WAKE", "HIM UP!"), "rezultat": ("HE GOT PAINTED", "IN HIS SLEEP!"), "curiozitate": ("WHAT IF YOU", "FALL ASLEEP?")}},
@@ -171,6 +174,10 @@ VORBE: dict[str, dict[str, tuple]] = {
                (185, 222, "ȘI ASTA?", "alb"), ("vocea", "forme", "inima", 223, "INIMĂ!", ("galben",)), ("vocea", "forme", "cerc", 284, "CERC!", ("galben",)), ("vocea", "forme", "sieu", 302, "ȘI EU?!", ("alb",)), (336, 354, "BUF!", "galben", 330)),
         "en": ((44, 78, "WHAT SHAPE?", "alb"), ("vocea", "forme", "patrat", 79, "SQUARE!", ("galben",)), (113, 150, "THIS ONE?", "alb"), ("vocea", "forme", "triunghi", 151, "TRIANGLE!", ("galben",)),
                (185, 222, "AND THIS?", "alb"), ("vocea", "forme", "inima", 223, "HEART!", ("galben",)), ("vocea", "forme", "cerc", 284, "CIRCLE!", ("galben",)), ("vocea", "forme", "sieu", 302, "AND ME?!", ("alb",)), (336, 354, "SPLAT!", "galben", 330))},
+    "zidul-cu-forme-2": {
+        "en": ((44, 90, "WHAT'S NEXT?", "alb"), ("vocea", "forme2", "oval", 91, "OVAL!", ("galben",)), (113, 162, "AND THIS?", "alb"), ("vocea", "forme2", "dreptunghi", 163, "RECTANGLE!", ("galben",)),
+               ("vocea", "forme2", "faraforma", 198, "OH NO!|THERE'S NO SHAPE!", ("alb", "alb")), ("vocea", "forme2", "romb2", 227, "DIAMOND?", ("galben",)), ("vocea", "forme2", "oval2", 239, "OVAL?", ("azur",)), ("vocea", "forme2", "dreptunghi2", 251, "RECTANGLE?!", ("portocaliu",)),
+               (276, 292, "POOF!", "galben"), ("vocea", "forme2", "ceforma", 292, "WHAT SHAPE|IS THIS?", ("alb", "alb")), (322, 345, "WHAT SHAPE?", "alb"), ("vocea", "forme2", "eblup", 346, "IT'S BLUP!", ("galben",)))},
     "nu-l-trezi-pe-blup": {
         "ro": ((44, 65, "CE CULOARE E?", "alb"), ("vocea", "culori", "blue", 66, "ALBASTRU!", ("albastru",)), (121, 136, "ȘȘȘT!", "alb"), (141, 178, "ȘI ASTA?", "alb"), ("vocea", "amestec", "green", 179, "VERDE!", ("verde",)),
                (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
@@ -241,6 +248,11 @@ VORBE: dict[str, dict[str, tuple]] = {
 }
 # Ultima vorbă, neterminată: titlul de la început o continuă („De asta…” → „NU APRINDE LUMINA!”)
 LEGA = {"ro": {"avertisment": "DE ASTA…", "rezultat": "ȘI UITE-AȘA…", "curiozitate": "DECI…"}, "en": {"avertisment": "WHICH IS WHY…", "rezultat": "AND JUST LIKE THAT…", "curiozitate": "SO…"}}
+
+
+def limbi(film: str) -> tuple[str, ...]:
+    """Limbile în care are filmul titluri: unele episoade se fac doar pentru unul dintre conturi (kids_film.limbi)."""
+    return tuple(ECRAN[film])
 
 
 # ---------------------------------------------------------------- vorbele
@@ -375,14 +387,33 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
 }
 
 
-def fete_acoperite(film: str) -> list[str]:
-    """Bucățile în care brațul sau trupul unui personaj trece prin fața ochilor ori a gurii altuia: „339–375”. O listă veche, fără aceste cadre, nu spune nimic."""
+MICI_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {}    # lucruri mici care trec prin fața unei fețe și e bine așa (degetul copilului, un desen)
+CIOTURI_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {}  # brațe scurte întinse spre cineva, după ce bucata a fost privită
+
+
+def _bucati(film: str, cheie: str, voit: dict, macar: int) -> list[str]:
+    """Bucățile de film adunate din lista fețelor: „290–300”. O listă făcută înainte de verificarea asta nu spune nimic."""
     J = fete(FILM[film]["modul"]); S = []
-    for f in sorted(map(int, J.get("acoperite") or {})):
-        if any(a <= f <= b for a, b, _ in ACOPERITA_VOIT.get(film, ())): continue
+    for f in sorted(map(int, J.get(cheie) or {})):
+        if any(a <= f <= b for a, b, _ in voit.get(film, ())): continue
         if S and f - S[-1][-1] <= 2 * J["pas"]: S[-1].append(f)
         else: S.append([f])
-    return [f"{s[0]}–{s[-1]}" for s in S if s[-1] - s[0] + J["pas"] > ACOPERITA_MAX]
+    return [f"{s[0]}–{s[-1]}" for s in S if s[-1] - s[0] + J["pas"] > macar]
+
+
+def fete_cu_ceva_mic(film: str) -> list[str]:
+    """Bucățile în care o firimitură, un puf sau alt lucru mic trece prin fața unei fețe (docs/GRESELI.md, 1.7)."""
+    return _bucati(film, "mici", MICI_VOIT, 0)
+
+
+def brate_jos(film: str) -> list[str]:
+    """Bucățile în care un braț scurt stă întins, jos, spre alt personaj: arată ca un ciot (docs/GRESELI.md, 2.104)."""
+    return _bucati(film, "cioturi", CIOTURI_VOIT, ACOPERITA_MAX)
+
+
+def fete_acoperite(film: str) -> list[str]:
+    """Bucățile în care brațul sau trupul unui personaj trece prin fața ochilor ori a gurii altuia: „339–375”. O listă veche, fără aceste cadre, nu spune nimic."""
+    return _bucati(film, "acoperite", ACOPERITA_VOIT, ACOPERITA_MAX)
 
 
 def _cit(src: Path, extra: str = ""):
@@ -413,14 +444,51 @@ def compune(film_mp4: Path, film: str, lang: str, tip: str, dst: Path) -> Path:
     return _treci(film_mp4, sunet, dst, FILM[film]["n"], lambda f, im: deasupra(film, lang, tip, f, im), 17, "medium")
 
 
+def _lab(a):
+    """Culorile din RGB în Lab, unde distanța dintre două culori seamănă cu cât de diferite le vede ochiul."""
+    import numpy as np  # doar la montaj; postarea nu are nevoie de el
+    a = np.asarray(a, np.float32) / 255; a = np.where(a > .04045, ((a + .055) / 1.055) ** 2.4, a / 12.92)
+    x = a @ np.array(((.4124, .2126, .0193), (.3576, .7152, .1192), (.1805, .0722, .9505)), np.float32) / np.array((.9505, 1, 1.089), np.float32)
+    f = np.where(x > .008856, np.cbrt(x), 7.787 * x + 16 / 116); return np.stack((116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])), -1), x[..., 1]
+
+
+def citet(im: Image.Image, text: str, fel: str, y: float) -> tuple[float, float]:
+    """Cât se deosebesc literele unei vorbe de ce e în jurul lor, în treimea unde se văd cel mai slab: (distanța de culoare, contrastul de lumină)."""
+    import numpy as np
+    w, h = T.masuri_vorba(text, fel)[1:]; x0, y0 = max(0, int(W / 2 - w / 2) - 14), int(y - h / 2) - 10
+    A = np.asarray(im.convert("RGB").crop((x0, y0, min(W, int(W / 2 + w / 2) + 14), int(y + h / 2) + 10))).astype(np.float32); c1, c2 = (np.array(q, np.float32) for q in T.FEL[fel][:2])
+    k = np.clip(((A - c1) @ (c2 - c1)) / max(1.0, float((c2 - c1) @ (c2 - c1))), 0, 1)[..., None]; lit = np.abs(A - (c1 + k * (c2 - c1))).max(-1) < 26; aproape = lit.copy()
+    for d in range(1, 8):  # marginea literei și umbra ei nu sunt nici literă, nici fundal
+        for ax in (0, 1): aproape |= np.roll(lit, d, ax) | np.roll(lit, -d, ax)
+    lab, L = _lab(A); o = []
+    for a in np.array_split(np.arange(A.shape[1]), 3):
+        i, j = lit[:, a], ~aproape[:, a]
+        if i.sum() > 200 and j.sum() > 200:
+            p, q = float(np.median(L[:, a][i])), float(np.median(L[:, a][j])); o.append((float(np.linalg.norm(np.median(lab[:, a][i], 0) - np.median(lab[:, a][j], 0))), (max(p, q) + .05) / (min(p, q) + .05)))
+    return min((x for x, _ in o), default=99.0), min((x for _, x in o), default=99.0)
+
+
+def greu_de_citit(fel: str, culoare_: float, lumina: float) -> bool:
+    """Literele albe au umbră și le ajunge contrastul de lumină; cele colorate se pierd când fundalul are aproape aceeași culoare
+    (măsurat pe 73 de vorbe din șase filme, 29 decembrie)."""
+    return lumina < 2.2 if fel == "alb" else culoare_ < 45
+
+
 def gata(film: str, lang: str, curat: Path, sunet: Path, out: Path) -> Path:
     """Filmul gata, din randarea curată + vorbele; sunetul se ia neschimbat din filmul de până acum."""
     peste = Path(curat).parent / "peste"  # un cadru refăcut separat (altă replică) îl înlocuiește pe cel din film
+    V = [(a, b, t_, fel, y, {min(b - 1, a + 6), (a + b) // 2, max(a, b - 2)}) for a, b, t_, fel, y in vorbe(film, lang)]; slab: dict[tuple, tuple] = {}
 
     def pune(f, im):
-        q = peste / f"{lang}_{f:04d}.png"; return scris(film, lang, f, Image.open(q).convert("RGB") if q.exists() else im)
+        q = peste / f"{lang}_{f:04d}.png"; o = scris(film, lang, f, Image.open(q).convert("RGB") if q.exists() else im)
+        for a, _, t_, fel, y, K in V:
+            if f in K and fel in T.FEL: slab[(a, t_, fel)] = tuple(map(min, slab.get((a, t_, fel), (99.0, 99.0)), citet(o, t_, fel, y)))
+        return o
     for x in peste_fete(film, lang): print(f"ATENȚIE, {film} {lang}: scrisul trece peste o față: {x}", flush=True)
-    d = _treci(curat, sunet, out / f"{film}-{lang}.mp4", FILM[film]["n"], pune, 20, "slow"); print(f"{d.name}: {d.stat().st_size / 1e6:.1f} MB", flush=True); return d
+    d = _treci(curat, sunet, out / f"{film}-{lang}.mp4", FILM[film]["n"], pune, 20, "slow"); print(f"{d.name}: {d.stat().st_size / 1e6:.1f} MB", flush=True)
+    for (a, t_, fel), v in sorted(slab.items()):
+        if greu_de_citit(fel, *v): print(f"ATENȚIE, {film} {lang}: „{t_}” ({fel}, cadrul {a}) se citește greu peste ce e în spate (culoare {v[0]:.0f}, lumină {v[1]:.1f}): schimbă-i culoarea", flush=True)
+    return d
 
 
 def foaie(out: Path, film_mp4: Path, film: str, lang: str, tip: str = "", cate: int = 24, col: int = 12, lat: int = 170):
@@ -437,8 +505,8 @@ if __name__ == "__main__":
     if c == "gata":
         src = json.loads(Path(sys.argv[2]).read_text()); out_ = Path(sys.argv[3]); out_.mkdir(parents=True, exist_ok=True)
         sunet_ = lambda k, q: v if (v := ROOT / "filme" / f"{k}-{q}.mp4").exists() else Path(src[k].format(q))  # un film nou își are sunetul în sursă  # noqa: E731
-        for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else ("ro", "en"))]
+        for x in sys.argv[4:] or list(FILM): k_, _, l_ = x.partition(":"); [gata(k_, q, Path(src[k_].format(q)), sunet_(k_, q), out_) for q in ([l_] if l_ else limbi(k_))]
     elif c == "fete":
-        for k_ in sys.argv[2:] or list(FILM): [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for q in ("ro", "en")]; print(k_, "fețe tăiate de marginea ecranului:", *(fete_taiate(k_) or ["niciuna"])); print(k_, "fețe acoperite de un braț sau de un trup:", *(fete_acoperite(k_) or ["niciuna"]))
+        for k_ in sys.argv[2:] or list(FILM): [print(k_, q, *(peste_fete(k_, q) or ["nimic peste fețe"]), sep="\n    ") for q in limbi(k_)]; print(k_, "fețe tăiate de marginea ecranului:", *(fete_taiate(k_) or ["niciuna"])); print(k_, "fețe acoperite de un braț sau de un trup:", *(fete_acoperite(k_) or ["niciuna"]))
     elif c == "foaie": foaie(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:7])
     elif c == "compune": print(compune(Path(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5], Path(sys.argv[6])))

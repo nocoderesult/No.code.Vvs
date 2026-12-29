@@ -29,13 +29,14 @@ LECTII = {
     "animale": {"cul": (18, 168, 92), "ro": ("ANIMALELE CU BLUP", "ANIMALE"), "en": ("ANIMALS WITH BLUP", "ANIMALS")},
     "contrarii": {"cul": (0, 160, 184), "ro": ("CONTRARIILE CU BLUP", "CONTRARII"), "en": ("OPPOSITES WITH BLUP", "OPPOSITES")},
 }
-# filmul → lecția și primul rând al textului
+# filmul → lecția și primul rând al textului, în română și în engleză (None: episodul nu există în limba aceea)
 FILM = {
     "toboganul-culorilor": ("culori", "Învățăm culorile cu Blup: roșu, galben, albastru.", "Learn colors with Blup: red, yellow, blue."),
     "ce-culoare-iese": ("culori", "Amestecăm culorile cu Blup: roșu și galben, galben și albastru.", "Mix colors with Blup: red and yellow, yellow and blue."),
     "trei-oite": ("numere", "Învățăm să numărăm cu Blup: unu, doi, trei.", "Learn to count with Blup: one, two, three."),
     "numara-oile": ("numere", "Învățăm să numărăm cu Blup: de la 1 la 5.", "Learn to count with Blup: from 1 to 5."),
     "zidul-cu-forme": ("forme", "Învățăm formele cu Blup: pătrat, triunghi, inimă, cerc.", "Learn shapes with Blup: square, triangle, heart, circle."),
+    "zidul-cu-forme-2": ("forme", None, "Learn shapes with Blup: diamond, oval, rectangle."),
     "nu-l-trezi-pe-blup": ("culori", "Învățăm culorile cu Blup: albastru, verde, roșu.", "Learn colors with Blup: blue, green, red."),
     "nu-clipi": ("numere", "Învățăm să numărăm cu Blup: de la 1 la 10.", "Learn to count with Blup: from 1 to 10."),
     "cand-se-opreste-muzica": ("culori", "Învățăm culorile cu Blup: albastru, galben, verde.", "Learn colors with Blup: blue, yellow, green."),
@@ -59,7 +60,7 @@ FARA = {
 # cifrele, deci se verifică pe postările de după PROBA_RASPUNS: `kids_report` le compară singur (docs/KNOWHOW.md, 28 dec.)
 RASPUNS = {
     "toboganul-culorilor": 3.6, "ce-culoare-iese": 1.7, "impodobim-bradul": None, "cadourile-abia-maine": None, "trei-oite": 2.9, "numara-oile": .7,
-    "nu-vreau-la-baie": None, "zidul-cu-forme": 3.3, "nu-l-trezi-pe-blup": 2.8, "nu-clipi": 2.5, "cand-se-opreste-muzica": 4.2,
+    "nu-vreau-la-baie": None, "zidul-cu-forme": 3.3, "zidul-cu-forme-2": .5, "nu-l-trezi-pe-blup": 2.8, "nu-clipi": 2.5, "cand-se-opreste-muzica": 4.2,
     "cine-a-mancat-capsuna": 5.0, "nu-lasa-turnul-sa-cada": 2.8, "nu-i-lasa-sa-se-imbratiseze": 1.7, "cine-e-la-usa": 1.8, "pisica-face-muu": 3.6,
     "cea-mai-tare-jucarie": None, "treaz-pana-la-miezul-noptii": None, "si-a-pierdut-culoarea": 5.0, "care-e-contrariul": 3.7,
     "apara-l-10-secunde": 3.3, "il-gasesti-pe-blup": 3.0, "cati-sunt-in-pat": .7,

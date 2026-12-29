@@ -768,6 +768,35 @@ FILMS: dict[str, dict] = {
                          "robot for kids", "kids animation", "Blup"]),
         },
     },
+    "zidul-cu-forme-2": {  # episod făcut doar pentru contul englez: același clip pe ambele conturi aproape nu e arătat a doua oară
+        "sha256": {"en": "daf41e7e97b53f13c8c8dc9812a07f06bbe0bd4f20d8051755a267bca133e013"},
+        "sondaj": {"en": ("A cloud", "A flower", "A house")},
+        "objects": ["romb", "oval", "dreptunghi", "neon", "seară"],
+        "secunde": 16.0,
+        "de_la": "2026-12-29",  # din ziua asta e primul la rând
+        "cover_ms": 14700,  # coperta: Blup umple exact gaura în forma lui
+        "coperta_ms": 700,  # cu titlu: Blup zâmbește, cu rombul de neon în spate
+        "texte": {
+            "en": dict(
+                title="Neon Shape Wall 💎 Learn Shapes with Blup: Diamond, Oval, Rectangle #shorts",
+                yt=["It's evening in the arena, and the holes in the walls glow like neon: a diamond, an oval, a rectangle. Blup turns into each shape and "
+                    "slips right through! Then comes a blank wall, with no shape at all… so he makes one of his own.",
+                    "A game for today: look around the house for a diamond, an oval and a rectangle. A kite is a diamond, the door is a rectangle… what "
+                    "did you find?",
+                    kids_texts.WHY["en"]],
+                ig=dict(avertisment="When the last wall is blank and it's already on its way.",
+                        rezultat="Three neon shapes in 16 seconds, then one blank wall.",
+                        curiozitate="The last wall has no shape. Blup goes through it anyway.",
+                        intreb="Which shape should Blup turn into next? 💎",
+                        joc="A game for today: find a diamond, an oval and a rectangle around the house.",
+                        cheie="A short cartoon that helps kids ages 2 to 5 learn their shapes.",
+                        motiv="Blup has a new game every day."),
+                tags_ig=["#learnshapes", "#toddlerlearning", "#kidsanimation"],
+                tags_yt=["#shapes", "#kidsanimation", "#toddlers"],
+                yt_tags=["shapes for kids", "learn shapes", "diamond oval rectangle", "shapes for toddlers", "preschool learning", "toddler cartoon",
+                         "neon shapes", "Blup"]),
+        },
+    },
     "treaz-pana-la-miezul-noptii": {
         "sha256": {"ro": "2f30803be151486b2b8b4fdb2564f62d1ea1ea5c93a8f93f2d117be099c38446", "en": "586bbfdb998105ada7bfa2c4784d9a6aece8436e48c1ef8e980376ec09d89705"},
         "sondaj": {"ro": ("Cel mic", "Mama", "Tata", "Toți, la zece"), "en": ("The little one", "Mom", "Dad", "Everyone, by ten")},
@@ -1067,6 +1096,12 @@ def texts(film: str, lang: str, tip: str = TIPURI[0]) -> dict:
     return kids_texts.pack(**x, ig=["\n".join(s for s in sus if s), r["joc"], f"{r['cheie']} {r['motiv']}"], credit="")
 
 
+def limbi(film: str) -> tuple[str, ...]:
+    """Limbile în care există filmul. Un episod nou se face pentru un singur cont (docs/KNOWHOW.md, 28 dec.), deci are textele, vocea și
+    coperta doar în limba lui."""
+    return tuple(lg for lg in ("ro", "en") if lg in FILMS[film]["texte"])
+
+
 def ready(film: str, lang: str) -> bool:
     return bool(FILMS[film]["sha256"].get(lang))
 
@@ -1260,7 +1295,7 @@ def make_reluari(alese: dict[str, tuple[str, str]]) -> list[dict]:
 
 if __name__ == "__main__":
     for film_ in FILMS:
-        for lang_ in ("ro", "en"):
+        for lang_ in limbi(film_):
             if ready(film_, lang_):
                 f_ = fetch(film_, lang_)
                 print(film_, lang_, subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height,r_frame_rate:format=duration,size",

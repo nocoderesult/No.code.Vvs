@@ -75,6 +75,9 @@ def _miez(nume):
     if nume == "patrat": return np.array([(-.70, .28), (.70, .28), (.70, 1.68), (-.70, 1.68)]), .28
     if nume == "triunghi": return np.array([(-1.13, .30), (1.13, .30), (0, 2.28)]), .30
     if nume == "cerc": t = np.linspace(0, 2 * math.pi, 120, endpoint=False); return np.stack([.70 * np.cos(t), 1.0 + .70 * np.sin(t)], 1), .30
+    if nume == "romb": return np.array([(0, .25), (.93, 1.34), (0, 2.43), (-.93, 1.34)]), .20  # mai înalt decât lat, ca să nu pară un pătrat întors
+    if nume == "oval": t = np.linspace(0, 2 * math.pi, 160, endpoint=False); return np.stack([1.40 * np.cos(t), .97 + .87 * np.sin(t)], 1), .06
+    if nume == "dreptunghi": return np.array([(-1.26, .28), (1.26, .28), (1.26, 1.70), (-1.26, 1.70)]), .24
     if nume != "inima": raise ValueError(nume)
     C, T, R = np.array([.60, 1.42]), np.array([0, .27]), .42; d = T - C; l = np.linalg.norm(d); a = math.atan2(d[1], d[0]) + math.acos(R / l)  # doi lobi și laturi drepte până la vârf: vârful rămâne plin
     q = [T] + [C + R * np.array([math.cos(t), math.sin(t)]) for t in np.linspace(a, math.pi - math.acos(min(1.0, 0.0)) + .55, 40)]; dr = np.array(q); return np.vstack([dr, [[0, 1.42]], (dr * [-1, 1])[:0:-1]]), .22
@@ -101,7 +104,7 @@ def _tabel2(P, r):
 
 
 def forma(nume=None, k=1.0):
-    """Corpul devine o formă (pătrat, triunghi, inimă), k = cât din drum. Fața rămâne la locul ei, pe partea plată din față. Fără
+    """Corpul devine o formă (pătrat, triunghi, inimă, romb, oval, dreptunghi), k = cât din drum. Fața rămâne la locul ei, pe partea plată din față. Fără
     argumente: iar el. După ea, ochii se reașază cu Blup.aseaza_ochii(). Brațele se trag înăuntru cu Pose.brate."""
     global FORMA, KF
     FORMA, KF = (nume, float(np.clip(k, 0, 1))) if nume else (None, 0.0)

@@ -141,6 +141,15 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
     nu sunt pentru copii, deci nu le luăm. YouTube a pus „[FIXED]” în titlul discuției despre Shorts-urile cu 0 vizualizări
     ([discuția oficială](https://support.google.com/youtube/thread/482113939)), dar mulți scriu acolo că la ei continuă. La noi, Shorts-urile din
     24–28 decembrie au între 0 și 28 de vizualizări.
+  - **Citit pe 29 dec.**: tot nimic nou despre Reels după eticheta AI din 2 decembrie
+    ([lista NapoleonCat, adusă la zi pe 29 dec.](https://napoleoncat.com/blog/instagram-new-features-and-updates/)), nici un anunț nou de la Mosseri.
+    - În SUA, Meta le pune celor sub 18 ani pauze de derulat la fiecare 15 minute și, până în februarie 2027, o limită de două ore pe zi
+      ([Social Media Today, 16 dec.](https://www.socialmediatoday.com/news/meta-implements-teen-restrictions-in-the-us/886121/)). Noi vorbim cu părinții,
+      deci nu ne așteptăm la vreun efect; **nedovedit**.
+    - YouTube face efecte pentru Shorts din descrieri în cuvinte, dar nu în UE
+      ([Social Media Today, 20 dec.](https://www.socialmediatoday.com/news/youtube-adds-ai-assisted-effects-creation-for-shorts/886395/)): nu ne ajută.
+    - **Postarea programată nu scade vizualizările**, spune Mosseri, citat de [Kontentino](https://www.kontentino.com/blog/does-scheduling-instagram-posts-hurt-reach/)
+      și de [ZoomSphere](https://www.zoomsphere.com/reach-myths) (surse la mâna a doua). Robotul nostru nu e deci motivul pentru care un clip e puțin arătat.
   - **Citit pe 24 dec.**: între 10 și 24 decembrie, nimic nou despre lungimea Reels-urilor, clipurile de probă, sondaje, coperte sau
     postarea prin API. Ce s-a văzut: un aviz înainte de publicare când fișierul are urme de AI
     ([Social Media Today](https://www.socialmediatoday.com/news/instagram-expands-enforcement-of-ai-content-labels/876230/); n-am putut
@@ -340,6 +349,11 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-28 | Voce: [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini), 43 de limbi, cu româna; vârsta, timbrul, emoția și ritmul se dau în cuvinte | Apache-2.0, deci și pentru bani; încă nu e în `transformers` (căutat în 5.26.0 și 5.27.1), merge în browser sau cu un program de compilat | aceeași voce de copil pe RO și EN, cu drept de folosire când Blup câștigă | **primul candidat** când se reia lucrul la voce; neprobat |
 | 2026-12-28 | Voci în română văzute și lăsate: [Pocket TTS în română](https://huggingface.co/Julian31415/pocket-tts-ro) (7 voci de adult), [amami-357m-ro](https://huggingface.co/surogate/amami-357m-ro) | CC-BY-NC, doar necomercial | – | **nu**: aceeași problemă de licență ca vocea de acum și nicio voce de copil |
 | 2026-12-28 | Două rânduri noi în raport: cât de repede vine primul răspuns al lecției (`kids_lectii.RASPUNS`) și prima copie față de a doua (`kids_report.copii`); coada scrie „a doua copie” | ale noastre, gratuite | vedem de ce pleacă lumea și de ce un film nu e arătat | **adoptat** ca măsurători |
+| 2026-12-29 | Episod pentru un singur cont: `limbi(film)` spune în ce limbi există filmul, iar textele, scrisul, ceasul, copertele și verificările o întreabă pe ea | al nostru, gratuit | fiecare cont poate primi episodul lui, nu o copie | **adoptat** la „Zidul cu forme 2” (doar EN) |
+| 2026-12-29 | Lumină de neon în Blender: tub care luminează, iar strălucirea se pune numai pe punctele care se văd din cameră (câte o rază, `arena_noapte.se_vad`) | al nostru, gratuit, pe procesor | seara, forma se vede din prima clipă, fără să coloreze personajele din față | **adoptat** la „Zidul cu forme 2” |
+| 2026-12-29 | Două verificări noi pe toate cadrele (`blender/fete.py`): un lucru mic trece prin fața unei fețe; un braț scurt stă întins, jos, spre altcineva | ale noastre, gratuite | greșelile 1.7 și 2.104 nu mai pot scăpa a treia oară | **adoptat**; pe varianta veche a scenei le găsesc, pe cea reparată nu |
+| 2026-12-29 | [earshot](https://aitoolradar.io/open-source/earshot): efecte sonore făcute din cod, 922 de modele | cod MIT, sunete CC0 sau din domeniul public; merge pe procesor; se instalează doar de pe GitHub | efecte mai bogate decât ale noastre | de urmărit: neprobat |
+| 2026-12-29 | [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0): efecte sonore după descriere, până la 30 s | Apache-2.0, dar cere placă video NVIDIA | efecte pe măsura fiecărei scene | **nu** acum: n-avem placă video gratuită |
 
 ## 6. Jurnal de studiu
 
@@ -996,3 +1010,21 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **„Pune pauză când…”** (omul oprește clipul la momentul potrivit) nu e un tipar: patru clipuri, de 19,8, 2,3, 0,5 și 0,4 ori mediana contului lor.
   - **Idee, de urmărit**: cel mic e bolnav și cineva îl ajută. La un serial cunoscut, două clipuri la rând despre asta au sărit de 67 și de 8 ori peste
     mediana contului. Un singur cont, deci doar o idee: „Doctorul Blup”.
+- **2026-12-29: primul film cu ceas de ghicit a pornit bine.** „Îl găsești pe Blup?”, pe contul EN, unde a ieșit primul: 1.046 de vizualizări în 7 ore și
+  32% plecați în primele 3 secunde. Celelalte 39 de postări au la 6 ore 175 la mijloc. Pe Facebook, 220 în aceleași 7 ore.
+  - **Cât de sigur e**: un singur film, care avea trei lucruri bune deodată: a ieșit primul, copilul caută ceva și sub întrebare merge ceasul. Nu știm
+    care a contat. Predicția din 28 decembrie era mai slabă (între 40 și 45% plecați), deci filmul a mers mai bine decât mă așteptam.
+  - **Următoarea probă**: „Zidul cu forme 2” are trei ceasuri și iese doar pe EN. A doua copie a lui „Îl găsești pe Blup?”, pe RO, tot cu ceas, ar
+    trebui să rămână sub 300, dacă ordinea e cea care hotărăște.
+  - **Copiile, cu o zi în plus**: pe Instagram, prima 328 la mijloc, a doua 156 (18 perechi; peste 300 trec 9, respectiv niciuna); pe Facebook 149 și 2
+    (19 perechi).
+  - **Cei 50 de creatori, pe o săptămână (22–29 decembrie)**: contul cu lecții și „zece prieteni” a crescut cu 76%, cam 10.900 de urmăritori pe zi;
+    următoarele trei cu 5–9%; 20 din 50 n-au crescut deloc, printre ele conturi cu milioane de urmăritori. La mia de aprecieri noi, lecțiile aduc 240
+    de urmăritori, iar contul din mijloc cu glume și povești pierde 8. A cincea citire cu același rezultat.
+  - **Ce fel de lecție**: la același cont, ultimele nouă clipuri. Cele patru în care zece lucruri cu față își spun numele: 56.879 (fructe uscate),
+    21.345 (ustensile de bucătărie), 9.043 (flori, în două zile), 7.464 (haine, într-o zi). Celelalte cinci (numere, emoții, steaguri, minuni ale
+    lumii, obiceiuri bune): între 1.002 și 2.109. Deci **numele lucrurilor, nu numerele și nici emoțiile**.
+  - **Primul cadru e mereu același**: toți zece deodată, pe diagonală, de la cel mai mare, în față, la cel mai mic, în spate; numele lecției pe un semn sus;
+    la flori, și numele fiecăruia într-o etichetă.
+  - **Ce facem cu asta**: următorul episod pentru RO e „Zece prieteni de jeleu”, cu animalele noastre: toți zece în primul cadru, primul nume în prima
+    secundă. „Cioc-cioc! Cine e? 2” vine după el.

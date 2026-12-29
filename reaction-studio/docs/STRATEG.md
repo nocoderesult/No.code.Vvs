@@ -48,6 +48,7 @@ Fiecare pas are un „gata când”. Treci la următorul doar după ce e îndepl
 git fetch origin main && git checkout main && git pull --ff-only origin main
 cd reaction-studio && pip install -q requests numpy pillow pyflakes librosa
 command -v ffmpeg || (apt-get update -qq && apt-get install -y -qq ffmpeg)
+command -v fluidsynth || (apt-get update -qq && apt-get install -y -qq fluidsynth fluid-soundfont-gm)   # muzica filmelor
 (cd remotion && npm ci --no-audit --no-fund)
 python -m studio.kids_check
 python -m studio.kids_coada          # ce film iese, când, pe ce limbă (ora României): de aici spui datele proprietarului
@@ -68,9 +69,10 @@ tale și greșelile de evitat azi.
 - `python -m studio.kids_report` arată starea fiecărui canal: postări, erori, postări private, pauze și motivul lor.
 - **Programarea GitHub e neregulată.** Pe 17–18 dec., din ~20 de porniri programate („cron” la 15 minute) au venit doar
   câteva, mai ales în orele după o schimbare a fișierului workflow. Din 24 dec., o oră bună sărită o recuperează singură
-  următoarea rulare (rules: `slot_devreme_h`, `ore_de_zi`). Dacă ultima rulare `schedule` e mai veche de 4 ore,
-  pornește una cu mâna, „ca programată” (`acum = 0`: paza decide singură dacă e o oră bună, deci o pornire în plus nu
-  strică nimic):
+  următoarea rulare (rules: `slot_devreme_h`, `ore_de_zi`). Dacă ultima rulare `schedule` e mai veche de 4 ore, scrie în
+  raport cât a întârziat și ce postare a lipsit. O pornire de mână, „ca programată” (`acum = 0`: paza decide singură dacă
+  e o oră bună), se face **numai cu acordul scris al proprietarului**: regula lui e că postarea merge singură, iar de
+  mână se fac doar probe (`proba=1`):
   `gh api -X POST repos/nocoderesult/No.code.Vvs/actions/workflows/blup-autopost.yml/dispatches -f ref=main -f "inputs[acum]=0"`.
   Nu schimba workflow-ul doar ca să „repornești” programarea: fiecare schimbare o resetează.
 - **Blup cel mare de pe Instagram** (șase coperte puse de mână de proprietar): `state/kids_mozaic.json` spune ce bucată e pe fiecare
