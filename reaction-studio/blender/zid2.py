@@ -36,13 +36,13 @@ BUF, SPART = 276, 274  # zidul fără gaură trece peste el; de aici se vede gau
 APRINS = 299  # se aprinde neonul din jurul găurii lui
 INTRA, IESE = 348, 364  # sare în gaura lui și se potrivește; sare înapoi
 YZ = -.95  # unde se oprește al patrulea zid
-SAY = (("romb", "b", 11), ("ceurmeaza", "b", 39), ("oval", "b", 91), ("si", "b", 111), ("dreptunghi", "b", 163), ("faraforma", "b", 198), ("romb2", "b", 227), ("oval2", "b", 239), ("dreptunghi2", "b", 251), ("ceforma", "m", 300), ("eblup", "b", 346))
+SAY = (("romb", "b", 11), ("ceurmeaza", "b", 39), ("oval", "b", 91), ("si", "b", 111), ("dreptunghi", "b", 163), ("faraforma", "b", 198), ("romb2", "b", 227), ("oval2", "b", 239), ("dreptunghi2", "b", 251), ("ceforma", "m", 292), ("eblup", "b", 346))
 
 
 # ---------------------------------------------------------------- camera
 _CAM = ((0, (-.55, -7.4, 3.15), (.10, 0, 1.74)), (12, (-.50, -7.3, 3.0), (.06, 0, 1.70)), (24, (-.42, -7.0, 2.45), (0, 0, 1.52)), (36, (-.30, -7.2, 2.10), (0, 0, 1.46)), (50, (.05, -7.8, 2.55), (0, 0, 1.52)), (62, (.45, -7.9, 3.60), (.02, 0, 1.74)), (84, (.55, -7.6, 3.50), (.02, 0, 1.68)), (96, (.50, -7.2, 2.70), (.02, 0, 1.48)),
         (108, (.40, -7.2, 2.10), (.02, 0, 1.42)), (121, (.08, -7.8, 2.45), (0, 0, 1.50)), (133, (-.45, -7.9, 3.60), (-.02, 0, 1.74)), (156, (-.55, -7.6, 3.50), (-.02, 0, 1.68)), (168, (-.48, -7.2, 2.70), (-.02, 0, 1.48)), (180, (-.36, -7.2, 2.10), (-.02, 0, 1.42)), (193, (-.05, -7.8, 2.45), (0, 0, 1.50)), (204, (0, -7.8, 3.45), (0, 0, 1.72)),
-        (228, (0, -7.2, 3.25), (0, 0, 1.62)), (256, (0, -7.1, 3.0), (0, 0, 1.56)), (268, (0, -8.4, 2.45), (0, 0, 1.52)), (276, (0, -9.0, 2.30), (0, 0, 1.54)), (300, (0, -9.0, 2.30), (0, 0, 1.54)), (340, (0, -8.7, 2.25), (0, 0, 1.54)), (362, (0, -8.5, 2.20), (0, 0, 1.54)), (373, (-.25, -7.9, 2.35), (.04, 0, 1.56)), (384, (-.55, -7.4, 3.15), (.10, 0, 1.74)))
+        (228, (0, -7.2, 3.25), (0, 0, 1.62)), (256, (0, -7.1, 3.0), (0, 0, 1.56)), (268, (0, -8.4, 2.45), (0, 0, 1.52)), (276, (0, -9.4, 2.35), (0, 0, 1.54)), (300, (0, -9.8, 2.35), (0, 0, 1.54)), (342, (0, -9.5, 2.30), (0, 0, 1.54)), (362, (0, -9.4, 2.25), (0, 0, 1.54)), (373, (-.25, -7.9, 2.35), (.04, 0, 1.56)), (384, (-.55, -7.4, 3.15), (.10, 0, 1.74)))
 _CT = [tr(*((f, (*a, *b)[i]) for f, a, b in _CAM)) for i in range(6)]
 SOC = (*((t + 12, .030) for t in TREC), (BUF, .150), (INTRA, .035), (IESE + 8, .025))  # tremuratul camerei
 
@@ -175,7 +175,9 @@ def mic(t):
     if not 284 <= g <= 369: return None
     q = dict(NOU); q.update(k=KM, x=float(_MX(g)), y=float(_MY(g)), smile=1.0, brow=.6, tilt=.15, armL=.45, pupil=1.1, iris=1.0, wide=0.0, blush=1.0); q["z"] = sum(4 * h * ((g - a) / (b - a)) * (1 - (g - a) / (b - a)) for a, b, h in HOPM if a < g < b)
     x, a = max(((g - b, .8 * h) for _, b, h in HOPM if b <= g), key=lambda v: -v[0], default=(99, 0)); q["sz"] = turtire(x, 4, min(.26, a)); q["air"] = ne(q["z"] / .2); ras = bump(g, 349, 364, 2); q["happy"] = ras; q["open"] = .42 + .6 * ras; q["rz"] = .55 * bump(g, 286, 303) + .22 * bump(g, 303, 340) + .60 * bump(g, 341, 356) - .9 * ne((g - 356) / 3)
-    q["armR"] = .45 + .50 * bump(g, 300, 336) + .45 * ras; q["armL"] = .45 + .45 * ras + .3 * bump(g, 286, 299); q["sz"] *= 1 + .05 * ras * math.sin(g * 1.35); q["lid"] = max(float(np.clip(1.25 - abs(g - c) / 1.6, 0, 1)) for c in (304, 332)) * (1 - q["happy"]); q["ry"] = -.07 * bump(g, 302, 338); return q
+    q["armR"] = .88 + .08 * bump(g, 300, 336); q["armL"] = .72 + .18 * ras + .10 * bump(g, 286, 299)  # brațele stau ridicate: unul lăsat jos, întins spre Blup, arată ca un ciot
+    q["sz"] *= 1 + .06 * bump(g, 309, 340, 2) * abs(math.sin(math.pi * (g - 312) / 12))  # tresaltă pe bătaie cât așteaptă răspunsul
+    q["sz"] *= 1 + .05 * ras * math.sin(g * 1.35); q["lid"] = max(float(np.clip(1.25 - abs(g - c) / 1.6, 0, 1)) for c in (304, 332)) * (1 - q["happy"]); q["ry"] = -.07 * bump(g, 302, 338); return q
 
 
 UITE_MARE = ((-12, "zid"), (5, "cam"), (45, "zid"), (55, "cam"), (117, "zid"), (127, "cam"), (187, "zid"), (196, "cam"), (232, "zid"), (236, "cam"), (244, "zid"), (248, "cam"), (300, "stanga"), (307, "dreapta"), (315, "mic"), (331, "cam"), (374, "zid"))
@@ -216,11 +218,26 @@ def confetti(d, t):
     return (d["p"][0] + d["v"][0] * e + .12 * math.sin(4 * a + d["f"]), d["p"][1] + d["v"][1] * e, max(.1, z)), k, tuple(d["f"] + w * a for w in d["w"])
 
 
+def _in_fata(d, FE):
+    """Trece bucățica, văzută de la cameră, prin fața lui Blup sau a celui mic?"""
+    for t, o, L_ in FE:
+        x = firimitura(d, t)
+        if x is None: continue
+        p = np.asarray(x[0]) - o
+        if any(p[1] < c[1] - o[1] and np.hypot(*(p * (c[1] - o[1]) / p[1] - (c - o))[[0, 2]]) < r for c, r in L_): return True
+    return False
+
+
 def _firimituri(G, n=64):
-    """Bucățele de burete care sar din marginea găurii, spre cameră, cad pe drum și rămân până pleacă zidul."""
-    g = np.random.default_rng(5); o = []
-    for i in range(n):
-        p = G[int(g.integers(len(G)))]; d = p - np.array([0, 1.35]); d /= np.linalg.norm(d) + 1e-6; o.append(dict(t=SPART + g.uniform(0, 1.6), p=np.array([p[0], -.45, p[1]]), v=np.array([d[0] * g.uniform(.6, 2.6), -g.uniform(1.2, 4.6), 1.4 + d[1] * g.uniform(.5, 2.4) + g.uniform(0, 2.2)]), w=g.uniform(-8, 8, 3), k=float(g.choice([.55, .8, 1.15, 1.6], p=[.3, .35, .25, .1])), f=i % 3, r=.05))
+    """Bucățele de burete care sar din marginea găurii, spre cameră, cad pe drum și rămân până pleacă zidul. Nu trec prin fața fețelor
+    (o bucată albă peste gură arată ca un dinte), nu se opresc lângă cel mic și nu se strâng grămadă."""
+    g = np.random.default_rng(5); o = []; FE = []; J = []
+    for t in range(SPART, 371, 2): q, m = mare(t), mic(t); FE.append((t, np.array(cam(t)[0]), [(np.array((q["x"], q["y"] - .7, q["z"] + 1.0)), .86)] + ([(np.array((m["x"], m["y"] - .35, m["z"] + .55)), .62)] if m else [])))
+    while len(o) < n:
+        i = len(o); p = G[int(g.integers(len(G)))]; d = p - np.array([0, 1.35]); d /= np.linalg.norm(d) + 1e-6; d = (dict(t=SPART + g.uniform(0, 1.6), p=np.array([p[0], -.45, p[1]]), v=np.array([d[0] * g.uniform(.6, 2.6), -g.uniform(1.2, 4.6), 1.4 + d[1] * g.uniform(.5, 2.4) + g.uniform(0, 2.2)]), w=g.uniform(-8, 8, 3), k=float(g.choice([.55, .8, 1.15, 1.6], p=[.3, .35, .25, .1])), f=i % 3, r=.05))
+        j = np.asarray(firimitura(d, 340)[0])[:2]
+        if np.hypot(j[0] + .95, j[1] + 2.30) < 1.0 or any(np.hypot(*(j - v)) < .24 for v in J) or _in_fata(d, FE): continue
+        o.append(d); J.append(j)
     return o
 
 
@@ -288,7 +305,7 @@ class Scene(P.Scene):
             s.misca(e, lambda x, j=j, y=y: dict(location=(0, y if zid_y(j, x) is None else zid_y(j, x), zid_z(j, x) + .02 * abs(math.sin(x * .8 + j)) * (j < 3 or t < BUF)), rotation_euler=(zid_inclinat(j, x), 0, 0)), f, ("location", "rotation_euler"))
         for o in r["ziduri"][4][0].children:
             if o.name.startswith("neon"): o.hide_render = t < APRINS
-        pr = 0.0 if t < APRINS else (.75, .10, .95, .35)[int(t - APRINS)] if t < APRINS + 4 else 1.0; ne_ = [.86 + .14 * bat] * 3 + [0.0, pr * (.86 + .14 * bat)]
+        pr = 0.0 if t < APRINS else (.55, .90, .55, .85)[int(t - APRINS)] if t < APRINS + 4 else 1.0; ne_ = [.86 + .14 * bat] * 3 + [0.0, pr * (.86 + .14 * bat)]
         for (_, m, _), k in zip(r["ziduri"], ne_):
             if m: s.N.aprinde(m, k)
         ln = r["lumini"]["neon"]; k = 0.0

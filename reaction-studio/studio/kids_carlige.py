@@ -177,7 +177,7 @@ VORBE: dict[str, dict[str, tuple]] = {
     "zidul-cu-forme-2": {
         "en": ((44, 90, "WHAT'S NEXT?", "alb"), ("vocea", "forme2", "oval", 91, "OVAL!", ("galben",)), (113, 162, "AND THIS?", "alb"), ("vocea", "forme2", "dreptunghi", 163, "RECTANGLE!", ("galben",)),
                ("vocea", "forme2", "faraforma", 198, "OH NO!|THERE'S NO SHAPE!", ("alb", "alb")), ("vocea", "forme2", "romb2", 227, "DIAMOND?", ("galben",)), ("vocea", "forme2", "oval2", 239, "OVAL?", ("azur",)), ("vocea", "forme2", "dreptunghi2", 251, "RECTANGLE?!", ("portocaliu",)),
-               (276, 292, "POOF!", "galben"), ("vocea", "forme2", "ceforma", 300, "WHAT SHAPE|IS THIS?", ("alb", "alb")), ("vocea", "forme2", "eblup", 346, "IT'S BLUP!", ("roz",)))},
+               (276, 292, "POOF!", "galben"), ("vocea", "forme2", "ceforma", 292, "WHAT SHAPE|IS THIS?", ("alb", "alb")), (322, 345, "WHAT SHAPE?", "alb"), ("vocea", "forme2", "eblup", 346, "IT'S BLUP!", ("roz",)))},
     "nu-l-trezi-pe-blup": {
         "ro": ((44, 65, "CE CULOARE E?", "alb"), ("vocea", "culori", "blue", 66, "ALBASTRU!", ("albastru",)), (121, 136, "ȘȘȘT!", "alb"), (141, 178, "ȘI ASTA?", "alb"), ("vocea", "amestec", "green", 179, "VERDE!", ("verde",)),
                (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
