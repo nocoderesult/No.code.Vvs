@@ -41,6 +41,7 @@ CEAS: dict[str, dict[str, tuple[tuple[int, ...], ...]]] = {
     "il-gasesti-pe-blup": _la_fel((36, 72, 540, 472), (132, 168, 540, 472), (228, 264, 540, 472), (312, 348, 540, 472)),  # unde apare apoi numele fructului
 }
 CEAS["zidul-cu-forme-2"] = {"en": ((60, 91, 540, 345), (132, 163, 540, 345), (312, 346, 540, 345))}  # deasupra zidului care vine: gaura lui rămâne la vedere
+CEAS["cand-il-imbraci-de-iarna"] = {"ro": ((252, 288, 745, 585),)}  # „Ce lipsește?”: în geamul ușii, după ce se termină întrebarea
 TON = {"pisica-face-muu": 7}  # cu câte semitonuri e gama filmului față de do
 MUTE = {("pisica-face-muu", 360), ("zidul-cu-forme-2", 312)}  # bătăi care se văd, dar nu se aud: aici abia se termină „Blup?” (sau „this?”), iar sfârșitul s-ar pierde sub „toc”
 

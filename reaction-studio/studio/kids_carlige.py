@@ -42,6 +42,7 @@ FILM = {
     "nu-vreau-la-baie": {"modul": "cada", "n": 408, "y": 480, "pana": 44, "yv": 1410, "capat": 0},
     "zidul-cu-forme": {"modul": "zid", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 364},
     "zidul-cu-forme-2": {"modul": "zid2", "n": 384, "y": 400, "pana": 43, "yv": 1530, "capat": 366, "cul": "galben"},
+    "cand-il-imbraci-de-iarna": {"modul": "imbraca", "n": 432, "y": 372, "pana": 35, "yv": 355, "capat": 0},  # sus: fețele hainelor stau pe scară, de la 470 în jos
     "nu-l-trezi-pe-blup": {"modul": "trezi", "n": 408, "y": 1470, "pana": 43, "yv": 1530, "capat": 388},
     "nu-clipi": {"modul": "clipit", "n": 408, "y": 470, "pana": 43, "yv": 1590, "capat": 388},
     "cand-se-opreste-muzica": {"modul": "dans", "n": 408, "y": 370, "pana": 43, "yv": 1590, "capat": 392},
@@ -86,6 +87,8 @@ ECRAN: dict[str, dict[str, dict[str, tuple[str, str]]]] = {
         "en": {"avertisment": ("DON'T SAY", "CIRCLE!"), "rezultat": ("3 SHAPES,", "THEN SPLAT!"), "curiozitate": ("CAN HE FIT", "THEM ALL?")}},
     "zidul-cu-forme-2": {
         "en": {"avertisment": ("WATCH OUT FOR", "THE LAST WALL!"), "rezultat": ("3 SHAPES,", "1 SURPRISE!"), "curiozitate": ("WHAT SHAPE IS", "THE LAST ONE?")}},
+    "cand-il-imbraci-de-iarna": {
+        "ro": {"avertisment": ("NU-L ÎMBRĂCA", "ÎNCĂ!"), "rezultat": ("ÎMBRĂCAT ÎN", "13 SECUNDE!"), "curiozitate": ("CE ZICE CÂND", "E GATA?")}},
     "nu-l-trezi-pe-blup": {
         "ro": {"avertisment": ("NU-L TREZI", "PE BLUP!"), "rezultat": ("L-A PICTAT", "ÎN SOMN!"), "curiozitate": ("CE PĂȚEȘTI", "CÂND DORMI?")},
         "en": {"avertisment": ("DON'T WAKE", "HIM UP!"), "rezultat": ("HE GOT PAINTED", "IN HIS SLEEP!"), "curiozitate": ("WHAT IF YOU", "FALL ASLEEP?")}},
@@ -178,6 +181,10 @@ VORBE: dict[str, dict[str, tuple]] = {
         "en": ((44, 90, "WHAT'S NEXT?", "alb"), ("vocea", "forme2", "oval", 91, "OVAL!", ("galben",)), (113, 162, "AND THIS?", "alb"), ("vocea", "forme2", "dreptunghi", 163, "RECTANGLE!", ("galben",)),
                ("vocea", "forme2", "faraforma", 198, "OH NO!|THERE'S NO SHAPE!", ("alb", "alb")), ("vocea", "forme2", "romb2", 227, "DIAMOND?", ("galben",)), ("vocea", "forme2", "oval2", 239, "OVAL?", ("azur",)), ("vocea", "forme2", "dreptunghi2", 251, "RECTANGLE?!", ("portocaliu",)),
                (276, 292, "POOF!", "galben"), ("vocea", "forme2", "ceforma", 292, "WHAT SHAPE|IS THIS?", ("alb", "alb")), (322, 345, "WHAT SHAPE?", "alb"), ("vocea", "forme2", "eblup", 346, "IT'S BLUP!", ("galben",)))},
+    "cand-il-imbraci-de-iarna": {  # numele hainei e în culoarea ei; întrebarea rămâne scrisă cât se gândește copilul
+        "ro": (("vocea", "haine", "pulover", 39, "PULOVERUL!", ("mov",)), ("vocea", "haine", "cizme", 75, "CIZMELE!", ("albastru",)), ("vocea", "haine", "geaca", 111, "GEACA!", ("rosu",)),
+               ("vocea", "haine", "fular", 147, "FULARUL!", ("portocaliu",)), ("vocea", "haine", "caciula", 183, "CĂCIULA!", ("verde",)), (218, 289, "CE LIPSEȘTE?", "alb"), ("vocea", "haine", "manusi", 290, "MĂNUȘILE!", ("azur",)),
+               ("vocea", "brad", "gata", 316, "GATA!", ("galben",)), ("vocea", "haine", "vreaubaie", 360, "VREAU|LA BAIE!", ("alb", "galben")), ("vocea", "haine", "iar", 396, "IAR?!", ("alb",)))},
     "nu-l-trezi-pe-blup": {
         "ro": ((44, 65, "CE CULOARE E?", "alb"), ("vocea", "culori", "blue", 66, "ALBASTRU!", ("albastru",)), (121, 136, "ȘȘȘT!", "alb"), (141, 178, "ȘI ASTA?", "alb"), ("vocea", "amestec", "green", 179, "VERDE!", ("verde",)),
                (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
