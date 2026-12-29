@@ -55,3 +55,4 @@ Date, film, quote, what they reacted to, narrowest lesson. Do not generalise bey
 
 ### Accepted
 - **004** (beat-cut edit on the user's own song, gold 3D type, red marker, real sound effects). The user moved on with an OK.
+- **007 „O gătim”** (21 s, real kitchen footage, on the beat, the key word of each scene built from that scene's food: raw meat, cucumber, ketchup, melted cheese, bun; the steps stack into a burger that opens into the call to action). The user's words on the first version sent: „Hai ca e buna”. Reacted to: the ad as a whole, no detail given. Lesson for this account: real footage + big words made of the thing on screen + something happening on every beat is the direction to keep.

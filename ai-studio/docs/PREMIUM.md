@@ -50,7 +50,7 @@ Nu promitem vânzări, vizionări sau minute. Nu inventăm grabă: „doar azi�
 
 ## După 006: ce facem la clipurile contului
 
-Proprietarul vrea cele mai tari reclame, texte, litere și animații, din filmări. Regulile de mai jos sunt concluziile noastre din respingere, puse în practică la [007](../clipuri/007-o-gatim/SCENARIU.md); urmează să vedem dacă îi plac.
+Proprietarul vrea cele mai tari reclame, texte, litere și animații, din filmări. Regulile de mai jos sunt concluziile noastre din respingere, puse în practică la [007](../clipuri/007-o-gatim/SCENARIU.md), pe care proprietarul l-a găsit bun. Direcția asta rămâne.
 
 - **Filmare adevărată, nu o poză care stă.** Ceva se întâmplă în fiecare clipă, iar tăietura cade în mijlocul mișcării.
 - **Literele fac parte din scenă.** Sunt din materialul din cadru, primesc aceeași lumină, cad, sar, se topesc. Mari cât lățimea, în mijloc.
