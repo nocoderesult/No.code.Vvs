@@ -177,7 +177,7 @@ VORBE: dict[str, dict[str, tuple]] = {
     "zidul-cu-forme-2": {
         "en": ((44, 90, "WHAT'S NEXT?", "alb"), ("vocea", "forme2", "oval", 91, "OVAL!", ("galben",)), (113, 162, "AND THIS?", "alb"), ("vocea", "forme2", "dreptunghi", 163, "RECTANGLE!", ("galben",)),
                ("vocea", "forme2", "faraforma", 198, "OH NO!|THERE'S NO SHAPE!", ("alb", "alb")), ("vocea", "forme2", "romb2", 227, "DIAMOND?", ("galben",)), ("vocea", "forme2", "oval2", 239, "OVAL?", ("azur",)), ("vocea", "forme2", "dreptunghi2", 251, "RECTANGLE?!", ("portocaliu",)),
-               (276, 292, "POOF!", "galben"), ("vocea", "forme2", "ceforma", 292, "WHAT SHAPE|IS THIS?", ("alb", "alb")), (322, 345, "WHAT SHAPE?", "alb"), ("vocea", "forme2", "eblup", 346, "IT'S BLUP!", ("roz",)))},
+               (276, 292, "POOF!", "galben"), ("vocea", "forme2", "ceforma", 292, "WHAT SHAPE|IS THIS?", ("alb", "alb")), (322, 345, "WHAT SHAPE?", "alb"), ("vocea", "forme2", "eblup", 346, "IT'S BLUP!", ("galben",)))},
     "nu-l-trezi-pe-blup": {
         "ro": ((44, 65, "CE CULOARE E?", "alb"), ("vocea", "culori", "blue", 66, "ALBASTRU!", ("albastru",)), (121, 136, "ȘȘȘT!", "alb"), (141, 178, "ȘI ASTA?", "alb"), ("vocea", "amestec", "green", 179, "VERDE!", ("verde",)),
                (235, 248, "NU TE TREZI…", "galben"), (250, 282, "DAR ASTA?", "alb"), ("vocea", "culori", "red", 283, "ROȘU!", ("rosu",)), (306, 322, "HONC!", "galben"), (348, 361, "PLEOSC!", "alb"), ("vocea", "amestec", "oops", 364, "HOPA!", ("galben",))),
@@ -444,14 +444,51 @@ def compune(film_mp4: Path, film: str, lang: str, tip: str, dst: Path) -> Path:
     return _treci(film_mp4, sunet, dst, FILM[film]["n"], lambda f, im: deasupra(film, lang, tip, f, im), 17, "medium")
 
 
+def _lab(a):
+    """Culorile din RGB în Lab, unde distanța dintre două culori seamănă cu cât de diferite le vede ochiul."""
+    import numpy as np  # doar la montaj; postarea nu are nevoie de el
+    a = np.asarray(a, np.float32) / 255; a = np.where(a > .04045, ((a + .055) / 1.055) ** 2.4, a / 12.92)
+    x = a @ np.array(((.4124, .2126, .0193), (.3576, .7152, .1192), (.1805, .0722, .9505)), np.float32) / np.array((.9505, 1, 1.089), np.float32)
+    f = np.where(x > .008856, np.cbrt(x), 7.787 * x + 16 / 116); return np.stack((116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])), -1), x[..., 1]
+
+
+def citet(im: Image.Image, text: str, fel: str, y: float) -> tuple[float, float]:
+    """Cât se deosebesc literele unei vorbe de ce e în jurul lor, în treimea unde se văd cel mai slab: (distanța de culoare, contrastul de lumină)."""
+    import numpy as np
+    w, h = T.masuri_vorba(text, fel)[1:]; x0, y0 = max(0, int(W / 2 - w / 2) - 14), int(y - h / 2) - 10
+    A = np.asarray(im.convert("RGB").crop((x0, y0, min(W, int(W / 2 + w / 2) + 14), int(y + h / 2) + 10))).astype(np.float32); c1, c2 = (np.array(q, np.float32) for q in T.FEL[fel][:2])
+    k = np.clip(((A - c1) @ (c2 - c1)) / max(1.0, float((c2 - c1) @ (c2 - c1))), 0, 1)[..., None]; lit = np.abs(A - (c1 + k * (c2 - c1))).max(-1) < 26; aproape = lit.copy()
+    for d in range(1, 8):  # marginea literei și umbra ei nu sunt nici literă, nici fundal
+        for ax in (0, 1): aproape |= np.roll(lit, d, ax) | np.roll(lit, -d, ax)
+    lab, L = _lab(A); o = []
+    for a in np.array_split(np.arange(A.shape[1]), 3):
+        i, j = lit[:, a], ~aproape[:, a]
+        if i.sum() > 200 and j.sum() > 200:
+            p, q = float(np.median(L[:, a][i])), float(np.median(L[:, a][j])); o.append((float(np.linalg.norm(np.median(lab[:, a][i], 0) - np.median(lab[:, a][j], 0))), (max(p, q) + .05) / (min(p, q) + .05)))
+    return min((x for x, _ in o), default=99.0), min((x for _, x in o), default=99.0)
+
+
+def greu_de_citit(fel: str, culoare_: float, lumina: float) -> bool:
+    """Literele albe au umbră și le ajunge contrastul de lumină; cele colorate se pierd când fundalul are aproape aceeași culoare
+    (măsurat pe 73 de vorbe din șase filme, 29 decembrie)."""
+    return lumina < 2.2 if fel == "alb" else culoare_ < 45
+
+
 def gata(film: str, lang: str, curat: Path, sunet: Path, out: Path) -> Path:
     """Filmul gata, din randarea curată + vorbele; sunetul se ia neschimbat din filmul de până acum."""
     peste = Path(curat).parent / "peste"  # un cadru refăcut separat (altă replică) îl înlocuiește pe cel din film
+    V = [(a, b, t_, fel, y, {min(b - 1, a + 6), (a + b) // 2, max(a, b - 2)}) for a, b, t_, fel, y in vorbe(film, lang)]; slab: dict[tuple, tuple] = {}
 
     def pune(f, im):
-        q = peste / f"{lang}_{f:04d}.png"; return scris(film, lang, f, Image.open(q).convert("RGB") if q.exists() else im)
+        q = peste / f"{lang}_{f:04d}.png"; o = scris(film, lang, f, Image.open(q).convert("RGB") if q.exists() else im)
+        for a, _, t_, fel, y, K in V:
+            if f in K and fel in T.FEL: slab[(a, t_, fel)] = tuple(map(min, slab.get((a, t_, fel), (99.0, 99.0)), citet(o, t_, fel, y)))
+        return o
     for x in peste_fete(film, lang): print(f"ATENȚIE, {film} {lang}: scrisul trece peste o față: {x}", flush=True)
-    d = _treci(curat, sunet, out / f"{film}-{lang}.mp4", FILM[film]["n"], pune, 20, "slow"); print(f"{d.name}: {d.stat().st_size / 1e6:.1f} MB", flush=True); return d
+    d = _treci(curat, sunet, out / f"{film}-{lang}.mp4", FILM[film]["n"], pune, 20, "slow"); print(f"{d.name}: {d.stat().st_size / 1e6:.1f} MB", flush=True)
+    for (a, t_, fel), v in sorted(slab.items()):
+        if greu_de_citit(fel, *v): print(f"ATENȚIE, {film} {lang}: „{t_}” ({fel}, cadrul {a}) se citește greu peste ce e în spate (culoare {v[0]:.0f}, lumină {v[1]:.1f}): schimbă-i culoarea", flush=True)
+    return d
 
 
 def foaie(out: Path, film_mp4: Path, film: str, lang: str, tip: str = "", cate: int = 24, col: int = 12, lat: int = 170):

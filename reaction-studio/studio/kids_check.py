@@ -582,6 +582,8 @@ def check_film():
 
 def check_greseli():
     """Greșelile din docs/GRESELI.md pe care le poate opri un program (numerele sunt cele de acolo)."""
+    from PIL import Image
+
     from . import kids_carlige as C, kids_film_check, kids_slide_voice
 
     for film in kids_film_check.MONTAJ:
@@ -631,6 +633,10 @@ def check_greseli():
     urat = kids_film_check.urat
     if not urat("Hot. Cold. F" + "uck. Down.", "en") or urat("Can you count? One, two. Cock-a-doodle-doo! Duck. Pass!", "en") or urat("Mov! Pui! Pisica face miau! Cutie!", "ro"):
         bad("4.29: o vorbă urâtă nu e prinsă la ascultare sau una curată e luată drept urâtă")
+    for fel, greu in (("roz", True), ("galben", False)):  # 6.14: proba măsurătorii, pe o podea roz
+        im = Image.new("RGBA", (C.W, C.H), (196, 22, 128, 255)); C.T.pune_vorba(im, [(0, 24, "BLUP!", fel, 1400)], 12, 1400)
+        if C.greu_de_citit(fel, *C.citet(im, "BLUP!", fel, 1400)) != greu:
+            bad(f"greșeli 6.14: măsurătoarea scrisului greu de citit nu mai merge („{fel}” pe roz)")
     doc = (ROOT / "docs" / "GRESELI.md").read_text()
     nr = re.findall(r"^\| (\d+\.\d+) \|", doc, re.M)
     if len(set(nr)) != len(nr) or any(int(b.split(".")[1]) != int(a.split(".")[1]) + 1 for a, b in zip(nr, nr[1:]) if a.split(".")[0] == b.split(".")[0]):
