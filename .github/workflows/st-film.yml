@@ -1,0 +1,88 @@
+# Randează cadrele 3D ale unui clip S&T pe mai multe calculatoare deodată. Nu postează nimic și nu folosește secrete.
+# Pornește doar când se schimbă randare.json pe ramura de lucru a contului S&T.
+name: S&T film (cadre 3D în paralel)
+on:
+  push:
+    branches: ["claude/wizardly-brown-izwyzq"]
+    paths: ["ai-studio/clipuri/*/film/randare.json"]
+permissions:
+  contents: read
+concurrency:
+  group: st-film-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FILM: ai-studio/clipuri/012-la-frizer/film
+  PACHETE: bpy==5.2.6 numpy==2.5.5 scipy==1.18.1 numba==0.68.1 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 fonttools==4.69.1 brotli==1.2.1 skia-python==144.1
+  SISTEM: libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0
+jobs:
+  simulare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      parti: ${{ steps.p.outputs.parti }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ai-studio/clipuri/012-la-frizer/film
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Programe
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq $SISTEM > /dev/null
+          pip install -q $PACHETE
+      - id: p
+        name: Scaunul și părul simulat
+        env:
+          ATELIER: ${{ github.workspace }}/lucru/
+        run: |
+          mkdir -p "$ATELIER"
+          python $FILM/mediu.py $FILM/mediu.exr
+          python $FILM/randare.py sim
+          cp $FILM/mediu.exr "$ATELIER/mediu.exr"
+          echo "parti=$(python $FILM/randare.py plan)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lucru
+          path: lucru
+          retention-days: 2
+          compression-level: 1
+  cadre:
+    needs: simulare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        parte: ${{ fromJSON(needs.simulare.outputs.parti) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ai-studio/clipuri/012-la-frizer/film
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: lucru
+          path: lucru
+      - name: Programe
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq $SISTEM > /dev/null
+          pip install -q $PACHETE
+      - name: Cadrele
+        env:
+          ATELIER: ${{ github.workspace }}/lucru/
+        run: |
+          cp lucru/mediu.exr $FILM/mediu.exr
+          python $FILM/randare.py cadre ${{ matrix.parte }} cadre
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cadre-${{ matrix.parte }}
+          path: cadre
+          retention-days: 3
+          compression-level: 0
