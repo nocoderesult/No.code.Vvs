@@ -1010,3 +1010,21 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **„Pune pauză când…”** (omul oprește clipul la momentul potrivit) nu e un tipar: patru clipuri, de 19,8, 2,3, 0,5 și 0,4 ori mediana contului lor.
   - **Idee, de urmărit**: cel mic e bolnav și cineva îl ajută. La un serial cunoscut, două clipuri la rând despre asta au sărit de 67 și de 8 ori peste
     mediana contului. Un singur cont, deci doar o idee: „Doctorul Blup”.
+- **2026-12-29: primul film cu ceas de ghicit a pornit bine.** „Îl găsești pe Blup?”, pe contul EN, unde a ieșit primul: 1.046 de vizualizări în 7 ore și
+  32% plecați în primele 3 secunde. Celelalte 39 de postări au la 6 ore 175 la mijloc. Pe Facebook, 220 în aceleași 7 ore.
+  - **Cât de sigur e**: un singur film, care avea trei lucruri bune deodată: a ieșit primul, copilul caută ceva și sub întrebare merge ceasul. Nu știm
+    care a contat. Predicția din 28 decembrie era mai slabă (între 40 și 45% plecați), deci filmul a mers mai bine decât mă așteptam.
+  - **Următoarea probă**: „Zidul cu forme 2” are trei ceasuri și iese doar pe EN. A doua copie a lui „Îl găsești pe Blup?”, pe RO, tot cu ceas, ar
+    trebui să rămână sub 300, dacă ordinea e cea care hotărăște.
+  - **Copiile, cu o zi în plus**: pe Instagram, prima 328 la mijloc, a doua 156 (18 perechi; peste 300 trec 9, respectiv niciuna); pe Facebook 149 și 2
+    (19 perechi).
+  - **Cei 50 de creatori, pe o săptămână (22–29 decembrie)**: contul cu lecții și „zece prieteni” a crescut cu 76%, cam 10.900 de urmăritori pe zi;
+    următoarele trei cu 5–9%; 20 din 50 n-au crescut deloc, printre ele conturi cu milioane de urmăritori. La mia de aprecieri noi, lecțiile aduc 240
+    de urmăritori, iar contul din mijloc cu glume și povești pierde 8. A cincea citire cu același rezultat.
+  - **Ce fel de lecție**: la același cont, ultimele nouă clipuri. Cele patru în care zece lucruri cu față își spun numele: 56.879 (fructe uscate),
+    21.345 (ustensile de bucătărie), 9.043 (flori, în două zile), 7.464 (haine, într-o zi). Celelalte cinci (numere, emoții, steaguri, minuni ale
+    lumii, obiceiuri bune): între 1.002 și 2.109. Deci **numele lucrurilor, nu numerele și nici emoțiile**.
+  - **Primul cadru e mereu același**: toți zece deodată, pe diagonală, de la cel mai mare, în față, la cel mai mic, în spate; numele lecției pe un semn sus;
+    la flori, și numele fiecăruia într-o etichetă.
+  - **Ce facem cu asta**: următorul episod pentru RO e „Zece prieteni de jeleu”, cu animalele noastre: toți zece în primul cadru, primul nume în prima
+    secundă. „Cioc-cioc! Cine e? 2” vine după el.
