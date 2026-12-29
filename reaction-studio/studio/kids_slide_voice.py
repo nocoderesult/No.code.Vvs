@@ -192,6 +192,10 @@ def alege(cands: list[tuple[float, str]], text: str) -> tuple[float, str]:
     return max((c for c in cands if c[0] >= top - .02), key=nota)
 
 
+# strigături pe care vocea engleză nu le spune bine (docs/GRESELI.md, 4.15): de două ori s-a pierdut timp cu ele
+GRELE = {"en": ("uh-oh", "uh oh", "yaay", "yaaay")}
+
+
 def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str = "/home/user/omni-venv/bin/python"):
     pre, lines = LINES[film]
     for lang in langs:
@@ -199,6 +203,8 @@ def build(langs=("en", "ro"), film: str = "culori", takes: int = 4, omni_py: str
         tracks = json.loads(f.read_text()) if f.exists() else {}
         todo = {k: t for k, t in lines[lang].items() if not (tracks.get(k, {}).get("text") == t and (OUT / lang / f"{pre}_{k}.mp3").exists())}
         print(f"{lang}: {len(todo)} replici noi", flush=True)
+        if rele := [t for k, t in todo.items() if any(w in t.lower() for w in GRELE.get(lang, ())) and not FRAZE.get((film, lang), {}).get(k)]:
+            raise SystemExit(f"{lang}: {rele}: vocea nu le spune bine; alege altă expresie („Oh no!”, „Hooray!”) sau tai-o dintr-o frază (FRAZE)")
         if lang == "ro" and todo:
             voice.WHISPER_MODEL = "large-v3-turbo"
             lot = [{"text": t, "lang": "ro", "voice": "blup", "seed": 900 + s,

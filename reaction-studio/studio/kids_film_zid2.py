@@ -69,8 +69,8 @@ def music(path: Path):
         for f, x, v in ((13, "G5", 74), (20, "A5", 70), (24, "C6", 88)) if i < 2 else (): add(t + f, MT, x, v, .22, up); add(t + f, GL, x, v - 14, .4, up)
     # al patrulea zid: niciun desen; basul coboară pe vârfuri, viorile tremură
     for f, x in ((190, "D3"), (194, "C#3"), (198, "C3"), (202, "B2")): add(f, BA, x, 108, .3); add(f, PZ, n(x) + 12, 92, .15)
-    for x in ("A3", "C4", "D#4", "F#4"): add(196, SX, x, 82, 2.6)
-    add(204, TM, "A2", 78, 1.6)
+    for x in ("A3", "C4", "D#4", "F#4"): add(196, SX, x, 68, 2.5)
+    add(204, TM, "A2", 62, 1.4)
     # panica: câte o formă pe bătaie, tot mai sus
     for j, (nume, p) in enumerate(F.SPAIMA):
         x = n("A2") + 2 * j; add(p, BA, x, 108, .3); add(p + 8, BA, x + 1, 80, .2); [add(p, PZ, x + q, 88, .15) for q in (12, 19, 24)]; add(p, VB, x + 36, 84, .2); add(p + 1.3, VB, x + 39, 74, .2); drum(p, 36, 88); drum(p, 37, 88)
@@ -82,18 +82,18 @@ def music(path: Path):
     add(264, TM, "D3", 84, .8)
     drum(F.SPART, 36, 126); drum(F.SPART, 41, 112, .5); add(F.SPART, TM, "C2", 120, .7); [add(F.SPART, TB, x, 98, .14) for x in ("C2", "F#2", "C3")]
     # cel mic vine; se aprinde conturul; „Ce formă e asta?”
-    for f, x in ((284, "C4"), (292, "E4"), (300, "G4"), (306, "E4")): add(f, PZ, x, 100, .15); add(f, CL, n(x) + 12, 72, .14)
-    for j, x in enumerate(("C6", "E6", "G6")): add(F.APRINS + 1.3 * j, GL, x, 92, .5)
+    for f, x in ((284, "C4"), (292, "E4"), (299, "G4")): add(f, PZ, x, 92, .15); add(f, CL, n(x) + 12, 64, .14)
+    for j, x in enumerate(("C6", "E6", "G6")): add(F.APRINS + 1.0 * j, GL, x, 74, .3)
     # se uită la contur și se recunoaște: tema, încet, apoi tot mai sigur pe ea
     for f, x, v in ((312, "A2", 72), (324, "A2", 100), (336, "C3", 108)): add(f, BA, x, v, .85); drum(f, 51, v - 34); drum(f + 8, 51, v - 50)
-    for f, x, v in ((312, "E5", 90), (320, "G5", 80), (324, "A5", 88), (332, "C6", 80), (336, "A5", 92), (340, "B5", 98)): add(f, VB, x, v, .5); add(f, PZ, n(x) - 12, v - 18, .15)
-    for j, q in enumerate((("E4", "G4"), ("F4", "A4"), ("G4", "B4", "D5"))): [add(312 + 12 * j, SX, x, 44 + 14 * j, .98) for x in q]  # ca la celelalte întrebări, dar tot mai tare
+    for f, x, v in ((320, "G5", 84), (324, "A5", 90), (332, "C6", 80), (336, "A5", 92), (340, "B5", 98)): add(f, VB, x, v, .5); add(f, PZ, n(x) - 12, v - 18, .15)
+    for j, q in enumerate((("E4", "G4"), ("F4", "A4"), ("G4", "B4", "D5"))): [add(312 + 12 * j, SX, x, 30 + 21 * j, .98) for x in q]  # ca la celelalte întrebări, dar tot mai tare
     for j, x in enumerate(("G4", "A4", "C5", "D5", "E5", "G5", "A5", "C6", "D6", "E6")): add(342 + .6 * j, HP, x, 60 + 4 * j, .35)
     for j in range(6): drum(342 + j, 38, 20 + 11 * j, .08)
     # „E Blup!”: toată orchestra
-    t = F.INTRA; drum(t, 36, 116); drum(t, 49, 100, 1.6); add(t, TM, "C3", 104, .7); add(t, BA, "C2", 116, .5); acord(t, ("G4", "C5", "E5", "G5"), 96, .40)
-    acord(t + 8, ("F4", "A4", "D5", "F5"), 76, .16); drum(t + 8, 38, 78); acord(t + 12, ("G4", "C5", "E5", "G5"), 98, .5); drum(t + 12, 36, 98); drum(t + 12, 57, 78, 1.0); add(t + 12, BA, "C2", 108, .5)
-    for f, x, v in ((13, "G5", 78), (20, "A5", 74), (24, "C6", 92)): add(t + f, MT, x, v, .22); add(t + f, GL, x, v - 14, .4)
+    t = F.INTRA; drum(t, 36, 116); drum(t, 49, 58, .5); add(t, TM, "C3", 100, .3); add(t, BA, "C2", 116, .4); acord(t, ("G4", "C5", "E5", "G5"), 98, .22)  # o singură lovitură scurtă, apoi loc pentru „Blup!”
+    acord(t + 12, ("G4", "C5", "E5", "G5"), 104, .5); drum(t + 12, 36, 104); drum(t + 12, 57, 88, 1.2); drum(t + 12, 49, 70, 1.2); add(t + 12, BA, "C2", 110, .5)
+    for f, x, v in ((14, "G5", 78), (20, "A5", 74), (24, "C6", 92)): add(t + f, MT, x, v, .22); add(t + f, GL, x, v - 14, .4)
     for f, x, v in ((372, "G2", 104), (380, "G#2", 84)): add(f, BA, x, v, .4)  # urcă înapoi în „la”: începutul
     drum(372, 51, 56); drum(380, 51, 40)
     render(E, path, PROG, bpm=120, gain=.62, tail=.6)
@@ -161,19 +161,19 @@ def mix(tracks: dict, lang: str, npz: Path, mu: Path, out: Path):
     for f in (F.BUF + 12.4, F.BUF + 18.4): put(X, S.bloop(640, 980, .05), f, .10, .46)  # deschide ochii, pe rând
     # cel mic vine; se aprinde conturul; saltul în gaură
     for i, (a, b, _) in enumerate(F.HOPM[:2]): put(X, S.boing(340 + 40 * i, .18, 1.2), a, .10, .14 + .1 * i); put(X, S.thump(.18), b, .17, .20 + .1 * i)
-    a = neon(.30, 116.5, 4); k = np.repeat((.55, .9, .5, .85, 1, 1, 1, .8), len(a) // 8 + 1)[:len(a)]; put(X, a * np.convolve(k, np.ones(300) / 300, "same") * np.linspace(1, .2, len(a)), F.APRINS, .20); put(X, B.clinchet(1568, .7), F.APRINS + 4, .12); put(X, neon((342 - 303) / FPS, 116.5, 5), 303, .045)
-    for f, u in ((307, 1.0), (315, 1.12)): put(X, S.bloop(540 * u, 640 * u, .06), f, .07)
-    put(X, S.bloop(420, 980, .12), 331, .16); put(X, S.boing(170, .26, 1.4), 341.5, .18); put(X, S.swish(.28, 400, 3000, 46), 342, .22); put(X, fx["pop"], F.INTRA, .60); put(X, poc(260, .14, 71), F.INTRA, .46); put(X, S.thump(.35), F.INTRA, .52); put(X, fx["sparkle"], F.INTRA + 2, .20); put(X, bucurie(hihi, 31, 1.1), F.INTRA + 8, .17)
-    put(X, glas(hihi, 1.24, 1.10), F.INTRA + 11, .46, st)
+    a = neon(.30, 116.5, 4); k = np.repeat((.55, .9, .5, .85, 1, 1, 1, .8), len(a) // 8 + 1)[:len(a)]; put(X, a * np.convolve(k, np.ones(300) / 300, "same") * np.linspace(1, .2, len(a)), F.APRINS, .20); put(X, B.clinchet(1568, .35), F.APRINS, .10); put(X, neon((342 - 316) / FPS, 116.5, 5), 316, .045)
+    put(X, S.bloop(600, 720, .06), 317, .09)  # se uită la cel mic; mai devreme ar cădea peste „is this?”
+    put(X, S.bloop(420, 980, .12), 331, .16); put(X, S.boing(170, .26, 1.4), 341.5, .18); put(X, S.swish(.28, 400, 3000, 46), 342, .22); put(X, fx["pop"], F.INTRA, .60); put(X, poc(260, .14, 71), F.INTRA, .46); put(X, S.thump(.35), F.INTRA, .52); put(X, fx["sparkle"], F.INTRA + 12, .20); put(X, bucurie(hihi, 31, 1.1), F.INTRA + 11, .17)
+    put(X, glas(hihi, 1.24, 1.10), F.INTRA + 13, .46, st)
     for i, (a, b, _) in enumerate(F.HOPM[2:]): put(X, S.boing(350 + 25 * i, .15, 1.1), a, .07, .36 - .12 * i)
     put(X, S.boing(180, .24, 1.1), F.IESE, .14); put(X, S.thump(.35), F.IESE + 8, .40); put(X, S.boing(150, .24, .9), F.IESE + 8.5, .10)
     # la început: e pe loc, privește peste umăr, se întoarce spre noi
     put(X, C.scartiit(520, 700, .18, 2), 5, .12)
 
     # vocile
-    G = dict(faraforma=1.05, eblup=1.08, ceforma=1.0)
+    G = dict(faraforma=1.05, eblup=1.08, ceforma=1.12)
     for k, f in SAY.items():
-        x = tunde(S.load(P / tracks[k]["audio"]), .02) if k not in MIC else tunde(glas(S.load(P / tracks[k]["audio"]), 1.26, 1.0), .02)
+        x = tunde(glas(S.load(P / tracks[k]["audio"]), 1.0, 1.06 if k == "eblup" else 1.0), .02) if k not in MIC else tunde(glas(S.load(P / tracks[k]["audio"]), 1.26, 1.0), .02)
         x = x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9); a, b = int(.005 * S.SR), int(.03 * S.SR); x[:a] *= np.linspace(0, 1, a); x[-b:] *= np.linspace(1, 0, b); put(V, x, f + .4, G.get(k, 1.0), st + .06 if k in MIC else .5)
     Vm = V.mean(1); act = np.abs(Vm) > .15 * np.abs(Vm).max(); V *= 10 ** (-13.8 / 20) / (np.sqrt((Vm[act] ** 2).mean()) + 1e-9)
     e = np.convolve((np.abs(V).max(1) > .015).astype(float), np.ones(int(.12 * S.SR)) / int(.12 * S.SR), "same"); e = np.convolve(np.clip(e * 3, 0, 1), np.ones(int(.08 * S.SR)) / int(.08 * S.SR), "same")[:, None] * .78

@@ -780,13 +780,13 @@ FILMS: dict[str, dict] = {
             "en": dict(
                 title="Neon Shape Wall 💎 Learn Shapes with Blup: Diamond, Oval, Rectangle #shorts",
                 yt=["It's evening in the arena, and the holes in the walls glow like neon: a diamond, an oval, a rectangle. Blup turns into each shape and "
-                    "slips right through! Then comes a wall with no hole at all… so he makes one of his own.",
+                    "slips right through! Then comes a blank wall, with no shape at all… so he makes one of his own.",
                     "A game for today: look around the house for a diamond, an oval and a rectangle. A kite is a diamond, the door is a rectangle… what "
                     "did you find?",
                     kids_texts.WHY["en"]],
-                ig=dict(avertisment="When the last wall has no hole and it's already on its way.",
-                        rezultat="Three neon shapes in 16 seconds, then a wall with no hole.",
-                        curiozitate="The last wall has no hole. Blup goes through it anyway.",
+                ig=dict(avertisment="When the last wall is blank and it's already on its way.",
+                        rezultat="Three neon shapes in 16 seconds, then one blank wall.",
+                        curiozitate="The last wall has no shape. Blup goes through it anyway.",
                         intreb="Which shape should Blup turn into next? 💎",
                         joc="A game for today: find a diamond, an oval and a rectangle around the house.",
                         cheie="A short cartoon that helps kids ages 2 to 5 learn their shapes.",

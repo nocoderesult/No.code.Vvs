@@ -615,6 +615,10 @@ def check_greseli():
             bad(f"greșeli 2.33: {film}: marginea ecranului taie o față: {q}")
         for q in C.fete_acoperite(film):
             bad(f"greșeli 2.67: {film}: brațul sau trupul cuiva trece prin fața altuia: {q}")
+        for q in C.fete_cu_ceva_mic(film):
+            bad(f"greșeli 1.7: {film}: ceva mic trece prin fața unei fețe: {q}")
+        for q in C.brate_jos(film):
+            bad(f"greșeli 2.104: {film}: un braț scurt stă întins, jos, spre alt personaj: {q}")
         for lang in C.limbi(film):
             for a, b, t, *_ in C.vorbe(film, lang):
                 if b - a < 5:  # cea mai scurtă vorbă rostită are 5 cadre

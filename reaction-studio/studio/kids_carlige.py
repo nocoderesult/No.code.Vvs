@@ -387,14 +387,33 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
 }
 
 
-def fete_acoperite(film: str) -> list[str]:
-    """Bucățile în care brațul sau trupul unui personaj trece prin fața ochilor ori a gurii altuia: „339–375”. O listă veche, fără aceste cadre, nu spune nimic."""
+MICI_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {}    # lucruri mici care trec prin fața unei fețe și e bine așa (degetul copilului, un desen)
+CIOTURI_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {}  # brațe scurte întinse spre cineva, după ce bucata a fost privită
+
+
+def _bucati(film: str, cheie: str, voit: dict, macar: int) -> list[str]:
+    """Bucățile de film adunate din lista fețelor: „290–300”. O listă făcută înainte de verificarea asta nu spune nimic."""
     J = fete(FILM[film]["modul"]); S = []
-    for f in sorted(map(int, J.get("acoperite") or {})):
-        if any(a <= f <= b for a, b, _ in ACOPERITA_VOIT.get(film, ())): continue
+    for f in sorted(map(int, J.get(cheie) or {})):
+        if any(a <= f <= b for a, b, _ in voit.get(film, ())): continue
         if S and f - S[-1][-1] <= 2 * J["pas"]: S[-1].append(f)
         else: S.append([f])
-    return [f"{s[0]}–{s[-1]}" for s in S if s[-1] - s[0] + J["pas"] > ACOPERITA_MAX]
+    return [f"{s[0]}–{s[-1]}" for s in S if s[-1] - s[0] + J["pas"] > macar]
+
+
+def fete_cu_ceva_mic(film: str) -> list[str]:
+    """Bucățile în care o firimitură, un puf sau alt lucru mic trece prin fața unei fețe (docs/GRESELI.md, 1.7)."""
+    return _bucati(film, "mici", MICI_VOIT, 0)
+
+
+def brate_jos(film: str) -> list[str]:
+    """Bucățile în care un braț scurt stă întins, jos, spre alt personaj: arată ca un ciot (docs/GRESELI.md, 2.104)."""
+    return _bucati(film, "cioturi", CIOTURI_VOIT, ACOPERITA_MAX)
+
+
+def fete_acoperite(film: str) -> list[str]:
+    """Bucățile în care brațul sau trupul unui personaj trece prin fața ochilor ori a gurii altuia: „339–375”. O listă veche, fără aceste cadre, nu spune nimic."""
+    return _bucati(film, "acoperite", ACOPERITA_VOIT, ACOPERITA_MAX)
 
 
 def _cit(src: Path, extra: str = ""):
