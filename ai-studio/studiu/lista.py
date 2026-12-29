@@ -5,6 +5,8 @@ Rulează pe GitHub Actions, unde stau token-urile. Repo-ul e public, deci numele
 apar în jurnal: rezultatul pleacă criptat (vezi fluxul care îl pornește).
 
   STUDIU_CONTURI=cont1,cont2 IG_USER_ID=… IG_TOKEN=… python lista.py DOSAR_REZULTAT
+
+Cu STUDIU_POSTARI=100 se opresc la ultimele 100 de postări de la fiecare cont (două cereri pe cont); fără el, le ia pe toate.
 """
 from __future__ import annotations
 
@@ -63,7 +65,7 @@ def cere(campuri: str) -> tuple[dict, str]:
     return {}, "rețea"
 
 
-def cont(u: str) -> dict:
+def cont(u: str, cel_mult: int = 0) -> dict:
     campuri, limita, posts, dupa, prof = list(CAMPURI), 50, [], None, {}
     while True:
         ed = f"media{f'.after({dupa})' if dupa else ''}.limit({limita}){{{','.join(campuri)}}}"
@@ -81,6 +83,8 @@ def cont(u: str) -> dict:
         prof = prof or {k: v for k, v in d.items() if k != "media"}
         m = d.get("media", {})
         posts += m.get("data", [])
+        if cel_mult and len(posts) >= cel_mult:
+            return {**prof, "media": posts[:cel_mult], "campuri": campuri}
         dupa = m.get("paging", {}).get("cursors", {}).get("after")
         if not dupa or not m.get("data"):
             return {**prof, "media": posts, "campuri": campuri}
@@ -91,7 +95,7 @@ def main() -> int:
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     for i, u in enumerate([x.strip().lstrip("@") for x in os.environ["STUDIU_CONTURI"].split(",") if x.strip()], 1):
-        p = cont(u)
+        p = cont(u, int(os.environ.get("STUDIU_POSTARI") or 0))
         (out / f"cont{i}.json").write_text(json.dumps(p, ensure_ascii=False))
         n = p["media"]
         print(f"contul {i}: {len(n)} din {p.get('media_count', '?')} postări, {sum(x.get('media_type') == 'VIDEO' for x in n)} video, "
