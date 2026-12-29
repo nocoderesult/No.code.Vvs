@@ -1052,7 +1052,8 @@
    "series": "film",
    "film": "il-gasesti-pe-blup",
    "langs": [
-    "en"
+    "en",
+    "ro"
    ],
    "objects": [
     "căpșună",
@@ -1087,6 +1088,27 @@
     "film": "treaz-pana-la-miezul-noptii"
    },
    "time": "2026-12-29T09:50:15+00:00"
+  },
+  {
+   "id": "film-zidul-cu-forme-2",
+   "format": "film",
+   "series": "film",
+   "film": "zidul-cu-forme-2",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "romb",
+    "oval",
+    "dreptunghi",
+    "neon",
+    "seară"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "zidul-cu-forme-2"
+   },
+   "time": "2026-12-29T17:41:23+00:00"
   }
  ]
 }

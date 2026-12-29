@@ -1949,7 +1949,7 @@
   "privacy": "public",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=A1b4frBvCow&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true,
-  "thumb_try": "2026-12-29T02:30:24+00:00"
+  "thumb_try": "2026-12-29T17:44:49+00:00"
  },
  {
   "time": "2026-12-21T05:16:42+00:00",
@@ -2024,7 +2024,7 @@
   },
   "id": "5VTvQfLh4fQ",
   "privacy": "public",
-  "thumb_try": "2026-12-29T02:30:24+00:00",
+  "thumb_try": "2026-12-29T17:44:49+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=5VTvQfLh4fQ&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2568,7 +2568,7 @@
   },
   "id": "c1oKloD-n0E",
   "privacy": "public",
-  "thumb_try": "2026-12-29T02:30:24+00:00",
+  "thumb_try": "2026-12-29T17:44:49+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=c1oKloD-n0E&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -2590,7 +2590,7 @@
   },
   "id": "kYUow1rte18",
   "privacy": "public",
-  "thumb_try": "2026-12-29T02:30:24+00:00",
+  "thumb_try": "2026-12-29T17:44:49+00:00",
   "thumb": "HTTPError: 403 Client Error: Forbidden for url: https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=kYUow1rte18&uploadType=media {\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticat",
   "ok": true
  },
@@ -5079,6 +5079,155 @@
    "ecran": "curiozitate"
   },
   "id": "1583838206891863",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T17:41:51+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "zidul-cu-forme-2-en-curiozitate.mp4",
+  "episode": "film-zidul-cu-forme-2",
+  "objects": [
+   "romb",
+   "oval",
+   "dreptunghi",
+   "neon",
+   "seară"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "zidul-cu-forme-2",
+   "ecran": "curiozitate",
+   "lectie": "forme",
+   "ceas": true
+  },
+  "id": "213c1mMNHps",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T17:41:53+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "zidul-cu-forme-2-en-curiozitate.mp4",
+  "episode": "film-zidul-cu-forme-2",
+  "objects": [
+   "romb",
+   "oval",
+   "dreptunghi",
+   "neon",
+   "seară"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "zidul-cu-forme-2",
+   "ecran": "curiozitate",
+   "lectie": "forme",
+   "ceas": true
+  },
+  "id": "17995199589129381",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T17:43:13+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "zidul-cu-forme-2-en-curiozitate.mp4",
+  "episode": "film-zidul-cu-forme-2",
+  "objects": [
+   "romb",
+   "oval",
+   "dreptunghi",
+   "neon",
+   "seară"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "zidul-cu-forme-2",
+   "ecran": "curiozitate",
+   "lectie": "forme",
+   "ceas": true
+  },
+  "id": "1961479075019354",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T17:43:20+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "il-gasesti-pe-blup-ro-curat.mp4",
+  "episode": "film-il-gasesti-pe-blup",
+  "objects": [
+   "căpșună",
+   "portocală",
+   "pepene",
+   "bol",
+   "fructe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "il-gasesti-pe-blup",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "fructe",
+   "ceas": true
+  },
+  "id": "nm1yYKVEufY",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T17:43:23+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "il-gasesti-pe-blup-ro-curat.mp4",
+  "episode": "film-il-gasesti-pe-blup",
+  "objects": [
+   "căpșună",
+   "portocală",
+   "pepene",
+   "bol",
+   "fructe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "il-gasesti-pe-blup",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "fructe",
+   "ceas": true
+  },
+  "id": "18675760390055755",
+  "grila": false,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-29T17:44:41+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "il-gasesti-pe-blup-ro-curat.mp4",
+  "episode": "film-il-gasesti-pe-blup",
+  "objects": [
+   "căpșună",
+   "portocală",
+   "pepene",
+   "bol",
+   "fructe"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "il-gasesti-pe-blup",
+   "ecran": "curat",
+   "rand": "rezultat",
+   "lectie": "fructe",
+   "ceas": true
+  },
+  "id": "1228910729566689",
   "ok": true
  }
 ]
