@@ -1,6 +1,6 @@
-# ai-studio: contul despre AI
+# ai-studio: contul S&T Advertising
 
-Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat de Blup: alt folder, alt stil, alte conturi.
+S&T e o **agenție de marketing hibridă**: filmăm ce ai, creăm ce lipsește. Aici sunt clipurile, coperțile, marca și planul contului ([`docs/CONT.md`](docs/CONT.md)). A început ca un cont despre tool-uri AI, de aceea primele clipuri arată altfel. Separat de Blup: alt folder, alt stil, alte conturi.
 
 **Stadiu:** șapte clipuri de probă. Primul (001) a fost respins: nu asta vrea să arate contul. Al doilea (002) urmează formatul ales de proprietar: Claude pe ecran, apoi reclama întreagă. Al treilea (003) e primul în marca S&T, cu skillul pe care îl trimitem celor care comentează RUN. Al patrulea (004) e fără voce, tăiat pe melodia dată de proprietar. Al cincilea (005), o reclamă la burger dintr-o singură poză, a fost respins: neclar, litere și texte slabe, prea încărcat. Al șaselea (006), un afiș dezlipit până rămâne o reclamă bună, a fost respins și el: o poză care stă, titluri mici. Al șaptelea (007) e din filmări adevărate, cu litere care arată ca mâncarea din fiecare scenă, pe beat; la sfârșit vinde rețeta (skillul) sau ajutorul nostru; proprietarul a zis că e bun. Nimic postat, nicio postare automată pornită. Fișierele mp4 nu sunt aici: repo-ul e public, deci intră după aprobare.
 
@@ -41,7 +41,7 @@ Clipuri scurte în română: un tool AI filmat pe ecran, cu text animat. Separat
 | `clipuri/006-ramane-burgerul/` | „Lasă burgerul”: afișul dezlipit, reclama nouă, comparația, oferta; scenariul, sursele, sunetul |
 | `clipuri/007-o-gatim/` | „O gătim”: reclama gătită ca un burger, din filmări, cu litere din carne, castravete, cașcaval, ketchup și chiflă; scenele, straturile cu cuvinte, sunetul |
 | `clipuri/008-cum-am-gatit-o/` | „Cum am gătit-o”: filmarea din 007 lângă reclamă, despărțite de o linie aurie |
-| `coperti/` | coperțile de probă ale contului (cafenea, frizerie, detailing, sală), caruselul cu rețeta, poza de profil |
+| `coperti/` | coperțile de probă ale contului (cafenea, frizerie, detailing, sală), caruselele „Hibridă”, „Închis” și „Rețeta”, poza de profil |
 | `docs/PREMIUM.md` | ce face o reclamă să pară premium: textul, oferta, așezarea în pagină, cu surse |
 | `docs/CONT.md` | contul S&T: ce luăm de la 20 de conturi mari, profilul, săptămâna, drumul până la client |
 | `docs/STUDIU.md`, `studiu/` | ce am învățat din trei conturi mari despre AI, cu măsurătorile |

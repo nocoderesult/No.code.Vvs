@@ -53,15 +53,20 @@ Arătăm, nu lăudăm unealta. În profil și în descrieri nu scriem că trebui
 Propunere din studiul celor 20 de conturi, încă neaprobată de proprietar. De ce e așa și ce postăm: [`../docs/CONT.md`](../docs/CONT.md).
 
 ```
-Nume:       S&T | Reclame video
+Nume:       S&T | Agenție de marketing
 Categorie:  Agenție de publicitate
-Bio:        Facem reclame din ce vinzi tu 🍔☕💈
-            Vrei rețeta? Comentează RUN
-            Vrei s-o facem noi? Scrie-ne 👇
-Link:       Spune-ne ce vinzi
+Bio:        Hibridă: filmăm ce ai, creăm ce lipsește 🎬
+            Pentru afaceri locale ☕💈🚗
+            Faci tu reclama? Comentează RUN
+            O facem noi? Scrie-ne 👇
+Link:       Analiză gratuită: ce îți alungă clienții
 ```
 
-Primul rând spune ce facem, al doilea ce primești, al treilea ce faci tu. Numele conține cuvintele după care caută un patron și încape în cele 30 de caractere ale câmpului. Fără cifre și fără „cei mai buni” până nu avem clienți.
+Suntem o **agenție de marketing hibridă**: filmare reală și imagine creată, după client. Sloganul: **„Filmăm ce ai. Creăm ce lipsește.”** Cuvântul „hibridă” apare mereu lângă explicația asta, niciodată singur.
+
+Primul rând spune ce facem, al doilea pentru cine, apoi cele două uși: o faci tu sau o facem noi. Numele conține cuvintele după care caută un patron și încape în cele 30 de caractere ale câmpului; bio-ul are 124 din 150. Fără cifre și fără „cei mai buni” până nu avem clienți.
+
+La fiecare reclamă spunem cinstit ce e real și ce e creat, pe imagine („REAL …” / „CREAT …”) sau în mesaj, înainte de treabă.
 
 ## Verificarea
 

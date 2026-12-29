@@ -8,13 +8,14 @@ Făcut pe 29 decembrie 2026, din ultimele 100 de postări ale celor 20 de contur
 |---|---|
 | Postări citite (coperta, descrierea, cifrele) | 2.000 |
 | din care clipuri | 1.713 |
-| Clipuri pentru care Instagram a dat și fișierul | 764 |
+| Clipuri văzute | 794: 764 cu fișierul dat de Instagram, 12 repuse identic, 18 pe site-ul studioului care le-a făcut (la patru, filmul mare al aceluiași proiect) |
+| Din primele zece ale fiecărui cont | 91 din 200 |
 | Conturi fără niciun fișier de clip | 6 (plus unul doar cu filmele din carusele) |
 | Pagini în care duce linkul din bio, deschise și văzute | 18 din 20 (două refuză citirea automată) |
 
 „1x” înseamnă mediana contului: cât adună de obicei un clip acolo. Postările împinse cu bani sunt scoase din calcule: au milioane de vizionări și câteva sute de aprecieri.
 
-**Limite.** La clipurile fără fișier avem doar coperta, descrierea și cifrele. La vânzători am transcris primele 12 secunde și ultimele 8. Totul e corelație: vedem ce au în comun clipurile reușite, nu dovedim de ce au reușit.
+**Limite.** La celelalte 919 clipuri avem doar coperta, descrierea și cifrele: Instagram nu dă fișierul, iar TikTok și Vimeo refuză citirea automată, Facebook cere cont. Nu ocolim refuzurile. Pe Snapchat postează doar două dintre conturi și n-am găsit acolo niciunul dintre clipurile lipsă. Ce e și pe YouTube se poate vedea prin [Gemini API](https://aistudio.google.com/docs/video-understanding) (gratuit până la 8 ore de video pe zi), cu o cheie făcută de proprietar. La vânzători am transcris primele 12 secunde și ultimele 8. Totul e corelație: vedem ce au în comun clipurile reușite, nu dovedim de ce au reușit.
 
 ## Ce merge
 
@@ -26,6 +27,8 @@ Făcut pe 29 decembrie 2026, din ultimele 100 de postări ale celor 20 de contur
 6. **Totul e pe ecran din primul cadru.** Obiectul mare sau omul care pune întrebarea, plus două-patru cuvinte. La un vânzător mare, prima frază spusă e ce vinde omul și cât câștigă: cine se recunoaște rămâne.
 7. **Provocarea.** „Te provoc să vezi când se schimbă” a făcut 42x pe contul acela.
 8. **Omul din comentarii, vedetă.** „Comentează ME dacă vrei să fii următorul”: trei clipuri, 2,5–4,4x.
+9. **Real și creat, în aceeași reclamă.** La studioul de animație, al doilea cel mai apreciat clip (49.159 de aprecieri, față de mediana de 2.561) e o reclamă cu povestea desenată și finalul filmat: omul apare pe scaun, în fața camerei, trei secunde, apoi sigla. Un singur exemplu, dar e exact ce vindem. Rama rămâne aceeași la patru povești diferite.
+10. **O singură idee, marca la urmă.** La același studio, într-o reclamă de 60 de secunde pentru o aplicație, aplicația apare abia în ultimele 5. Alta, de 15 secunde, are pe ecran doar două cuvinte.
 
 ## Ce nu merge
 
@@ -43,29 +46,34 @@ Făcut pe 29 decembrie 2026, din ultimele 100 de postări ale celor 20 de contur
 
 ## Contul nostru
 
-Propunere, încă neaprobată de proprietar.
+S&T e o **agenție de marketing hibridă** (hotărât de proprietar). Restul e propunere, încă neaprobată.
 
 ```
-Nume:       S&T | Reclame video
+Nume:       S&T | Agenție de marketing
 Categorie:  Agenție de publicitate
-Bio:        Facem reclame din ce vinzi tu 🍔☕💈
-            Vrei rețeta? Comentează RUN
-            Vrei s-o facem noi? Scrie-ne 👇
-Link:       Spune-ne ce vinzi
-Highlights: Rețete · Reclame · Cum lucrăm · Întrebări · Păreri (când le avem)
+Bio:        Hibridă: filmăm ce ai, creăm ce lipsește 🎬
+            Pentru afaceri locale ☕💈🚗
+            Faci tu reclama? Comentează RUN
+            O facem noi? Scrie-ne 👇
+Link:       Analiză gratuită: ce îți alungă clienții
+Highlights: Ce facem · Cum lucrăm · Lucrări · Întrebări · Păreri (când le avem)
 ```
 
-**Fixate sus:** reclama (007), cum am făcut-o (008), rețeta (carusel). Când vine primul client, reclama lui ia locul celei din mijloc.
+Cuvântul „hibridă” nu-i spune nimic singur unui patron de cafenea, de aceea are explicația lipită de el: **„Filmăm ce ai. Creăm ce lipsește.”** Îi spunem dinainte ce e filmat și ce e creat.
+
+**Fixate sus:** HIBRIDĂ (carusel, cine suntem), reclama (007), ÎNCHIS (carusel, 3 lucruri care îți alungă clienții). Când vine primul client, reclama lui ia locul celei din mijloc.
+
+**Cum lucrăm:** ne uităm la ce ai → alegem dacă filmăm, creăm sau amândouă, și îți spunem dinainte → montăm, colorăm, punem sunetul → postezi, iar ce nu merge reparăm (cel mult două runde).
 
 **Seria:** „RECLAMA TA E ___. O ___?”, cu cuvântul din meseria omului, scris din ce vinde el.
 
 | Meseria | Coperta | Întrebarea |
 |---|---|---|
-| burger | CRUDĂ | O gătim? |
 | cafenea | DOARME | O trezim? |
 | frizerie | NETUNSĂ | O tundem? |
 | detailing auto | MURDARĂ | O spălăm? |
 | sală | SLABĂ | O ducem la sală? |
+| restaurant | CRUDĂ (clipul 007) | O gătim? |
 | florărie | OFILITĂ | O udăm? |
 | cofetărie | NECOAPTĂ | O coacem? |
 | pizzerie | RECE | O încălzim? |
@@ -77,12 +85,16 @@ S&T e ascuns ca obiect în fiecare reclamă: farfurie, mașină de tuns, număr 
 | Ziua | Ce | De unde vine ideea |
 |---|---|---|
 | luni | reclama, 15–21 de secunde, cu trei începuturi; dacă primul nu prinde, îl punem pe al doilea | punctele 3, 5, 6 |
-| marți | story: găsește S&T | 7 |
-| miercuri | cum am gătit-o: stânga filmarea, dreapta reclama | 1 |
-| vineri | rețeta, carusel de 6 imagini | 4 |
-| duminică | „Ce gătim mâine?”: fiecare scrie ce vinde, de acolo alegem următoarea reclamă | 8 |
+| marți | 3 lucruri care îți alungă clienții, de fiecare dată pentru altă meserie | 4, „Unde duc oamenii” |
+| miercuri | cum am făcut-o: ce era real, lângă ce am creat noi | 1, 9 |
+| joi | story: găsește S&T | 7 |
+| vineri | rețeta, carusel de 6 imagini, pentru cine își face singur reclama (RUN) | 2, 4 |
+| duminică | „Tu ce vinzi?”: fiecare scrie ce vinde, de acolo alegem următoarea reclamă | 8 |
 
-**Drumul până la client:** clip → comentează RUN → un mesaj automat cu rețeta și întrebarea „Tu ce vinzi?” → îi arătăm coperta pe meseria lui → „o faci tu sau ți-o facem noi?” → ce ne trimite → prețul, înainte de treabă.
+**Drumul până la client, două uși:**
+
+- *Face singur:* clip → comentează RUN → un mesaj automat cu rețeta și întrebarea „Tu ce vinzi?” → îi arătăm coperta pe meseria lui → „o faci tu sau ți-o facem noi?”
+- *O facem noi:* linkul din bio sau un mesaj → numele firmei, atât → analiza gratuită: o problemă de pe Instagram, una din recenzii, una din ofertă → ce filmăm, ce creăm, cât costă, înainte de treabă.
 
 Instagram lasă un singur mesaj automat pentru un comentariu, în cel mult 7 zile. Mai departe se poate scrie doar dacă omul răspunde, în 24 de ore ([documentația Meta](https://developers.facebook.com/docs/instagram-platform/private-replies/)). De aceea mesajul se termină cu o întrebare.
 
@@ -90,11 +102,12 @@ Instagram lasă un singur mesaj automat pentru un comentariu, în cel mult 7 zil
 
 - Descrierea: cel mult două rânduri simple și un singur îndemn.
 - Coperta: un obiect, două-trei cuvinte, fundal închis. Titlul stă între y 240 și 1680, ca să se vadă și în grilă, iar la cele fixate colțul din dreapta sus rămâne liber.
-- Fără cifre sau clienți inventați. Când avem cifre, le arătăm așa cum sunt, și pe cele slabe.
+- La fiecare reclamă spunem ce e real și ce e creat.
+- Fără cifre sau clienți inventați, fără recenzii false, fără promisiuni de vânzări. Când avem cifre, le arătăm așa cum sunt, și pe cele slabe.
 - Nimic nu se postează fără acordul proprietarului.
 
 ## Ce lipsește
 
 - Contul de Instagram (Professional) și pagina de Facebook legată de el.
-- Prețul de pornire și ce primește clientul.
-- Acordul pentru nume, bio și ordinea postărilor.
+- Prețul. Pe harta de afaceri scrie: primii 5 clienți plătesc doar costul, până pe 31 decembrie 2026. De hotărât: mutăm data sau punem un preț de pornire.
+- Acordul pentru nume, bio și cele trei postări fixate.
