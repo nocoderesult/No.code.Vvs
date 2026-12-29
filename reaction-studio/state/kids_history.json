@@ -1066,6 +1066,27 @@
     "film": "il-gasesti-pe-blup"
    },
    "time": "2026-12-29T02:29:02+00:00"
+  },
+  {
+   "id": "film-treaz-pana-la-miezul-noptii",
+   "format": "film",
+   "series": "film",
+   "film": "treaz-pana-la-miezul-noptii",
+   "langs": [
+    "ro"
+   ],
+   "objects": [
+    "ceas",
+    "coif",
+    "suflătoare",
+    "artificii",
+    "baloane"
+   ],
+   "choices": {
+    "format": "film",
+    "film": "treaz-pana-la-miezul-noptii"
+   },
+   "time": "2026-12-29T09:50:15+00:00"
   }
  ]
 }
