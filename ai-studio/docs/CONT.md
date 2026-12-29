@@ -15,7 +15,7 @@ Făcut pe 29 decembrie 2026, din ultimele 100 de postări ale celor 20 de contur
 
 „1x” înseamnă mediana contului: cât adună de obicei un clip acolo. Postările împinse cu bani sunt scoase din calcule: au milioane de vizionări și câteva sute de aprecieri.
 
-**Limite.** La celelalte 919 clipuri avem doar coperta, descrierea și cifrele: Instagram nu dă fișierul, iar TikTok și Vimeo refuză citirea automată, Facebook cere cont. Nu ocolim refuzurile. Pe Snapchat postează doar două dintre conturi și n-am găsit acolo niciunul dintre clipurile lipsă. Ce e și pe YouTube se poate vedea prin [Gemini API](https://aistudio.google.com/docs/video-understanding) (gratuit până la 8 ore de video pe zi), cu o cheie făcută de proprietar. La vânzători am transcris primele 12 secunde și ultimele 8. Totul e corelație: vedem ce au în comun clipurile reușite, nu dovedim de ce au reușit.
+**Limite.** La celelalte 919 clipuri avem doar coperta, descrierea și cifrele: Instagram nu dă fișierul, iar TikTok și Vimeo refuză citirea automată, Facebook cere cont. Nu ocolim refuzurile. Pe Snapchat postează doar două dintre conturi și n-am găsit acolo niciunul dintre clipurile lipsă. Ce e și pe YouTube se poate vedea prin [Gemini API](https://aistudio.google.com/docs/video-understanding) (gratuit până la 8 ore de video pe zi), cu o cheie făcută de proprietar. Hotărât de proprietar pe 29 decembrie: învățăm doar de pe Instagram și YouTube, nu mai căutăm în alte locuri. La vânzători am transcris primele 12 secunde și ultimele 8. Totul e corelație: vedem ce au în comun clipurile reușite, nu dovedim de ce au reușit.
 
 ## Ce merge
 
