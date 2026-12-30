@@ -47,3 +47,5 @@ i=dupa.index("# intrarea în etichetă"); j=dupa.index("e=np.sqrt(np.maximum")
 fin="g=np.interp(n,[0,T(B(31.75)),T(B(31.8)),T(B(32))-.001,T(B(32))],[0,0,-40,-40,0]); M*=db(g)[:,None]\n"
 dupa=dupa[:i]+fin+dupa[j:]
 k=dupa.index("R=20*np.log10"); exec("# --- spațiul"+dupa[:k])
+if os.environ.get("UNDA"):   # înălțimile undelor, cinci pe cadru, pentru panourile din „Cum am făcut-o”
+    import json; un=lambda x:[round(float(v),3) for v in (lambda a:a/a.max())(np.abs(x[:N]).max(1)[:NCL*5*(SR//150)].reshape(NCL*5,-1).max(1))]; json.dump(dict(muzica=un(S),efecte=un(E)),open(os.environ["UNDA"],"w"))

@@ -16,4 +16,6 @@ Nimic din lista de mai jos nu e urcat în repo. `film/aduce.py` descarcă modele
 
 Rândul pentru descriere: `Scanări 3D: kouitimizuno, 0BNDT (CC BY 4.0)`
 
+**Ingredientele adevărate ale lui Blend No. 191**, de pe pagina produsului (citite pe 30 decembrie 2026): cafea, trandafir, vanilie, **ambră**. Nimic în plus. În prima schiță lipsea ambra.
+
 Textele spun doar ce scrie pe site-ul și pe eticheta mărcii: cafea proaspătă, trandafir, vanilie, „o combinație neașteptată”, esențe din Franța, concentrație 20%, maturat 14–21 de zile, îmbuteliat manual, prețurile. Prețurile se confirmă cu ei înainte de postare.
