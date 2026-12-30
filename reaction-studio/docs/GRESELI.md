@@ -16,7 +16,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 - [ ] Previzualizarea întreagă, din 2 în 2 cadre, privită în foaie, fiecare cadru (1.6, 1.7, 2.15, 2.28).
 - [ ] Harta fețelor (`blender/fete.py FILM 2`) făcută pe mișcarea de acum, înainte de randarea mare: spune singură ce față e acoperită și ce braț stă ca un ciot (2.67, 2.104).
 - [ ] Clipele rapide (aterizări, bile în gură, strănut) privite cadru cu cadru (2.10, 2.30).
-- [ ] Trei cadre la calitatea finală, mărite: pete pe obraz, cifre, îmbinări (2.12–2.16).
+- [ ] Primul cadru și încă trei, la calitatea finală, mărite: pete pe obraz sau pe corp, cifre, îmbinări (2.12–2.16, 2.113).
 - [ ] La fiecare 1–2 secunde se schimbă ceva; nicio bucată moartă (1.9).
 - [ ] Vocea ascultată cu Whisper mare în mixul întreg, nu singură (4.1).
 - [ ] Fiecare vorbă de pe ecran văzută la primul, la mijlocul și la ultimul ei cadru: nu acoperă nicio față (6.1).
@@ -191,6 +191,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.110 | Episodul automat: cât se vedea animalul de aproape, Blup rămânea la margine, cu jumătate de față tăiată. În varianta nouă, la plecare, Blup trecea prin fața celui mic și din el rămânea doar o dungă galbenă. | În prim-plan, cine nu e arătat iese de tot din cadru sau încape întreg (Blup tresare și sare înapoi). Când pleacă toți, cel din față pleacă primul: nimeni nu trece prin fața altuia. | cu ochiul, foaia cu trecerile dintre planuri, nu doar cu mijlocul lor |
 | 2.111 | Filmul 25: camera era pusă după un singur personaj, deși în plan erau doi. La „Gata!” Blup era tăiat, iar o mănușă ieșea din cadru. | Încadrarea se face după marginile tuturor celor din plan, cu brațe cu tot, la cadrul în care sunt cei mai mari. | cu ochiul, foaia din 2 în 2 cadre |
 | 2.112 | Filmul 25 (oprit înainte de a fi reparat): mâneca se termina cu un capăt roz, rotund și neted. | O mânecă sau un tub nu se termină cu un capăt rotund de culoarea pielii: se vede mâna, cu degete, sau mănușa. | cu ochiul, un cadru mărit |
+| 2.113 | Episodul automat: o margaretă crescută chiar unde stă Blup ieșea prin burta lui, ca două pete albe, din primul cadru; în fâșia prin care trec eroii cădeau 82 de flori, fire de iarbă și ciuperci. A doua oară când ceva iese printr-un corp, după 2.73. | Nimic din decor nu crește unde calcă eroii: `CineFace3D.pajiste` mută florile în fața lor. Primul cadru se privește și mărit, nu doar în foaie. | **automat**: `remotion/scripts/pajiste.mjs`, rulat de `kids_check` |
 
 ## 3. Randarea
 

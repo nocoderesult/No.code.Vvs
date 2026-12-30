@@ -49,6 +49,23 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const outBack = (u: number) => 1 + 2.2 * Math.pow(c01(u) - 1, 3) + 1.2 * Math.pow(c01(u) - 1, 2);
 
+// Nimic din pajiște nu crește în fâșia prin care trec eroii: o margaretă ieșea prin burta lui Blup chiar în primul cadru (GRESELI
+// 2.113). Ce cădea acolo se mută puțin mai în față, spre cameră; ce era în spate, la marginea cărării, dispare. Verificat de
+// scripts/pajiste.mjs, din kids_check.
+export const FASIE: [number, number] = [-0.66, BLUP_Z + 1.07 * BLUP_S * 1.1]; // de la spatele animalelor la burta lui Blup, cu tremurat cu tot
+export const RAZE = { flowers: (q: number[]) => 0.1 * q[3] + 0.05, tufts: (q: number[]) => 0.08 * q[2] + 0.03, shrooms: (q: number[]) => 0.14 * q[2] };
+export const pajiste = (n: number) => {
+  const S = makeScatter(n * PAS, Array.from({ length: n }, (_, k) => k * PAS + BDX));
+  const muta = <Q extends unknown[]>(v: Q[], raza: (q: number[]) => number): Q[] =>
+    v.flatMap((q) => {
+      const [x, z] = q as unknown as [number, number];
+      const m = raza(q as unknown as number[]);
+      if (z + m <= FASIE[0] || z - m >= FASIE[1]) return [q];
+      return z < 0 ? [] : [[x, FASIE[1] + m + 0.4 * z, ...q.slice(2)] as unknown as Q];
+    });
+  return { ...S, flowers: muta(S.flowers, RAZE.flowers), tufts: muta(S.tufts, RAZE.tufts), shrooms: muta(S.shrooms, RAZE.shrooms) };
+};
+
 // frunzele care zboară din tufiș când sare cineva afară
 const Leaves: React.FC<{ x: number; f: number; seed: number }> = ({ x, f, seed }) => {
   if (f < 0 || f > 30) return null;
@@ -317,7 +334,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   const inTrick = f >= rs[TRICK].rv && f < end;
   if (inTrick && reveal > 24) hop = ((reveal - 24) % beat) / beat;
 
-  const scatter = useMemo(() => makeScatter(L, Array.from({ length: n }, (_, k) => bx(k))), [L, n]);
+  const scatter = useMemo(() => pajiste(n), [n]);
   const focus: V3 = [cam.at[0], 0.9, lerp(cam.at[2], 0.3, 0.5)];
   const people = rs.map((r, j) => ({ r, a: who(j) }));
   return (
