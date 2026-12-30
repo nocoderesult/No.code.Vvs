@@ -44,6 +44,8 @@ S&T e o **agenție de marketing hibridă**: filmăm ce ai, creăm ce lipsește. 
 | `clipuri/012-la-frizer/` | „La frizer”: reclama nemontată, un client netuns pe scaun; păr adevărat în 3D, litere din păr, montaj pe drop; scenariul, sursele, scenele și sunetul |
 | `clipuri/015-lab-noir/` | reclamă de parfum: sticla făcută în 3D, scenele, culoarea, textele, sunetul; scenariul și sursele |
 | `clipuri/016-cum-am-facut/` | „Cum am făcut-o”: sticla în Blender, panourile de montaj, zidul de 750 de cadre |
+| `clipuri/017-in-sticla/` | schița „Ce e în sticla asta?” și bucățile 3D refolosite: boabe, trandafir, vanilie, sticla, sunetul |
+| `clipuri/019-unele-seri/` | „Unele seri rămân cu tine”: textul proprietarului, ingredientele văzute prin sticlă, cutia, picătura |
 | `coperti/` | coperțile de probă ale contului (cafenea, frizerie, detailing, sală), caruselele „Hibridă”, „Închis” și „Rețeta”, poza de profil |
 | `docs/PREMIUM.md` | ce face o reclamă să pară premium: textul, oferta, așezarea în pagină, cu surse |
 | `docs/CONT.md` | contul S&T: ce luăm de la 20 de conturi mari, profilul, săptămâna, drumul până la client |

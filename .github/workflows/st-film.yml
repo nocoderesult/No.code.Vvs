@@ -11,7 +11,7 @@ concurrency:
   group: st-film-${{ github.ref }}
   cancel-in-progress: true
 env:
-  FILM: ai-studio/clipuri/017-in-sticla/film
+  FILM: ai-studio/clipuri/019-unele-seri/film
   PACHETE: bpy==5.2.6 numpy==2.5.5 scipy==1.18.1 numba==0.68.1 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 fonttools==4.69.1 brotli==1.2.1 skia-python==144.1 pillow==13.0.0
   SISTEM: libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0
 jobs:
@@ -23,7 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: ai-studio/clipuri/017-in-sticla/film
+          sparse-checkout: |
+            ai-studio/clipuri/017-in-sticla/film
+            ai-studio/clipuri/019-unele-seri/film
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
@@ -62,7 +64,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: ai-studio/clipuri/017-in-sticla/film
+          sparse-checkout: |
+            ai-studio/clipuri/017-in-sticla/film
+            ai-studio/clipuri/019-unele-seri/film
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
