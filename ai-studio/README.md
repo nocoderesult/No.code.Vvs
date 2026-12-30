@@ -42,6 +42,8 @@ S&T e o **agenție de marketing hibridă**: filmăm ce ai, creăm ce lipsește. 
 | `clipuri/007-o-gatim/` | „O gătim”: reclama gătită ca un burger, din filmări, cu litere din carne, castravete, cașcaval, ketchup și chiflă; scenele, straturile cu cuvinte, sunetul |
 | `clipuri/008-cum-am-gatit-o/` | „Cum am gătit-o”: filmarea din 007 lângă reclamă, despărțite de o linie aurie |
 | `clipuri/012-la-frizer/` | „La frizer”: reclama nemontată, un client netuns pe scaun; păr adevărat în 3D, litere din păr, montaj pe drop; scenariul, sursele, scenele și sunetul |
+| `clipuri/015-lab-noir/` | reclamă de parfum: sticla făcută în 3D, scenele, culoarea, textele, sunetul; scenariul și sursele |
+| `clipuri/016-cum-am-facut/` | „Cum am făcut-o”: sticla în Blender, panourile de montaj, zidul de 750 de cadre |
 | `coperti/` | coperțile de probă ale contului (cafenea, frizerie, detailing, sală), caruselele „Hibridă”, „Închis” și „Rețeta”, poza de profil |
 | `docs/PREMIUM.md` | ce face o reclamă să pară premium: textul, oferta, așezarea în pagină, cu surse |
 | `docs/CONT.md` | contul S&T: ce luăm de la 20 de conturi mari, profilul, săptămâna, drumul până la client |
