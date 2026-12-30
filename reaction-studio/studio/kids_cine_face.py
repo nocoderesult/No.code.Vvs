@@ -228,7 +228,7 @@ def texte(lang: str, animale: list[str]) -> dict:
     if i:
         return kids_texts.pack(
             title=f"Who Says {gl.title() if ',' in gl else gl}? {e} Guess the Animal by Its Sound #shorts",
-            ig=[f"Learn animals with Blup: {nm[0].lower()}, {nm[1].lower()}, {nm[2].lower()}.\nWhen the last bush goes “{gl.lower()}”, but the {nm[0].lower()} is already here.\nWhich one does your little one know best? {e}",
+            ig=[f"Learn animals with Blup: {nm[0].lower()}, {nm[1].lower()}, {nm[2].lower()}.\nWhen the last bush goes “{gl.lower()}”, but the {nm[0].lower()} is already here.\nHow many animals did you count? {e}",
                 f"A game for today: hide behind the couch and sound like {om[0]}, {om[1]} or {om[2]}. Your little one guesses who you are, then you switch.",
                 "A short cartoon with animal sounds, for kids aged 1–6. Blup has a new game every day."],
             yt=[f"Three animals hide in the bushes, and your little one guesses each one by its sound: {nm[0].lower()}, {nm[1].lower()} and {nm[2].lower()}. The last bush sounds just like the {nm[0].lower()}, but the {nm[0].lower()} is already here. So who is it?",
@@ -238,7 +238,7 @@ def texte(lang: str, animale: list[str]) -> dict:
     mic = lambda x: x[0].lower() + x[1:]  # noqa: E731
     return kids_texts.pack(
         title=f"Cine face {gl.title() if ',' in gl else gl}? {e} Ghicește animalul după sunet #shorts",
-        ig=[f"Învățăm animalele cu Blup: {mic(nm[0])}, {mic(nm[1])}, {mic(nm[2])}.\nCând ultimul tufiș face „{gl.lower()}”, dar {mic(nm[0])} e deja aici.\nPe care îl știe cel mai bine copilul tău? {e}",
+        ig=[f"Învățăm animalele cu Blup: {mic(nm[0])}, {mic(nm[1])}, {mic(nm[2])}.\nCând ultimul tufiș face „{gl.lower()}”, dar {mic(nm[0])} e deja aici.\nCâte animale ai numărat? {e}",
             f"Un joc pentru azi: ascunde-te după canapea și fă ca {om[0]}, ca {om[1]} sau ca {om[2]}. Cel mic ghicește cine ești, apoi vă schimbați.",
             "Desen animat scurt cu sunetele animalelor, pentru copii de 1–6 ani. Blup are un joc nou în fiecare zi."],
         yt=[f"Trei animale stau ascunse în tufișuri, iar cel mic le ghicește după sunet: {mic(nm[0])}, {mic(nm[1])} și {mic(nm[2])}. Ultimul tufiș face exact ca primul, dar {mic(nm[0])} e deja aici. Atunci cine e?",
@@ -247,8 +247,10 @@ def texte(lang: str, animale: list[str]) -> dict:
         yt_tags=["sunetele animalelor", "ghicește animalul", "animale pentru copii", "cum face vaca", "jocuri pentru copii", "desene animate cu animale", "desene animate pentru copii", "Blup"], credit="")
 
 
-def sondaj(lang: str, animale: list[str]) -> tuple[str, ...]:
-    i = lang == "en"; return (*(NUME[a][i] for a in animale), "All of them" if i else "Pe toate")
+def sondaj(lang: str) -> tuple[str, ...]:
+    """Trei animale și cel mic, care doar o imită pe prima: un răspuns pe care îl poți greși, ca la „Câți ai numărat? 10 sau 11”, sondajul cu cele
+    mai multe voturi (docs/KNOWHOW.md, 30 decembrie). O părere („Pe care îl știe cel mai bine?”) nu strânge voturi."""
+    return ("3", "4", "I lost count") if lang == "en" else ("3", "4", "Am pierdut șirul")
 
 
 def make(langs=("en", "ro"), animale: list[str] | None = None, seed: int | None = None) -> list[dict]:
@@ -256,7 +258,7 @@ def make(langs=("en", "ro"), animale: list[str] | None = None, seed: int | None 
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}; rng = random.Random(seed if seed is not None else dt.datetime.now().timestamp()); res = []
     for lang in langs:
         aa = animale or alege(hist, lang, rng); ep = f"cineface-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}-{lang}"; p = recuzita(lang, aa); out = OUT / f"{ep}.mp4"; raw = imagine(p, PUB / "render" / ep); montaj(raw, p, out); raw.unlink(missing_ok=True)
-        m = {"file": str(out), "lang": lang, "episode": ep, **texte(lang, aa), "objects": aa, "music": "cine_face", "choices": {"format": "cineface", "ecran": "titlu"}, "sondaj": sondaj(lang, aa), "cover_ms": 420, "look": "3d"}
+        m = {"file": str(out), "lang": lang, "episode": ep, **texte(lang, aa), "objects": aa, "music": "cine_face", "choices": {"format": "cineface", "ecran": "titlu"}, "sondaj": sondaj(lang), "cover_ms": 420, "look": "3d"}
         out.with_suffix(".json").write_text(json.dumps(m, ensure_ascii=False, indent=1)); res.append(m)
         hist["episodes"].append({"id": ep, "format": "cineface", "series": SERIES, "lang": lang, "objects": aa, "look": "3d", "choices": m["choices"], "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     STATE.parent.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1)); return res

@@ -316,7 +316,7 @@ def check_cine_face():
             prima = C.texte(lang, list(aa))["body"].split("\n")
             if len(prima[0]) > 64 or "Blup" not in prima[0][:40] or len(prima[1]) > 90 or prima[2].count("?") != 1 or prima[0].count("?") + prima[1].count("?"):
                 bad(f"cine face {lang} {aa}: primele rânduri ale textului nu respectă regula ({prima[:3]})")
-            s = C.sondaj(lang, list(aa))
+            s = C.sondaj(lang)
             if not 2 <= len(s) <= 4 or any(len(x) > 25 for x in s):
                 bad(f"cine face {lang} {aa}: sondajul nu are 2–4 răspunsuri scurte ({s})")
         i = lang == "en"
