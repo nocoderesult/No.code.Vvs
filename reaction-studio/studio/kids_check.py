@@ -231,8 +231,97 @@ def check_voices():
             print(f"  ! voce {lang}: {len(weak)} nume neclare după Whisper (ex. {weak[:4]})")
 
 
+def check_cine_face():
+    """„Cine face MUUU?” (studio/kids_cine_face.py), episodul pe care robotul îl face singur: primul răspuns la 2 secunde, un singur scris
+    odată, toate vocile la locul lor, muzica pe primul cadru, animale diferite de la un episod la altul, cel mult două pe zi pe un cont."""
+    import numpy as np
+    from . import kids_autopost, kids_ceas, kids_film, kids_tv
+    from . import kids_cine_face as C
+    from .kids_scris import LAT, vorba
+    root, a3 = (ROOT / "remotion" / "src" / "Root.tsx").read_text(), (ROOT / "remotion" / "src" / "kids" / "three" / "Animals3D.tsx").read_text()
+    if f'id="{C.COMP}"' not in root:
+        bad(f"cine face: compoziția {C.COMP} nu e înregistrată în Root.tsx")
+    lipsa = [a for a in C.TOATE if f"{a}:" not in a3[a3.find("ANIMALS_3D"):]]
+    if lipsa or not set(C.PRIMUL) <= set(C.TOATE) or not set(C.TOATE) == set(C.GLAS) == set(C.O):
+        bad(f"cine face: animale fără figurină, nume, glas sau „fă ca…” ({lipsa})")
+    R = C.runde()
+    if R[0]["rv"] / C.FPS > 2 or not 20 <= C.TOTAL / C.FPS <= 30:
+        bad(f"cine face: primul răspuns vine la {R[0]['rv'] / C.FPS:.1f} s, iar episodul ține {C.TOTAL / C.FPS:.0f} s (trebuie cel mult 2 s și 20–30 s)")
+    if any((r["rv"] % C.BAT) or r["rv"] - 3 * C.BAT < r["snd"] for r in R):
+        bad("cine face: răspunsurile nu cad pe bătaia muzicii sau ceasul pornește înaintea glasului")
+    pat = C.citeste(C.PUB / C.MUZICA, 2)
+    if abs(len(pat) / C.SR - C.TOTAL / C.FPS) > .02:
+        bad(f"cine face: muzica ține {len(pat) / C.SR:.2f} s, episodul {C.TOTAL / C.FPS:.2f} s (python -m studio.kids_cine_face_muzica pat)")
+    m = np.abs(pat).max(1)
+    for r in R:  # bătaia ceasului se aude chiar la cadrul ei: fișierul nu s-a decalat la comprimare
+        k = round((r["rv"] - 3 * C.BAT) / C.FPS * C.SR); w = m[max(0, k - 2000):k + 3000]
+        if abs(int(np.argmax(w > .6 * w.max())) - min(k, 2000)) > .02 * C.SR:
+            bad(f"cine face: muzica nu e aliniată cu imaginea la cadrul {r['rv'] - 3 * C.BAT}")
+    for lang in ("ro", "en"):
+        try:
+            V = C.voci(lang)
+        except (FileNotFoundError, KeyError) as e:
+            bad(f"cine face {lang}: lipsesc voci ({type(e).__name__}: {e})")
+            continue
+        for a in C.TOATE:
+            for fel, x, lim in (("glasul", V["glas"][a], 1.3), ("numele", V["nume"][a], 1.4)):
+                if not (PUB / x["audio"]).exists() or x["duration"] > lim or not x.get("amp"):
+                    bad(f"cine face {lang}: {fel} pentru „{a}” lipsește sau e prea lung ({x.get('duration')} s)")
+            nume = V["nume"][a]
+            if nume.get("text", "").strip("!. ") != C.NUME[a][lang == "en"] or (nume.get("match") or 0) < .6:
+                bad(f"cine face {lang}: la „{a}” se aude „{nume.get('heard') or nume.get('text')}”, dar scrie „{C.NUME[a][lang == 'en']}”")
+        for aa in itertools.permutations(C.TOATE, C.CATE):
+            if aa[0] not in C.PRIMUL or (aa[1] != C.TOATE[(C.TOATE.index(aa[0]) + 1) % 9] and aa[2] != C.TOATE[(C.TOATE.index(aa[0]) + 4) % 9]):
+                continue  # o parte din combinații ajunge: fiecare animal pe fiecare loc
+            p = C.recuzita(lang, list(aa)); W_ = sorted([(a, b) for a, b, *_ in C.vorbe(p)] + [(w[4] if len(w) > 4 else w[0], w[1]) for w in C.ferestre(p)][1:] + [(0, R[0]["rv"] - 3)])
+            if any(b > c for (_, b), (c, _) in zip(W_, W_[1:])):
+                bad(f"cine face {lang} {aa}: două scrisuri odată pe ecran")
+                break
+            if any(r["again"] + C.cadre(r["again_t"]) > r["ex"] + 14 for r in p["rounds"]):
+                bad(f"cine face {lang} {aa}: glasul de la răspuns ține până în runda următoare")
+                break
+            check_post(f"cine face {lang} {aa}", C.texte(lang, list(aa)), own_music=True)
+            prima = C.texte(lang, list(aa))["body"].split("\n")
+            if len(prima[0]) > 64 or "Blup" not in prima[0][:40] or len(prima[1]) > 90 or prima[2].count("?") != 1 or prima[0].count("?") + prima[1].count("?"):
+                bad(f"cine face {lang} {aa}: primele rânduri ale textului nu respectă regula ({prima[:3]})")
+            s = C.sondaj(lang, list(aa))
+            if not 2 <= len(s) <= 4 or any(len(x) > 25 for x in s):
+                bad(f"cine face {lang} {aa}: sondajul nu are 2–4 răspunsuri scurte ({s})")
+        i = lang == "en"
+        for txt, fel in [(C.INTREB[i], "alb"), (C.EU[i], "galben"), (C.HIHI[i], "alb"), *((C.NUME[a][i].upper() + "!", "galben") for a in C.TOATE), *((C.GLAS[a][i] + "!", "alb") for a in C.TOATE)]:
+            if vorba(txt, fel).width > LAT + 160:
+                bad(f"cine face {lang}: „{txt}” e prea lat pentru ecran")
+    # alegerea animalelor: primul e unul cunoscut, iar două episoade la rând pe același cont n-au același prim animal și nici aceeași trupă
+    rng, hist = random.Random(3), {"episodes": []}
+    vechi = {"ro": None, "en": None}
+    for i in range(30):
+        lang = ("ro", "en")[i % 2]; aa = C.alege(hist, lang, rng)
+        if len(set(aa)) != C.CATE or aa[0] not in C.PRIMUL or not set(aa) <= set(C.TOATE):
+            bad(f"cine face: alegerea animalelor nu respectă regulile ({aa})")
+        if vechi[lang] and (vechi[lang][0] == aa[0] or len(set(vechi[lang]) & set(aa)) > 1):
+            bad(f"cine face: două episoade la rând seamănă prea mult ({vechi[lang]} → {aa})")
+        vechi[lang] = aa; hist["episodes"].append({"series": C.SERIES, "lang": lang, "objects": aa})
+    # cel mult două pe zi pe un cont, iar rularea programată îl alege doar când nu mai e niciun film nou
+    acum = dt.datetime(2027, 3, 3, 18, 0, tzinfo=dt.timezone.utc)
+    unu = lambda i, lang="ro": {"ok": True, "id": str(i), "lang": lang, "platform": "instagram", "episode": f"e{i}", "time": "2027-03-03T10:00:00+00:00", "choices": {"format": "cineface"}}  # noqa: E731
+    if not C.are_loc([unu(1), unu(2, "en")], "ro", acum) or C.are_loc([unu(1), unu(2)], "ro", acum) or not C.are_loc([unu(1), unu(2)], "ro", acum + dt.timedelta(days=1)):
+        bad("cine face: numărul de episoade automate pe zi nu e respectat")
+    pastrate = kids_film.pending, kids_tv.auto_ready
+    try:
+        kids_film.pending, kids_tv.auto_ready = (lambda *a, **k: {}), (lambda *a, **k: False)
+        if kids_autopost.pick_format({"ro": ["instagram"]}, [], acum) != "cuvinte" or kids_autopost.pick_format({"ro": ["instagram"]}, [unu(1), unu(2)], acum) not in ("parada", "nimic"):
+            bad("cine face: rularea programată nu îl alege când nu mai e niciun film nou (sau depășește două pe zi)")
+        kids_film.pending = lambda *a, **k: {"ro": ("x", ["instagram"])}
+        if kids_autopost.pick_format({"ro": ["instagram"]}, [], acum) != "film":
+            bad("cine face: un film nou nu mai iese primul")
+    finally:
+        kids_film.pending, kids_tv.auto_ready = pastrate
+    if len(kids_ceas.cadran("3", 1.0).getbbox() or ()) != 4:
+        bad("cine face: ceasul nu se desenează")
+
+
 def check_words():
-    """„Cine se ascunde?” (cuvinte v2): voci clare pentru fiecare animal și replică, ritm calm, texte curate."""
+    """„Cine se ascunde?” (cuvinte v2; din 30 dec. doar rezervă): voci clare pentru fiecare animal și replică, ritm calm, texte curate."""
     import random
     from . import kids_words
     from .kids_words_voice import GAME, WORDS
@@ -1429,8 +1518,11 @@ def check_mozaic():
             bad(f"proba titlului: după destule măsurători nu câștigă „{bun}” (sau nu mai încearcă și celălalt fel)")
 
     # reluările: doar când nu mai e niciun film nou, cu alt titlu, la 24 de ore, cel mult două pe zi, cu oprire la rezultate slabe
-    full, plan = dict(F.FILMS), {"ro": ["youtube", "instagram", "facebook"]}
+    if F.RELUARI_PE_ZI:
+        bad("reluări: același film a doua oară abia mai e arătat (docs/KNOWHOW.md, 30 dec. 2026); locul e al episodului automat")
+    full, plan, pe_zi = dict(F.FILMS), {"ro": ["youtube", "instagram", "facebook"]}, F.RELUARI_PE_ZI
     try:
+        F.RELUARI_PE_ZI = 2  # logica rămâne verificată, pentru ziua în care un film vechi de luni bune revine refăcut
         F.FILMS.clear()
         F.FILMS.update({k: {**full[k], "sha256": {"ro": "0" * 64, "en": ""}} for k in (f1, f2)})
         amandoua = [ig(f1, id_="1", ecran="avertisment"), ig(f2, id_="2", ecran="rezultat", ore=40)]
@@ -1448,6 +1540,7 @@ def check_mozaic():
         if F.reluari(plan, amandoua + slabe, {**mas, **{f"instagram:s{i}": {"at6": {"views": 20}} for i in range(4)}}, t0):
             bad("reluări: nu se opresc când aduc prea puține vizualizări")
     finally:
+        F.RELUARI_PE_ZI = pe_zi
         F.FILMS.clear()
         F.FILMS.update(full)
 
@@ -1509,7 +1602,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("ceas", check_ceas), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("cine face", check_cine_face), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("ceas", check_ceas), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

@@ -18,8 +18,15 @@ un pas ieftin, doar cu Python, care decide; randarea și postarea pornesc doar c
    - respectă limita de hashtag-uri a fiecărei platforme;
    - un canal care primește o eroare de tip spam sau regulă intră în pauză, iar pauza se dublează dacă eroarea revine.
      Limita pe oră a aplicației Meta nu e o pedeapsă: acolo pauza e de două ore;
-4. **postează** un episod nou cu Blup, unic, în engleză și în română, pe canalele care au voie acum, într-unul din
-   cele trei formate:
+4. **postează** un episod nou cu Blup, pe canalele care au voie acum. Întâi un **film nou** făcut în Blender (`studio/kids_film.py`). Când nu mai e
+   niciunul nepostat pe contul acela:
+   - **„Cine face MUUU?”** (`studio/kids_cine_face.py`, compoziția `CineFace3D`), episodul pe care robotul îl face singur, montat ca filmele:
+     animalul sare din tufiș la secunda 2, ceas 3–2–1, trei animale, apoi o păcăleală. 27 de secunde, alte animale pe fiecare cont, cel mult două
+     episoade pe zi pe un cont;
+   - al treilea loc din zi: o paradă nefolosită de curând („10 prieteni cu Blup”); dacă nu e niciuna, nimic. **Același film a doua oară nu mai
+     iese** (`kids_film.RELUARI_PE_ZI = 0`; de ce: `docs/KNOWHOW.md`, 30 dec.).
+
+   Formatele de dinainte, făcute doar la cerere:
    - **„Alege umbra”** (`studio/kids_match.py`, compoziția `MatchShow`);
    - **„Cine se ascunde?”**, primele cuvinte cu Blup (`studio/kids_words.py`, compoziția `WordsShow`): un animal se
      ascunde în tufiș și își face sunetul, Blup întreabă „Cine face așa?”, pauză ca să ghicească copilul, animalul
@@ -154,7 +161,7 @@ Clipurile sunt marcate automat „made for kids”, cum cere legea (COPPA). Cons
 3. Primul test: **Actions → Blup autopost → Run workflow**. Pornirea manuală postează imediat, fără să aștepte ora
    bună, și reîncearcă un canal oprit pentru lipsa auditului (după ce auditul e aprobat). În log vezi ce s-a postat și unde.
    Cu **acum = 0**, pornirea manuală se poartă ca o rulare programată: postează doar dacă e o oră bună.
-   **format**: `auto` (implicit) = alege învățarea; `umbre` = „Alege umbra”; `cuvinte` = „Cine se ascunde?”;
+   **format**: `auto` (implicit) = film nou, apoi episodul automat; `cuvinte` = „Cine face MUUU?”; `umbre` = „Alege umbra”;
    `parada` = „10 prieteni cu Blup”. O
    fereastră de postări în plus (`boost` în `rules/platforms.json`) poate fi legată de un format: atunci o folosesc doar
    pornirile cu acel format. Cu `la_rand_min` în `boost`, o singură pornire (`format = film`, `acum = 1`) face toate postările

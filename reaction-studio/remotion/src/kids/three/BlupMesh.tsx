@@ -122,13 +122,13 @@ const Mouth: React.FC<{ face: Face3D; open: number }> = ({ face, open }) => {
   );
 };
 
-const Cheek: React.FC<{ x: number }> = ({ x }) => {
+const Cheek: React.FC<{ x: number; c: string }> = ({ x, c }) => {
   const fr = onBody(x, 0.86, 0.004);
   return (
     <group {...fr}>
       <mesh scale={[1, 0.62, 1]}>
         <circleGeometry args={[0.12, 32]} />
-        <meshBasicMaterial color="#FF9CC0" transparent opacity={0.6} depthWrite={false} />
+        <meshBasicMaterial color={c} transparent opacity={0.6} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -142,24 +142,27 @@ export type BlupPose = {
   wave?: number; // 0..1, cât de tare face cu mâna
   talk?: number | null; // 0..1, amplitudinea vocii (gura); lipsă = zâmbet care „respiră”
   cheer?: number; // 0..1, ambele mâini sus
+  color?: string; // lipsă = roz; „cel mic” e galben
+  sheen?: string;
+  cheek?: string;
 };
 
-export const BlupMesh: React.FC<BlupPose> = ({ t, face = "happy", look = [0.12, 0.04], hop = 0, wave = 0, talk = null, cheer = 0 }) => {
+export const BlupMesh: React.FC<BlupPose> = ({ t, face = "happy", look = [0.12, 0.04], hop = 0, wave = 0, talk = null, cheer = 0, color = PINK, sheen = "#FFC2D6", cheek = "#FF9CC0" }) => {
   const geo = useMemo(() => new THREE.LatheGeometry(PTS, 128), []);
   const mat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: PINK,
+        color,
         roughness: 0.22,
         metalness: 0,
         clearcoat: 1,
         clearcoatRoughness: 0.05,
         // fără transmission: dublează timpul de randare (încă o trecere a scenei) și pe corpul opac nu se vedea
         sheen: 0.5,
-        sheenColor: new THREE.Color("#FFC2D6"),
+        sheenColor: new THREE.Color(sheen),
         sheenRoughness: 0.35,
       }),
-    [],
+    [color, sheen],
   );
   // respiră și se turtește la aterizare (jeleul): squash & stretch care păstrează volumul
   const air = Math.sin(clamp(hop, 0, 1) * Math.PI);
@@ -181,8 +184,8 @@ export const BlupMesh: React.FC<BlupPose> = ({ t, face = "happy", look = [0.12, 
         <Eye x={0.3} look={look} blink={blink} />
         <Brow x={-0.31} lift={browLift} tilt={browTilt} />
         <Brow x={0.31} lift={browLift} tilt={browTilt} />
-        <Cheek x={-0.56} />
-        <Cheek x={0.56} />
+        <Cheek x={-0.56} c={cheek} />
+        <Cheek x={0.56} c={cheek} />
         <Mouth face={talk != null && face === "smile" ? "happy" : face} open={talk != null ? talk : 0.5 + 0.5 * Math.sin(t * 6)} />
         {/* brațele: două mânuțe rotunde, ieșite din lateral; dreapta face cu mâna */}
         {[-1, 1].map((s) => {

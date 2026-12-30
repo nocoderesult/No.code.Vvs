@@ -33,7 +33,7 @@ METRICS = STATE / "kids_metrics.json"
 DIMS: dict[str, list] = {
     # formatul episodului: „Găsește umbra”, „Cine se ascunde?” (primele cuvinte) sau „10 prieteni cu Blup” (parada de
     # personaje 3D); celelalte dimensiuni sunt doar ale formatului „umbre”
-    "format": ["umbre", "ascunde", "parada"],
+    "format": ["umbre", "ascunde", "parada", "cineface"],
     "wild": ["mâncare", "jucării", "obiecte", "natură", "muzică"],
     "music": ["happy-bee.mp3", "pixel-peeker-polka---faster.mp3", "monkeys-spinning-monkeys.mp3", "merry-go.mp3", "fluffing-a-duck.mp3"],
     "rounds": [4, 5, 6],

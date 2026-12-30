@@ -118,6 +118,10 @@ LINES = {
         "ro": {"gura": "Gurița!", "abra": "Abracadabra!", "bravo": "Bravo!", "maini": "Mânuțele!", "dispare": "Și acum… dispare Blup!", "unde": "Unde e Blup?", "spate": "În spate!", "bau": "Bau!"}}),
     # „Când îl îmbraci de iarnă” (blender/imbraca.py), episod făcut doar pentru contul românesc: fiecare haină își spune numele. „Gata!” vine din „brad”,
     # „Ce lipsește?” din „cine”
+    # „Cine face MUUU?” (studio/kids_cine_face.py): numele animalelor ca răspuns, cu articol; „Pisica!” și „Elefantul!” vin din setul „usa”
+    "cineface": ("fa", {
+        "en": {},
+        "ro": {"cow": "Vaca!", "dog": "Câinele!", "duck": "Rața!", "pig": "Purcelușul!", "horse": "Calul!", "chicken": "Găina!", "lion": "Leul!"}}),
     "haine": ("ha", {
         "ro": {"sosete": "Șosetele!", "pulover": "Puloverul!", "cizme": "Cizmele!", "geaca": "Geaca!", "fular": "Fularul!", "caciula": "Căciula!",
                "manusi": "Mănușile!", "vreaubaie": "Vreau la baie!", "iar": "Iar?!"}}),
