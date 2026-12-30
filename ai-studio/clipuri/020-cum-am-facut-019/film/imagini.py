@@ -18,7 +18,7 @@ def lucru(a):
         scr(f"{WB}/st/{k}-sarma/{n:04d}.jpg",z)
 if __name__=="__main__":
     L=[]
-    if "st" in CE: L+=[(t,os.path.basename(d)[:-len(t)-1],int(os.path.basename(f)[:4])) for t in("sarma","lut") for d in glob.glob(f"{ST}/*-{t}") for f in glob.glob(d+"/*.png")]+[("uv","t1",n) for n in range(134,155)]
+    if "st" in CE: L+=[(t,os.path.basename(d)[:-len(t)-1],int(os.path.basename(f)[:4])) for t in("sarma","lut") for d in glob.glob(f"{ST}/*-{t}") for f in glob.glob(d+"/*.png")]
     if "br" in CE: L+=[("br","ce",n) for n in range(468,512)]
     with PE(4) as ex: list(ex.map(lucru,L,chunksize=6)); print(len(L))
     if "foaie" in CE:

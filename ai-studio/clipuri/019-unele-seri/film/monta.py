@@ -15,7 +15,7 @@ class Surse:
         n=int(o.N[k][np.argmin(np.abs(o.N[k]-n))])
         if (k,n) not in o.c:
             if len(o.c)>10: o.c.pop(next(iter(o.c)))
-            x=np.maximum(np.nan_to_num(exr(o.F[k][n])),0).astype(np.float32); o.c[k,n]=x if x.shape[1]==W else np.maximum(cv2.resize(x,(W,H),interpolation=cv2.INTER_LINEAR if "_uv" in k else cv2.INTER_CUBIC),0)
+            x=np.maximum(np.nan_to_num(exr(o.F[k][n])),0).astype(np.float32); o.c[k,n]=x if x.shape[1]==W else np.maximum(cv2.resize(x,(W,H),interpolation=cv2.INTER_LINEAR if "_uv" in k else cv2.INTER_AREA if x.shape[1]>W else cv2.INTER_CUBIC),0)
         return o.c[k,n]
 def culoare(x,co=1.10,sa=1.08):
     """strălucire fină, apoi curba de film"""
