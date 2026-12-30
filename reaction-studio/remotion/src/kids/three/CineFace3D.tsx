@@ -110,7 +110,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   };
   // tresărirea: sare înapoi când iese cineva din tufiș și își revine în primii pași spre tufișul următor
   const back0 = rs.reduce((x, r, k) => {
-    const [a] = k + 1 <= n ? win(k + 1) : [1e9];
+    const a = r.slug === "mic" ? r.rv + 40 : win(k + 1)[0]; // la păcăleală vine înapoi lângă cel mic, să râdă împreună
     return x + SPERIAT * smooth((f - r.rv) / JUMP) * (1 - smooth((f - a) / 16));
   }, 0);
   const bX = prog(f) - back0;
@@ -119,12 +119,13 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   const hopPh = (o: number) => (((wu * HOPS + o) % 1) + 1) % 1;
 
   // —— camera ——
-  const Q = (k: number, u = 0): Shot => ({ pos: [bx(k) - 0.72 + 0.1 * u, 1.45, 8.5 - 0.75 * u], at: [bx(k) - 0.6 + 0.16 * u, 1.42 - 0.02 * u, -0.1] });
+  const Q = (k: number, u = 0): Shot => ({ pos: [bx(k) - 0.84 + 0.04 * u, 1.45, 8.7 - 0.7 * u], at: [bx(k) - 0.74 + 0.08 * u, 1.42 - 0.02 * u, -0.1] });
   const A = (k: number, u = 0): Shot => ({ pos: [bx(k) + SHOW[0] - 0.12, 1.25, 5.75 - 0.35 * u], at: [bx(k) + SHOW[0] - 0.02, 1.06, 0.2] });
   const M = (k: number, u = 0): Shot => ({ pos: [bx(k) + SHOW[0] - 0.1, 0.95, 4.75 - 0.3 * u], at: [bx(k) + SHOW[0] - 0.02, 0.78, 0.3] });
   const W = (k: number, u = 0): Shot => ({ pos: [bx(k) - 1.22, 1.85, 11.6 - 0.5 * u], at: [bx(k) - 1.17, 1.85, -0.1] });
-  const T = (k: number, u = 0): Shot => ({ pos: [bx(k) - 0.95, 1.6, 10.2 - 0.4 * u], at: [bx(k) - 0.9, 1.5, 0.1] });
+  const T = (k: number, u = 0): Shot => ({ pos: [bx(k) - 0.98, 1.75, 11.9 - 0.5 * u], at: [bx(k) - 0.93, 1.75, 0.1] });
   const follow = (x: number): Shot => ({ pos: [x - 0.2, 1.85, 11.8], at: [x - 0.62, 1.8, 0.2] });
+  const fuga = (x: number): Shot => ({ pos: [x + 0.25, 1.85, 12.2], at: [x + 0.02, 1.8, 0.2] }); // la final: cel mic fuge în față, Blup și primul animal după el
   const keys: { at: number; dur: number; s: (g: number) => Shot }[] = [];
   rs.forEach((r, k) => {
     const mic = r.slug === "mic";
@@ -133,7 +134,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
     keys.push({ at: r.rv + 2, dur: 11, s: (g) => (mic ? M : A)(k, smooth((g - r.rv) / 60)) });
     if (mic) keys.push({ at: r.rv + 46, dur: 12, s: (g) => T(k, smooth((g - r.rv - 46) / 44)) });
   });
-  keys.push({ at: end - 2, dur: 12, s: () => follow(camB) });
+  keys.push({ at: end - 4, dur: 9, s: () => fuga(prog(f + 2.5, true)) });
   keys.push({ at: end + WALK - 4, dur: 14, s: () => W(n, 0.3) });
   keys.push({ at: total - 44, dur: 40, s: () => Q(n, smooth((0 - rs[0].snd) / (rs[0].rv - rs[0].snd))) });
   let cam: Shot = keys[0].s(f);
@@ -164,7 +165,9 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
     if (ri >= TRICK) return 1;
     return walking ? smooth(wu * 5) * (1 - smooth((wu - 0.86) * 7)) : 0;
   })();
-  const behind = (j: number): V3 => [bX - 1.42 - 0.95 * slot(j) - 0.95 * (1 - near), 0, BLUP_Z - 0.35 - 0.3 * slot(j)];
+  // la păcăleală se vede doar primul animal; ceilalți stau mai în spate, în afara cadrului
+  const rar = 0.95 + 0.6 * (ri === TRICK ? smooth((f - rs[TRICK].s - WALK + 8) / 8) : 0);
+  const behind = (j: number): V3 => [bX - 1.42 - rar * slot(j) - 0.95 * (1 - near), 0, BLUP_Z - 0.35 - 0.3 * slot(j)];
 
   // —— la final sar toți înapoi în tufiș: întâi cel mic, apoi ceilalți, iar primul animal ultimul, cu urechile la vedere ——
   const inBush = (j: number) => end + 60 - JUMP + (j === TRICK ? 0 : j === 0 ? n - 1 : n - 1 - j) * 7.5; // ating frunzele pe muzică (INAPOI = 60 din kids_cine_face.py)
@@ -185,7 +188,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
     if (f >= inBush(j)) {
       const v = c01((f - inBush(j)) / JUMP);
       const bn = bx(n);
-      const from = behind(mic ? TRICK : j);
+      const from: V3 = mic ? [bn + SHOW[0], 0, SHOW[1]] : behind(j);
       const to: V3 = [bn + 0.08, j === 0 ? peekY : hideY, BUSH_Z - 0.25];
       if (v >= 1 && j !== 0) return null;
       const w = v >= 1 ? 0.03 * Math.sin(fv * 0.3) : 0;
@@ -213,6 +216,11 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
       if (a2 >= 0 && a2 < 14) y += 0.2 * Math.sin((a2 / 14) * Math.PI);
       return { ...P, pos: [lerp(hid[0], show[0], smooth(v)), Math.max(0, y), lerp(hid[2], show[2], smooth(v))], s: [1 + sq, 1 - sq, 1 + sq], open: o, joy: land >= 0 && a2 >= 0 ? 0.8 : 0.3, look: f < r.name + 12 && !mic ? [-0.45, 0.05] : [0, 0.02], cheer: mic && land >= 0 ? 1 : 0, face: mic && v < 1 ? "wow" : "happy" };
     }
+    if (mic) {
+      // cel găsit ultimul se ascunde primul: fuge înaintea lui Blup, în același ritm (în urma lui i-ar trece prin față)
+      const h = walking ? 0.34 * Math.sin(Math.PI * hopPh(0)) : idle;
+      return { ...P, pos: [bx(TRICK) + SHOW[0] + prog(f) - stop(TRICK), h, SHOW[1]], rot: walking ? 0.8 : 0.1, joy: 1, look: [0.35, 0.05], cheer: 0.6 };
+    }
     // găsit: din locul unde a sărit pleacă după Blup
     const goA = r.ex;
     const u = smooth((f - goA) / 16);
@@ -232,7 +240,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
       rot = e >= 0 && f < TR.rv ? 0.6 : 0.25;
       open = e >= 0 && e < 30 ? 0.35 : 0;
     }
-    return { ...P, pos: [pos[0], y, pos[2]], rot, joy: out || (ri === TRICK && f >= TR.rv) ? 1 : 0.3, look, open, face: "happy", cheer: mic ? 0.6 : 0 };
+    return { ...P, pos: [pos[0], y, pos[2]], rot, joy: out || (ri === TRICK && f >= TR.rv) ? 1 : 0.3, look, open, face: "happy", cheer: 0 };
   };
 
   // —— tufișurile ——
