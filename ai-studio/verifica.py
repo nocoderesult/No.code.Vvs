@@ -25,7 +25,8 @@ j = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show
 im, su = (next(s for s in j["streams"] if s["codec_type"] == t) for t in ("video", "audio"))
 fapt = (im["codec_name"], im["width"], im["height"], im["pix_fmt"], im["r_frame_rate"], int(im["nb_frames"]), im.get("color_space"), su["codec_name"], su["sample_rate"], su["channels"])
 print("  ", *fapt, f'| {float(j["format"]["duration"]):.2f} s, {v.stat().st_size / 1e6:.1f} MB')
-if fapt != ("h264", 1080, 1920, "yuv420p", "30/1", N, "bt709", "aac", "48000", 2): o.append(f"date tehnice neașteptate: {fapt}")
+astept = ("hevc", 2160, 3840, "yuv420p10le") if gata and gata.get("4k") else ("h264", 1080, 1920, "yuv420p")
+if fapt != (*astept, "30/1", N, "bt709", "aac", "48000", 2): o.append(f"date tehnice neașteptate: {fapt}")
 if not 20 <= float(j["format"]["duration"]) <= 30: o.append("durata nu e între 20 și 30 de secunde")
 e = ff("-i", str(v), "-af", "ebur128=peak=true", "-f", "null", "-").stderr
 lufs, vf = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", e)[-1]), float(re.findall(r"Peak:\s+(-?[\d.]+) dBFS", e)[-1]); print(f"   {lufs} LUFS, vârf {vf} dBFS")
