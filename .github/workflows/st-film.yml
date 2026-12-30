@@ -11,7 +11,7 @@ concurrency:
   group: st-film-${{ github.ref }}
   cancel-in-progress: true
 env:
-  FILM: ai-studio/clipuri/012-la-frizer/film
+  FILM: ai-studio/clipuri/015-lab-noir/film
   PACHETE: bpy==5.2.6 numpy==2.5.5 scipy==1.18.1 numba==0.68.1 opencv-python-headless==5.1.0.95 OpenEXR==3.5.5 fonttools==4.69.1 brotli==1.2.1 skia-python==144.1
   SISTEM: libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0
 jobs:
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: ai-studio/clipuri/012-la-frizer/film
+          sparse-checkout: ai-studio/clipuri/015-lab-noir/film
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
@@ -33,14 +33,14 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq $SISTEM > /dev/null
           pip install -q $PACHETE
       - id: p
-        name: Scaunul și părul simulat
+        name: Pregătire
         env:
           ATELIER: ${{ github.workspace }}/lucru/
         run: |
           mkdir -p "$ATELIER"
-          python $FILM/mediu.py $FILM/mediu.exr
-          python $FILM/randare.py sim
-          cp $FILM/mediu.exr "$ATELIER/mediu.exr"
+          # doar clipurile care au simulare și hartă de lumină proprie
+          if [ -f $FILM/mediu.py ]; then python $FILM/mediu.py $FILM/mediu.exr && python $FILM/randare.py sim && cp $FILM/mediu.exr "$ATELIER/mediu.exr"; fi
+          date > "$ATELIER/gata.txt"
           echo "parti=$(python $FILM/randare.py plan)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
@@ -51,7 +51,7 @@ jobs:
   cadre:
     needs: simulare
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       max-parallel: 18
@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: ai-studio/clipuri/012-la-frizer/film
+          sparse-checkout: ai-studio/clipuri/015-lab-noir/film
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
@@ -77,7 +77,7 @@ jobs:
         env:
           ATELIER: ${{ github.workspace }}/lucru/
         run: |
-          cp lucru/mediu.exr $FILM/mediu.exr
+          if [ -f lucru/mediu.exr ]; then cp lucru/mediu.exr $FILM/mediu.exr; fi
           python $FILM/randare.py cadre ${{ matrix.parte }} cadre
       - uses: actions/upload-artifact@v4
         if: always()
