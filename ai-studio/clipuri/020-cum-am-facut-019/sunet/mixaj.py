@@ -19,7 +19,7 @@ def carton(b,v=-13): w=fil(zg(int(.40*SR),7),260,1900)*np.interp(np.linspace(0,1
 zumi(5); linie(5); carton(5,-9); pune(B(5.6),capac(1),-12); zumi(6,0,-14); linie(6); pune(B(6),fosnet(.42,2,90),-9); zumi(7); linie(7); pune(B(7)+2,sticla(1568,1.4,3.8),-16,0,.6); pune(B(7),fosnet(.3,5,40),-13,.1)
 # ambra
 zumi(8,0); linie(8); linie(8.5,-17); [pune(B(8)+k*3.2,sticla(f,1.2,4.6),-20,(-1)**k*.35,.6) for k,f in enumerate((784,988,1174.7,1568))]; zumi(9); linie(9); pune(B(9),sticla(1318.5,1.6,3.2),-17,0,.7); zumi(10,0); w=vant(1.1,.5,200,1800,s=5,k=1.2); pune(B(10),w,-17,np.linspace(.6,-.6,len(w)),.3)
-# cafeaua intră în sticlă
+# trandafirul intră în sticlă
 zumi(11); linie(11); la(11,2836,-16,.04,0,.3); zumi(12,0); linie(12); tasta(12); [pune(B(12)+i*1.6,clic(i,1900+170*i),-18,.4) for i in range(6)]; zumi(13); linie(13); pune(B(13),boabe(.5,33,40),-11); pune(B(13),sticla(1568,1.6,3.6),-18,0,.6)
 # curba zoomului
 zumi(14,0); [pune(B(14)+2+i*1.6,sticla(1046.5*2**(i*2/12),.3,14),-19,-.4+.13*i,.2) for i in range(7)]; zumi(15); pana(B(16),vant(.4,.96,200,6000,s=6,k=2.6),-11,0,.2)
