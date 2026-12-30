@@ -19,16 +19,16 @@ const BL=[54,430,972,1213];
 fer({t:'Modelare',a:45,z:135,d:'b1',i:n=>dr(n,45,134,0,89),s:n=>{const k=S(n,60,130);return[mix(750,870,k),mix(100,220,k),mix(1650,1410,k)]},r:()=>BL,dela:0,la:'st'});
 fer({t:'Material',a:135,z:180,d:'b4',i:n=>dr(n,137,172,0,23),s:n=>{const k=S(n,140,178);return[mix(1000,1000,k),mix(66,66,k),mix(1640,1500,k)]},r:()=>BL,dela:'dr',la:'st'});
 fer({t:'Randare',a:180,z:240,d:'b2',i:n=>dr(n,182,232,24,156),s:n=>{const k=S(n,190,240);return[mix(750,985,k),mix(100,330,k),mix(1650,1180,k)]},r:()=>BL,dela:'dr',la:0});
-// panourile editorului: aceleași locuri, desenate la rezoluția clipului (panouri.js). p = câți pixeli are un punct
+// panourile editorului: aceleași locuri, desenate la rezoluția clipului (prem_ui.js). p = câți pixeli are un punct
 const VZ=[300,420,480,860],TL=[36,1290,1008,440];
-const ad=async f=>img(`a/ad/${nr(f,749)}`),gr=n=>1-Math.pow(1-S(n,356,422),1);
+const at=async f=>img(`a/at/${nr(f,749)}`),ad=async f=>img(`a/ad/${nr(f,749)}`),gr=n=>1-Math.pow(1-S(n,356,422),1);
 const lovit=(n,L,d=8)=>L.map(([q,c])=>[c,n>=q?Math.exp(-(n-q)/d*2.2):0]);
 const CT=[0,90,180,225,270,315,360,450,540,630],TA=CT.slice(1);
 const cadru=n=>n<300?(n-240)*7.4+60:n<345?CT[Math.min(Math.floor((n-300)/4.5),9)]+((n-300)%4.5)*3+30:n<435?464:n<495?430+(n-435)*.25:n<556?200+(n-495):(n-556)*16.6;
 fer({t:'',a:240,z:602,zi:3,p:1.78,draw:async(g,W,H,n)=>{const f=cadru(n);
     if(n>=345&&n<435){const k=gr(n),A=await img('a/br/0464.jpg'),B=await ad(464);program(g,W,H,A,464,(g,x,y,w,h)=>{g.globalAlpha=k;g.drawImage(B,x,y,w,h);g.globalAlpha=1})}
     else if(n>=435&&n<495){const k=S(n,470,484);const I=await ad(f);program(g,W,H,I,f,(g,x,y,w,h)=>{if(!k)return;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.globalCompositeOperation='lighter';g.globalAlpha=.42*k;g.filter='blur(12px) brightness(.9) contrast(1.5)';g.drawImage(I,x,y,w,h);g.restore()})}
-    else program(g,W,H,await ad(f),cl(f,0,749))},
+    else program(g,W,H,await at(f),cl(f,0,749))},
   r:n=>{const q=arc(n,240,.8,.4),g=S(n,340,356),u=S(n,488,504),w=S(n,550,566);let r=BL.map((v,i)=>mix(v,VZ[i],q));r=r.map((v,i)=>mix(v,[310,410,460,824][i],g));r=r.map((v,i)=>mix(v,[584,420,450,806][i],u));return r.map((v,i)=>mix(v,VZ[i],w))},dela:0,la:0});
 fer({t:'',a:240,z:300,zi:5,p:1.72,draw:async(g,W,H,n)=>timeline(g,W,H,{ph:cl(cadru(n),0,749),x0:0,z:(W-HD-8)/750,cl:i=>arc(n,246+i*2.4,.75,.55),tx:i=>arc(n,266+i*1.6,.75,.55),au:i=>S(n,276+i*6,294+i*4),st:[]}),r:()=>TL,dela:'jos',la:0});
 fer({t:'',a:300,z:345,zi:5,p:1.72,draw:async(g,W,H,n)=>{const u=(n-300)/4.5,i=cl(Math.floor(u),0,8),q=S(u%1,0,.55),f=mix(CT[i],CT[i+1],n>=340.5?1:q),z0=(W-HD-8)/750,z=mix(z0,1.75,S(n,300,309)),x0=Math.max(0,f-(W-HD)*.45/z)*S(n,300,309);const t=TA.filter((_,k)=>n>=300+(k+.6)*4.5).length;timeline(g,W,H,{ph:f,x0,z,cl:()=>1,tx:i=>0,au:()=>1,tot:1,taiat:t,lama:f,sel:t,st:lovit(n,TA.map((c,k)=>[300+(k+.6)*4.5,c]),6)})},r:()=>TL,dela:0,la:'st'});
@@ -55,7 +55,7 @@ async function perete(g,n){ // toate cele 750 de cadre; de aproape sunt cadre, d
 
 const fol=(n,l)=>{let v=0;for(const[a,z,x]of l)v+=x*(S(n,a-9,a+4)*(1-S(n,z-6,z+5)));return v};
 async function seek(n){
-  U=U||await(await fetch('a/unde.json')).json();await img('a/foaie.jpg');for(const k in IM)if((k.startsWith('b/')||k.startsWith('a/ad/'))&&Object.keys(IM).length>60)delete IM[k];
+  U=U||await(await fetch('a/unde.json')).json();await img('a/foaie.jpg');for(const k in IM)if((k.startsWith('b/')||k.startsWith('a/ad/')||k.startsWith('a/at/'))&&Object.keys(IM).length>60)delete IM[k];
   ar(V.tapet,n>=24?1:0);V.tapet.firstChild.style.transform=`scale(${1.5+.06*Math.sin(n/70)}) translate(${Math.sin(n/90)*20}px,${-60+n*.09}px)`;
   // cârligul: poza finală se strânge în fereastra programului
   const e=S(n,26,46);ar(V.baza,n<46?1:0);if(n<46){const r=[mix(0,BL[0],e),mix(0,BL[1],e),mix(1080,BL[2],e),mix(1920,BL[3]+B,e)];R(V.baza,...r);V.baza.style.borderRadius=26*e+'px';const s=mix(1.10,1.07,n/46)*mix(1,.82,e);const m=V.baza.firstChild;m.style.width='1080px';m.style.transform=`translate(-50%,${mix(-47.2,-55,e)}%) scale(${s})`}
@@ -70,7 +70,7 @@ async function seek(n){
   ar(V.semn,S(n,750,762));
   // camera: se apleacă altfel la fiecare pas și împinge spre detaliu
   const rz=fol(n,[[90,135,2.5],[160,180,-2],[240,300,-2.5],[345,390,2],[463,495,-2.5],[520,556,2.5]]),rx=fol(n,[[240,300,13],[300,345,9],[390,435,8],[520,556,12]]),ry=fol(n,[[90,135,-9],[205,240,8],[345,390,-8],[435,495,9],[495,520,-7]]),z=fol(n,[[390,435,.04],[463,495,.05],[580,612,.1]]),p=n<600?Math.pow(cl((n-588)/12),3)*1.6:0,b15=n>=45&&n<600?Math.exp(-((n%15))/3.2)*.012:0;
-  lume.style.transformOrigin='540px 1100px';lume.style.transform=n>=600?'none':`translateY(${46*S(n,26,46)}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${1+z+p+b15})`;
+  lume.style.transformOrigin='540px 1100px';lume.style.transform=n>=600?'none':`translateY(${60*S(n,26,46)}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${1+z+p+b15})`;
   TT.forEach((t,i)=>{const e=V['t'+i],[a,z]=[t[3],t[4]];ar(e,n>=a&&n<z+8?1:0);e.querySelectorAll('u').forEach((u,j)=>{const k=ies(n,a+j*2.5,13,4),x=S(n,z+j,z+7+j);u.style.transform=`translateY(${(1-k)*118-x*118}%) rotate(${(1-k)*5}deg)`})});
 }
 window.seek=seek;
