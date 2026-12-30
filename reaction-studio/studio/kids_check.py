@@ -12,7 +12,9 @@
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import io
 import itertools
 import json
 import os
@@ -254,7 +256,7 @@ def check_cine_face():
     """„Cine face MUUU?” (studio/kids_cine_face.py), episodul pe care robotul îl face singur: primul răspuns la 2 secunde, un singur scris
     odată, toate vocile la locul lor, muzica pe primul cadru, animale diferite de la un episod la altul, cel mult două pe zi pe un cont."""
     import numpy as np
-    from . import kids_autopost, kids_ceas, kids_film, kids_tv
+    from . import kids_autopost, kids_ceas, kids_film, kids_tarie, kids_tv, kids_words
     from . import kids_cine_face as C
     from .kids_scris import LAT, vorba
     root, a3 = (ROOT / "remotion" / "src" / "Root.tsx").read_text(), (ROOT / "remotion" / "src" / "kids" / "three" / "Animals3D.tsx").read_text()
@@ -349,6 +351,28 @@ def check_cine_face():
         kids_film.pending, kids_tv.auto_ready = pastrate
     if len(kids_ceas.cadran("3", 1.0).getbbox() or ()) != 4:
         bad("cine face: ceasul nu se desenează")
+    # tăria sunetului se măsoară și cu ffmpeg-ul de pe GitHub: după rezultat, ffmpeg 7 și 8 mai scriu două rânduri (GRESELI 12.20)
+    rez = '[Parsed_loudnorm_0 @ 0x1] \n{\n\t"input_i" : "-32.25",\n\t"target_offset" : "-0.05"\n}\n'
+    for coada in ("", "[out#0/null @ 0x2] video:0KiB audio:3000KiB muxing overhead: unknown\nsize=N/A time=00:00:04.00 bitrate=N/A speed=31.2x    \n"):
+        try:
+            if kids_tarie.masurat(rez + coada) != {"input_i": "-32.25", "target_offset": "-0.05"}:
+                bad("tăria sunetului: măsurătoarea lui ffmpeg e citită greșit")
+        except ValueError as e:
+            bad(f"tăria sunetului: măsurătoarea nu se citește cu orice ffmpeg ({e})")
+    # proba se oprește când cade episodul nou; postarea adevărată trece la varianta veche (GRESELI 10.26)
+    pastrate, afara = (C.make, kids_words.make), io.StringIO()
+    try:
+        C.make, kids_words.make = (lambda *a, **k: json.loads("{} {}")), (lambda *a, **k: [{"rezerva": 1}])
+        with contextlib.redirect_stdout(afara), contextlib.redirect_stderr(io.StringIO()):
+            viu = kids_autopost.episod_automat(("ro",), False)
+            try:
+                kids_autopost.episod_automat(("ro",), True); proba = "a trecut"
+            except ValueError:
+                proba = "s-a oprit"
+        if viu != ([{"rezerva": 1}], {"format": "ascunde"}) or proba != "s-a oprit" or afara.getvalue().count("::error title=") != 2:
+            bad(f"cine face: căderea episodului automat nu se vede (postarea: {viu}, proba {proba})")
+    finally:
+        C.make, kids_words.make = pastrate
 
 
 def check_words():
