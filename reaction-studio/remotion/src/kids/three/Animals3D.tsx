@@ -274,8 +274,9 @@ export const Cow3D: React.FC<AnimalPose> = ({ t, open = 0, look = [0, 0], joy = 
 
 
 // ———————————————————— pisica ————————————————————
-const ORANGE = "#F2A65A";
-const ORANGE_D = "#D9813C";
+// crem, cu urechile, coada și lăbuțele din spate ciocolatii: portocalie și cu dungi pe frunte semăna cu un motan cunoscut
+const CAT = "#F3DDBE";
+const CAT_D = "#8E5F45";
 const CAT_CREAM = "#FFF0DC";
 
 const Tube: React.FC<{ pts: [number, number, number][]; rad: number; c: string }> = ({ pts, rad, c }) => {
@@ -296,28 +297,24 @@ export const Cat3D: React.FC<AnimalPose> = ({ t, open = 0, look = [0, 0], joy = 
   ];
   return (
     <group>
-      <Ball p={[0, 0.47, -0.08]} s={[0.4, 0.44, 0.42]} c={ORANGE} seg={40} />
+      <Ball p={[0, 0.47, -0.08]} s={[0.4, 0.44, 0.42]} c={CAT} seg={40} />
       <Ball p={[0, 0.44, 0.16]} s={[0.25, 0.3, 0.16]} c={CAT_CREAM} />
       {[-1, 1].map((k) => (
         <Pill key={k} p={[k * 0.14, 0.15, 0.2]} c={CAT_CREAM} rad={0.095} len={0.12} />
       ))}
       {[-1, 1].map((k) => (
-        <Ball key={`h${k}`} p={[k * 0.27, 0.16, -0.12]} s={[0.13, 0.12, 0.2]} c={ORANGE} />
+        <Ball key={`h${k}`} p={[k * 0.27, 0.16, -0.12]} s={[0.13, 0.12, 0.2]} c={CAT_D} />
       ))}
-      <Tube pts={tail} rad={0.065} c={ORANGE} />
-      <Ball p={tail[4]} s={0.07} c={ORANGE_D} />
+      <Tube pts={tail} rad={0.065} c={CAT} />
+      <Ball p={tail[4]} s={0.07} c={CAT_D} />
       <group position={[0, 1.1, 0.06]} rotation={[-0.08 * open, 0, 0.1 * Math.sin(t * 1.2)]}>
-        <Ball s={[0.5, 0.43, 0.45]} c={ORANGE} seg={48} />
-        {/* dungile de pe frunte */}
-        {[-0.11, 0, 0.11].map((x, i) => (
-          <Ball key={i} p={[x, 0.33, 0.26]} r={[0.6, 0, -x * 2]} s={[0.025, 0.07, 0.03]} c={ORANGE_D} />
-        ))}
+        <Ball s={[0.5, 0.43, 0.45]} c={CAT} seg={48} />
         {/* urechile: triunghiuri, cu roz înăuntru */}
         {[-1, 1].map((k) => (
           <group key={k} position={[k * 0.28, 0.36, 0.0]} rotation={[0.1, 0, k * -0.38]}>
             <mesh castShadow>
               <coneGeometry args={[0.14, 0.27, 24]} />
-              <Toy color={ORANGE} />
+              <Toy color={CAT_D} />
             </mesh>
             <mesh position={[0, -0.02, 0.06]} scale={[0.62, 0.7, 0.4]}>
               <coneGeometry args={[0.14, 0.27, 20]} />

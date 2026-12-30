@@ -116,6 +116,10 @@ LINES = {
     "magie": ("ma", {
         "en": {"gura": "His mouth!", "abra": "Abracadabra!", "bravo": "Bravo!", "maini": "His hands!", "dispare": "And now… Blup disappears!", "unde": "Where's Blup?", "spate": "Behind you!", "bau": "Peekaboo!"},
         "ro": {"gura": "Gurița!", "abra": "Abracadabra!", "bravo": "Bravo!", "maini": "Mânuțele!", "dispare": "Și acum… dispare Blup!", "unde": "Unde e Blup?", "spate": "În spate!", "bau": "Bau!"}}),
+    # „Cine face MUUU?” (studio/kids_cine_face.py): numele animalelor ca răspuns, cu articol; „Pisica!” și „Elefantul!” vin din setul „usa”
+    "cineface": ("fa", {
+        "en": {},
+        "ro": {"cow": "Vaca!", "dog": "Câinele!", "duck": "Rața!", "pig": "Purcelușul!", "horse": "Calul!", "chicken": "Găina!", "lion": "Leul!"}}),
     # deschiderea clipului lung „Crăciunul lui Blup” (blender/salut.py)
     "salut": ("k", {
         "en": {"craciun": "Merry Christmas!"},

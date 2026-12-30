@@ -26,7 +26,7 @@ FILES = Path(__file__).resolve().parent.parent / "filme"
 # știe de acasă, „Când îi spui…”: la noi în nișă, de 2,3 ori mai multe aprecieri; docs/KNOWHOW.md, 22 dec.). La prima postare titlurile vin pe rând, altul în română decât în
 # engleză; celelalte două ies mai târziu, doar pe Instagram („reluări”), ca să vedem pe același film care titlu prinde.
 TIPURI = ("avertisment", "rezultat", "curiozitate")
-RELUARI_PE_ZI = 2  # cel mult atâtea reluări pe zi pe un cont: al treilea loc rămâne pentru ceva nou
+RELUARI_PE_ZI = 0  # oprite din 30 dec. 2026: același fișier, cu alt titlu, după o zi sau două, abia mai e arătat (docs/KNOWHOW.md); în locul lui iese un episod nou („Cine face MUUU?”)
 CURAT = "curat"  # filmul fără titlul mare de la început (vorbele de la replici rămân)
 PROBA_DIN = "2026-12-23T00:00:00+00:00"  # proba titlului: de la ora asta, fiecare film nou iese cu titlu într-o limbă și fără în cealaltă
 PROBA_CATE = 4  # câte postări măsurate la 6 ore, de fiecare fel, până alegem

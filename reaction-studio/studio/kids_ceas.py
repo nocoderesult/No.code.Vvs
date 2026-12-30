@@ -74,10 +74,15 @@ def cadran(cifra: str, plin: float, marit: float = 1.0, s: int = 3) -> Image.Ima
 
 def pune(im: Image.Image, film: str, lang: str, f: int) -> Image.Image:
     """Ceasul la cadrul f al clipului. Unde nu e nimic de pus, întoarce chiar imaginea primită."""
-    for w in CEAS.get(film, {}).get(lang, ()):
+    return pune_la(im, CEAS.get(film, {}).get(lang, ()), f)
+
+
+def pune_la(im: Image.Image, ferestre: tuple, f: int, bataie: int = BATAIE) -> Image.Image:
+    """Ceasul din ferestrele date, scrise ca în CEAS; „bataie” = câte cadre ține o cifră (15 la clipurile cu 30 de cadre pe secundă)."""
+    for w in ferestre:
         f0, f1, x, y = w[:4]; din = w[4] if len(w) > 4 else f0
         if not din <= f < f1: continue
-        i = min(2, max(0, f - f0) // BATAIE); u = f - f0 - i * BATAIE; plin = min(1.0, (f1 - f) / (f1 - f0)); k = 1.0; marit = 1 + ((.17, .09, .03)[u] if 0 <= u < 3 and (i or f0 != din) else 0); alfa = 1.0
+        i = min(2, max(0, f - f0) // bataie); u = f - f0 - i * bataie; plin = min(1.0, (f1 - f) / (f1 - f0)); k = 1.0; marit = 1 + ((.17, .09, .03)[u] if 0 <= u < 3 and (i or f0 != din) else 0); alfa = 1.0
         if f0 == din and f - f0 < 5: k = (.45, .88, 1.13, 1.05, .985)[f - f0]  # apare
         elif 0 <= u < 3: k = (1.07, 1.035, 1.01)[u]  # tresare la fiecare bătaie
         if f1 - f <= 3: k, alfa = ((1.32, .28), (1.18, .62), (1.07, 1.0))[f1 - f - 1]  # se deschide și lasă loc răspunsului

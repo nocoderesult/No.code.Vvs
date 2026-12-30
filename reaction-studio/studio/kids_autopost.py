@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_coperti, kids_film, kids_learn, kids_match, kids_metrics, kids_mozaic, kids_parade, kids_tv, kids_words
+from . import kids_cine_face, kids_coperti, kids_film, kids_learn, kids_match, kids_metrics, kids_mozaic, kids_parade, kids_tv, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,43 +121,25 @@ def decide() -> int:
     return 0
 
 
-# „Găsește umbra” a stat pe pauză cât timp folosea desenele gata făcute (Microsoft Fluent), pe care utilizatorul nu le
-# vrea („Nu le fă cu Microsoft fluent”). Din 21 dec. folosește prietenii desenați de noi (kids_match.FRIENDS_MODE), deci
-# merge din nou. True = rulările programate fac „Cine se ascunde?” în locul lui; la cerere (FORMAT=umbre) merge oricum.
-UMBRE_PAUSED = False
-
-
+# „Găsește umbra” și „Cine se ascunde?” (variantele dinainte, desenate plat) ies doar la cerere: aveau primul răspuns după secunda 5 și cele mai
+# puține vizualizări.
 def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -> str:
-    """Formatul rulărilor „auto” (cele programate). Un format nou pornește cu câte un episod pe fiecare limbă („Cine se
-    ascunde?”, apoi parada „10 prieteni cu Blup”), apoi învățarea (dimensiunea „format” din kids_learn) alege din
-    rezultate cât de des vine fiecare. Parada vine doar dacă are o categorie gata și nefolosită de curând; o categorie
-    desenată de curând, încă nepostată pe una dintre limbi, vine înaintea învățării."""
+    """Formatul rulărilor „auto” (cele programate): întâi un film nou, apoi clipul lung de pe YouTube, apoi episodul pe care robotul îl
+    face singur („Cine face MUUU?”). Același film a doua oară nu mai iese: copiile aproape că nu mai sunt arătate (docs/KNOWHOW.md)."""
     hist = json.loads(kids_match.STATE.read_text()) if kids_match.STATE.exists() else {"episodes": []}
-
-    def posted(series: str) -> set[str]:
-        ids = {e["id"] for e in hist.get("episodes", []) if e.get("series") == series}
-        return {p.get("lang") for p in posts if p.get("ok") and p.get("episode") in ids}
-
     # un film nou făcut în Blender, încă nepostat pe unul dintre conturile care au voie acum, iese primul
     if kids_film.pending(plan, posts, now):
         return "film"
     # clipul lung pentru televizor (doar YouTube), o dată pe săptămână, după ce primul a fost postat la cerere
     if kids_tv.auto_ready(plan, posts, now):
         return "tv"
-    if any(lang not in posted(kids_words.SERIES) for lang in plan):
+    # fără film nou: „Cine face MUUU?”, alt episod de fiecare dată, cel mult două pe zi pe un cont
+    if any(kids_cine_face.are_loc(posts, lang, now) for lang in plan):
         return "cuvinte"
-    parade = not kids_parade.PAUSED and bool(kids_parade.available(hist, now, tuple(plan)))
-    if parade and any(lang not in posted(kids_parade.SERIES) for lang in plan):
+    # al treilea loc din zi: o paradă desenată de noi, dacă are o categorie nefolosită de curând; altfel, mai bine nimic decât încă o copie
+    if not kids_parade.PAUSED and kids_parade.available(hist, now, tuple(plan)):
         return "parada"
-    # o categorie desenată de curând și încă nepostată pe un cont iese prima (ca un format nou: câte o dată pe fiecare limbă)
-    if parade and kids_parade.fresh(hist, tuple(plan)):
-        return "parada"
-    f = kids_learn.choose().get("format")
-    if f == "parada":
-        return "parada" if parade else "cuvinte"
-    if f != "ascunde" and UMBRE_PAUSED:
-        return "cuvinte"
-    return "cuvinte" if f == "ascunde" else "umbre"
+    return "nimic"
 
 
 def _run(dry: bool) -> int:
@@ -239,10 +221,17 @@ def _run(dry: bool) -> int:
         choices = {"format": "parada"}
         print("format: 10 prieteni cu Blup (parada)")
         eps = kids_parade.make(tuple(plan))
-    elif fmt == "cuvinte":  # „Cine se ascunde?” — primele cuvinte cu Blup
-        choices = {"format": "ascunde"}
-        print("format: Cine se ascunde? (primele cuvinte)")
-        eps = kids_words.make(tuple(plan))
+    elif fmt == "nimic":
+        print("format: niciun film nou, iar episoadele automate de azi au ieșit deja; nu postez o copie")
+        eps, choices = [], {"format": "nimic"}
+    elif fmt == "cuvinte":  # „Cine face MUUU?”: episodul pe care robotul îl face singur, cu alte animale pe fiecare cont
+        plan = {lang: plats for lang, plats in plan.items() if forced or kids_cine_face.are_loc(posts, lang, start)}
+        print("format: Cine face MUUU? (episodul automat):", ", ".join(plan) or "locurile de azi sunt pline")
+        try:
+            eps, choices = kids_cine_face.make(tuple(plan)), {"format": "cineface"}
+        except Exception:  # noqa: BLE001 — rezerva: varianta dinainte, „Cine se ascunde?”
+            traceback.print_exc()
+            eps, choices = kids_words.make(tuple(plan)), {"format": "ascunde"}
     else:
         choices = {**kids_learn.ensure_types(kids_learn.choose()), "format": "umbre"}
         print("alegeri:", json.dumps(choices, ensure_ascii=False))
@@ -270,7 +259,7 @@ def _run(dry: bool) -> int:
                     continue
             ultima[lang, plat] = dt.datetime.now(dt.timezone.utc)
             rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
-                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": dict(m["choices"]) if fmt == "film" or m in eps_lungi + eps_relu else choices}
+                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": dict(m["choices"]) if fmt == "film" or m["choices"].get("format") == "cineface" or m in eps_lungi + eps_relu else choices}
             try:
                 if dry:
                     rec["id"] = "dry-run"

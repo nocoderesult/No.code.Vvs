@@ -129,7 +129,28 @@ def films() -> list[str]:
         if g:
             out.append(f"- primul răspuns al lecției ({cand}), câți pleacă în 3 s: " + "; ".join(
                 f"{k} {median(g[k]):.0f}% (mediana a {len(g[k])})" for k in ("până în 2 s", "la 2–3,4 s", "mai târziu sau deloc") if k in g))
-    return [*out, *copii(posts)]
+    return [*out, *copii(posts), *automate(posts)]
+
+
+def automate(posts: dict[str, dict]) -> list[str]:
+    """„Cine face MUUU?” (studio/kids_cine_face.py), episodul pe care robotul îl face singur, față de filmele ieșite de la primul lui episod încoace:
+    vizualizările la 6 ore și câți pleacă în primele 3 secunde. Hotărăști după patru măsurate pe un cont."""
+    g: dict[tuple[str, bool], list[tuple]] = {}
+    ale = [(posts.get(k, {}), r) for k, r in _load("kids_metrics.json", {}).items() if (r.get("at6") or {}).get("views") is not None and not r.get("private")]
+    din = min((str(r.get("posted")) for p, r in ale if (p.get("choices") or {}).get("format") == "cineface"), default=None)
+    if not din:
+        return []
+    for p, r in ale:
+        fel = (p.get("choices") or {}).get("format")
+        if fel in ("cineface", "film") and str(r.get("posted")) >= din and not (p.get("choices") or {}).get("reluare"):
+            g.setdefault((r["platform"], fel == "cineface"), []).append((r["at6"]["views"], r["at6"].get("skip_rate")))
+    out = []
+    for plat in ("instagram", "facebook"):
+        a, f = g.get((plat, True), []), g.get((plat, False), [])
+        if a:
+            spune = lambda x: f"{median([v for v, _ in x]):.0f} vizualizări la 6 ore (mediana a {len(x)})" + (f", {median(s):.0f}% pleacă în 3 s" if (s := [s for _, s in x if s is not None]) else "")  # noqa: E731
+            out.append(f"- „Cine face MUUU?” pe {plat}: {spune(a)}" + (f"; filmele de atunci încoace: {spune(f)}" if f else ""))
+    return out
 
 
 def copii(posts: dict[str, dict]) -> list[str]:

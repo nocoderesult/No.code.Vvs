@@ -19,16 +19,16 @@ import { Bush, Butterfly, Cloud, Daisy, Fence, HORIZON_COLOR, Mushroom, Sky, Sof
 // cusătură): lumea se repetă exact după un ocol întreg.
 
 const FPS = 30;
-const STEP = 7.5; // distanța dintre tufișuri, pe cărare
-const BUSH_DX = 1.2; // tufișul, față de punctul de pornire al ocolului
-const BUSH_Z = -0.9;
+export const STEP = 7.5; // distanța dintre tufișuri, pe cărare
+export const BUSH_DX = 1.2; // tufișul, față de punctul de pornire al ocolului
+export const BUSH_Z = -0.9;
 const BLUP_DX = -1.25; // unde stă Blup la fiecare tufiș (față de tufiș)
 const BLUP_Z = 1.0;
 const SHOW_DX = 0.35; // unde aterizează animalul, în fața tufișului
 const SHOW_Z = 0.2;
 const BLUP_S = 0.82;
-const BUSH_S = 1.25;
-const BUSH_TOP = 1.44 * BUSH_S; // creștetul tufișului (bila de sus)
+export const BUSH_S = 1.25;
+export const BUSH_TOP = 1.44 * BUSH_S; // creștetul tufișului (bila de sus)
 const ANIMAL_S = 0.9;
 const INK = "#3A2440";
 // lumea 3D se randează la 3/4 din rezoluție și e mărită lin (e oricum moale: adâncime de câmp, jucării lucioase); textul
@@ -39,7 +39,7 @@ const MUSIC_UNDER = 0.2;
 const P1 = 26;
 
 // cât de sus e creștetul fiecărui animal (în unitățile modelului), ca la pândă să iasă din tufiș doar urechile
-const HEAD_TOP: Record<string, number> = { dog: 1.72, chicken: 1.68, pig: 1.62, cow: 1.86, cat: 1.75, duck: 1.6, horse: 1.86, lion: 1.86, elephant: 1.78 };
+export const HEAD_TOP: Record<string, number> = { dog: 1.72, chicken: 1.68, pig: 1.62, cow: 1.86, cat: 1.75, duck: 1.6, horse: 1.86, lion: 1.86, elephant: 1.78 };
 
 type V3 = [number, number, number];
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -53,11 +53,11 @@ const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], 
 const sec = (t: SpeechTrack) => Math.round(t.duration * FPS);
 const sp = (f: number, fps: number, damping = 11, stiffness = 190, mass = 0.6) => (f < 0 ? 0 : spring({ frame: f, fps, config: { damping, stiffness, mass } }));
 const slugOf = (vec?: string) => (vec ?? "").split("/").pop() ?? "";
-const pathZ = (x: number, L: number) => 0.28 * Math.sin((2 * Math.PI * 2 * x) / L) + 0.12 * Math.sin((2 * Math.PI * 5 * x) / L + 1);
+export const pathZ = (x: number, L: number) => 0.28 * Math.sin((2 * Math.PI * 2 * x) / L) + 0.12 * Math.sin((2 * Math.PI * 5 * x) / L + 1);
 
 // ———————————————————— lumea: o cărare de-a lungul axei X, care se repetă exact după L ————————————————————
 
-const Rig: React.FC<{ pos: V3; at: V3 }> = ({ pos, at }) => {
+export const Rig: React.FC<{ pos: V3; at: V3 }> = ({ pos, at }) => {
   const { camera } = useThree();
   camera.position.set(...pos);
   camera.lookAt(...at);
@@ -136,7 +136,7 @@ const PathGround: React.FC<{ L: number }> = ({ L }) => {
 
 type Scatter = { trees: [number, number, number][]; flowers: [number, number, string, number][]; tufts: [number, number, number, number][]; hills: [number, number, number, string][]; fences: [number, number, number][]; clouds: [number, number, number, number][]; small: [number, number, number][]; shrooms: [number, number, number, number][]; flies: [number, number, number, string][] };
 
-const makeScatter = (L: number, bushes: number[]): Scatter => {
+export const makeScatter = (L: number, bushes: number[]): Scatter => {
   const R = rnd(777);
   const clearOf = (x: number, z: number, r: number) => bushes.every((b) => {
     const dx = ((((x - b) % L) + L * 1.5) % L) - L / 2;
@@ -252,6 +252,84 @@ const Periodic: React.FC<{ x: number; L: number; camX: number; span?: number; ch
     if (Math.abs(xx - camX) < span) out.push(<React.Fragment key={m}>{children(xx, m)}</React.Fragment>);
   }
   return <>{out}</>;
+};
+
+// lumea întreagă, fără personaje: cer, lumini, pământ, cărare, copaci, flori, nori. O folosesc „Cine se ascunde?” și episodul
+// scurt, montat ca filmele (AscunsFilm3D.tsx)
+export const Meadow: React.FC<{ L: number; scatter: Scatter; camX: number; t: number; total: number }> = ({ L, scatter, camX, t, total }) => {
+  // vântul: florile și iarba se leagănă, norii merg încet; fiecare face un număr întreg de ture pe durata clipului, deci
+  // bucla rămâne perfectă (norii trec exact un ocol: lumea se repetă după L)
+  const T = total / FPS;
+  const sway = (period: number) => (2 * Math.PI * Math.max(1, Math.round(T / period))) / T;
+  const drift = (L * t) / T;
+  return (
+    <>
+        <Sky sun={[0.2, 0.18]} />
+        <fog attach="fog" args={[HORIZON_COLOR, 18, 70]} />
+        <SoftEnv intensity={0.6} />
+        <hemisphereLight args={["#CFE4FF", "#4E7F34", 0.32]} />
+        <Lights x={camX} />
+        <PathGround L={L} />
+        {scatter.hills.map(([x, z, r, c], i) => (
+          <Periodic key={`h${i}`} x={x} L={L} camX={camX} span={60}>
+            {(xx) => (
+              <mesh position={[xx, -r * 0.62, z]} receiveShadow>
+                <sphereGeometry args={[r, 48, 32]} />
+                <meshStandardMaterial color={c} roughness={0.9} />
+              </mesh>
+            )}
+          </Periodic>
+        ))}
+        {scatter.trees.map(([x, z, s], i) => (
+          <Periodic key={`t${i}`} x={x} L={L} camX={camX} span={26}>
+            {(xx) => <Tree x={xx} z={z} s={s} t={t} i={z > -7 && i % 5 === 1 ? i + 1 : i} />}
+          </Periodic>
+        ))}
+        {scatter.fences.map(([x0, x1, z], i) => (
+          <Periodic key={`f${i}`} x={x0} L={L} camX={camX} span={24}>
+            {(xx) => <Fence x0={xx} x1={xx + (x1 - x0)} z={z} />}
+          </Periodic>
+        ))}
+        {scatter.small.map(([x, z, s], i) => (
+          <Periodic key={`sb${i}`} x={x} L={L} camX={camX} span={20}>
+            {(xx) => <Bush x={xx} z={z} s={s} seed={20 + i} />}
+          </Periodic>
+        ))}
+        {scatter.flowers.map(([x, z, c, s], i) => (
+          <Periodic key={`fl${i}`} x={x} L={L} camX={camX} span={14}>
+            {(xx) => (
+              <group position={[xx, 0, z]} rotation={[0.05 * Math.sin(sway(2.9) * t + x * 2.1), 0, 0.09 * Math.sin(sway(2.3) * t + x * 1.3 + z)]}>
+                <Daisy x={0} z={0} c={c} s={s} />
+              </group>
+            )}
+          </Periodic>
+        ))}
+        {scatter.tufts.map(([x, z, s, r], i) => (
+          <Periodic key={`tu${i}`} x={x} L={L} camX={camX} span={14}>
+            {(xx) => (
+              <group position={[xx, 0, z]} rotation={[0, 0, 0.07 * Math.sin(sway(2.0) * t + x * 1.7 + r)]}>
+                <Tuft x={0} z={0} s={s} r={r} />
+              </group>
+            )}
+          </Periodic>
+        ))}
+        {scatter.shrooms.map(([x, z, s, r], i) => (
+          <Periodic key={`m${i}`} x={x} L={L} camX={camX} span={16}>
+            {(xx) => <Mushroom x={xx} z={z} s={s} r={r} />}
+          </Periodic>
+        ))}
+        {scatter.flies.map(([x, y, z, c], i) => (
+          <Periodic key={`bf${i}`} x={x} L={L} camX={camX} span={16}>
+            {(xx) => <Butterfly x={xx} y={y} z={z} t={t} seed={i * 2.3 + 1} c={c} period={(total / FPS) / Math.max(1, Math.round(total / FPS / 9))} />}
+          </Periodic>
+        ))}
+        {scatter.clouds.map(([x, y, z, s], i) => (
+          <Periodic key={`c${i}`} x={x + drift} L={L} camX={camX} span={70}>
+            {(xx) => <Cloud x={xx} y={y} z={z} s={s} />}
+          </Periodic>
+        ))}
+    </>
+  );
 };
 
 // ———————————————————— compoziția ————————————————————
@@ -531,81 +609,13 @@ export const WordsShow3D: React.FC<WordsProps> = (p) => {
   };
 
   const scatter = useMemo(() => makeScatter(L, Array.from({ length: n }, (_, k) => bushX(k))), [L, n]);
-  // vântul: florile și iarba se leagănă, norii merg încet; fiecare face un număr întreg de ture pe durata clipului, deci
-  // bucla rămâne perfectă (norii trec exact un ocol: lumea se repetă după L)
-  const T = total / fps;
-  const sway = (period: number) => (2 * Math.PI * Math.max(1, Math.round(T / period))) / T;
-  const drift = (L * t) / T;
   const camX = cam.pos[0];
 
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <ThreeCanvas width={width} height={height} dpr={DPR} shadows camera={{ position: cam.pos, fov: 38, near: 0.1, far: 220 }} gl={{ antialias: false, toneMapping: THREE.NoToneMapping }}>
-        <Sky sun={[0.2, 0.18]} />
-        <fog attach="fog" args={[HORIZON_COLOR, 18, 70]} />
-        <SoftEnv intensity={0.6} />
         <Rig pos={cam.pos} at={cam.at} />
-        <hemisphereLight args={["#CFE4FF", "#4E7F34", 0.32]} />
-        <Lights x={camX} />
-        <PathGround L={L} />
-        {scatter.hills.map(([x, z, r, c], i) => (
-          <Periodic key={`h${i}`} x={x} L={L} camX={camX} span={60}>
-            {(xx) => (
-              <mesh position={[xx, -r * 0.62, z]} receiveShadow>
-                <sphereGeometry args={[r, 48, 32]} />
-                <meshStandardMaterial color={c} roughness={0.9} />
-              </mesh>
-            )}
-          </Periodic>
-        ))}
-        {scatter.trees.map(([x, z, s], i) => (
-          <Periodic key={`t${i}`} x={x} L={L} camX={camX} span={26}>
-            {(xx) => <Tree x={xx} z={z} s={s} t={t} i={z > -7 && i % 5 === 1 ? i + 1 : i} />}
-          </Periodic>
-        ))}
-        {scatter.fences.map(([x0, x1, z], i) => (
-          <Periodic key={`f${i}`} x={x0} L={L} camX={camX} span={24}>
-            {(xx) => <Fence x0={xx} x1={xx + (x1 - x0)} z={z} />}
-          </Periodic>
-        ))}
-        {scatter.small.map(([x, z, s], i) => (
-          <Periodic key={`sb${i}`} x={x} L={L} camX={camX} span={20}>
-            {(xx) => <Bush x={xx} z={z} s={s} seed={20 + i} />}
-          </Periodic>
-        ))}
-        {scatter.flowers.map(([x, z, c, s], i) => (
-          <Periodic key={`fl${i}`} x={x} L={L} camX={camX} span={14}>
-            {(xx) => (
-              <group position={[xx, 0, z]} rotation={[0.05 * Math.sin(sway(2.9) * t + x * 2.1), 0, 0.09 * Math.sin(sway(2.3) * t + x * 1.3 + z)]}>
-                <Daisy x={0} z={0} c={c} s={s} />
-              </group>
-            )}
-          </Periodic>
-        ))}
-        {scatter.tufts.map(([x, z, s, r], i) => (
-          <Periodic key={`tu${i}`} x={x} L={L} camX={camX} span={14}>
-            {(xx) => (
-              <group position={[xx, 0, z]} rotation={[0, 0, 0.07 * Math.sin(sway(2.0) * t + x * 1.7 + r)]}>
-                <Tuft x={0} z={0} s={s} r={r} />
-              </group>
-            )}
-          </Periodic>
-        ))}
-        {scatter.shrooms.map(([x, z, s, r], i) => (
-          <Periodic key={`m${i}`} x={x} L={L} camX={camX} span={16}>
-            {(xx) => <Mushroom x={xx} z={z} s={s} r={r} />}
-          </Periodic>
-        ))}
-        {scatter.flies.map(([x, y, z, c], i) => (
-          <Periodic key={`bf${i}`} x={x} L={L} camX={camX} span={16}>
-            {(xx) => <Butterfly x={xx} y={y} z={z} t={t} seed={i * 2.3 + 1} c={c} period={(total / FPS) / Math.max(1, Math.round(total / FPS / 9))} />}
-          </Periodic>
-        ))}
-        {scatter.clouds.map(([x, y, z, s], i) => (
-          <Periodic key={`c${i}`} x={x + drift} L={L} camX={camX} span={70}>
-            {(xx) => <Cloud x={xx} y={y} z={z} s={s} />}
-          </Periodic>
-        ))}
+        <Meadow L={L} scatter={scatter} camX={camX} t={t} total={total} />
         {/* tufișurile jocului (tufișul n e copia primului, la capătul ocolului) */}
         {Array.from({ length: n + 1 }, (_, k) => (
           <Bush key={`hb${k}`} x={bushX(k)} z={BUSH_Z} s={BUSH_S} seed={3 + (k % n)} shake={shakeOf(k)} t={t} />

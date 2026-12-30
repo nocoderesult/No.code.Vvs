@@ -115,8 +115,8 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
   jumătate din încercări, ca primele copii; după patru, scrii verdictul.
 - Rândul **„primul răspuns al lecției”** (din 28 dec.) desparte filmele după cât de repede apare primul răspuns. E o presupunere pusă la probă:
   predicțiile celor patru filme rămase sunt scrise în `docs/KNOWHOW.md`, la 28 decembrie. După ce au o zi, compari și scrii dacă s-au adeverit.
-- Tot acolo, ultimele două rânduri compară la 6 ore **postările „doar în Reels”** și **reluările** cu celelalte. Reluările se opresc
-  singure la rezultate slabe. „Doar în Reels” ține întreg Blup-ul mare din șase coperte: dacă după opt postări pierde peste jumătate din
+- Tot acolo, ultimele două rânduri compară la 6 ore **postările „doar în Reels”** și **reluările** cu celelalte. Reluările sunt oprite din
+  30 dec. (`kids_film.RELUARI_PE_ZI = 0`); un film vechi revine doar refăcut, ca episod nou. „Doar în Reels” ține întreg Blup-ul mare din șase coperte: dacă după opt postări pierde peste jumătate din
   vizualizări, îi spui proprietarului cifrele și îi dai de ales, nu schimbi singur.
 - Verifică **grila**: în `blup-conturi`, postările de Instagram au „în grilă” sau „doar în Reels”. După prima bucată, orice postare
   „în grilă” care nu e bucată strică imaginea: scrii în raport, la „Ce trebuie să faci tu”, s-o scoată din grilă din telefon.
@@ -251,16 +251,16 @@ Gata când:
 
 ```bash
 python -m pyflakes studio/*.py studio/publish/*.py
-python -m studio.kids_check --render
+python -m studio.kids_check --render      # și primele 2,5 secunde din episodul automat, privite de program
 python -m studio.kids_autopost --dry      # tot fluxul, fără postare; starea rămâne neatinsă
+CLIP=$(ls -t data/kids/renders/*.mp4 | head -1)   # clipul întreg al probei
 ```
 
-- Din `data/kids/renders/check-en.mp4` scoți 6 cadre și te uiți la ele:
-  `ffmpeg -i data/kids/renders/check-en.mp4 -vf fps=1/6,scale=360:-1,tile=6x1 /tmp/foaie.png`.
+- Din clip scoți 6 cadre și te uiți la ele: `ffmpeg -i "$CLIP" -vf fps=1/4,scale=360:-1,tile=6x1 /tmp/foaie.png`.
 - Măsori sunetul, care trebuie să fie între -15 și -13 LUFS:
-  `ffmpeg -i data/kids/renders/check-en.mp4 -af ebur128 -f null - 2>&1 | grep "I:"`.
+  `ffmpeg -i "$CLIP" -af ebur128 -f null - 2>&1 | grep "I:" | tail -1`.
 - Treci clipul prin „Distractatron” (metoda CoComelon, `studio/kids_attention.py`):
-  `python -m studio.kids_attention data/kids/renders/check-en.mp4`. Compari cu proba de dinainte de schimbare: nicio
+  `python -m studio.kids_attention "$CLIP"`. Compari cu proba de dinainte de schimbare: nicio
   gaură nouă (o secundă fără mișcare și fără sunet nou), prima secundă se mișcă, iar la formatele cu final în buclă
   ultimul cadru seamănă cu primul. Cifrele „înainte” și „după” intră în raport.
 - Dacă ai schimbat vocile, rulezi întâi `bash scripts/voice-setup.sh` și `python -m studio.kids_voice`. O replică nouă
@@ -354,9 +354,16 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 
 **Un format nou** (așa a intrat „Cine se ascunde?”, `studio/kids_words.py`):
 1. faci o compoziție nouă în `remotion/src/kids/` și o înregistrezi în `remotion/src/Root.tsx`;
-2. adaugi formatul în `kids_learn.DIMS["format"]` (acum `["umbre", "ascunde", "parada"]`);
-3. `kids_autopost.pick_format` și `_run` aleg modulul după format; modulul nou are `make(langs)` ca `kids_words`;
-4. formatul nou intră în învățare ca orice variantă: dacă merge, apare tot mai des, iar dacă nu, e retras.
+2. adaugi formatul în `kids_learn.DIMS["format"]` (acum `["umbre", "ascunde", "parada", "cineface"]`), ca raportul să-i arate rezultatele;
+3. `kids_autopost.pick_format` și `_run` aleg modulul după format; modulul nou are `make(langs)` ca `kids_cine_face`.
+
+**„Cine face MUUU?”, episodul automat (30 dec.)** ia locul reluărilor și al lui „Cine se ascunde?” (rămâne rezervă, dacă randarea dă greș):
+- momentele sunt mereu aceleași (`kids_cine_face.runde`), pe bătăile muzicii; se schimbă animalele, glasurile și scrisul. Dacă muți un moment, refaci
+  și muzica: `python -m studio.kids_cine_face_muzica pat`;
+- un animal nou cere: figurina în `Animals3D.tsx`, glasul (`kids_cine_face_muzica.glasuri`), numele înregistrat ca răspuns („Vaca!”, nu „Vacă!”) și un
+  rând în `NUME`, `GLAS` și `O`. Glasul scris pe ecran e cuvântul care chiar se aude;
+- `kids_check` îi controlează momentele, scrisul, vocile, textele și alegerea animalelor. Rezultatele le compari cu ale filmelor abia după patru
+  postări măsurate pe un cont; dacă la 6 ore stă sub jumătate din mijlocul filmelor, îl refaci înainte să mai iasă.
 
 **Parada „10 prieteni cu Blup” folosește doar personajele desenate de noi (18 dec.)**: proprietarul a spus că desenele
 AI „arată a AI slop” și a aprobat stilul nou, desenat în cod (`remotion/src/kids/friends/`). Postarea automată alege
@@ -501,7 +508,9 @@ care le vede pe amândouă trebuie să le simtă ca pe două episoade. Episodul 
 | Ceasul de ghicit: 3–2–1, văzut și auzit, cât se gândește copilul la răspuns | `studio/kids_ceas.py` |
 | Blup mare din șase coperte de Instagram | `blender/mozaic.py`, `brand/mozaic/`, `studio/kids_mozaic.py` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
-| Episodul „Cine se ascunde?” (primele cuvinte), în 3D | `studio/kids_words.py`, `remotion/src/kids/three/` |
+| Episodul automat „Cine face MUUU?” (momente, scris, voci, texte) | `studio/kids_cine_face.py`, `remotion/src/kids/three/CineFace3D.tsx` |
+| Muzica, zgomotele și glasurile animalelor pentru el | `studio/kids_cine_face_muzica.py` |
+| Rezerva lui, „Cine se ascunde?”, în 3D | `studio/kids_words.py`, `remotion/src/kids/three/WordsShow3D.tsx` |
 | Filmele făcute în Blender (film, montaj, verificare, postare) | `blender/`, `.github/workflows/blup-film.yml`, `studio/kids_film_make.py`, `studio/kids_film_check.py`, `studio/kids_film.py`, `filme/` |
 | Episodul „10 prieteni cu Blup” (parada) | `studio/kids_parade.py`, `remotion/src/kids/ParadeShow.tsx`, `remotion/src/kids/friends/` |
 | Clipul lung pentru televizor (doar YouTube) | `studio/kids_tv.py`, `remotion/src/kids/ParadeTV.tsx` |

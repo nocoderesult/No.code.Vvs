@@ -11,11 +11,13 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from . import kids_cine_face as C
 from . import kids_film as F
 from . import kids_guard as G
 
 ROOT, UTC, CANALE = Path(__file__).resolve().parent.parent, dt.timezone.utc, ["youtube", "instagram", "facebook"]
 POSTAREA = ("filme", "studio", "rules", "brand/coperte", "remotion/src", "remotion/public/kids")  # de aici se face o postare
+AUTOMAT = "„Cine face…?” (episodul automat, cu alte animale)"
 ZILE = ("luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică")
 
 
@@ -33,14 +35,17 @@ def nepublicat() -> list[str]:
 
 
 def coada(zile: int = 6, acum: dt.datetime | None = None) -> list[tuple[dt.datetime, str, str | None, str | None, bool]]:
-    """[(ora UTC, limba, filmul sau None, felul titlului sau „curat”, a ieșit deja pe celălalt cont?)], presupunând că fiecare oră
+    """[(ora UTC, limba, filmul, episodul automat sau None, felul titlului sau „curat”, a ieșit deja pe celălalt cont?)], presupunând că fiecare oră
     bună iese la timp. A doua copie a unui film aproape nu mai e arătată (docs/KNOWHOW.md, 28 dec.)."""
     P, M, acum, o = list(stare("kids_posts")), stare("kids_metrics"), acum or dt.datetime.now(UTC), []
     ore = sorted((acum.replace(hour=h, minute=2, second=0, microsecond=0) + dt.timedelta(days=z), lg) for lg in ("ro", "en") for h in G.best_hours(lg, G.daily_cap("instagram", lg, P, acum)) for z in range(zile + 1))
     for t, lg in ore:
         if not acum <= t < acum + dt.timedelta(days=zile): continue
         r = F.pending({lg: CANALE}, P, t).get(lg)
-        if not r: o.append((t, lg, None, None, False)); continue
+        if not r:  # fără film nou, robotul face singur un episod cu alte animale, cel mult două pe zi pe un cont
+            loc = C.are_loc(P, lg, t); o.append((t, lg, AUTOMAT if loc else None, None, False))
+            if loc: P.append(dict(ok=True, id="x", lang=lg, platform="instagram", episode=f"auto{len(P)}", time=t.isoformat(), choices=dict(format="cineface")))
+            continue
         tip = F.alege_tip(r[0], lg, P, M); cu = F.cu_titlu(r[0], lg, P, M); o.append((t, lg, r[0], tip if cu else F.CURAT, bool(F._postate(P, "en" if lg == "ro" else "ro", r[0]))))
         P += [dict(ok=True, id="x", lang=lg, platform=p, time=t.isoformat(), choices=dict(film=r[0], ecran=tip if cu else F.CURAT, rand=tip)) for p in r[1]]
     return o
