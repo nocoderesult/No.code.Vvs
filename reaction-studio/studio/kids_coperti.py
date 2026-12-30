@@ -37,7 +37,6 @@ FILM = {
     "nu-vreau-la-baie": (14, ("NU VREAU", "LA BAIE!"), ("NO BATH", "FOR ME!"), "rosu", None),
     "zidul-cu-forme": (240, ("ZIDUL", "CU FORME"), ("THE SHAPE", "WALL"), "galben", None),
     "zidul-cu-forme-2": (353, None, ("THE NEON", "SHAPE WALL"), "galben", None),
-    "cand-il-imbraci-de-iarna": (336, ("CÂND ÎL ÎMBRACI", "DE IARNĂ"), None, "galben", None),
     "nu-l-trezi-pe-blup": (372, ("NU-L TREZI", "PE BLUP!"), ("DON'T WAKE", "BLUP!"), "rosu", None),
     "nu-clipi": (26, ("NU", "CLIPI!"), ("DON'T", "BLINK!"), "galben", None),
     "cand-se-opreste-muzica": (280, ("STOP", "MUZICA!"), ("FREEZE", "DANCE!"), "rosu", 1500),

@@ -48,8 +48,8 @@ def pune(coll, name, C, y0, y1, m, gol=None, parinte=None, **k):
 def cerc(cx, cz, r, n=64): return [(cx + r * math.cos(a), cz + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
 
 
-def perete(coll, gol=None):
-    """Tapetul cu steluțe din odaie, cu ușa și fereastra rotundă (sau alt gol) decupate."""
+def perete(coll):
+    """Tapetul cu steluțe din odaie, cu ușa și fereastra rotundă decupate."""
     fer, O.FER = O.FER, (60.0, .1, 1.0, 2.0); O.perete(coll, (.035, .30, .245), (.10, .46, .38)); O.FER = fer
     tap = bpy.data.materials["tapet"]
     for o in list(coll.objects):
@@ -57,7 +57,7 @@ def perete(coll, gol=None):
     zero = bpy.data.objects.new("zero", None); coll.objects.link(zero); X0, X1, Z1 = -10, 10, 13
     for n in tap.node_tree.nodes:
         if n.type == "TEX_COORD": n.object = zero  # steluțele se socotesc în lume: peretele e o curbă ridicată în picioare, axele ei sunt altele
-    cu = placa("perete", [(X0, 0), (X0, Z1), (X1, Z1), (X1, 0)] + arc(UX, 0, UW + .10, UH)[::-1], YW, YW + .30, tap, gol or cerc(RX, RZ, RR), .001); o = bpy.data.objects.new("perete", cu); coll.objects.link(o); o.rotation_euler = (math.pi / 2, 0, 0); o.location = (0, YW + .15, 0)
+    cu = placa("perete", [(X0, 0), (X0, Z1), (X1, Z1), (X1, 0)] + arc(UX, 0, UW + .10, UH)[::-1], YW, YW + .30, tap, cerc(RX, RZ, RR), .001); o = bpy.data.objects.new("perete", cu); coll.objects.link(o); o.rotation_euler = (math.pi / 2, 0, 0); o.location = (0, YW + .15, 0)
     alb = L.mat("lambriu", (.90, .85, .74), .42, .35)
     for a, b in ((X0, UX - UW - .30), (UX + UW + .30, X1)):
         m, w = (a + b) / 2, b - a
@@ -107,23 +107,6 @@ def gheata():
     v = N.new("ShaderNodeTexVoronoi"); v.feature = "DISTANCE_TO_EDGE"; v.inputs["Scale"].default_value = 9; K.new(tc.outputs["Object"], v.inputs["Vector"]); no = N.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 3.2; no.inputs["Detail"].default_value = 3; K.new(tc.outputs["Object"], no.inputs["Vector"])
     g = m("ADD", m("ADD", .17, m("MULTIPLY", m("SUBTRACT", no.outputs[0], .5), .34)), m("MULTIPLY", v.outputs[0], -.45)); a = N.new("ShaderNodeMapRange"); a.interpolation_type = "SMOOTHSTEP"; K.new(m("SUBTRACT", g, e), a.inputs["Value"]); a.inputs["From Min"].default_value = -.045; a.inputs["From Max"].default_value = .05
     tr = N.new("ShaderNodeBsdfTransparent"); mx = N.new("ShaderNodeMixShader"); K.new(a.outputs[0], mx.inputs[0]); K.new(tr.outputs[0], mx.inputs[1]); K.new(em, mx.inputs[2]); K.new(mx.outputs[0], out.inputs[0]); return gm
-
-
-def ninge_pe_geam(coll, r, n=44, seed=4):
-    """Fulgi care cad domol dincolo de geamul mat: pete deschise, puse chiar pe el (prin el nu se vede afară)."""
-    me = bpy.data.meshes.new("fulgi_geam"); me.materials.append(O.lumina_proprie("fulg_geam", (.95, .985, 1.0), 1.22)); o = bpy.data.objects.new("fulgi_geam", me); coll.objects.link(o); o.parent = r["foaie"]; q = np.random.default_rng(seed)
-    r["ninge"] = o; r["fulg"] = np.stack([q.uniform(-GW, GW, n), (np.arange(n) + q.uniform(0, 1, n)) / n, q.uniform(.020, .050, n), q.uniform(0, 1, n), q.integers(2, 5, n)], 1)
-
-
-def ninge(r, t, T):
-    """Fulgii la momentul t dintr-un film de T cadre: fiecare străbate geamul de un număr întreg de ori, ca reluarea să nu se vadă."""
-    from blup import set_mesh
-    a = np.linspace(0, 2 * math.pi, 14, endpoint=False); V, K, m = [], [], 0; H = UH + GW - G0 + .2
-    for x0, z0, k, f, v in r["fulg"]:
-        k = k * (.75 + .125 * v); z = G0 - .1 + H * (1 - (z0 + v * t / T) % 1); x = x0 + .09 * math.sin(2 * math.pi * (2 * v * t / T + f)); e = min(GW - math.hypot(x, max(0.0, z - UH)), z - G0)
-        if e < k + .03: continue
-        V.append(np.stack([x - UW + k * np.cos(a), np.full(14, -.045), z + k * np.sin(a)], 1)); K += [(m, m + j, m + j + 1) for j in range(1, 13)]; m += 14
-    set_mesh(r["ninge"].data, np.concatenate(V).astype(F), np.array(K, np.int32))
 
 
 def afara(coll):
@@ -178,8 +161,8 @@ def rotunda(coll):
     for a in (0, math.pi / 2): L.obj(coll, "cerc", L.rbox(2 * RR, .08, .08, toc, .025), (RX, YW + .08, RZ), (0, a, 0))
 
 
-def lampa(coll, x=-1.16, z=2.95):
-    aur = L.mat("alama", (1.0, .52, .09), .22, .9); L.obj(coll, "brat_l", L.tube([(x, YW, z - .25), (x, YW - .30, z - .30), (x, YW - .38, z - .05)], .04, aur)); L.obj(coll, "bec", L.ball_mesh("bec", .20, bombat(O.lumina_proprie("bec_cald", (1.0, .70, .30), 1.35), (1.0, .93, .70), (1.0, .50, .12)), 32), (x, YW - .38, z + .15)); L.obj(coll, "bec_c", L.ball_mesh("bec_c", 1.0, aur, 24), (x, YW - .38, z - .03), (0, 0, 0), (.13, .13, .07))
+def lampa(coll):
+    aur = L.mat("alama", (1.0, .52, .09), .22, .9); x, z = -1.16, 2.95; L.obj(coll, "brat_l", L.tube([(x, YW, z - .25), (x, YW - .30, z - .30), (x, YW - .38, z - .05)], .04, aur)); L.obj(coll, "bec", L.ball_mesh("bec", .20, bombat(O.lumina_proprie("bec_cald", (1.0, .70, .30), 1.35), (1.0, .93, .70), (1.0, .50, .12)), 32), (x, YW - .38, z + .15)); L.obj(coll, "bec_c", L.ball_mesh("bec_c", 1.0, aur, 24), (x, YW - .38, z - .03), (0, 0, 0), (.13, .13, .07))
 
 
 def inima(cx, cz, s, n=96):
@@ -226,39 +209,6 @@ def lumini(sc, coll):
     return a, b, c, d
 
 
-# scara: mijlocul, jumătate de lățime, câte trepte, cât de înaltă și cât de adâncă e una; golul din perete prin care duce sus
-SX, SW, SN, SI, SA = -1.80, 1.02, 6, .47, .60
-SG, SZ = .90, 3.86  # jumătate din lățimea golului, până unde e drept
-
-
-def treapta(i):
-    """Locul de pe treapta i (0 = prima de jos): (x, y, z)."""
-    return SX, YW - SA * (SN - i) + SA * .5, SI * (i + 1)
-
-
-def scara(coll):
-    """Scara care duce sus: trepte de lemn cu traversă dungată, contratrepte crem, balustradă cu brad și beculețe, coridorul luminat din capăt."""
-    lemn = L.mat("lemn_scara", (.46, .20, .07), .38, .6); crem = L.mat("lambriu", (.90, .85, .74), .42, .35); toc = L.mat("toc_usa", (.92, .87, .76), .35, .6); rosu, dunga = L.mat("traversa", (.66, .035, .055), .95, 0), L.mat("traversa_d", (.98, .74, .30), .95, 0)
-    for i in range(SN):
-        y0, z = YW - SA * (SN - i), SI * (i + 1); ad = SA * (SN - i)
-        L.obj(coll, "contra", L.rbox(2 * SW, ad, SI - .05, crem, .015), (SX, y0 + ad / 2 + .02, z - SI / 2 - .03)); L.obj(coll, "scandura", L.rbox(2 * SW + .14, SA + .09, .075, lemn, .03), (SX, y0 + SA / 2 - .02, z - .0375))
-        for m, w, g in ((dunga, 1.56, .012), (rosu, 1.36, .020)): L.obj(coll, "traversa", L.rbox(w, SA + .115, .03, m, .012), (SX, y0 + SA / 2 - .025, z + g)); L.obj(coll, "traversa", L.rbox(w, .03, SI - .02, m, .012), (SX, y0 - .008 - g * .6, z - SI / 2 - .015))
-    pune(coll, "toc_sus", arc(SX, SI * SN, SG + .17, SZ), YW - .12, YW + .30, toc, arc(SX, SI * SN - .4, SG, SZ), netezit=.05)
-    zid, cor = L.mat("coridor", (.93, .52, .30), .9, 0), YW + 2.0; L.obj(coll, "coridor", L.rbox(2.5, .1, 2.6, zid, .02), (SX, cor, SI * SN + 1.2)); L.obj(coll, "scandura", L.rbox(2.4, 1.7, .08, lemn, .02), (SX, YW + 1.12, SI * SN - .04))
-    for sx in (-1, 1): L.obj(coll, "coridor", L.rbox(.1, 1.7, 2.6, zid, .02), (SX + sx * 1.18, YW + 1.17, SI * SN + 1.2))
-    L.obj(coll, "coridor", L.rbox(2.4, 1.7, .1, zid, .02), (SX, YW + 1.17, SI * SN + 2.45)); rama = L.mat("rama_tablou", (.80, .46, .14), .35, .7); pune(coll, "tablou_sus", cutie(SX + .10, SI * SN + 1.25, .74, .74, .07), cor - .16, cor - .05, rama, cutie(SX + .10, SI * SN + 1.25, .56, .56, .04), netezit=.03); pune(coll, "tablou_sus_f", cutie(SX + .10, SI * SN + 1.25, .60, .60, .04), cor - .08, cor - .05, L.mat("tablou_sus_f", (.24, .62, .86), .6, .2), None, netezit=.004)
-    pune(coll, "tablou_sus_s", cerc(SX + .10, SI * SN + 1.25, .17, 32), cor - .12, cor - .07, L.mat("tablou_soare", (1.0, .62, .04), .5, .3), None, netezit=.01)
-    # balustrada din dreapta: stâlpul cu bilă, fusteii, mâna curentă
-    x = SX + SW + .02; P = [(x, treapta(i)[1], treapta(i)[2] + .92) for i in range(SN)]; P = [(x, P[0][1] - SA * .62, P[0][2] - SI * .62)] + P + [(x, YW - .02, P[-1][2] + .18)]; L.obj(coll, "mana_curenta", L.tube(P, .062, lemn, "mana_curenta", 14))
-    for i in range(SN):
-        for q in (-.16, .16): y, z = treapta(i)[1] + q * SA / .5 * .5, treapta(i)[2]; L.obj(coll, "fustei", L.tube([(x, y, z), (x, y, z + .90 + q * SI / SA * .62)], .034, toc, "fustei", 10))
-    y = YW - SA * SN - .10; L.obj(coll, "stalp", L.rbox(.17, .17, 1.22, lemn, .035), (x, y, .61)); L.obj(coll, "stalp_b", L.ball_mesh("stalp_b", .145, L.mat("alama", (1.0, .52, .09), .22, .9), 32), (x, y, 1.34))
-    a = L.light(bpy.context.scene, coll, "AREA", 46, (SX, YW + 1.0, SI * SN + 2.30), (SX, YW + 1.2, SI * SN), 1.0, (1, .80, .52)); a.data.shape = "DISK"; a.visible_glossy = False
-    return P
-
-
-def construieste(sc, cu_scara=False):
-    c = sc.collection; O.podea(c); perete(c, arc(SX, SI * SN, SG, SZ) if cu_scara else None); r = usa(c); afara(c); cuier(c); r["mana"] = scara(c) if cu_scara else (rotunda(c), lampa(c)); r["pendul"] = tablouri(c); r["bec"] = ghirlanda(c); cizme(c); O.covor(c, .1, -.55, ((.36, .20, .52), (.80, .70, .60), (.50, .32, .62), (.80, .70, .60), (.42, .24, .56))); r["lumini"] = lumini(sc, c)
-    fer, O.FER = O.FER, (RX, 1, 1, 2); r["fulgi"] = [] if cu_scara else O.ninsoare(c, 60); O.FER = (UX, 1, 1, 2); r["fulgi"] += O.ninsoare(c, 50); O.FER = fer
-    if cu_scara: ninge_pe_geam(c, r)
-    return r
+def construieste(sc):
+    c = sc.collection; O.podea(c); perete(c); r = usa(c); afara(c); rotunda(c); cuier(c); lampa(c); r["pendul"] = tablouri(c); r["bec"] = ghirlanda(c); cizme(c); O.covor(c, .1, -.55, ((.36, .20, .52), (.80, .70, .60), (.50, .32, .62), (.80, .70, .60), (.42, .24, .56))); r["lumini"] = lumini(sc, c)
+    fer, O.FER = O.FER, (RX, 1, 1, 2); r["fulgi"] = O.ninsoare(c, 60); O.FER = (UX, 1, 1, 2); r["fulgi"] += O.ninsoare(c, 50); O.FER = fer; return r

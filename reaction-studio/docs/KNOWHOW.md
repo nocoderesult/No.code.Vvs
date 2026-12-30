@@ -1026,6 +1026,6 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     lumii, obiceiuri bune): între 1.002 și 2.109. Deci **numele lucrurilor, nu numerele și nici emoțiile**.
   - **Primul cadru e mereu același**: toți zece deodată, pe diagonală, de la cel mai mare, în față, la cel mai mic, în spate; numele lecției pe un semn sus;
     la flori, și numele fiecăruia într-o etichetă.
-  - **Ce facem cu asta**: următorul episod pentru RO e „Când îl îmbraci de iarnă”. Șapte haine cu față stau la rând în hol, cu cea mai mare în față;
+  - **Ce facem cu asta**: un episod pentru RO, „Când îl îmbraci de iarnă” (oprit pe 29 decembrie, neterminat; rămâne salvat în istoric). Șapte haine cu față stau la rând în hol, cu cea mai mare în față;
     fiecare își spune numele și sare pe cel mic, până ajunge rotund ca o minge. Când, în sfârșit, e gata: „Vreau la baie!”. E lecție cu nume, e o glumă pe
     care o știe orice părinte și se leagă singură de la capăt, fiindcă hainele sar înapoi la rând. „Cioc-cioc! Cine e? 2” vine după el.

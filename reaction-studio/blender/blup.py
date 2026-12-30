@@ -184,7 +184,6 @@ class Pose:
         s.dupa = ()  # la fel, dar după ce s-a săpat gura (trompa care trece prin fața ei)
         s.loc = None  # cât spațiu în plus cer formele astea: ((x0, x1), (y0, y1), (z0, z1))
         s.gura_o = (1.0, 1.0, 0.0)  # gura rotundă: de câte ori mai lată, mai înaltă și cu cât mai jos (un „MUUU!” uriaș crește în jos, nu peste nas)
-        s.obr = (0.0, 1.0)  # obrajii ieșiți de lângă gură: cu cât mai sus (minus: mai jos) și cât de mari (hainele cu față îi au mai mici)
         s.brate = 1.0  # brațele scurte: 0 = trase înăuntru (corpul e o formă geometrică); (stâng, drept) = fiecare cu cât iese
         s.__dict__.update(k)
 
@@ -256,8 +255,8 @@ def build_body(p: Pose, h=.02):
     # obrajii: două umflături moi, mai mari când zâmbește
     adanc = float(front(.5, .93)[0][1]) + .853 if KF else 0.0  # pe o formă plată, obrajii și gura stau mai în spate, odată cu fața
     for s in (-1, 1):
-        if p.fata[2] < .02 or p.obr[1] < .05: continue
-        c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70 - adanc, Z - (.93 + p.obr[0] - .10 * c), tuple(q * p.fata[2] * p.obr[1] for q in (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c))), .16)
+        if p.fata[2] < .02: continue
+        c = p.cheek; d = smin(d, sd_ell(X - s * (.50 + .10 * c), Y + .70 - adanc, Z - (.93 - .10 * c), tuple(q * p.fata[2] for q in (.24 + .10 * c, .22 + .14 * c, .17 + .02 * p.smile + .13 * c))), .16)
     if p.lump: d = smin(d, sd_ell(X, Y + .84, Z - p.lump[0], (p.lump[1] * 1.15, p.lump[1] * .95, p.lump[1])), .22)
     for s, l, ff in ((-1, p.armL, p.armF[0]), (1, p.armR, p.armF[1])):
         lung = next((w for w in lungi if w[0] == s), None)
@@ -293,7 +292,7 @@ def build_body(p: Pose, h=.02):
 
 def build_teeth(p: Pose, h=.012):
     dy = float(front(0, MOUTH_Z)[0][1]) + .99 if KF else 0.0
-    ax = [np.arange(a, b, h, dtype=F) for a, b in (((-.36, .36), (-1.12 + dy, -.55 + dy), (MOUTH_Z - .42, MOUTH_Z + .25)) if p.gura_o == (1.0, 1.0, 0.0) else ((-.52, .52), (-1.16 + dy, -.50 + dy), (MOUTH_Z - .72, MOUTH_Z + .25)))]; X, Y, Z = np.meshgrid(*ax, indexing="ij")
+    ax = [np.arange(a, b, h, dtype=F) for a, b in (((-.36, .36), (-1.12 + dy, -.55 + dy), (.38, 1.05)) if p.gura_o == (1.0, 1.0, 0.0) else ((-.52, .52), (-1.16 + dy, -.50 + dy), (.08, 1.05)))]; X, Y, Z = np.meshgrid(*ax, indexing="ij")
     b = sd_body(X, Y, Z); m = mouth2d(X, Z, p); org = np.array([a[0] for a in ax], F); out = []; are = p.fata[2] > .7
     top = buze(X, p)[0]
     if are and p.open > .22 and p.round < .5:  # dinții de sus: o bandă albă rotunjită

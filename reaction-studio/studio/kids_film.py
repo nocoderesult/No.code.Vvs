@@ -768,35 +768,6 @@ FILMS: dict[str, dict] = {
                          "robot for kids", "kids animation", "Blup"]),
         },
     },
-    "cand-il-imbraci-de-iarna": {  # episod făcut doar pentru contul românesc
-        "sha256": {},
-        "sondaj": {"ro": ("Vreau la baie!", "Mi-e cald!", "Mi-e foame!", "Nu mai vreau afară!")},
-        "objects": ["șosete", "pulover", "cizme", "geacă", "fular", "căciulă", "mănuși"],
-        "secunde": 18.0,
-        "de_la": "2026-12-30",
-        "pana": "2027-03-01",  # hainele de iarnă, cât e iarnă
-        "cover_ms": 14020,  # coperta: îmbrăcat tot, amândoi veseli
-        "coperta_ms": 700,  # cu titlu: toată coada pe scară
-        "texte": {
-            "ro": dict(
-                title="Când îl îmbraci de iarnă 🧦 Învățăm hainele cu Blup, desene animate #shorts",
-                yt=["Hainele de iarnă stau la coadă pe scară: șosetele, puloverul, cizmele, geaca, fularul, căciula și mănușile. Fiecare își spune numele, apoi sare pe cel mic. "
-                    "Când e, în sfârșit, gata de plecat, mai are ceva de spus.",
-                    "Un joc pentru acasă: înainte să ieșiți, copilul spune numele hainei, iar tu i-o pui. Începeți cu șosetele, iar la sfârșit uitați-vă în oglindă: ce lipsește?",
-                    kids_texts.WHY["ro"]],
-                ig=dict(avertisment="Când l-ai îmbrăcat din cap până-n picioare și abia atunci îți spune.",
-                        rezultat="Șapte haine în 13 secunde, apoi trei cuvinte care strică tot.",
-                        curiozitate="E gata de plecat. Mai are un singur lucru de spus.",
-                        intreb="Al tău ce spune când e, în sfârșit, îmbrăcat? 🧦",
-                        joc="Un joc pentru azi: copilul spune numele hainei, tu i-o pui. Începeți cu șosetele.",
-                        cheie="Desen animat scurt despre hainele de iarnă, pentru copii de 1–6 ani.",
-                        motiv="Blup are un joc nou în fiecare zi."),
-                tags_ig=["#hainedeiarna", "#deseneanimate", "#viatadeparinte"],
-                tags_yt=["#hainedeiarna", "#deseneanimate", "#invatamprinjoaca"],
-                yt_tags=["haine de iarnă pentru copii", "învățăm hainele", "vocabular pentru copii", "ne îmbrăcăm de iarnă", "desene animate de iarnă", "desene animate pentru copii",
-                         "desene animate în română", "Blup"]),
-        },
-    },
     "zidul-cu-forme-2": {  # episod făcut doar pentru contul englez: același clip pe ambele conturi aproape nu e arătat a doua oară
         "sha256": {"en": "daf41e7e97b53f13c8c8dc9812a07f06bbe0bd4f20d8051755a267bca133e013"},
         "sondaj": {"en": ("A cloud", "A flower", "A house")},
