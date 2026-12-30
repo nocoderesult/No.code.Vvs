@@ -1,4 +1,4 @@
-"""imagini.py EXR STADII WEB [ce]: imaginile pentru „Cum am făcut-o”. ce: st = stadiile (schelet peste lut, lut, harta UV), br = cadrele fără culoare, foaie = miniaturile"""
+"""imagini.py EXR STADII WEB [ce]: imaginile pentru „Cum am făcut-o”. ce: st = stadiile (schelet, lut), br = cadrele fără culoare, foaie = miniaturile"""
 import sys,os,glob; A20=os.path.dirname(os.path.abspath(__file__))+"/"; sys.path[:0]=[A20+"../../019-unele-seri/film"]
 from monta import *
 import monta
@@ -13,8 +13,7 @@ def lucru(a):
         S=Surse(D); u=cv2.GaussianBlur(np.minimum(S.lin("t1_uv",n),1.2),(0,0),1.2); a=np.clip(u[...,2:],0,1); q=np.maximum(u[...,2:],.02); c=np.concatenate([np.clip(u[...,:2]/q,0,1),np.full_like(a,.35)],2); g=.90+.10*((np.floor(c[...,:1]*18)+np.floor(c[...,1:2]*32))%2); b=np.clip(S.lin("t1",n)*1.1,0,1)**(1/2.2)*.38; scr(f"{WB}/st/t1-uv/{n:04d}.jpg",b*(1-a)+c*g*a)
     if t=="lut": scr(f"{WB}/st/{k}-lut/{n:04d}.jpg",cit(f"{ST}/{k}-lut/{n:04d}.png"))
     if t=="sarma":
-        z=cit(f"{ST}/{k}-sarma/{n:04d}.png"); l=cit(f"{ST}/{k}-lut/{n:04d}.png")
-        if l is not None: g=l.mean(2,keepdims=True); f=np.clip((z.max(2,keepdims=True)-.12)/.35,0,1); z=np.maximum(z,(g**1.2*.60*np.array([1.,.80,.72],np.float32))*(1-f))
+        z=cit(f"{ST}/{k}-sarma/{n:04d}.png")
         scr(f"{WB}/st/{k}-sarma/{n:04d}.jpg",z)
 if __name__=="__main__":
     L=[]
