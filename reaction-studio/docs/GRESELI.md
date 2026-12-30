@@ -372,6 +372,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 10.23 | Același film, urcat pe contul RO și pe cel EN, cu altă voce, dar cu aceeași imagine. A doua limbă a fost tratată ca o copie: pe Facebook, 1 din 18 a trecut de 50 de vizualizări, față de 18 din 19 la cele ieșite primele; pe Instagram, niciuna din 18 n-a trecut de 300, față de 9 din 18. Zece zile am lucrat la filme pe care jumătate din conturi nu le-au arătat nimănui. | Fiecare cont primește episodul lui: același joc, alte forme, culori sau animale. Fișierul nu se schimbă pe ascuns ca să pară altul. | automat: `kids_coada` scrie „a doua copie”, `kids_report` compară zilnic cele două |
 | 10.24 | Verificările, coperțile și lista de vorbe presupuneau că orice film există și în română, și în engleză. Primul episod făcut pentru un singur cont le-ar fi oprit pe toate. | Limbile unui film se iau din `kids_film.limbi`, nu se scriu de mână în fiecare loc. | automat: `kids_check` compară limbile textelor, ale fișierelor, ale sondajului și ale scrisului |
 | 10.25 | Când nu mai era niciun film nou, robotul urca din nou, după 24 de ore, un film identic, doar cu alt titlu. Regula Instagram spune că din două clipuri identice e recomandat doar originalul, iar a doua noastră copie face 155 de vizualizări, față de 230. | Un film identic nu se urcă a doua oară pe același cont. Golul îl umple episodul automat, de fiecare dată cu alte animale; dacă nici el nu se poate, nu se postează nimic. | automat: `kids_check` (`RELUARI_PE_ZI` e 0) |
+| 10.26 | Proba de pe GitHub s-a terminat cu verde, deși episodul nou căzuse: robotul trecuse pe tăcute la varianta veche. Fără citit jurnalul, seara ar fi ieșit iar episodul vechi. | La probă, prima cădere oprește tot. La postarea adevărată rezerva rămâne, dar căderea apare pe pagina rulării și în raportul zilnic. După fiecare probă se citește jurnalul, nu doar culoarea. | **automat**: `kids_check` (`episod_automat`); `kids_report.automate` |
 
 ## 11. Studiul și cifrele
 
@@ -413,6 +414,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 12.17 | Whisper se oprea cu eroare când primea drumul spre fișier. | I se dă sunetul deja citit, la 16 kHz, un singur canal. | — |
 | 12.18 | Clipurile descărcate la studiu au umplut discul, iar câteva citiri s-au salvat goale. | Înainte de un studiu se vede cât loc mai e, iar clipurile privite nu se țin. O citire goală nu se socotește. | — |
 | 12.19 | Pe o mașină nouă lipsea `fluidsynth`, deci muzica filmului nu se putea face, iar lipsa s-a văzut abia la montaj. | Uneltele de sunet se instalează la pasul 0 (`docs/STRATEG.md`), împreună cu celelalte. | pasul 0 |
+| 12.20 | Tăria sunetului nu s-a putut măsura pe GitHub: acolo e ffmpeg 8, care mai scrie două rânduri după rezultat, iar aici e ffmpeg 6. Programul citea tot până la capăt. | Din ce scrie un program se ia doar bucata căutată, nu „tot ce urmează”. Ce rulează pe GitHub se probează acolo, cu `proba=1`, înainte de prima postare. | **automat**: `kids_check` (`kids_tarie.masurat`) |
 
 ## 13. Lucrul cu proprietarul
 

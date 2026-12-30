@@ -142,6 +142,19 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
     return "nimic"
 
 
+def episod_automat(langs: tuple[str, ...], dry: bool) -> tuple[list[dict], dict]:
+    """„Cine face MUUU?”; dacă nu iese, varianta dinainte („Cine se ascunde?”), ca ziua să nu rămână goală. Proba se oprește la prima cădere:
+    altfel iese verde deși episodul nou n-a mers (docs/GRESELI.md, 10.26)."""
+    try:
+        return kids_cine_face.make(langs), {"format": "cineface"}
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        print(f"::error title=Episodul automat a căzut::{type(e).__name__}: {str(e)[:200]!r}")  # apare pe pagina rulării
+        if dry:
+            raise
+        return kids_words.make(langs), {"format": "ascunde"}
+
+
 def _run(dry: bool) -> int:
     """O rulare: măsoară postările vechi → învață → alege canalele care au voie acum → episod nou → postare."""
     # ora deciziei hotărăște „ora bună” (nu ora de după instalări și așteptarea aleatoare), ca rularea să posteze ce a decis
@@ -227,11 +240,7 @@ def _run(dry: bool) -> int:
     elif fmt == "cuvinte":  # „Cine face MUUU?”: episodul pe care robotul îl face singur, cu alte animale pe fiecare cont
         plan = {lang: plats for lang, plats in plan.items() if forced or kids_cine_face.are_loc(posts, lang, start)}
         print("format: Cine face MUUU? (episodul automat):", ", ".join(plan) or "locurile de azi sunt pline")
-        try:
-            eps, choices = kids_cine_face.make(tuple(plan)), {"format": "cineface"}
-        except Exception:  # noqa: BLE001 — rezerva: varianta dinainte, „Cine se ascunde?”
-            traceback.print_exc()
-            eps, choices = kids_words.make(tuple(plan)), {"format": "ascunde"}
+        eps, choices = episod_automat(tuple(plan), dry)
     else:
         choices = {**kids_learn.ensure_types(kids_learn.choose()), "format": "umbre"}
         print("alegeri:", json.dumps(choices, ensure_ascii=False))

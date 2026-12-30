@@ -17,6 +17,7 @@ from PIL import Image
 
 from . import kids_film_sound as S
 from . import kids_scris as T
+from .kids_tarie import filtru as egal  # noqa: F401 (o folosesc și kids_film_lat și filmele)
 
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "remotion" / "public"
@@ -141,12 +142,6 @@ def overlay(im: Image.Image, f: int, lang: str) -> Image.Image:
 
 
 # ---------------------------------------------------------------- totul
-def egal(wav: Path) -> str:
-    """Filtrul care aduce sunetul la −14 LUFS, cu vârfurile sub −1 dB și după AAC (măsurat întâi, apoi o singură corecție liniară)."""
-    m = json.loads(subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("{", 1)[1].join(["{", ""]))
-    return f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=44100,alimiter=limit=0.80:attack=2:release=60:level=disabled"
-
-
 def make(film: Path, npz: Path, out: Path, lang: str, M=None) -> Path:
     M = M or sys.modules[__name__]; out.mkdir(parents=True, exist_ok=True); tr = {k: v for n in M.SETURI for k, v in json.loads((PUB / "kids" / "v" / lang / f"{n}.json").read_text()).items()}; mu = out / f"muzica_{lang}.wav"
     if not mu.exists(): M.music(mu)

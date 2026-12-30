@@ -28,6 +28,7 @@ from PIL import Image
 
 from . import kids_ceas, kids_lectii, kids_match, kids_texts
 from . import kids_scris as T
+from .kids_tarie import filtru as tarie
 
 PUB, OUT, STATE = kids_match.PUB, kids_match.OUT, kids_match.STATE
 W, H, FPS, BAT, SR = 1080, 1920, 30, 15, 44100  # BAT = cadre pe bătaie
@@ -179,13 +180,6 @@ def sunet(p: dict, dst: Path) -> Path:
     V, pat = amestec(p); x = V + pat; x *= min(1, .97 / np.abs(x).max())
     with wave.open(str(dst), "wb") as h: h.setnchannels(2); h.setsampwidth(2); h.setframerate(SR); h.writeframes((x * 32767).round().astype("<i2").tobytes())
     return dst
-
-
-def tarie(wav: Path) -> str:
-    """Filtrul care aduce sunetul la −14 LUFS (măsurat întâi, apoi o singură corecție), ca la filme (kids_film_make.egal)."""
-    m = json.loads("{" + subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr.rsplit("{", 1)[1])
-    return (f"loudnorm=I=-14:TP=-1.5:LRA=9:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,"
-            "aresample=44100,alimiter=limit=0.80:attack=2:release=60:level=disabled")
 
 
 # ---------------------------------------------------------------- episodul

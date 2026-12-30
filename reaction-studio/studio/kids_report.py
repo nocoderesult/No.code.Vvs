@@ -132,19 +132,23 @@ def films() -> list[str]:
     return [*out, *copii(posts), *automate(posts)]
 
 
+AUTOMAT_DIN = "2026-12-30T15"  # de atunci robotul face „Cine face MUUU?”; „Cine se ascunde?” iese doar dacă episodul nou cade
+
+
 def automate(posts: dict[str, dict]) -> list[str]:
     """„Cine face MUUU?” (studio/kids_cine_face.py), episodul pe care robotul îl face singur, față de filmele ieșite de la primul lui episod încoace:
     vizualizările la 6 ore și câți pleacă în primele 3 secunde. Hotărăști după patru măsurate pe un cont."""
+    cazut = {p.get("episode") for p in posts.values() if (p.get("choices") or {}).get("format") == "ascunde" and str(p.get("time")) >= AUTOMAT_DIN}
+    out = [f"- **ATENȚIE**: episodul automat a căzut, iar robotul a postat varianta veche de {len(cazut)} ori ({', '.join(sorted(map(str, cazut)))}); caută „Episodul automat a căzut” în rulările de pe GitHub"] if cazut else []
     g: dict[tuple[str, bool], list[tuple]] = {}
     ale = [(posts.get(k, {}), r) for k, r in _load("kids_metrics.json", {}).items() if (r.get("at6") or {}).get("views") is not None and not r.get("private")]
     din = min((str(r.get("posted")) for p, r in ale if (p.get("choices") or {}).get("format") == "cineface"), default=None)
     if not din:
-        return []
+        return out
     for p, r in ale:
         fel = (p.get("choices") or {}).get("format")
         if fel in ("cineface", "film") and str(r.get("posted")) >= din and not (p.get("choices") or {}).get("reluare"):
             g.setdefault((r["platform"], fel == "cineface"), []).append((r["at6"]["views"], r["at6"].get("skip_rate")))
-    out = []
     for plat in ("instagram", "facebook"):
         a, f = g.get((plat, True), []), g.get((plat, False), [])
         if a:
