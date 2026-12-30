@@ -192,6 +192,7 @@ Aici e scris tot ce a mers prost de când îl facem pe Blup: ce s-a văzut, de c
 | 2.111 | Filmul 25: camera era pusă după un singur personaj, deși în plan erau doi. La „Gata!” Blup era tăiat, iar o mănușă ieșea din cadru. | Încadrarea se face după marginile tuturor celor din plan, cu brațe cu tot, la cadrul în care sunt cei mai mari. | cu ochiul, foaia din 2 în 2 cadre |
 | 2.112 | Filmul 25 (oprit înainte de a fi reparat): mâneca se termina cu un capăt roz, rotund și neted. | O mânecă sau un tub nu se termină cu un capăt rotund de culoarea pielii: se vede mâna, cu degete, sau mănușa. | cu ochiul, un cadru mărit |
 | 2.113 | Episodul automat: o margaretă crescută chiar unde stă Blup ieșea prin burta lui, ca două pete albe, din primul cadru; în fâșia prin care trec eroii cădeau 82 de flori, fire de iarbă și ciuperci. A doua oară când ceva iese printr-un corp, după 2.73. | Nimic din decor nu crește unde calcă eroii: `CineFace3D.pajiste` mută florile în fața lor. Primul cadru se privește și mărit, nu doar în foaie. | **automat**: `remotion/scripts/pajiste.mjs`, rulat de `kids_check` |
+| 2.114 | Episodul automat: o frunză zburată din tufiș trecea până la 13 cadre peste ochii animalului, exact când i se spunea numele. A treia oară când ceva trece peste o față, după 1.7. | Ce zboară spre cameră se duce pe lângă față, nu prin fața ei (`CineFace3D.frunza`). | **automat**: `remotion/scripts/pajiste.mjs` („pe_fata”), rulat de `kids_check` |
 
 ## 3. Randarea
 

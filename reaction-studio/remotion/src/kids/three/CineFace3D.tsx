@@ -35,7 +35,7 @@ const BLUP_Z = 1.0;
 const BLUP_S = 0.82;
 const ANIMAL_S = 0.9;
 const MIC_S = 0.5;
-const SHOW: [number, number] = [0.42, 0.45]; // unde aterizează cine sare afară (x față de tufiș, z)
+export const SHOW: [number, number] = [0.42, 0.45]; // unde aterizează cine sare afară (x față de tufiș, z)
 const WALK = 37.5; // cadre de mers: cinci țopăieli, fiecare atinge pământul pe o optime din muzică
 const HOPS = 5;
 const JUMP = 10;
@@ -66,20 +66,26 @@ export const pajiste = (n: number) => {
   return { ...S, flowers: muta(S.flowers, RAZE.flowers), tufts: muta(S.tufts, RAZE.tufts), shrooms: muta(S.shrooms, RAZE.shrooms) };
 };
 
-// frunzele care zboară din tufiș când sare cineva afară
+// frunzele care zboară din tufiș când sare cineva afară; cele care vin spre cameră se duc pe lângă el, ca să nu-i treacă peste ochi
+// (GRESELI 2.114, verificat de scripts/pajiste.mjs). Locul e față de tufiș.
+export const FRUNZE = 18;
+export const frunza = (i: number, f: number, seed: number) => {
+  const r = (k: number) => ((Math.sin((i + 1) * 12.9898 * k + seed * 78.233) * 43758.5453) % 1 + 1) % 1;
+  const T = f / 30;
+  const a = (i / FRUNZE) * Math.PI * 2 + r(1) * 0.5;
+  const v = 1.5 + 1.6 * r(2);
+  const y = 1.5 + (2.6 + 1.7 * r(3)) * T - 4.6 * T * T;
+  const x = Math.sin(a) > 0 ? SHOW[0] * smooth(T * 4) + Math.sign(Math.cos(a) || 1) * Math.max(0.78, Math.abs(Math.cos(a))) * Math.max(2.1, v) * T : Math.cos(a) * v * T;
+  return { pos: [x, y, BUSH_Z + 0.8 + Math.sin(a) * v * T * 0.8] as V3, rot: [f * 0.25 * (r(5) - 0.5) * 2, a + f * 0.2, f * 0.3 * (r(6) - 0.5) * 2] as V3, s: 0.8 + 0.5 * r(4) };
+};
 const Leaves: React.FC<{ x: number; f: number; seed: number }> = ({ x, f, seed }) => {
   if (f < 0 || f > 30) return null;
-  const T = f / 30;
   return (
-    <group position={[x, 1.2, BUSH_Z + 0.5]}>
-      {Array.from({ length: 18 }, (_, i) => {
-        const r = (k: number) => ((Math.sin((i + 1) * 12.9898 * k + seed * 78.233) * 43758.5453) % 1 + 1) % 1;
-        const a = (i / 18) * Math.PI * 2 + r(1) * 0.5;
-        const v = 1.5 + 1.6 * r(2);
-        const y = 0.3 + (2.6 + 1.7 * r(3)) * T * 1.0 - 4.6 * T * T;
-        const s = 0.8 + 0.5 * r(4);
+    <group position={[x, 0, 0]}>
+      {Array.from({ length: FRUNZE }, (_, i) => {
+        const { pos, rot, s } = frunza(i, f, seed);
         return (
-          <mesh key={i} position={[Math.cos(a) * v * T, y, Math.sin(a) * v * T * 0.8 + 0.3]} rotation={[f * 0.25 * (r(5) - 0.5) * 2, a + f * 0.2, f * 0.3 * (r(6) - 0.5) * 2]} scale={[0.12 * s, 0.03 * s, 0.075 * s]} castShadow>
+          <mesh key={i} position={pos} rotation={rot} scale={[0.12 * s, 0.03 * s, 0.075 * s]} castShadow>
             <sphereGeometry args={[1, 14, 10]} />
             <meshStandardMaterial color={["#4FA24A", "#6BBB52", "#3D8B3C"][i % 3]} roughness={0.6} />
           </mesh>
