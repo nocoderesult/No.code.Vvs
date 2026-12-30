@@ -270,6 +270,10 @@ def check_cine_face():
             nume = V["nume"][a]
             if nume.get("text", "").strip("!. ") != C.NUME[a][lang == "en"] or (nume.get("match") or 0) < .6:
                 bad(f"cine face {lang}: la „{a}” se aude „{nume.get('heard') or nume.get('text')}”, dar scrie „{C.NUME[a][lang == 'en']}”")
+        for k in range(0, len(C.TOATE), C.CATE):  # vorba se aude limpede peste muzică (GRESELI 5.10, 5.18)
+            slab = [f"„{f}” la cadrul {c}: {d:.0f} dB" for f, c, d in C.peste_pat(C.recuzita(lang, list(C.TOATE[k:k + C.CATE]))) if d < 5]
+            if slab:
+                bad(f"cine face {lang}: vorbe prea aproape de muzică ({'; '.join(slab)})")
         for aa in itertools.permutations(C.TOATE, C.CATE):
             if aa[0] not in C.PRIMUL or (aa[1] != C.TOATE[(C.TOATE.index(aa[0]) + 1) % 9] and aa[2] != C.TOATE[(C.TOATE.index(aa[0]) + 4) % 9]):
                 continue  # o parte din combinații ajunge: fiecare animal pe fiecare loc
@@ -289,8 +293,9 @@ def check_cine_face():
                 bad(f"cine face {lang} {aa}: sondajul nu are 2–4 răspunsuri scurte ({s})")
         i = lang == "en"
         for txt, fel in [(C.INTREB[i], "alb"), (C.EU[i], "galben"), (C.HIHI[i], "alb"), *((C.NUME[a][i].upper() + "!", "galben") for a in C.TOATE), *((C.GLAS[a][i] + "!", "alb") for a in C.TOATE)]:
-            if vorba(txt, fel).width > LAT + 160:
-                bad(f"cine face {lang}: „{txt}” e prea lat pentru ecran")
+            x0, _, x1, _ = vorba(txt, fel).getchannel("A").point(lambda v: 255 * (v > 200)).getbbox()  # literele, fără umbra din jur
+            if x1 - x0 > LAT:
+                bad(f"cine face {lang}: „{txt}” e prea lat pentru ecran ({x1 - x0} px)")
     # alegerea animalelor: primul e unul cunoscut, iar două episoade la rând pe același cont n-au același prim animal și nici aceeași trupă
     rng, hist = random.Random(3), {"episodes": []}
     vechi = {"ro": None, "en": None}

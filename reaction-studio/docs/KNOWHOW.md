@@ -170,14 +170,20 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
   - original = „făcut în întregime de tine” sau cu ceva important adăugat; neoriginal = clipul altcuiva urcat din nou, chiar și cu ramă, siglă,
     subtitrare sau mulțumiri în text;
   - conturile care postează mai ales conținut neoriginal nu mai sunt recomandate; revin când, în ultimele 30 de zile, o parte mare e originală;
-  - **filmele noastre sunt originale**. Despre reluarea propriului clip pagina nu spune nimic, nici că e voie, nici că e pedepsită. Reluările
-    noastre se opresc singure dacă merg slab (`kids_film.reluarile_merg`).
+  - **filmele noastre sunt originale**. Despre reluarea propriului clip pagina nu spune nimic, nici că e voie, nici că e pedepsită. Din
+    30 decembrie nu mai reluăm un film identic (vezi mai jos, la clipurile duble).
 - **Clipurile duble** (citit pe 28 dec.; la noi a doua limbă a unui film pățește exact asta, vezi jurnalul din 28 dec.):
   - Facebook: când găsește clipuri duble, „reduce distribuția copiilor”; același conținut pe mai multe pagini ale tale e permis, dar nu e
     recompensat ([blogul oficial, 14 iul. 2025](https://creators.facebook.com/blog/combating-unoriginal-content/));
   - Instagram: din două sau mai multe clipuri identice, după sunet și imagine, „recomandă doar originalul”, cât timp originalul e destul de nou; un
     clip povestit cu altă voce nu ar trebui înlocuit ([blogul oficial, 30 apr. 2024](https://creators.instagram.com/blog/recommendations-and-originality)).
     Despre aceeași echipă cu două conturi în limbi diferite nu spune nimic.
+  - Un creator a urcat din nou 30 de clipuri de-ale lui, pe un cont cu 6.400 de urmăritori: copia identică a unui clip mai nou de un an a primit 8% din
+    vizualizările primului, iar varianta refăcută (30–40% cadre noi, alt început, alt scris, alt text), 41%
+    ([CreatorHouse, 10 mai 2026](https://creatorhouse.app/blog/repost-old-reels-instagram-2026)). E un singur cont, deci un semn, nu o dovadă, dar merge în
+    același sens cu regula Instagram și cu cifrele noastre (a doua copie: 155 față de 230 pe Instagram, 2 față de 154 pe Facebook).
+  - **Din 30 decembrie, robotul nu mai urcă a doua oară un film identic pe același cont** (`kids_film.RELUARI_PE_ZI = 0`). Când nu mai e niciun film nou,
+    face singur un episod nou („Cine face MUUU?”, `studio/kids_cine_face.py`), de fiecare dată cu alte animale.
   - Nu ocolim regula cu schimbări ascunse în fișier (oglindit, viteză, margini). Facem episoade cu adevărat diferite.
 - **Ghidul oficial Instagram pentru Reels** ([how to make Instagram Reels](https://about.instagram.com/blog/tips-and-tricks/how-to-make-instagram-reels),
   citit pe 22 dec. și, neschimbat, pe 25 dec.; despre urmărire nu spune nimic):
@@ -251,7 +257,7 @@ Surse: University of South Wales, Northeastern University, KQED. KQED notează �
 | Titlul mare din primele două secunde: două rânduri late, unul alb și unul colorat, apoi 1–3 vorbe odată, în același loc | un educator de Instagram cu 488 de mii de urmăritori, 150 de postări, jurnalul din 22 dec. (seara) | `kids_scris.py`, `kids_carlige.py` |
 | Trei titluri pentru fiecare film (avertisment, rezultat, curiozitate); în text, rândul de după numele lecției e de același fel, cel mult 90 de caractere, fără emoji și fără întrebare | același studiu + studiul creatorilor (rândul „Când îi spui…”: 2,30×) | `kids_film.TIPURI`, `kids_film.texts`, `kids_report.films` |
 | Ultimele vorbe din clip nu termină propoziția („DE ASTA…”): titlul de la început o termină, deci clipul se reia firesc | același studiu | `kids_carlige.LEGA` |
-| Același film revine pe Instagram cu alt titlu, la cel puțin 24 de ore, doar când nu mai e niciun film nou; se oprește singur dacă aduce sub 40% din vizualizări | același studiu: 33 de clipuri diferite în 150 de postări | `kids_film.reluari`, `reluarile_merg` |
+| Când nu mai e niciun film nou, robotul face singur un episod nou, cel mult două pe zi pe cont. Un film identic nu mai revine (până pe 30 decembrie revenea după 24 de ore, cu alt titlu) | regula Instagram despre clipurile duble și proba CreatorHouse, 30 dec. | `kids_cine_face.py`, `kids_film.RELUARI_PE_ZI` |
 | 3 hashtag-uri peste tot | același studiu: 135 din 150 de postări; în nișa noastră datele se bat cap în cap (1,25× și −0,31) | `kids_film.FILMS[…]["texte"]` |
 | Profilul de Instagram: șase coperte la rând fac un Blup mare; le pune proprietarul, de mână, iar de la prima bucată postările noi apar doar în fila Reels (pe contul fără nicio bucată apar și pe profil) | ideea proprietarului, 22 dec. | `kids_mozaic.py`, `blender/mozaic.py` |
 | Coperta de Instagram a fiecărui film: numele jocului pe două rânduri, în același loc, și cel mai bun cadru dedesubt; profilul arată ca o colecție | studiul creatorilor, 24 dec.: conturile care fac urmăritori din aprecieri arată așa | `kids_coperti.py`, `brand/coperte/` |
@@ -345,7 +351,7 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-26 | ffmpeg, `-aac_coder fast` ([documentația codorului AAC](https://ffmpeg.org/ffmpeg-codecs.html#aac)) | gratuit, e deja în ffmpeg | un sunet care pornește brusc din primul cadru rămâne curat; codorul obișnuit îi strica primele 12 milisecunde | **adoptat** la sunetul cu ceas (`docs/GRESELI.md`, 5.16) |
 | 2026-12-26 | Muzica și efectele coborâte aproape de tot cu șase cadre înaintea unui cuvânt scurt | al nostru, gratuit | „Up!” și „Hot!” se înțeleg în amestecul întreg, cu aceeași voce | **adoptat** la „Care e contrariul?”, în engleză; de încercat la celelalte cuvinte scurte înainte de a schimba vocea |
 | 2026-12-26 | Voce în română cu folos comercial: [Ro-Grad-TTS](https://huggingface.co/adrianstanea/Ro-Grad-TTS/blob/main/README.md) (Apache-2.0, antrenat pe SWARA), [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (Apache-2.0; n-am aflat dacă știe română) | gratuit | înlocuitor pentru vocea de acum, când Blup aduce bani | rezervă: Ro-Grad are vocile lui, nu a lui Blup; MOSS-TTS rămâne primul de probat. [F5-TTS](https://huggingface.co/eduardem/f5-tts-romanian) și [Piper](https://huggingface.co/eduardem/piper-tts-romanian) în română sunt necomerciale, deci nu |
-| 2026-12-26 | Buze după sunet, din nou căutate: [Lip Sync de la Charley3d](https://github.com/Charley3d/lip-sync), pentru Blender, vreo 25 de limbi | gratuit; licența neverificată | gura potrivită pe sunete | **nu**: gura lui Blup e deja pusă din timpii vocii; în decembrie n-a apărut nimic mai bun |
+| 2026-12-26 | Buze după sunet, din nou căutate: [Lip Sync de la Charley3d](https://extensions.blender.org/add-ons/iocgpoly-lip-sync/), pentru Blender, vreo 25 de limbi | gratuit, GPL v3 sau mai nouă (verificat pe 30 dec.) | gura potrivită pe sunete | **nu**: gura lui Blup e deja pusă din timpii vocii; în decembrie n-a apărut nimic mai bun |
 | 2026-12-28 | Voce: [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini), 43 de limbi, cu româna; vârsta, timbrul, emoția și ritmul se dau în cuvinte | Apache-2.0, deci și pentru bani; încă nu e în `transformers` (căutat în 5.26.0 și 5.27.1), merge în browser sau cu un program de compilat | aceeași voce de copil pe RO și EN, cu drept de folosire când Blup câștigă | **primul candidat** când se reia lucrul la voce; neprobat |
 | 2026-12-28 | Voci în română văzute și lăsate: [Pocket TTS în română](https://huggingface.co/Julian31415/pocket-tts-ro) (7 voci de adult), [amami-357m-ro](https://huggingface.co/surogate/amami-357m-ro) | CC-BY-NC, doar necomercial | – | **nu**: aceeași problemă de licență ca vocea de acum și nicio voce de copil |
 | 2026-12-28 | Două rânduri noi în raport: cât de repede vine primul răspuns al lecției (`kids_lectii.RASPUNS`) și prima copie față de a doua (`kids_report.copii`); coada scrie „a doua copie” | ale noastre, gratuite | vedem de ce pleacă lumea și de ce un film nu e arătat | **adoptat** ca măsurători |
@@ -354,6 +360,10 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-29 | Două verificări noi pe toate cadrele (`blender/fete.py`): un lucru mic trece prin fața unei fețe; un braț scurt stă întins, jos, spre altcineva | ale noastre, gratuite | greșelile 1.7 și 2.104 nu mai pot scăpa a treia oară | **adoptat**; pe varianta veche a scenei le găsesc, pe cea reparată nu |
 | 2026-12-29 | [earshot](https://aitoolradar.io/open-source/earshot): efecte sonore făcute din cod, 922 de modele | cod MIT, sunete CC0 sau din domeniul public; merge pe procesor; se instalează doar de pe GitHub | efecte mai bogate decât ale noastre | de urmărit: neprobat |
 | 2026-12-29 | [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0): efecte sonore după descriere, până la 30 s | Apache-2.0, dar cere placă video NVIDIA | efecte pe măsura fiecărei scene | **nu** acum: n-avem placă video gratuită |
+| 2026-12-30 | Episodul automat „Cine face MUUU?” (`studio/kids_cine_face.py`, `CineFace3D.tsx`): imaginea o face three.js pe mașina GitHub, iar titlul, ceasul, muzica și glasurile se pun în Python, ca la filme | al nostru, gratuit | când nu e niciun film nou, contul primește un episod nou, nu o copie: 27 de secunde în loc de 46, primul răspuns la secunda 2 în loc de 5 | **adoptat**; în raport se compară cu filmele, la 6 ore |
+| 2026-12-30 | Fiecare animal cu glasul lui (`kids_cine_face_muzica.py glasuri`), iar vaca, pisica, rața și celelalte își spun sunetul de două ori: ascunse și la vedere | al nostru, gratuit | copilul leagă sunetul de animal și ghicește cu urechea, nu cu ochiul | **adoptat** în episodul automat |
+| 2026-12-30 | [OptimAI Sound Edge](https://huggingface.co/optimainetwork/OptimAI-Sound-Edge): efecte sonore după descriere, 1–10 s, 48 kHz | Apache-2.0, deci și pentru bani; 118 MB, merge pe procesor, doar cu `onnxruntime` și `numpy` | foșnete de frunze și ambianță mai adevărate decât ale noastre; la glasuri de animale scapă uneori și câte o voce | de urmărit: neprobat încă |
+| 2026-12-30 | [Phonon](https://huggingface.co/gradium/phonon-31m-en), voce mică pe procesor: din 10 decembrie știe 15 limbi ([sursa](https://tilnote.io/en/pages/6b1fbb5374bdc07e4faab5ab)) | engleza e Apache-2.0; limbile noi sunt CC BY-NC | o voce mai vie în engleză | **nu** pentru română: nu e printre cele 15 limbi; de urmărit doar pentru engleză |
 
 ## 6. Jurnal de studiu
 

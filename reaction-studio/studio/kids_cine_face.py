@@ -135,9 +135,10 @@ def deasupra(im: Image.Image, p: dict, f: int) -> Image.Image:
 
 
 # ---------------------------------------------------------------- sunetul
+@lru_cache(64)
 def citeste(f: Path, canale: int = 1) -> np.ndarray:
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-map", "0:a", "-ar", str(SR), "-ac", str(canale), "-f", "f32le", "-"], capture_output=True, check=True).stdout
-    x = np.frombuffer(b, np.float32).astype(np.float64); return x.reshape(-1, canale) if canale > 1 else x
+    x = np.frombuffer(b, np.float32).astype(np.float64); x.flags.writeable = False; return x.reshape(-1, canale) if canale > 1 else x
 
 
 def egal(x: np.ndarray) -> np.ndarray:
@@ -145,22 +146,33 @@ def egal(x: np.ndarray) -> np.ndarray:
     return x / (np.sqrt((x[np.abs(x) > .15 * np.abs(x).max()] ** 2).mean()) + 1e-9)
 
 
-def replici(p: dict) -> list[tuple[str, int, float, float]]:
-    """(fișierul, cadrul, tăria, stânga–dreapta) pentru tot ce se spune în episod."""
+def replici(p: dict) -> list[tuple[str, int, float, float, float]]:
+    """(fișierul, cadrul, tăria, stânga–dreapta, cât rămâne din muzică și zgomote sub ea) pentru tot ce se spune în episod."""
     o = []
     for r in p["rounds"]:
-        o.append((r["sound"]["audio"], r["snd"], .92, .60)); o.append((r["again_t"]["audio"], r["again"], 1.0 if r["slug"] == "mic" else .80, .54))
-    return o + [(b["t"]["audio"], b["at"], 1.0, .46) for b in p["blup"]]
+        o.append((r["sound"]["audio"], r["snd"], .92, .60, .60)); o.append((r["again_t"]["audio"], r["again"], 1.0 if r["slug"] == "mic" else .80, .54, .30 if r["slug"] == "mic" else .45))
+    return o + [(b["t"]["audio"], b["at"], 1.0, .46, .26) for b in p["blup"]]
 
 
 def amestec(p: dict) -> tuple[np.ndarray, np.ndarray]:
-    """Vocile și patul (muzica și zgomotele), separat; ce trece de sfârșit se aude la început, fiindcă filmul se reia."""
-    n = round(TOTAL / FPS * SR); V = np.zeros((n, 2)); pat = citeste(PUB / MUZICA, 2); pat = np.pad(pat, ((0, max(0, n - len(pat))), (0, 0)))[:n]
-    for f, cadru, g, pan in replici(p):
+    """Vocile și patul (muzica și zgomotele), separat; ce trece de sfârșit se aude la început, fiindcă filmul se reia.
+    Patul coboară lin puțin înaintea fiecărei vorbe și urcă la loc după ea (GRESELI 5.10): copilul aude întâi cuvântul."""
+    n = round(TOTAL / FPS * SR); V, jos = np.zeros((n, 2)), np.ones(n); pat = citeste(PUB / MUZICA, 2); pat = np.pad(pat, ((0, max(0, n - len(pat))), (0, 0)))[:n]
+    for f, cadru, g, pan, sub in replici(p):
         x = egal(citeste(PUB / f)) * g * .135; m = int(.004 * SR); x[:m] *= np.linspace(0, 1, m); x[-m:] *= np.linspace(1, 0, m)
         y = np.stack([x * min(1, 2 * (1 - pan)), x * min(1, 2 * pan)], 1); k = round(cadru / FPS * SR) % n
+        i = np.arange(k - round(.12 * SR), k + len(x) + round(.28 * SR)); c = np.interp(i, (i[0], k - .02 * SR, k + len(x), i[-1]), (1, sub, sub, 1)); jos[i % n] = np.minimum(jos[i % n], c)
         while len(y): j = min(len(y), n - k); V[k:k + j] += y[:j]; y = y[j:]; k = 0
-    return V, pat
+    return V, pat * jos[:, None]
+
+
+def peste_pat(p: dict) -> list[tuple[str, int, float]]:
+    """Cu câți decibeli stă fiecare replică peste muzică și zgomote, în banda vorbirii (300–4000 Hz)."""
+    V, pat = (x.mean(1) for x in amestec(p)); o = []
+    for f, cadru, *_ in replici(p):
+        n = len(citeste(PUB / f)); i = (np.arange(n) + round(cadru / FPS * SR)) % len(V); h = np.fft.rfftfreq(n, 1 / SR); banda = (h > 300) & (h < 4000)
+        a, b = ((np.abs(np.fft.rfft(x[i]))[banda] ** 2).sum() + 1e-9 for x in (V, pat)); o.append((Path(f).stem, cadru, 10 * float(np.log10(a / b))))
+    return o
 
 
 def sunet(p: dict, dst: Path) -> Path:
