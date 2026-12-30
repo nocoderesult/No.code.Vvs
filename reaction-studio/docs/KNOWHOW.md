@@ -200,6 +200,9 @@ Surse secundare: Buffer, SocialPilot, Adaptly, Blotato, Ayrshare și jurnalul de
     răspunsul se uită până la final ca să afle dacă a avut dreptate;
   - la noi: `sondaj` în `studio/kids_film.py`, pentru fiecare film nou și fiecare limbă. Întrebarea stă în primul paragraf și e
     singura din text. Dacă Instagram refuză sondajul, clipul se postează fără el. Voturile intră în bilanț, la „Filmele”.
+  - **Întreabă ceva ce poți greși, nu o părere** (30 dec.). „Câți ai numărat? 10 / 11” a strâns 16 voturi la 1.824 de vizualizări; toate celelalte
+    39 de sondaje la un loc, 14. „Care formă i-a ieșit cel mai bine?” are 1 vot la 3.216 vizualizări, „Pe cine ai ghicit primul?” niciunul la 2.055.
+    Răspunsul bun se vede în film, dar e ușor de ratat. Un singur film, deci o verificăm la episodul automat („Câte animale ai numărat? 3 / 4”).
   - **Nedovedit** că aduce mai multe vizualizări: comparăm filmele cu sondaj cu cele fără (primele trei au ieșit fără).
 - **Trial reels**:
   - se pot posta și prin API (`trial_params.graduation_strategy`: MANUAL / SS_PERFORMANCE), din ~dec. 2025;
@@ -1039,3 +1042,32 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **Ce facem cu asta**: un episod pentru RO, „Când îl îmbraci de iarnă” (oprit pe 29 decembrie, neterminat; rămâne salvat în istoric). Șapte haine cu față stau la rând în hol, cu cea mai mare în față;
     fiecare își spune numele și sare pe cel mic, până ajunge rotund ca o minge. Când, în sfârșit, e gata: „Vreau la baie!”. E lecție cu nume, e o glumă pe
     care o știe orice părinte și se leagă singură de la capăt, fiindcă hainele sar înapoi la rând. „Cioc-cioc! Cine e? 2” vine după el.
+- **2026-12-30: „Câți sunt în pat?” are cel mai bun start de pe EN, iar întrebarea pe care o poți greși strânge voturi.** 1.824 de vizualizări în 7,5 ore
+  și 27% plecați în trei secunde; următorul, „Îl găsești pe Blup?”, avea 1.046 la aceeași vârstă. Primul număr se aude la 0,7 secunde. Sondajul lui („Câți ai
+  numărat? 10 / 11”) are 16 voturi, celelalte 39 la un loc 14 (regula e la „Sondajul de sub Reel”).
+  - **Predicțiile scrise înainte de postare, toate patru adeverite**: a doua copie a lui „Îl găsești pe Blup?”, pe RO, rămâne sub 300 (157); „Zidul cu forme
+    2”, făcut doar pentru EN, trece de 300 (377); „Treaz până la miezul nopții” pierde peste 45% (50% pe RO, 47% pe EN); „Câți sunt în pat?” pierde sub 40% (27%).
+  - **Pe EN merge jocul în care copilul caută, ghicește sau numără**: „Îl găsești pe Blup?” (2.106), „Cioc-cioc! Cine e?” (2.055), „Câți sunt în pat?” (1.824).
+  - **Primul răspuns al lecției, verdict: se păstrează.** Pe postările din care am găsit regula pleacă 34% când răspunsul vine în 2 secunde (8 postări), 46% la
+    2–3,4 secunde (10) și 53% mai târziu (19). Pe cele opt ieșite după aceea, ordinea e aceeași: 27% (2), 43% (4), 48% (2).
+  - **A doua copie, verdict: nu merită.** Același film, ieșit al doilea, face la mijloc 155 de vizualizări pe Instagram, față de 230 (19 perechi), și 2 pe
+    Facebook, față de 154 (20 de perechi). Peste 300 pe Instagram au ajuns 9 din primele copii și niciuna din cele de-a doua.
+  - **Ceasul de ghicit**: cele trei postări cu ceas au la 6 ore 1.046, 313 și 156 de vizualizări, față de 173 la mijloc fără el (42 de postări). Mai trebuie
+    cel puțin trei.
+  - **Același decor cu alte animale nu e luat drept copie.** „Cine se ascunde?” are mereu aceeași pajiște, dar patru episoade la rând, pe contul EN, au 86,
+    112, 185 și 82 de vizualizări pe Facebook și 138, 124, 74 și 125 pe Instagram. De aceea episodul automat schimbă de fiecare dată animalele.
+  - **Cei 50 de creatori, în ultimele 24 de ore**: contul cu lecții și „zece prieteni” a câștigat cam 27.000 de urmăritori, față de 10.900 pe zi săptămâna
+    trecută. Clipul zilei, tot cu zece lucruri cu față care își spun numele (organele corpului): 92.233 de aprecieri în 22 de ore, de 153 de ori mediana
+    contului. La mia de aprecieri noi, lecțiile aduc 182 de urmăritori (2 conturi), „pune degetul pe ecran” 6 (1 cont), iar contul din mijloc cu glume și
+    povești pierde 20 (32 de conturi). A șasea citire cu același rezultat.
+  - **Aceeași rețetă, altă temă.** Unsprezece din ultimele 12 clipuri ale contului au aceeași imagine: un șir de personaje cu față, unul în spatele
+    altuia, cu numele lecției sus. Ce le desparte e tema. Lucruri din viața copilului (corpul, fructele uscate, bucăria, florile, hainele): între 12.397 și
+    92.233 de aprecieri. Noțiuni (emoții, numere, steaguri, minunile lumii): între 1.308 și 2.637. Planetele (8.755) și animalele de companie (4.746) stau
+    între ele. La noi însă numărătoarea merge, deci și jocul contează, nu doar tema.
+  - **Fraza pe care o zice orice mamă.** Cel mai mare salt al zilei la glume: 129.770 de aprecieri în 19 ore, de 60 de ori mediana contului. Primul rând
+    întreabă de câte ori a zis mama „nu te culca cu părul ud” și de câte ori a ascultat-o cineva. Un singur clip, deci o idee, nu o regulă. La noi se potrivește
+    cu hainele de iarnă: „De câte ori ai zis azi: pune-ți căciula?”
+  - **Ce facem cu asta**: robotul nu mai urcă a doua oară un film identic. Când nu are film nou, face singur „Cine face MUUU?”: primul răspuns la secunda 2,
+    ceas, trei animale, de fiecare dată altele, și întrebarea „Câte animale ai numărat? 3 / 4”. **Scris înainte de postare**: trece de 120 de vizualizări la 6
+    ore, pierde sub 40% din oameni în trei secunde (emisiunea veche: 120 și 47%, 9 postări) și strânge cel puțin trei voturi la prima mie de vizualizări
+    (până acum, media era 0,9).

@@ -486,8 +486,9 @@ care le vede pe amândouă trebuie să le simtă ca pe două episoade. Episodul 
    aude în film) sau motivul pentru care nu are, în `FARA`. În `RASPUNS`, secunda în care se vede primul răspuns. Plăcuța din primele două secunde, numele de pe copertă și primul rând al
    textului se pun singure; `kids_check` oprește o lecție care nu e în film sau o plăcuță care acoperă o față ori titlul.
 8. **Postarea**: fișierele intră în `filme/`, iar titlul, textele și amprenta lor în `studio/kids_film.py`: trei prime rânduri, de același fel
-   cu titlurile, și răspunsurile sondajului de sub Reel (`sondaj`). Textul are o singură întrebare, în primul paragraf, iar răspunsurile te
-   fac să ghicești finalul. Felul titlului se alege singur la postare (`kids_film.alege_tip`), altul în română decât în engleză.
+   cu titlurile, și răspunsurile sondajului de sub Reel (`sondaj`). Textul are o singură întrebare, în primul paragraf, iar sondajul
+   cere ceva ce se vede în film și se poate greși („Câți ai numărat? 10 / 11”), nu o părere (`docs/KNOWHOW.md`, „Sondajul de sub Reel”).
+   Felul titlului se alege singur la postare (`kids_film.alege_tip`), altul în română decât în engleză.
    `python -m studio.kids_film verifica`, `python -m studio.kids_check`, apoi pe `main`. Filmul iese primul, la următoarea oră
    bună. Cât timp îl randezi, `ASTEAPTA_PANA` ține formatele obișnuite pe loc, până la ora pe care o scrii acolo.
 
