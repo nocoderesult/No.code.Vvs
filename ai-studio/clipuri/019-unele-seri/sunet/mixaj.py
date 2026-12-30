@@ -12,17 +12,26 @@ def trece(b0,b1,s_=1,v=-13):
     d=(b1-b0)*B(1)/30; w=vant(d,.80,220,5200,s=int(b1),k=1.9); pune(B(b0),w,v,np.sin(np.linspace(-np.pi,np.pi,len(w)))*.7*s_,.25); pune(B((b0+b1)/2),sticla(1318.5,1.1,4.5),-22,.2*s_,.6); la(b0,2627,-17,.25,ton=.8)
 # seara
 moale(0,-8); pune(0,sticla(1046.5,2.2,2.4),-22,.1,.8); w=vant(1.7,.55,160,2400,s=3,k=1.3); pune(0,w,-21,np.linspace(-.8,.8,len(w)),.4)
-# cutia: cartonul, hârtia, sticla care se ridică
-moale(4,-8,110); w=fil(zg(int(.62*SR),7),260,1900)*np.interp(np.linspace(0,1,int(.62*SR)),[0,.15,.6,1],[0,1,.5,0])*(1+.6*np.sin(2*np.pi*27*tt(.62))); pune(B(3.95),w,-13,-.1,.15); pune(B(5.35),capac(1),-13,0,.2); pune(B(4.6),fosnet(.8,2,120),-15,0,.15); pune(B(5.7),fosnet(.55,5,60),-18,.1,.1); pune(B(5.6),sticla(1568,1.6,3.4),-19,0,.7); trece(6.7,8,1,-14)
-# cafeaua, trandafirul, vanilia, ambra
-moale(8); pune(B(8),boabe(1.3,1,70),-11,0,.15); pune(B(10),boabe(.5,2,18),-16,.2,.1); trece(10.4,12,-1)
-moale(12); la(12,2428,-14,.05); la(13.2,2428,-19,.05,.3,ton=.9); trece(14.4,16,1)
-moale(16); la(16.2,1317,-16,.13,0,.2,ton=.6); w=vant(1.5,.5,180,1500,s=5,k=1.2); pune(B(16),w,-20,np.sin(np.linspace(0,9,len(w)))*.6,.2); trece(18.4,20,-1)
-moale(20); [pune(B(20)+k*3.2,sticla(f,1.6,3.6),-20-k*.8,(-1)**k*.35,.7) for k,f in enumerate((784,988,1174.7,1568))]; w=vant(1.1,.35,160,2600,s=15,k=1.6); pune(B(22.4),w,-15,np.linspace(.4,-.2,len(w)),.4)
+# cutia: capacul se dă pe spate, hârtia se ridică, sticla urcă și se rotește
+def rotire(b0,b1,ture,v=-13,s_=1,sd=0,top=6500):
+    """aer tăiat de sticla care se învârte: câte un val la fiecare tură, tot mai rar, dintr-o parte în alta"""
+    d=(b1-b0)*B(1)/30; w=vant(d,.12,260,top,s=40+sd,k=1.5); x=np.linspace(0,1,len(w)); f=ture*(1-(1-x)**2.6); am=.28+.72*np.abs(np.sin(np.pi*f))**1.5; pune(B(b0),w*(am if w.ndim==1 else am[:,None])*(1-x*.0),v,s_*.75*np.sin(2*np.pi*f/2),.25)
+def pocnet(b,v=-6):
+    """ingredientul explodează pe bătaie: lovitură scurtă, aer împins, apoi nimic care să acopere muzica"""
+    pune(B(b),bas(104,34,1.,3.4),v,0,.2); w=vant(.62,.04,180,7000,s=int(b)+70,k=2.2); pune(B(b)-.5,w,v-6,np.linspace(-.2,.6,len(w)),.25); la(b,2627,v-8,.25,ton=.72)
+def vartej(b,s_=1):
+    """se strâng în jurul sticlei, sticla se oprește cu un clinchet, apoi pornește spre următorul"""
+    rotire(b+1.35,b+3.3,1.5,-11,s_,int(b)); pune(B(b+2.95),sticla(1318.5 if s_>0 else 1174.7,1.4,3.8),-18,.15*s_,.6); w=vant((.70)*B(1)/30,.93,240,6800,s=int(b)+5,k=2.6); pana(B(b+4),w,-12,.4*s_,.2)
+moale(4,-7,110); w=fil(zg(int(.62*SR),7),260,1900)*np.interp(np.linspace(0,1,int(.62*SR)),[0,.15,.6,1],[0,1,.5,0])*(1+.6*np.sin(2*np.pi*27*tt(.62))); pune(B(4.08),w,-11,-.1,.15); pune(B(5.4),capac(1),-13,0,.2); pune(B(4.5),fosnet(.95,2,170),-12,0,.15); pune(B(5.1),fosnet(.5,5,70),-16,.1,.1); w=vant(1.0,.45,150,3800,s=11,k=1.6); pune(B(4.95),w,-13,np.linspace(-.3,.2,len(w)),.35); rotire(5.05,7.7,1.75,-13,1,1); pune(B(5.05),sticla(1568,1.6,3.4),-18,0,.7); pune(B(7.15),sticla(1318.5,1.8,2.8),-17,0,.7); w=vant(.32,.95,240,6800,s=78,k=2.6); pana(B(8),w,-13,.2,.2)
+# cafeaua, trandafirul, vanilia, ambra: pocnet, vârtej, clinchet
+pocnet(8); pune(B(8),boabe(1.2,1,110),-9,0,.15); pune(B(9.6),boabe(1.1,2,60),-14,.2,.15); vartej(8,1)
+pocnet(12,-7); la(12,2428,-13,.05); w=fosnet(.8,31,60,900,5200); pune(B(12),w,-17,.1,.2); la(13.5,2428,-17,.05,.3,ton=.9); vartej(12,-1)
+pocnet(16,-7); la(16.05,1317,-14,.13,0,.2,ton=.7); la(17.6,1317,-18,.13,.2,.2,ton=1.); pune(B(16),fosnet(.35,33,30,700,3800),-17,0,.2); vartej(16,1)
+pocnet(20); [pune(B(20)+k*2.4,sticla(f,1.6,3.6),-16-k*.8,(-1)**k*.4,.7) for k,f in enumerate((784,988,1174.7,1568))]; pune(B(20),boabe(.9,41,40),-17,0,.3); vartej(20,-1)
 # picătura: aproape nimic
 pune(B(24),bas(66,32,1.4,2.6),-10,0,.5); la(24.5,3179,-9,.08,0,.9,dur=1.6,ton=.7); la(28,3179,-14,.08,.1,.9,dur=1.4,ton=.85); la(31.1,3179,-13,.08,0,.6,dur=.7,ton=1.15); w=vant(1.6,.985,120,6000,s=9,k=3.2); pana(B(32),w,-11,0,.3)
 # muzica revine
-pune(B(32),bas(118,32,1.7,2.3),-3,0,.3); la(32,2908,-10,1.0,0,.1); la(32,1311,-11,.48,ton=.7); pune(B(32),sticla(1318.5,2.4,2.4),-16,-.2,.7); pune(B(32.3),boabe(1.4,10,40),-18,0,.25); la(33.5,2428,-18,.05,.3)
+pune(B(32),bas(118,32,1.7,2.3),-3,0,.3); la(32,2908,-10,1.0,0,.1); la(32,1311,-11,.48,ton=.7); pune(B(32),sticla(1318.5,2.4,2.4),-16,-.2,.7); pune(B(32.3),boabe(1.4,10,40),-18,0,.25); la(33.5,2428,-18,.05,.3); rotire(32.05,36.2,2.6,-12,1,9,5200); pune(B(35.6),sticla(1318.5,1.8,3.),-19,.1,.7)
 for b,f in((36,988),(40,1174.7)): moale(b,-9); pune(B(b),sticla(f,2.,3.),-20,(.3 if b==36 else -.3),.7); w=vant(1.2,.5,200,2600,s=b,k=1.4); pune(B(b)-8,w,-20,np.linspace(-.6,.6,len(w))*(1 if b==36 else -1),.3)
 pana(B(44),vant(.4,.95,260,5200,s=43,k=2.4),-15,0,.2)
 # tăieturile: fiecare cu sunetul lucrului pe care îl vezi
