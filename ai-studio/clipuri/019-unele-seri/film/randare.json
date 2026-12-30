@@ -1,1 +1,1 @@
-{"parti": 15, "marime": 1.0, "spp": 24, "scene": {"tr": {"cadre": [133, 207], "cost": 32}}}
+{"parti": 19, "marime": 1.0, "spp": 24, "scene": {"t0": {"cadre": [89, 104], "cost": 14}, "t1": {"cadre": [133, 155], "cost": 14}, "t2": {"cadre": [185, 207], "cost": 14}, "t3": {"cadre": [236, 258], "cost": 14}, "t4": {"cadre": [287, 310], "cost": 14}, "r0": {"cadre": [566, 579], "cost": 50}, "r5": {"cadre": [630, 643], "cost": 50}, "r6": {"cadre": [643, 656], "cost": 50}, "r7": {"cadre": [656, 669], "cost": 50}}}

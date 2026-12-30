@@ -18,8 +18,13 @@ def pune_coord(o,X): o.data.vertices.foreach_set("co",X.astype(np.float32).ravel
 def axe(o):
     """întoarce obiectul pe axele lui: lungimea pe x, lățimea pe y"""
     X=coord(o); c=(X.max(0)+X.min(0))/2; X=X-c; w,V=np.linalg.eigh(np.cov(X[::7].T)); V=V[:,::-1]; V[:,2]*=np.sign(np.linalg.det(V)); X=X@V; X/=np.abs(X).max(); pune_coord(o,X); return X
+def fara_neoane(im):
+    """neoanele în triunghi de pe tavanul studioului se vedeau pe sticlă ca niște zgârieturi: le aduc la lumina tavanului"""
+    if im.name.startswith("studio.hdr") and not im.get("curat"):
+        w,h=im.size; x=np.empty(w*h*4,np.float32); im.pixels.foreach_get(x); x=x.reshape(h,w,4); t=x[int(h*.70):,:,:3]; m=t.max(2,keepdims=True); t*=np.minimum(1,.55/np.maximum(m,1e-6)); im.pixels.foreach_set(x.ravel()); im.update(); im.pack(); im["curat"]=1
+    return im
 def hdri(s,f,k=1.,rz=0.):
-    w=s.world.node_tree; N,L=w.nodes,w.links; e=N.new("ShaderNodeTexEnvironment"); e.image=bpy.data.images.load(MO+f,check_existing=True); t=N.new("ShaderNodeTexCoord"); m=N.new("ShaderNodeMapping"); m.inputs["Rotation"].default_value=tuple(math.radians(a) for a in (rz if isinstance(rz,tuple) else (0,0,rz))); L.new(t.outputs["Generated"],m.inputs[0]); L.new(m.outputs[0],e.inputs[0]); L.new(e.outputs[0],N["Background"].inputs[0]); N["Background"].inputs[1].default_value=k
+    w=s.world.node_tree; N,L=w.nodes,w.links; e=N.new("ShaderNodeTexEnvironment"); e.image=fara_neoane(bpy.data.images.load(MO+f,check_existing=True)); t=N.new("ShaderNodeTexCoord"); m=N.new("ShaderNodeMapping"); m.inputs["Rotation"].default_value=tuple(math.radians(a) for a in (rz if isinstance(rz,tuple) else (0,0,rz))); L.new(t.outputs["Generated"],m.inputs[0]); L.new(m.outputs[0],e.inputs[0]); L.new(e.outputs[0],N["Background"].inputs[0]); N["Background"].inputs[1].default_value=k
 def princ(o): return [n for m in o.data.materials for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED"]
 def intre(m,b,intrare,fac):
     """pune un nod între textură și materialul principal; fac(N,L,ieșire) întoarce noua ieșire"""

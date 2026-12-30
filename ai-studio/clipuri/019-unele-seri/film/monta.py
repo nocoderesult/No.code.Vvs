@@ -83,9 +83,9 @@ def scrie(im,L,m,y,cul,a,fum=0.,sp=0.,mar=1.,dy=0.):
     im=im*(1-.55*um) if min(cul)>150 else im+(np.array([1,.95,.86],np.float32)-im)*.40*um*np.clip(1-im,0,1)
     return im*(1-ov[...,None])+ov[...,None]*np.array(cul,np.float32)/255
 # loviturile muzicii: o împingere mică a camerei, nimic mai mult
-LOV=[(4,.022),(8,.020),(12,.020),(16,.020),(20,.020),(32,.040),(36,.014),(40,.014),(52,.020)]+[(b,.022) for b in range(44,52)]
+LOV=[(4,.022),(8,.020),(12,.020),(16,.020),(20,.020),(32,.040),(36,.012),(40,.012),(52,.020)]+[(b,.022) for b in range(44,52)]
 def cadru(n,S,text=True):
-    k=scena(n); im=culoare(sursa(n,S),CO.get(k,1.10)); p=sum(v*np.exp(-(n-round(B(b)))/4.2) for b,v in LOV if 0<=n-round(B(b))<22); im=marit(im,1+p+(.075*Sm(n,B(52)-20,T+26)-.0 if k=="fi" else 0),540,1330 if k=="fi" else 960)
+    k=scena(n); im=culoare(sursa(n,S),CO.get(k,1.10)); p=sum(v*(np.exp(-(n-round(B(b)))/4.2) if b not in(36,40) else Sm(n-round(B(b)),-5,1)*np.exp(-max(n-round(B(b))-1,0)/8.)) for b,v in LOV if (-5 if b in(36,40) else 0)<=n-round(B(b))<(40 if b in(36,40) else 22)); im=marit(im,1+p+(.075*Sm(n,B(52)-20,T+26)-.0 if k=="fi" else 0),540,1330 if k=="fi" else 960)
     f=np.exp(-max(n-round(B(32)),0)/2.6)*(n>=round(B(32)))*.55; im=im+(1-im)*f*np.array([1,.90,.74],np.float32)
     im=im*(1-.18*((XX/W-.5)**2*1.1+(YY/H-.5)**2*1.5)[...,None]*2)
     if text:
