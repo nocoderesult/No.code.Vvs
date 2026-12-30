@@ -1,2 +1,2 @@
-{"parti":18,"marime":1.0,"spp":36,
- "scene":{"h1":{"cadre":[0,90],"cost":100},"h2":{"cadre":[90,180],"cost":90},"h3":{"cadre":[180,225],"cost":120},"d":{"cadre":[225,270],"cost":110},"c":{"cadre":[270,315],"cost":60},"e":{"cadre":[315,360],"cost":100},"f":{"cadre":[360,450],"cost":125},"b":{"cadre":[450,540],"cost":100},"p":{"cadre":[540,630],"cost":115},"z":{"cadre":[630,750],"cost":90}}}
+{"parti":26,"marime":1.0,"spp":36,
+ "scene":{"h1":{"cadre":[0,90],"cost":100},"h2":{"cadre":[90,180],"cost":90},"h3":{"cadre":[180,225],"cost":120},"d":{"cadre":[225,270],"cost":110},"c":{"cadre":[270,315],"cost":60},"e":{"cadre":[315,360],"cost":100},"f":{"cadre":[360,450],"cost":125},"b":{"cadre":[450,540],"cost":100},"p":{"cadre":[540,630],"cost":115},"z":{"cadre":[630,750],"cost":90},"mk":{"cadre":[0,270],"cost":65,"spp":28}}}

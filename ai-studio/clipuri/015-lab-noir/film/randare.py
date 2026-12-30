@@ -10,5 +10,5 @@ if __name__=="__main__":
     else:
         k,out=int(sys.argv[2]),os.path.abspath(sys.argv[3]); S={}; [S.setdefault(s,[]).append(f) for s,f in parti()[k]]; rau=0
         for s,F in S.items():
-            t=time.time(); c=R["scene"][s]; r=subprocess.run([sys.executable,A+"/film.py",s,out+"/"+s,str(c.get("marime",R["marime"])),str(c.get("spp",R["spp"])),",".join(map(str,F))]); g=len([f for f in F if os.path.exists(f"{out}/{s}/{f:04d}.exr")]); print(s,g,"din",len(F),round(time.time()-t),"s",flush=True); rau|=g!=len(F)
+            t=time.time(); c=R["scene"][s]; r=subprocess.run([sys.executable,*([A+"/facere.py"] if s=="mk" else [A+"/film.py",s]),out+"/"+s,str(c.get("marime",R["marime"])),str(c.get("spp",R["spp"])),",".join(map(str,F))]); g=len([f for f in F if os.path.exists(f"{out}/{s}/{f:04d}.exr")]); print(s,g,"din",len(F),round(time.time()-t),"s",flush=True); rau|=g!=len(F)
         sys.exit(int(rau))
