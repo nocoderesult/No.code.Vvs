@@ -263,6 +263,13 @@ def check_cine_face():
     lipsa = [a for a in C.TOATE if f"{a}:" not in a3[a3.find("ANIMALS_3D"):]]
     if lipsa or not set(C.PRIMUL) <= set(C.TOATE) or not set(C.TOATE) == set(C.GLAS) == set(C.O):
         bad(f"cine face: animale fără figurină, nume, glas sau „fă ca…” ({lipsa})")
+    g = subprocess.run(["node", "scripts/pajiste.mjs"], cwd=ROOT / "remotion", capture_output=True, text=True, timeout=90)
+    try:  # florile din fâșia prin care trec eroii ies prin burta lui Blup (GRESELI 2.113)
+        q = json.loads(g.stdout.splitlines()[-1])
+        if q["inauntru"] or q["pe_fata"] or not q["inainte_inauntru"] or q["flori"] < .9 * q["inainte"]:
+            bad(f"cine face: flori în locul prin care trec eroii sau frunze peste fața lor ({q})")
+    except (ValueError, IndexError, KeyError) as e:
+        bad(f"cine face: pajiștea n-a putut fi verificată ({e}): {g.stderr[-200:]}")
     R = C.runde()
     if R[0]["rv"] / C.FPS > 2 or not 20 <= C.TOTAL / C.FPS <= 30:
         bad(f"cine face: primul răspuns vine la {R[0]['rv'] / C.FPS:.1f} s, iar episodul ține {C.TOTAL / C.FPS:.0f} s (trebuie cel mult 2 s și 20–30 s)")

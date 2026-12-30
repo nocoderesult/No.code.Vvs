@@ -35,7 +35,7 @@ const BLUP_Z = 1.0;
 const BLUP_S = 0.82;
 const ANIMAL_S = 0.9;
 const MIC_S = 0.5;
-const SHOW: [number, number] = [0.42, 0.45]; // unde aterizează cine sare afară (x față de tufiș, z)
+export const SHOW: [number, number] = [0.42, 0.45]; // unde aterizează cine sare afară (x față de tufiș, z)
 const WALK = 37.5; // cadre de mers: cinci țopăieli, fiecare atinge pământul pe o optime din muzică
 const HOPS = 5;
 const JUMP = 10;
@@ -49,20 +49,43 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const outBack = (u: number) => 1 + 2.2 * Math.pow(c01(u) - 1, 3) + 1.2 * Math.pow(c01(u) - 1, 2);
 
-// frunzele care zboară din tufiș când sare cineva afară
+// Nimic din pajiște nu crește în fâșia prin care trec eroii: o margaretă ieșea prin burta lui Blup chiar în primul cadru (GRESELI
+// 2.113). Ce cădea acolo se mută puțin mai în față, spre cameră; ce era în spate, la marginea cărării, dispare. Verificat de
+// scripts/pajiste.mjs, din kids_check.
+export const FASIE: [number, number] = [-0.66, BLUP_Z + 1.07 * BLUP_S * 1.1]; // de la spatele animalelor la burta lui Blup, cu tremurat cu tot
+export const RAZE = { flowers: (q: number[]) => 0.1 * q[3] + 0.05, tufts: (q: number[]) => 0.08 * q[2] + 0.03, shrooms: (q: number[]) => 0.14 * q[2] };
+export const pajiste = (n: number) => {
+  const S = makeScatter(n * PAS, Array.from({ length: n }, (_, k) => k * PAS + BDX));
+  const muta = <Q extends unknown[]>(v: Q[], raza: (q: number[]) => number): Q[] =>
+    v.flatMap((q) => {
+      const [x, z] = q as unknown as [number, number];
+      const m = raza(q as unknown as number[]);
+      if (z + m <= FASIE[0] || z - m >= FASIE[1]) return [q];
+      return z < 0 ? [] : [[x, FASIE[1] + m + 0.4 * z, ...q.slice(2)] as unknown as Q];
+    });
+  return { ...S, flowers: muta(S.flowers, RAZE.flowers), tufts: muta(S.tufts, RAZE.tufts), shrooms: muta(S.shrooms, RAZE.shrooms) };
+};
+
+// frunzele care zboară din tufiș când sare cineva afară; cele care vin spre cameră se duc pe lângă el, ca să nu-i treacă peste ochi
+// (GRESELI 2.114, verificat de scripts/pajiste.mjs). Locul e față de tufiș.
+export const FRUNZE = 18;
+export const frunza = (i: number, f: number, seed: number) => {
+  const r = (k: number) => ((Math.sin((i + 1) * 12.9898 * k + seed * 78.233) * 43758.5453) % 1 + 1) % 1;
+  const T = f / 30;
+  const a = (i / FRUNZE) * Math.PI * 2 + r(1) * 0.5;
+  const v = 1.5 + 1.6 * r(2);
+  const y = 1.5 + (2.6 + 1.7 * r(3)) * T - 4.6 * T * T;
+  const x = Math.sin(a) > 0 ? SHOW[0] * smooth(T * 4) + Math.sign(Math.cos(a) || 1) * Math.max(0.78, Math.abs(Math.cos(a))) * Math.max(2.1, v) * T : Math.cos(a) * v * T;
+  return { pos: [x, y, BUSH_Z + 0.8 + Math.sin(a) * v * T * 0.8] as V3, rot: [f * 0.25 * (r(5) - 0.5) * 2, a + f * 0.2, f * 0.3 * (r(6) - 0.5) * 2] as V3, s: 0.8 + 0.5 * r(4) };
+};
 const Leaves: React.FC<{ x: number; f: number; seed: number }> = ({ x, f, seed }) => {
   if (f < 0 || f > 30) return null;
-  const T = f / 30;
   return (
-    <group position={[x, 1.2, BUSH_Z + 0.5]}>
-      {Array.from({ length: 18 }, (_, i) => {
-        const r = (k: number) => ((Math.sin((i + 1) * 12.9898 * k + seed * 78.233) * 43758.5453) % 1 + 1) % 1;
-        const a = (i / 18) * Math.PI * 2 + r(1) * 0.5;
-        const v = 1.5 + 1.6 * r(2);
-        const y = 0.3 + (2.6 + 1.7 * r(3)) * T * 1.0 - 4.6 * T * T;
-        const s = 0.8 + 0.5 * r(4);
+    <group position={[x, 0, 0]}>
+      {Array.from({ length: FRUNZE }, (_, i) => {
+        const { pos, rot, s } = frunza(i, f, seed);
         return (
-          <mesh key={i} position={[Math.cos(a) * v * T, y, Math.sin(a) * v * T * 0.8 + 0.3]} rotation={[f * 0.25 * (r(5) - 0.5) * 2, a + f * 0.2, f * 0.3 * (r(6) - 0.5) * 2]} scale={[0.12 * s, 0.03 * s, 0.075 * s]} castShadow>
+          <mesh key={i} position={pos} rotation={rot} scale={[0.12 * s, 0.03 * s, 0.075 * s]} castShadow>
             <sphereGeometry args={[1, 14, 10]} />
             <meshStandardMaterial color={["#4FA24A", "#6BBB52", "#3D8B3C"][i % 3]} roughness={0.6} />
           </mesh>
@@ -317,7 +340,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   const inTrick = f >= rs[TRICK].rv && f < end;
   if (inTrick && reveal > 24) hop = ((reveal - 24) % beat) / beat;
 
-  const scatter = useMemo(() => makeScatter(L, Array.from({ length: n }, (_, k) => bx(k))), [L, n]);
+  const scatter = useMemo(() => pajiste(n), [n]);
   const focus: V3 = [cam.at[0], 0.9, lerp(cam.at[2], 0.3, 0.5)];
   const people = rs.map((r, j) => ({ r, a: who(j) }));
   return (
