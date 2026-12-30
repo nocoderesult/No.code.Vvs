@@ -86,12 +86,13 @@ def fete(modul: str, pas: int = 2, cadre=None) -> dict:
             ale = {b.root, *b.parts.values(), *b.eyes}; ale |= {o for o in sc.objects if o.parent in ale}
             x, y, z = px(m); u = px(m + dr); k = abs(u[0] - x) * s
             if z <= 0: continue
-            CR += [(b, *px(p), r * k, s) for p, r in ((E[0], .24), (E[1], .24), (g, .20))]
-            if not any(liber(C, p, ale) for p in (*E, g)): continue
-            P = [(*px(p)[:2], r * k) for p, r in ((E[0], .24), (E[1], .24), (g, .20))]; c = [min(a - r for a, _, r in P), min(b_ - r for _, b_, r in P), max(a + r for a, _, r in P), max(b_ + r for _, b_, r in P)]
+            gura = getattr(getattr(b, "poza_lui", None), "fata", (1, 1, 1))[2] > .3; B_ = ((E[0], .24), (E[1], .24)) + (((g, .20),) if gura else ())  # o haină deja îmbrăcată are doar ochi
+            CR += [(b, *px(p), r * k, s) for p, r in B_]
+            if not any(liber(C, p, ale) for p, _ in B_): continue
+            P = [(*px(p)[:2], r * k) for p, r in B_]; c = [min(a - r for a, _, r in P), min(b_ - r for _, b_, r in P), max(a + r for a, _, r in P), max(b_ + r for _, b_, r in P)]
             if c[2] - c[0] < LAT_MIN or c[2] < 0 or c[0] > 1080 or c[3] < 0 or c[1] > 1920: continue
             L.append([round(q) for q in c]); u = dr * s; w = Vector((0, 0, s))
-            for t in (*(e + a * u + b_ * w for e in E for a, b_ in ((0, 0), (.16, 0), (-.16, 0), (0, .16), (0, -.14))), g, g + .16 * u, g - .16 * u):
+            for t in (*(e + a * u + b_ * w for e in E for a, b_ in ((0, 0), (.16, 0), (-.16, 0), (0, .16), (0, -.14))), *((g, g + .16 * u, g - .16 * u) if gura else ())):
                 o = ce_acopera(C, t, ale)
                 if o is not None and max(o.dimensions) < MIC and not any(o in (*a.parts.values(), *a.eyes) for a in B): MI.setdefault(str(f), set()).add(o.name.split(".")[0])
         if rob and rob.root.matrix_world.translation.z > -20:

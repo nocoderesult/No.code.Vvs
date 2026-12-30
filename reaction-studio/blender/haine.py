@@ -182,7 +182,7 @@ class Haina(B.Blup):
         h = .025; ax = [np.arange(a, b, h, dtype=F) for a, b in ((-1.15, 1.15), (-2.05, 1.05), (-.10, .22))]; X, Y, Z = np.meshgrid(*ax, indexing="ij"); el = lambda c, r: (np.sqrt((X / r[0]) ** 2 + ((Y - c) / r[1]) ** 2) - 1) * min(r)
         d = B.smin(el(0, (.90, .84)), el(-.86, (.87, .98)), .12); d = B.smax(d, np.abs(Z - .045) - .06, .05); return B.polygonise(d, np.array([a[0] for a in ax], F), h)
 
-    def _coada(s, coll, nm, pe=((.80, -.62, 1.16), (.96, -.80, .98), (1.02, -.87, .66), (1.03, -.88, .30), (1.11, -.98, .085), (1.34, -1.27, .06)), lat=(.66, .75, 0.0), l=.27, k0=""):
+    def _coada(s, coll, nm, pe=((.80, -.62, 1.16), (.96, -.80, .98), (1.00, -.87, .66), (.98, -.90, .32), (.98, -1.02, .095), (1.04, -1.36, .06)), lat=(.66, .75, 0.0), l=.27, k0=""):
         """Un capăt al fularului: atârnă într-o parte, cu dungi și franjuri. „pe” = drumul lui, „lat” = încotro e lățimea, l = jumătate din ea."""
         P = curba(pe, 9); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; X = np.array(lat); K = np.cross(X, T); K /= np.linalg.norm(K, axis=1)[:, None]
         a = np.linspace(0, 2 * math.pi, 24, endpoint=False); c, q = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .35 * l, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .6 * .060; V = P[:, None] + c[None, :, None] * X[None, None] + q[None, :, None] * K[:, None]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]

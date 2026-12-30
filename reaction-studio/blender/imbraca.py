@@ -177,7 +177,7 @@ def mic(t):
     for i in (PUL, GEA, FUL, CAC): sz *= turtire(t - C0[i] - ATINGE, 7, {PUL: .20, GEA: .24, FUL: .14, CAC: .20}[i])
     sus = SUS[0] * ne((t - ATINGE + 4) / 4) + (SUS[1] - SUS[0]) * ne((t - C0[CIZ] - ATINGE + 4) / 4); sus *= 1 - ne((t - ZB) / 5); sz *= turtire(t - ZB - 5, 7, .22); pic = ne((t - ATINGE + 3) / 3) * (1 - ne((t - ZB) / 4))
     tremur = bump(t, GOL + 6, ZB, 6) * math.sin(2 * math.pi * t / 7); rost = math.sin(2 * math.pi * (t - GATA - 12) / 22) * bump(t, GATA + 13, GOL + 6, 5)
-    q["x"], q["y"], q["z"] = M0 + A3(.035 * tremur + .18 * ne((t - GATA - 3) / 9) * (1 - ne((t - ZB) / 6)), 0, sus * KM + sar); q.update(sz=sz, air=max(air, .45 * pic), sar=sar, tremur=tremur)
+    q["x"], q["y"], q["z"] = M0 + A3(.035 * tremur + .10 * ne((t - GATA - 3) / 9) * (1 - ne((t - ZB) / 6)), 0, sus * KM + sar); q.update(sz=sz, air=max(air, .45 * pic), sar=sar, tremur=tremur)
     geaca = ne((t - C0[GEA] - ATINGE) / 3) * (1 - ne((t - ZB) / 3)); pul = ne((t - C0[PUL] - ATINGE) / 3); dan = math.sin(2 * math.pi * t / 36); k = .80 + .08 * dan * (1 - geaca); k += (.56 - k) * pul * (1 - geaca) * (t < ZB); k += (1.04 + .03 * dan - k) * geaca
     ridic = bump(t, 5, 15, 3) * .10 + max(bump(t, a, b, 3) * .16 for a, b, _ in SALT[:2]); fal = .10 * tremur; q["kL"], q["kR"] = float(np.clip(k + ridic * (1 - geaca) + fal, 0, 1.15)), float(np.clip(k + ridic * (1 - geaca) - fal, 0, 1.15))
     if INTR - 1 <= t < C0[MAN] + ATINGE: w = bump(t, INTR + 4, C0[MAN] + 16, 4); q["kL"] += .10 * w * math.sin(2 * math.pi * t / 12); q["kR"] -= .10 * w * math.sin(2 * math.pi * t / 12)
@@ -227,7 +227,7 @@ UITEM = ((-9, "scena"), (ATINGE + 1, "jos"), (31, "scena"), (C0[PUL] + ATINGE + 
 
 # ---------------------------------------------------------------- camera
 _CAM = ((0, (-.12, -9.7, 4.75), (-.16, .2, 1.77)), (36, (-.12, -9.55, 4.68), (-.14, .05, 1.68)), (108, (-.12, -9.3, 4.50), (-.12, -.2, 1.48)), (180, (-.10, -9.0, 4.30), (-.08, -.4, 1.44)), (216, (-.08, -8.95, 4.15), (-.08, -.7, 1.50)), (298, (-.04, -8.75, 4.02), (-.04, -.8, 1.54)),
-        (326, (-.08, -8.75, 3.85), (-.10, -1.0, 1.44)), (356, (-.07, -8.35, 3.55), (-.06, -1.2, 1.38)), (386, (-.07, -8.30, 3.50), (-.06, -1.2, 1.38)), (397, (-.07, -8.6, 3.75), (-.07, -1.0, 1.40)), (411, (-.08, -9.5, 4.55), (-.10, .0, 1.68)), (422, (-.12, -9.85, 4.84), (-.16, .2, 1.77)), (431, (-.12, -9.71, 4.755), (-.16, .2, 1.77)))
+        (326, (-.05, -9.55, 4.12), (-.03, -1.0, 1.46)), (356, (-.02, -9.25, 3.88), (.01, -1.2, 1.42)), (386, (-.02, -9.15, 3.82), (.01, -1.2, 1.42)), (397, (-.04, -9.2, 3.98), (-.02, -1.0, 1.43)), (411, (-.08, -9.5, 4.55), (-.10, .0, 1.68)), (422, (-.12, -9.85, 4.84), (-.16, .2, 1.77)), (431, (-.12, -9.71, 4.755), (-.16, .2, 1.77)))
 _CT = [tr(*((f, (a if w == 0 else b)[i]) for f, a, b in _CAM)) for w in (0, 1) for i in range(3)]
 
 

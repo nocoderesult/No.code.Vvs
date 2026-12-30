@@ -71,6 +71,7 @@ PROBA_RASPUNS = "2026-12-28T10:00"
 MARE, SCURT = 50, 84          # mărimea literelor în clip și pe copertă
 X, Y = 84, 1590               # în clip: marginea din stânga (ca poza contului) și mijlocul; în dreapta stau butoanele aplicației
 Y_JOS, Y_SUS = 1556, 355      # pe copertă: jos sau, la filmele cu titlul jos, sus (partea care se vede și pe profil: 285–1635)
+PANA = {"cand-il-imbraci-de-iarna": 26}  # pleacă înainte de titlu: la 24 aterizează cu șosetele în picioare, chiar în locul ei
 LOC = {"nu-lasa-turnul-sa-cada": 1612, "nu-l-trezi-pe-blup": 372}  # alt loc în clip: fața celui mov ajunge prea jos; titlul stă prea jos
 LOC_COPERTA = {"cand-se-opreste-muzica": 612, "numara-oile": 570}  # alt loc pe copertă: pe pupitrul din spate; sub cifra de pe lună
 _Q = 4                        # semnul se desenează de patru ori mai mare și se micșorează
@@ -145,8 +146,14 @@ def cutia(film: str, lang: str) -> tuple[float, float, float, float]:
     w, d = masuri(film, lang); y = LOC.get(film, Y); return X, y - d / 2, X + w, y + d / 2
 
 
+def pana_la(film: str, titlu: int) -> int:
+    """Cadrul la care pleacă plăcuța: odată cu titlul sau mai devreme, unde ar sta peste ceva ce tocmai se întâmplă."""
+    return PANA.get(film, titlu)
+
+
 def pune(im: Image.Image, film: str, lang: str, f: int, pana: int):
     """Plăcuța la cadrul f al clipului: e acolo din primul cadru, se așază în opt cadre, mai tresare o dată la o secundă și pleacă odată cu titlul."""
+    pana = pana_la(film, pana)
     if film not in FILM or not 0 <= f < pana: return
     z = eticheta(film, lang); k = 1 + .10 * (1 - min(1, f / 8)) ** 2
     if 20 <= f < 30: k += .055 * (1 - abs(f - 24.5) / 5)

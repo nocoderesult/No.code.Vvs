@@ -333,7 +333,7 @@ def scrise(film: str, lang: str) -> list[tuple]:
     for tip in TIPURI: s, j = ECRAN[film][lang][tip][:2]; _, _, _, h, w = T.masuri(s, j); C.append((0, p["pana"], f"{s} / {j}", w, h, p["y"]))
     if p["capat"]: C += [(p["capat"], p["n"], LEGA[lang][tip], *T.masuri_vorba(LEGA[lang][tip])[1:], p.get("yc", p["y"])) for tip in TIPURI]
     C = [(a, b, t, W / 2 - w / 2, y - h / 2, W / 2 + w / 2, y + h / 2) for a, b, t, w, h, y in C]
-    if lectii.are(film): C.append((0, p["pana"], "plăcuța cu lecția", *lectii.cutia(film, lang)))
+    if lectii.are(film): C.append((0, lectii.pana_la(film, p["pana"]), "plăcuța cu lecția", *lectii.cutia(film, lang)))
     return C
 
 
@@ -390,11 +390,12 @@ ACOPERITA_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {  # film → (de 
     "nu-i-lasa-sa-se-imbratiseze": ((82, 108, "galbenul zboară cu tumba pe capul lui Blup, albastrul sare de sub portocaliu: chiar asta se privește"), (198, 208, "movul și verdele sar în grup, unul prin fața celuilalt"), (370, 380, "Blup ridică mâna: atinge doar marginea ochiului vecinului"), (424, 431, "roșu și galben intră din aer, de la marginile ecranului")),
     "cine-e-la-usa": ((338, 348, "elefantul îl strânge pe Blup de perete, apoi Blup țâșnește: chiar asta e poanta"),),
     "pisica-face-muu": ((40, 46, "vaca apare de după gard, din spatele pisicii"), (88, 96, "pisica sare de bucurie: urechea ei atinge doar marginea gurii vacii"), (112, 166, "vaca se ascunde după gard, apoi se uită peste el cu amândoi ochii"), (184, 214, "la fel, la „Ham!”"), (226, 244, "urechea pisicii atinge doar marginea gurii vacii, zâmbetul se vede"), (452, 468, "vaca se lasă după gard, ca să se lege sfârșitul de început")),
+    "cand-il-imbraci-de-iarna": ((0, 431, "hainele stau una după alta pe scară, apoi se îmbracă una peste alta: asta e povestea. Blup și cel mic, căutați separat, sunt acoperiți doar cât sare cel mic (16–24, 88–96) și cât îi cade căciula pe ochi (200–222)"),),
     "nu-lasa-turnul-sa-cada": ((0, 144, "cei care așteaptă sunt îngropați în zăpadă până la ochi: gura nu se vede, ochii se văd la toți șase"),),
 }
 
 
-MICI_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {}    # lucruri mici care trec prin fața unei fețe și e bine așa (degetul copilului, un desen)
+MICI_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {"cand-il-imbraci-de-iarna": ((0, 431, "moțul căciulii, capetele fularului, deschizăturile: haine care trec unele prin fața altora, un cadru sau două"),)}    # lucruri mici care trec prin fața unei fețe și e bine așa (degetul copilului, un desen)
 CIOTURI_VOIT: dict[str, tuple[tuple[int, int, str], ...]] = {}  # brațe scurte întinse spre cineva, după ce bucata a fost privită
 
 

@@ -775,7 +775,7 @@ FILMS: dict[str, dict] = {
         "secunde": 18.0,
         "de_la": "2026-12-30",
         "pana": "2027-03-01",  # hainele de iarnă, cât e iarnă
-        "cover_ms": 13600,  # coperta: îmbrăcat tot, amândoi râd
+        "cover_ms": 14020,  # coperta: îmbrăcat tot, amândoi veseli
         "coperta_ms": 700,  # cu titlu: toată coada pe scară
         "texte": {
             "ro": dict(
