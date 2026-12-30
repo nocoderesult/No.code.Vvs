@@ -25,6 +25,10 @@ def sc_mk(s):
         u=min(max((n-P["eticheta"])/14,0),1); O["eticheta"].location=(0,-(1-iesire(n,120,134,3))*.9,0)
         A=n<P["lum1"]; neutru.data.energy=(900 if n<P["sticla"] else 520) if A else 0; bg.inputs[1].default_value=(.9 if n<P["lut"] else 1.1) if A else .4
         k0.data.energy=620*(n>=P["lum1"]); emisie(p1,(1.2 if A and n>=P["sticla"] else 6.*(n>=P["lum2"]))*2.2); emisie(p2,(1.2 if A and n>=P["sticla"] else 8.*(n>=P["lum2"]))*2.2); emisie(sp,(.55*(n>=P["sticla"]) if A else 1.6*iesire(n,P["lum3"],P["lum3"]+8,2)*(n>=P["lum3"]))*2.2); m.hide_render=n<P["lut"]
+    if os.environ.get("STADII"):  # aceeași poziție în toate stadiile: cadrul = stadiu*1000 + cadrul clipului (0..212), pentru „fereastra cu raze X”
+        ST=(26,45,75,115,140,175,265)
+        def g(n): m=n%1000; f(ST[n//1000]); q=min(m/212,1); a=math.radians(26*(1-q)**1.6); O["R"].rotation_euler=(0,0,a); cam_pune(c,(0,-18.0,2.95),(0,0,2.75),foc=17.)
+        return g
     return f
 if __name__=="__main__":
     out,q,sp=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]); L=[int(x) for x in (os.environ.get("LISTA") or sys.argv[4]).split(",")]; os.makedirs(out,exist_ok=True); s=baza(q,sp); s.render.image_settings.file_format="OPEN_EXR"; s.render.image_settings.color_depth="16"; s.render.image_settings.exr_codec="DWAA"; f=sc_mk(s)

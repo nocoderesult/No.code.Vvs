@@ -1,0 +1,15 @@
+"""sunetul pentru „Cum am făcut-o”: aceleași unelte ca la reclamă, altă bucată din aceeași piesă (pauza cade sub culoare și sub zidul de cadre, dropul când zidul devine sticla)"""
+import sys
+src=open("mixaj.py").read(); cap_,rest=src.split("# --- efectele, pe cadre ---"); efecte,dupa=rest.split("# --- spațiul"); exec(cap_.replace("NC=750","NC=810").replace("a=46.068","a=43.068"))
+pune(0,bas(),-8,0,.25)
+w=vant(1.0,.6,500,5000,s=2); pune(5,w,-17,np.linspace(.6,-.1,len(w)),.25); pune(36,capac(1),-14)
+for k,c in enumerate((60,75,90,105,120)): pune(c,capac(k+2),-9,(-.4,.35,-.3,.3,0)[k],.25); pune(c,sticla(1175*(1.122**(2*k)),.9,5),-24,(-.4,.35,-.3,.3,0)[k],.5); pana(c+1,vant(.16,.9,500,6000,s=20+k),-22)
+pana(236,vant(1.3,.93,250,5200,s=5,k=2.),-14); pune(236,bas(105,44,.5,7),-10)
+for k in range(10): pune(240+k*7.5,capac(k),-13-(k%2)*3,-.6+.13*k,.15)
+w=vant(1.0,.6,240,4800,s=6); pune(318,w,-16,np.linspace(-.3,.4,len(w)),.2); w=vant(.7,.5,300,5000,s=7); pune(406,w,-18,np.linspace(.3,-.3,len(w)),.2)
+for k in range(4): pune(430+15*k,capac(3+k),-12,-.45+.3*k,.2); pune(430+15*k,sticla(1318.5*(1.26**k),1.,4.5),-25,-.45+.3*k,.5)
+w=vant(1.2,.7,1500,9000,s=8); pune(470,w,-21,np.linspace(-.6,.6,len(w)),.4); pana(536,vant(.8,.95,220,5200,s=9,k=2.4),-13); pune(536,bas(100,44,.4,8),-11)
+w=vant(2.9,.92,160,6200,s=14,k=2.); pana(628,w,-13,0,.3); pune(630,bas(98,34,1.4,2.8),-5,0,.3)
+for k in range(1,6): pune(630+15*k,capac(k),-12,(-1)**k*.3,.2)
+pune(720,bas(100,42,.7,5),-9,0,.2); pune(738,capac(2),-13); pune(748,sticla(1318.5,1.8,3.2),-19,0,.7)
+i=dupa.index("# intrarea în etichetă"); j=dupa.index("e=np.sqrt(np.maximum"); dupa=dupa[:i]+dupa[j:].replace("(3,48,93,183,228,288,363,408,470,505,535,543,633,700,745)","(3,63,123,243,330,433,500,540,600,626,633,700,725,790)"); exec("# --- spațiul"+dupa)
