@@ -16,6 +16,7 @@ def pret(im,n):
             d=x-540; k=im.shape[1]/1080; z=np.roll(im,-int(d*k),1); z=titlu(z,t,y,m,n,540,628,pas=0,dur=8); im=np.roll(z,int(d*k),1)
     return im
 def pune(im,n):
-    for t,y,m,a,b,k in T: im=titlu(im,t,y,m,n,a,b,**k)
+    if 315<=n<360: y=np.clip((np.arange(im.shape[0])*1080/im.shape[1]-430)/420,0,1)[:,None,None]; im=im*(.42+.58*y*y*(3-2*y)).astype(np.float32)   # ceasul solar: fundal gri, scris crem
+    for t,y,m,a,b,k in T: im=titlu(im,t,y,m,n,a,b,**({} if n>=315 else k))
     if 92<=n<178: a=np.clip((n-92)/8,0,1)*np.clip((178-n)/5,0,1); im=sigla(im,318,520,a)
     return pret(im,n)
