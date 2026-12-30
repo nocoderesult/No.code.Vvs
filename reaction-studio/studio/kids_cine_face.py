@@ -222,27 +222,49 @@ def alege(hist: dict, lang: str, rng: random.Random) -> list[str]:
     return [prim, *sorted((a for a in TOATE if a != prim), key=lambda a: (-demult(a), rng.random()))[:CATE - 1]]
 
 
-def texte(lang: str, animale: list[str]) -> dict:
+# jocul de acasă din text ({0}, {1}, {2} = „o vacă”, „o pisică”…): altul la fiecare episod, ca profilul să nu arate același text de două ori pe zi
+JOC = {
+    "ro": ("ascunde-te după canapea și fă ca {0}, ca {1} sau ca {2}. Cel mic ghicește cine ești, apoi vă schimbați.",
+           "în mașină, unul face ca {0}, ca {1} sau ca {2}, iar ceilalți ghicesc. Cine nimerește face următorul sunet.",
+           "la culcare, spuneți noapte bună ca {0}, ca {1} și ca {2}, tot mai încet. Cine râde primul stinge lumina.",
+           "mergeți prin casă ca {0}. Când bați din palme, vă schimbați: acum ca {1}, acum ca {2}.",
+           "deschideți o carte cu animale. Cel mic arată cu degetul, tu faci sunetul. Greșește o dată dinadins și vezi dacă te corectează.",
+           "fă ca {0}, ca {1} sau ca {2}, iar cel mic caută animalul prin casă: într-o carte, printre jucării, pe pijama."),
+    "en": ("hide behind the couch and sound like {0}, {1} or {2}. Your little one guesses who you are, then you switch.",
+           "in the car, one of you sounds like {0}, {1} or {2}, and everyone else guesses. Whoever gets it makes the next sound.",
+           "at bedtime, say good night like {0}, like {1} and like {2}, softer each time. Whoever giggles first turns off the light.",
+           "walk around the house like {0}. Clap your hands and switch: now like {1}, now like {2}.",
+           "open a book with animals. Your little one points, you make the sound. Get one wrong on purpose and see if you get corrected.",
+           "sound like {0}, {1} or {2}, and your little one finds that animal around the house: in a book, among the toys, on a pair of pajamas.")}
+
+
+def joc_nou(hist: dict, lang: str) -> int:
+    """Al câtelea joc de acasă urmează pe contul ăsta: cel de după jocul ultimului episod."""
+    ult = next((e.get("joc", 0) for e in reversed(hist.get("episodes", [])) if e.get("series") == SERIES and e.get("lang") == lang), -1)
+    return (ult + 1) % len(JOC[lang])
+
+
+def texte(lang: str, animale: list[str], joc: int = 0) -> dict:
     """Titlul, textul postării și hashtag-urile, după regulile filmelor: întâi lecția, apoi gluma, o singură întrebare și un joc de acasă."""
-    i = lang == "en"; a, b, c = animale; e = EMOJI[a]; nm = [NUME[x][i] for x in animale]; gl = GLAS[a][i]; om = [O[x][i] for x in animale]
+    i = lang == "en"; a, b, c = animale; e = EMOJI[a]; nm = [NUME[x][i] for x in animale]; gl = GLAS[a][i]; acasa = ("A game for today: " if i else "Un joc pentru azi: ") + JOC[lang][joc].format(*(O[x][i] for x in animale))
     if i:
         return kids_texts.pack(
             title=f"Who Says {gl.title() if ',' in gl else gl}? {e} Guess the Animal by Its Sound #shorts",
             ig=[f"Learn animals with Blup: {nm[0].lower()}, {nm[1].lower()}, {nm[2].lower()}.\nWhen the last bush goes “{gl.lower()}”, but the {nm[0].lower()} is already here.\nHow many animals did you count? {e}",
-                f"A game for today: hide behind the couch and sound like {om[0]}, {om[1]} or {om[2]}. Your little one guesses who you are, then you switch.",
+                acasa,
                 "A short cartoon with animal sounds, for kids aged 1–6. Blup has a new game every day."],
             yt=[f"Three animals hide in the bushes, and your little one guesses each one by its sound: {nm[0].lower()}, {nm[1].lower()} and {nm[2].lower()}. The last bush sounds just like the {nm[0].lower()}, but the {nm[0].lower()} is already here. So who is it?",
-                f"A game for home: hide behind the couch and sound like {om[0]}, {om[1]} or {om[2]}. Your little one guesses who you are, then you switch.", kids_texts.WHY["en"]],
+                acasa, kids_texts.WHY["en"]],
             tags_ig=["#animalsounds", "#guessinggame", "#kidscartoon"], tags_yt=["#animalsounds", "#guessinggame", "#kidscartoon"],
             yt_tags=["animal sounds", "guess the animal", "animals for toddlers", "what does the cow say", "guess the sound", "cartoon for kids", "preschool game", "Blup"], credit="")
     mic = lambda x: x[0].lower() + x[1:]  # noqa: E731
     return kids_texts.pack(
         title=f"Cine face {gl.title() if ',' in gl else gl}? {e} Ghicește animalul după sunet #shorts",
         ig=[f"Învățăm animalele cu Blup: {mic(nm[0])}, {mic(nm[1])}, {mic(nm[2])}.\nCând ultimul tufiș face „{gl.lower()}”, dar {mic(nm[0])} e deja aici.\nCâte animale ai numărat? {e}",
-            f"Un joc pentru azi: ascunde-te după canapea și fă ca {om[0]}, ca {om[1]} sau ca {om[2]}. Cel mic ghicește cine ești, apoi vă schimbați.",
+            acasa,
             "Desen animat scurt cu sunetele animalelor, pentru copii de 1–6 ani. Blup are un joc nou în fiecare zi."],
         yt=[f"Trei animale stau ascunse în tufișuri, iar cel mic le ghicește după sunet: {mic(nm[0])}, {mic(nm[1])} și {mic(nm[2])}. Ultimul tufiș face exact ca primul, dar {mic(nm[0])} e deja aici. Atunci cine e?",
-            f"Un joc pentru acasă: ascunde-te după canapea și fă ca {om[0]}, ca {om[1]} sau ca {om[2]}. Cel mic ghicește cine ești, apoi vă schimbați.", kids_texts.WHY["ro"]],
+            acasa, kids_texts.WHY["ro"]],
         tags_ig=["#suneteleanimalelor", "#jocuripentrucopii", "#deseneanimate"], tags_yt=["#suneteleanimalelor", "#jocuripentrucopii", "#deseneanimate"],
         yt_tags=["sunetele animalelor", "ghicește animalul", "animale pentru copii", "cum face vaca", "jocuri pentru copii", "desene animate cu animale", "desene animate pentru copii", "Blup"], credit="")
 
@@ -257,10 +279,10 @@ def make(langs=("en", "ro"), animale: list[str] | None = None, seed: int | None 
     """Câte un episod nou pe fiecare limbă, cu alte animale, trecut în istoric."""
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}; rng = random.Random(seed if seed is not None else dt.datetime.now().timestamp()); res = []
     for lang in langs:
-        aa = animale or alege(hist, lang, rng); ep = f"cineface-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}-{lang}"; p = recuzita(lang, aa); out = OUT / f"{ep}.mp4"; raw = imagine(p, PUB / "render" / ep); montaj(raw, p, out); raw.unlink(missing_ok=True)
-        m = {"file": str(out), "lang": lang, "episode": ep, **texte(lang, aa), "objects": aa, "music": "cine_face", "choices": {"format": "cineface", "ecran": "titlu"}, "sondaj": sondaj(lang), "cover_ms": 420, "look": "3d"}
+        aa = animale or alege(hist, lang, rng); joc = joc_nou(hist, lang); ep = f"cineface-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}-{lang}"; p = recuzita(lang, aa); out = OUT / f"{ep}.mp4"; raw = imagine(p, PUB / "render" / ep); montaj(raw, p, out); raw.unlink(missing_ok=True)
+        m = {"file": str(out), "lang": lang, "episode": ep, **texte(lang, aa, joc), "objects": aa, "music": "cine_face", "choices": {"format": "cineface", "ecran": "titlu"}, "sondaj": sondaj(lang), "cover_ms": 420, "look": "3d"}
         out.with_suffix(".json").write_text(json.dumps(m, ensure_ascii=False, indent=1)); res.append(m)
-        hist["episodes"].append({"id": ep, "format": "cineface", "series": SERIES, "lang": lang, "objects": aa, "look": "3d", "choices": m["choices"], "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
+        hist["episodes"].append({"id": ep, "format": "cineface", "series": SERIES, "lang": lang, "objects": aa, "joc": joc, "look": "3d", "choices": m["choices"], "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     STATE.parent.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1)); return res
 
 

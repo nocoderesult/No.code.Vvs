@@ -302,7 +302,7 @@ def check_cine_face():
             slab = [f"„{f}” la cadrul {c}: {d:.0f} dB" for f, c, d in C.peste_pat(C.recuzita(lang, list(C.TOATE[k:k + C.CATE]))) if d < 5]
             if slab:
                 bad(f"cine face {lang}: vorbe prea aproape de muzică ({'; '.join(slab)})")
-        for aa in itertools.permutations(C.TOATE, C.CATE):
+        for k, aa in enumerate(itertools.permutations(C.TOATE, C.CATE)):
             if aa[0] not in C.PRIMUL or (aa[1] != C.TOATE[(C.TOATE.index(aa[0]) + 1) % 9] and aa[2] != C.TOATE[(C.TOATE.index(aa[0]) + 4) % 9]):
                 continue  # o parte din combinații ajunge: fiecare animal pe fiecare loc
             p = C.recuzita(lang, list(aa)); W_ = sorted([(a, b) for a, b, *_ in C.vorbe(p)] + [(w[4] if len(w) > 4 else w[0], w[1]) for w in C.ferestre(p)][1:] + [(0, R[0]["rv"] - 3)])
@@ -312,8 +312,10 @@ def check_cine_face():
             if any(r["again"] + C.cadre(r["again_t"]) > r["ex"] + 14 for r in p["rounds"]):
                 bad(f"cine face {lang} {aa}: glasul de la răspuns ține până în runda următoare")
                 break
-            check_post(f"cine face {lang} {aa}", C.texte(lang, list(aa)), own_music=True)
-            prima = C.texte(lang, list(aa))["body"].split("\n")
+            x = C.texte(lang, list(aa), k % len(C.JOC[lang])); prima = x["body"].split("\n")
+            check_post(f"cine face {lang} {aa}", x, own_music=True)
+            if x["body"].count("?") != 1 or "{" in x["body"] + x["body_yt"]:
+                bad(f"cine face {lang} {aa}: jocul de acasă pune o a doua întrebare sau are locuri necompletate")
             if len(prima[0]) > 64 or "Blup" not in prima[0][:40] or len(prima[1]) > 90 or prima[2].count("?") != 1 or prima[0].count("?") + prima[1].count("?"):
                 bad(f"cine face {lang} {aa}: primele rânduri ale textului nu respectă regula ({prima[:3]})")
             s = C.sondaj(lang)
@@ -333,7 +335,10 @@ def check_cine_face():
             bad(f"cine face: alegerea animalelor nu respectă regulile ({aa})")
         if vechi[lang] and (vechi[lang][0] == aa[0] or len(set(vechi[lang]) & set(aa)) > 1):
             bad(f"cine face: două episoade la rând seamănă prea mult ({vechi[lang]} → {aa})")
-        vechi[lang] = aa; hist["episodes"].append({"series": C.SERIES, "lang": lang, "objects": aa})
+        joc = C.joc_nou(hist, lang)
+        if any(e["joc"] == joc for e in [e for e in hist["episodes"] if e["lang"] == lang][1 - len(C.JOC[lang]):]):
+            bad(f"cine face: jocul de acasă din text se repetă prea repede ({lang}, {joc})")
+        vechi[lang] = aa; hist["episodes"].append({"series": C.SERIES, "lang": lang, "objects": aa, "joc": joc})
     # cel mult două pe zi pe un cont, iar rularea programată îl alege doar când nu mai e niciun film nou
     acum = dt.datetime(2027, 3, 3, 18, 0, tzinfo=dt.timezone.utc)
     unu = lambda i, lang="ro": {"ok": True, "id": str(i), "lang": lang, "platform": "instagram", "episode": f"e{i}", "time": "2027-03-03T10:00:00+00:00", "choices": {"format": "cineface"}}  # noqa: E731
