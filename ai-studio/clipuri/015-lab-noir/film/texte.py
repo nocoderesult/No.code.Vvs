@@ -5,8 +5,8 @@ T=[("Nu pare.",262,140,45,88,{}),("Știm.",262+146,140,60,88,{}),("Parfum artiza
 ("Esențe din Franța.",250,112,182,225,{}),("Concentrație.",300,112,232,270,{}),
 ("14–21 de zile.",268,140,272,360,dict(cul=CERN)),("Timp de maturare.",424,74,296,360,dict(cul=CERN)),
 ("Loturi mici.",268,140,362,404,{}),("Îmbuteliat manual.",268,112,406,450,{}),
-("Tot ce e în el\nscrie pe sticlă.",262,128,451,502,{}),
-("Prețul\nnu se poartă.",262,140,632,680,{}),("Îți știi parfumul?",268,112,682,9999,{}),("Scrie-l pe labnoir.ro.",400,84,700,9999,{})]
+("Tot ce e în el\nscrie pe sticlă.",262,128,450,502,dict(pas=2)),
+("Prețul\nnu se poartă.",262,140,631,674,dict(pas=2)),("Îți știi parfumul?",268,112,675,9999,dict(pas=2)),("Scrie-l pe labnoir.ro.",400,84,687,9999,dict(pas=2))]
 PR=[("50 ml",270,74,541),("59 lei",356,150,541),("100 ml",810,74,541),("99 lei",810,150,541)]
 def pret(im,n):
     """două prețuri, în același cadru, deasupra sticlei lor"""
