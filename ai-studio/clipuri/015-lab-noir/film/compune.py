@@ -8,7 +8,7 @@ def cadru(n,D):
     z=sum(v*np.exp(-(n-c)/4) for c,v in LOV.items() if n>=c); 
     if z>.0008: M=cv2.getRotationMatrix2D((540,960),0,1+z); x=cv2.warpAffine(x.astype(np.float32),M,(1080,1920),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     y=grad(np.maximum(x,0),1.2).astype(np.float32); r=np.random.default_rng(n); l=(y@np.array([.2126,.7152,.0722],np.float32)); gr=cv2.GaussianBlur(r.normal(0,1,(1920,1080)).astype(np.float32),(0,0),.7); y=y+(gr*(.006+.016*np.sqrt(np.clip(l,0,1))*(1-l*.6)))[...,None]
-    y=pune(np.clip(y,0,1),n); return (np.clip(y,0,1)*255+r.random((1920,1080,1),np.float32)-.0).clip(0,255).astype(np.uint8)
+    y=np.clip(y,0,1) if os.environ.get("CURAT") else pune(np.clip(y,0,1),n); return (np.clip(y,0,1)*255+r.random((1920,1080,1),np.float32)-.0).clip(0,255).astype(np.uint8)
 def u(a): n,D,P=a; p=f"{P}/{n:04d}.png"; cv2.imwrite(p,cadru(n,D)[...,::-1],[16,1]); return n
 if __name__=="__main__":
     D,P=sys.argv[1:3]; L=[int(v) for v in sys.argv[3].split(",")] if len(sys.argv)>3 else range(750); os.makedirs(P,exist_ok=True)
