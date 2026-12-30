@@ -375,6 +375,22 @@ def check_cine_face():
         C.make, kids_words.make = pastrate
 
 
+def check_coada():
+    """Calendarul din care îi spunem proprietarului când iese un clip (kids_coada) nu promite o oră la care paza l-ar opri: după o postare ieșită
+    mai devreme, următoarea stă la cel puțin min_gap_h de ea (GRESELI 13.13)."""
+    from . import kids_coada as Q
+    acum, pauza, pastrat = dt.datetime(2027, 3, 3, 12, 30, tzinfo=dt.timezone.utc), dt.timedelta(hours=float(guard.rules()["min_gap_h"])), Q.stare
+    ieri = {"ok": True, "id": "1", "lang": "ro", "platform": "instagram", "episode": "e1", "time": "2027-03-03T12:12:00+00:00", "choices": {"format": "film", "film": "x"}}
+    try:
+        Q.stare = lambda nume: [dict(ieri)] if nume == "kids_posts" else {}
+        L = Q.coada(2, acum)
+    finally:
+        Q.stare = pastrat
+    ore = [dt.datetime.fromisoformat(ieri["time"]), *(t for t, lg, film, *_ in L if lg == "ro" and film)]
+    if len(ore) < 3 or any(b - a < pauza for a, b in zip(ore, ore[1:])) or L != sorted(L, key=lambda x: x[0]):
+        bad(f"calendarul postărilor promite ore prea apropiate: {[t.strftime('%d.%m %H:%M') for t in ore[:6]]}")
+
+
 def check_words():
     """„Cine se ascunde?” (cuvinte v2; din 30 dec. doar rezervă): voci clare pentru fiecare animal și replică, ritm calm, texte curate."""
     import random
@@ -1657,7 +1673,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("cine face", check_cine_face), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("ceas", check_ceas), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("cine face", check_cine_face), ("calendarul", check_coada), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("ceas", check_ceas), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()

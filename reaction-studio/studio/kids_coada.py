@@ -38,9 +38,11 @@ def coada(zile: int = 6, acum: dt.datetime | None = None) -> list[tuple[dt.datet
     """[(ora UTC, limba, filmul, episodul automat sau None, felul titlului sau „curat”, a ieșit deja pe celălalt cont?)], presupunând că fiecare oră
     bună iese la timp. A doua copie a unui film aproape nu mai e arătată (docs/KNOWHOW.md, 28 dec.)."""
     P, M, acum, o = list(stare("kids_posts")), stare("kids_metrics"), acum or dt.datetime.now(UTC), []
+    pauza = dt.timedelta(hours=float(G.rules()["min_gap_h"]))
     ore = sorted((acum.replace(hour=h, minute=2, second=0, microsecond=0) + dt.timedelta(days=z), lg) for lg in ("ro", "en") for h in G.best_hours(lg, G.daily_cap("instagram", lg, P, acum)) for z in range(zile + 1))
     for t, lg in ore:
         if not acum <= t < acum + dt.timedelta(days=zile): continue
+        t = max([t, *(G._t(p["time"]) + pauza for p in P if p.get("ok") and p.get("lang") == lg and p.get("platform") == "instagram" and p.get("id") != "dry-run")])  # paza nu lasă două postări mai apropiate
         r = F.pending({lg: CANALE}, P, t).get(lg)
         if not r:  # fără film nou, robotul face singur un episod cu alte animale, cel mult două pe zi pe un cont
             loc = C.are_loc(P, lg, t); o.append((t, lg, AUTOMAT if loc else None, None, False))
@@ -48,7 +50,7 @@ def coada(zile: int = 6, acum: dt.datetime | None = None) -> list[tuple[dt.datet
             continue
         tip = F.alege_tip(r[0], lg, P, M); cu = F.cu_titlu(r[0], lg, P, M); o.append((t, lg, r[0], tip if cu else F.CURAT, bool(F._postate(P, "en" if lg == "ro" else "ro", r[0]))))
         P += [dict(ok=True, id="x", lang=lg, platform=p, time=t.isoformat(), choices=dict(film=r[0], ecran=tip if cu else F.CURAT, rand=tip)) for p in r[1]]
-    return o
+    return sorted(o, key=lambda x: x[0])
 
 
 if __name__ == "__main__":
