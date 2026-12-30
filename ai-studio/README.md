@@ -121,6 +121,22 @@ Se adaugă la lista din `GRESELI.md`, doar pentru contul acesta.
 | Între foc și semnul de la final era jumătate de secundă aproape neagră. | Finalul începe din spatele ultimei imagini. | foaia cu cadrele trecerii |
 | Sunetul avea vârful bun, dar după codare urca cu 3 dB. | Vârful se măsoară pe mp4, nu pe fișierul de sunet. | automat: `verifica.py` |
 
+## Greșeli noi, prinse la clipul 012
+
+Clipul a fost terminat, trimis și respins: „e vechi”. De aici încolo, lista asta se trece înainte de orice randare lungă.
+
+| Ce s-a întâmplat | Regula | Verificare |
+|---|---|---|
+| Foarfeca trecea pe lângă păr: se auzea tăietura și cădea păr, dar nimic nu era tăiat. | Lamele se închid pe fire. Firele se despart, cad și se aud în același cadru. | trei cadre înainte și trei după fiecare tăietură, mărite de trei ori |
+| Lumea era veche: scaun din lemn și alamă, mașină aurie, tonuri de sepia, frizer cu pălărie și vestă. | Decorul, hainele și uneltele se aleg după anul de azi: lumină curată, negru mat, crom, tatuaje, mănuși negre. | foaia cu toate cadrele, privită de cineva care întreabă doar „din ce an e?” |
+| Litere late, groase, cu margine aurie și relief: păreau ieftine. | Un singur font bun, curat, fără contur, relief, umbră sau textură. Două mărimi, nu cinci. | titlul singur, alb pe negru, trebuie să arate bine fără niciun efect |
+| Maro, crem, auriu și galben pe maro: totul se amesteca. | Negru, alb și o singură culoare vie. Culoarea vie apare doar unde vrei să se uite omul. | cadrul micșorat la 200 px: titlul și subiectul se despart imediat |
+| Litere din păr în scena de deschidere: greu de citit, în loc să impresioneze. | Un efect cu textură se folosește o singură dată, pe un cuvânt scurt. Restul textului rămâne curat. | textul citit în mișcare, la viteză normală |
+| Proprietarul a văzut stilul abia la final, după ore de randare. | Întâi un cadru de stil, trimis imediat. Randarea lungă începe după el. | cadrul de stil e trimis înaintea primei randări lungi |
+| Obiecte făcute în 3D acolo unde existau filmări adevărate mai bune. | Se filmează ce se poate filma. 3D-ul rămâne pentru ce nu se poate filma. | la fiecare scenă 3D: există filmarea asta undeva, gratuit? |
+| Verificarea automată a fost pornită după livrare. | `verifica.py` se rulează înainte să plece clipul. | raportul stă lângă fișierul trimis |
+| Primul fișier avea 97 MB, greu de deschis pe telefon. | Cel mult 50–55 MB pentru jumătate de minut. | mărimea fișierului, înainte de trimitere |
+
 ## Refacerea clipului 001
 
 ```bash
