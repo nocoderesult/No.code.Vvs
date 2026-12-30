@@ -46,6 +46,7 @@ S&T e o **agenție de marketing hibridă**: filmăm ce ai, creăm ce lipsește. 
 | `clipuri/016-cum-am-facut/` | „Cum am făcut-o”: sticla în Blender, panourile de montaj, zidul de 750 de cadre |
 | `clipuri/017-in-sticla/` | schița „Ce e în sticla asta?” și bucățile 3D refolosite: boabe, trandafir, vanilie, sticla, sunetul |
 | `clipuri/019-unele-seri/` | „Unele seri rămân cu tine”: textul proprietarului, ingredientele văzute prin sticlă, cutia, picătura |
+| `clipuri/020-cum-am-facut-019/` | „Cum am făcut-o” rapid pentru 019: schelet, lut, final, harta UV din sticlă, culoare, sunet, 823 de cadre |
 | `coperti/` | coperțile de probă ale contului (cafenea, frizerie, detailing, sală), caruselele „Hibridă”, „Închis” și „Rețeta”, poza de profil |
 | `docs/PREMIUM.md` | ce face o reclamă să pară premium: textul, oferta, așezarea în pagină, cu surse |
 | `docs/CONT.md` | contul S&T: ce luăm de la 20 de conturi mari, profilul, săptămâna, drumul până la client |

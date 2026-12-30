@@ -33,3 +33,5 @@ for i,b in enumerate(range(45,52)): la(b,2627 if i%2 else 2625,-18,.25 if i%2 el
 moale(52,-6); pune(B(52),sticla(1046.5,2.6,2.2),-17,-.2,.8); pune(B(52),sticla(1568,2.4,2.4),-20,.3,.8); [pune(B(b),sticla(f,1.3,4.5),v,p,.6) for b,f,v,p in((52.6,784,-22,-.2),(53.4,988,-23,.2),(54.4,1174.7,-21,0),(55.2,1568,-23,.1))]; moale(56,-12); moale(60,-13)
 i=dupa.index("# intrarea în etichetă"); j=dupa.index("e=np.sqrt(np.maximum"); q="q=(np.clip((n-T(B(24)))/.35,0,1)*(1-np.clip((n-T(B(31.7)))/.05,0,1)))[:,None]; inf=fil(fil(M,None,900,2),None,1200,2); M=M*(1-q*.75)+inf*q*.62; g=np.interp(n,[0,T(B(24)),T(B(24.6)),T(B(31.6)),T(B(31.7)),T(B(32))-.001,T(B(32)),T(B(61.5)),T(822.5)],[0,0,-5,-4,-40,-40,0,0,-13]); M*=db(g)[:,None]\n"
 dupa=dupa[:i]+q+dupa[j:]; k=dupa.index("R=20*np.log10"); exec("# --- spațiul"+dupa[:k])
+if os.environ.get("UNDA"):   # înălțimile undelor, cinci pe cadru, pentru panourile din „Cum am făcut-o”
+    import json; un=lambda x:[round(float(v),3) for v in (lambda a:a/a.max())(np.abs(x[:N]).max(1)[:NCL*5*(SR//150)].reshape(NCL*5,-1).max(1))]; json.dump(dict(muzica=un(S),efecte=un(E)),open(os.environ["UNDA"],"w"))

@@ -27,7 +27,7 @@ function timeline(g,W,H,o){tab(g,W,['Reclama']);const f=o.ph,X=q=>HD+(q-o.x0)*o.
   (o.st||[]).forEach(([q,k])=>{g.fillStyle=`rgba(255,255,255,${k})`;g.fillRect(X(q)-1.5,62,3,H)});g.restore();
   const x=X(f);if(x>=HD-2&&x<W){g.fillStyle=C.a;g.beginPath();g.moveTo(x-5,46);g.lineTo(x+5,46);g.lineTo(x+5,53);g.lineTo(x,59);g.lineTo(x-5,53);g.fill();g.fillRect(x-.7,56,1.4,H)}
   if(o.lama!=null){const lx=X(o.lama),ly=Y.V1[0]+30;g.save();g.translate(lx,ly);g.rotate(-.5);g.scale(1.7,1.7);rr(g,-5,-16,10,17,1.5);g.fillStyle='#f4f4f4';g.fill();g.strokeStyle='#111';g.lineWidth=1.2;g.stroke();g.fillStyle='#111';g.fillRect(-2.5,-10,5,1.8);g.restore()}}
-const NU=['Sticla','Parfum','Cafea','Trandafir','Vanilie','Picatura','Inapoi','Ingrediente','Cafea 2','Trandafir 2','Vanilie 2','Trandafir 3','Cafea 3','Vanilie 3','Trandafir 4','Vanilie 4','Preturi','Final'];
+const NU=['Seara','Cutia','Sticla','Cafea','Trandafir','Vanilie','Ambra','Picatura','Ingrediente','Eticheta','Pompa','Cutia 2','Eticheta 2','Cutia 3','Eticheta 3','Cutia 4','Sticla 2','Final'];
 // 3. panoul de culoare, k = cât din culoare s-a pus
 function lumetri(g,W,H,k,n){tab(g,W,['Color']);tx(g,'Master * Ingrediente.mp4',10,42,C.s,10);tx(g,'Reclama * Ingrediente.mp4',W-10,42,C.a,10,400,'right');let y=50;
   const cap=(s,o)=>{g.fillStyle='#2c2c2c';g.fillRect(0,y,W,22);jos(g,13,y+11,o);tx(g,s,24,y+15,'#e4e4e4',11,560);rr(g,W-24,y+5.5,11,11,2);g.fillStyle=C.a;g.fill();g.strokeStyle='#0d1a29';g.lineWidth=1.6;g.beginPath();g.moveTo(W-21.5,y+11);g.lineTo(W-19,y+13.5);g.lineTo(W-15.5,y+8.6);g.stroke();y+=24};
