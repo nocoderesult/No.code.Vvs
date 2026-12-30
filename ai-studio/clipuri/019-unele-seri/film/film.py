@@ -83,7 +83,9 @@ def hartie_in_cutie(G,ung=36.,rez=1.):
     L=[mototol("hartie0",L_-.36,W_-.32,int(420*rez),4,m,culcus,1.,lambda x,y:(lambda p,q:.30+.70*np.clip((np.hypot(np.maximum(np.abs(p)-1.35,0),q)-1.)/.6,0,1))(*u(x,y)))]
     for i,(x,y,w,h,g,z) in enumerate(((-1.95,-1.30,2.2,1.5,15,1.95),(1.85,1.25,2.2,1.5,-20,2.02),(-1.6,1.55,2.4,1.1,8,1.98),(1.75,-1.40,2.3,1.35,-8,1.98))): o=mototol(f"hartie{i+1}",w,h,int(230*rez),20+i,m,None,.92); o.location=(x,y,z); o.rotation_euler=(.18*(1 if y<0 else -1),.15*(-1 if x<0 else 1),math.radians(g)); L.append(o)
     for o in L:   # nimic nu trece prin pereții cutiei
-        o.parent=G; o.rotation_mode='XYZ'; T=Matrix.LocRotScale(o.location,o.rotation_euler,None); X=np.array([T@Vector(v) for v in coord(o)]); X[:,0]=np.clip(X[:,0],-(L_/2-.21),L_/2-.21)+0; X[:,1]=np.clip(X[:,1],-(W_/2-.19),W_/2-.14); X[:,2]=np.maximum(X[:,2],.12); pune_coord(o,X); o.location=(0,0,0); o.rotation_euler=(0,0,0)
+        o.parent=G; o.rotation_mode='XYZ'; T=Matrix.LocRotScale(o.location,o.rotation_euler,None); X=np.array([T@Vector(v) for v in coord(o)]); X[:,0]=np.clip(X[:,0],-(L_/2-.21),L_/2-.21)+0; X[:,1]=np.clip(X[:,1],-(W_/2-.19),W_/2-.14); X[:,2]=np.maximum(X[:,2],.12)
+        # culcușul: hârtia stă sub sticlă și pe lângă ea, niciodată peste etichetă
+        p=X[:,0]*math.cos(a)+X[:,1]*math.sin(a)+2.05; q=-X[:,0]*math.sin(a)+X[:,1]*math.cos(a); d=np.hypot(np.maximum(np.maximum(.9-p,p-2.6),0),q)-1.44; X[:,2]=np.minimum(X[:,2],np.where(d<0,np.maximum(1.55-np.sqrt(np.maximum(1.44**2-(d+1.44)**2,0)),.12),1.55+1.9*d)); pune_coord(o,X); o.location=(0,0,0); o.rotation_euler=(0,0,0)
     return a
 # ---- lumini și locuri
 def calea(a,b,u): return tuple(p+(q-p)*u for p,q in zip(a,b))

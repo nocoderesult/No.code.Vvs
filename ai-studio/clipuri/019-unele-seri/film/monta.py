@@ -56,7 +56,7 @@ def scena(n):
 CREM,CAFE=(250,238,220),(42,24,14)
 # (de la bătaia, până la bătaia, rândurile, mărimea, y-ul primului rând, culoarea, pâlpâit de intrare în cadre)
 TX=[(0,3.86,["Ce rămâne","dintr-o seară?"],160,520,CREM,1),
-    (4.95,7.35,["Uneori, e un miros."],112,1530,CREM,9),
+    (4.5,6.97,["Uneori, e un miros."],112,1530,CREM,9),
     (8.1,10.7,["Cafea proaspătă."],108,1480,CREM,7),(12.1,14.7,["Trandafir."],108,1480,CREM,7),(16.1,18.7,["Vanilie."],108,1480,CREM,7),(20.1,22.65,["Ambră."],108,1480,CREM,7),
     (33.2,43.6,["Dulce. Cald. De seară."],100,400,CREM,30),
     (44.15,51.8,["Persistă discret","până dimineața."],116,1420,None,12)]
@@ -85,7 +85,7 @@ def scrie(im,L,m,y,cul,a,fum=0.,sp=0.,mar=1.,dy=0.):
 # loviturile muzicii: o împingere mică a camerei, nimic mai mult
 LOV=[(4,.022),(8,.020),(12,.020),(16,.020),(20,.020),(32,.040),(36,.014),(40,.014),(52,.020)]+[(b,.022) for b in range(44,52)]
 def cadru(n,S,text=True):
-    k=scena(n); im=culoare(sursa(n,S),CO.get(k,1.10)); p=sum(v*np.exp(-(n-round(B(b)))/4.2) for b,v in LOV if 0<=n-round(B(b))<22); im=marit(im,1+p)
+    k=scena(n); im=culoare(sursa(n,S),CO.get(k,1.10)); p=sum(v*np.exp(-(n-round(B(b)))/4.2) for b,v in LOV if 0<=n-round(B(b))<22); im=marit(im,1+p+(.075*Sm(n,B(52)-20,T+26)-.0 if k=="fi" else 0),540,1330 if k=="fi" else 960)
     f=np.exp(-max(n-round(B(32)),0)/2.6)*(n>=round(B(32)))*.55; im=im+(1-im)*f*np.array([1,.90,.74],np.float32)
     im=im*(1-.18*((XX/W-.5)**2*1.1+(YY/H-.5)**2*1.5)[...,None]*2)
     if text:
