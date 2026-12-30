@@ -5296,5 +5296,72 @@
   },
   "id": "1453404013246785",
   "ok": true
+ },
+ {
+  "time": "2026-12-30T03:16:34+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cati-sunt-in-pat-en-avertisment.mp4",
+  "episode": "film-cati-sunt-in-pat",
+  "objects": [
+   "numere",
+   "numărat",
+   "pat",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cati-sunt-in-pat",
+   "ecran": "avertisment",
+   "lectie": "numere"
+  },
+  "id": "KiE_RXwAZJQ",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-30T03:16:36+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cati-sunt-in-pat-en-avertisment.mp4",
+  "episode": "film-cati-sunt-in-pat",
+  "objects": [
+   "numere",
+   "numărat",
+   "pat",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cati-sunt-in-pat",
+   "ecran": "avertisment",
+   "lectie": "numere"
+  },
+  "id": "18669026356006497",
+  "grila": true,
+  "coperta": true,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2026-12-30T03:17:48+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cati-sunt-in-pat-en-avertisment.mp4",
+  "episode": "film-cati-sunt-in-pat",
+  "objects": [
+   "numere",
+   "numărat",
+   "pat",
+   "noapte"
+  ],
+  "choices": {
+   "format": "film",
+   "film": "cati-sunt-in-pat",
+   "ecran": "avertisment",
+   "lectie": "numere"
+  },
+  "id": "1742194610624141",
+  "ok": true
  }
 ]
