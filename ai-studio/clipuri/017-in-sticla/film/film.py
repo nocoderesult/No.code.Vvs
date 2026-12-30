@@ -31,9 +31,9 @@ def lumea_sticlei(s,col=(.80,.55,.38),k=4.6,dir=(-.78,-.50,.50),podea=-1.6,ram=T
 def sc_st(s):
     texturi(); O=sticla(tex=TX("100")); piatra(s); q,G=lumea_sticlei(s); panou("stg",(-4.,-.4,2.6),(0,0,2.2),1.,5.8,3.4,(1,.95,.88)); panou("dr",(3.9,.9,2.6),(0,0,2.2),.6,5.8,5,(1,.93,.84)); w=spate_cald((0,4.6,1.9),(0,0,2),3.6,5.6,.9,(1,.66,.30)); c=camera((0,-17,3),(0,0,2.6),92,4.); g0=G.rotation_euler.copy()
     def f(n):
-        if n<400: d=zoom(n,[(-1,15.0),(0,18.6),(2,9.6),(3,11.4),(3.62,4.3)]); k=min(max((18.6-d)/10,0),1); R=-9+7*ies(n,0,B(2),2)+5*ies(n,B(2),B(3),3); t=n/30
+        if n<400: d=zoom(n,[(-1,18.2),(0,18.6),(1,16.6),(2,13.4),(3,15.2),(3.62,4.3)]); k=S(n,B(3),B(3.55)); R=-9+7*ies(n,0,B(2),2)+5*ies(n,B(2),B(3),3); t=n/30
         else: d=zoom(n,[(57,13.),(58,20.8),(60,18.0),(62,19.0),(63.3,18.6)],14); k=0; R=26-28*ies(n,B(58),B(61),3)-7*S(n,B(62),B(64)); t=(n-B(64))/30
-        G.rotation_euler=(g0[0]+.035*math.sin(1.5*t),g0[1],g0[2]+.05*math.sin(1.1*t)); tinta(c,(0,-d,3.75-.95*k),(0,0,3.22-.82*k),rul=2.0*k,foc=d-.9); O["R"].rotation_euler=(0,0,math.radians(R))
+        G.rotation_euler=(g0[0]+.035*math.sin(1.5*t),g0[1],g0[2]+.05*math.sin(1.1*t)); z=max(3.22,3.22+(18.6-d)*.069); tinta(c,(0,-d,(z+.53)*(1-k)+2.8*k),(0,0,z*(1-k)+2.4*k),rul=2.0*k,foc=d-.9); O["R"].rotation_euler=(0,0,math.radians(R))
     return f
 def sc_ca(s):
     """cafea: grămada adevărată, boabe aruncate în aer, o picătură în șanțul boabei din mijloc"""
@@ -52,6 +52,7 @@ def sc_tr(s):
     hdri(s,"studio.hdr",.60,150); o=roza_reala(); X=coord(o); c0=(X.max(0)+X.min(0))/2; X=(X-c0)/np.abs(X-c0)[:,:2].max(); ce=np.array([.03,.05,0]); pune_coord(o,X-ce); r=np.random.default_rng(8); L=multe(o,58,"roza",s); ap=umbra_clara(principled("apa",Base_Color=(1,1,1,1),Roughness=0.,IOR=1.33,Transmission_Weight=1.),(.95,.95,.95)); roua(o,75,r,ap,(.015,.040),.20,.10); G=bpy.data.objects.new("g",None); s.collection.objects.link(G); o.parent=G; o.scale=(4.3,)*3; k=0
     for q in L[1:]:
         a=k*2.399+.6; R=4.7+1.45*math.sqrt(k); q.location=(R*math.cos(a)*.86,R*math.sin(a)*1.12,-2.2-.20*R+r.uniform(-.5,.5)); q.scale=(r.uniform(3.2,4.2),)*3; q.rotation_euler=(r.uniform(-.4,.4)+.25*math.sin(a),r.uniform(-.4,.4)-.25*math.cos(a),r.random()*6.28); k+=1
+    for q,p in((L[-1],(.3,-4.5,-2.7)),(L[-2],(-2.9,-5.9,-3.3)),(L[-3],(3.3,-5.6,-3.2))): q.location=p; q.rotation_euler=(.35,.1*p[0],p[0]*2)
     V=coord(o); z0=V[np.hypot(V[:,0],V[:,1])<.05][:,2].max()*4.3; le=lentila((0,0,z0+.04),.24,ap); le.parent=G; lumina("cheie",(-8,4,9),(0,0,0),1500,1.4,1.4,(1,.92,.84)); lumina("contra",(7,-6,5),(0,0,0),1100,1.2,5,(1,.55,.50)); bpy.ops.mesh.primitive_plane_add(size=80,location=(0,0,-6)); bpy.context.object.data.materials.append(principled("fund",Base_Color=(.02,.0006,.0015,1),Roughness=.7)); c=camera((0,0,20),(0,0,0),62,1.8)
     def f(n):
         t=(n-B(13))/30; d=zoom(n,[(12.5,26.),(13,19.),(14,12.5),(15,15.5),(16,8.2),(17,9.6),(18,5.8),(18.6,2.4)]); G.rotation_euler=(0,0,math.radians(-24+22*t)); i=.62*(1-S(n,B(13),B(18.3))); q=Vector((0,-math.sin(i)*d,z0+math.cos(i)*d)); c.location=q; c.rotation_euler=(Vector((0,0,z0*S(n,B(13),B(16))))-q).to_track_quat("-Z","Y").to_euler(); c.data.dof.focus_distance=max(d-.25,.4)
@@ -85,7 +86,7 @@ def sc_fi(s):
     """ieșim din sticlă; ingredientele explodează în jurul ei și plutesc"""
     texturi(); O=sticla(tex=TX("100")); piatra(s,r=2.0); lumea_sticlei(s,(.60,.055,.045),4.2,ram=False); panou("stg",(-4.,-.4,2.6),(0,0,2.2),1.,5.8,5,(1,.95,.88)); panou("dr",(3.9,.9,2.6),(0,0,2.2),.6,5.8,7,(1,.93,.84)); w=spate_cald((0,4.6,1.9),(0,0,2),3.6,5.6,1.3,(1,.62,.25)); R=roi(s); c=camera((0,-17,3),(0,0,3),88,3.)
     def f(n):
-        t=(n-B(36))/30; d=zoom(n,[(35.4,6.),(36,18.4),(38,14.8),(40,19.4),(42,15.4),(43.6,17.6)]); R(t*.55,.10+.90*ies(n,B(35.8),B(37.6),3.2)+.05*t,1.1*ies(n,B(36),B(39),3)+.9*S(n,B(41.8),B(43))); O["R"].rotation_euler=(0,0,math.radians(30*(1-ies(n,B(36),B(44),2.2))-4)); tinta(c,(0,-d,3.5),(0,0,3.12),rul=5*math.exp(-t*2.4)*math.cos(t*5),foc=d-1)
+        t=(n-B(36))/30; d=zoom(n,[(35.4,6.),(36,18.4),(38,16.2),(40,19.4),(42,15.4),(43.6,17.6)]); R(t*.55,.10+.90*ies(n,B(35.8),B(37.6),3.2)+.05*t,1.1*ies(n,B(36),B(39),3)+.9*S(n,B(41.8),B(43))); O["R"].rotation_euler=(0,0,math.radians(30*(1-ies(n,B(36),B(44),2.2))-4)); tinta(c,(0,-d,3.5),(0,0,3.12),rul=5*math.exp(-t*2.4)*math.cos(t*5),foc=d-1)
     return f
 CUL=dict(m1=(.34,.13,.055),m2=(.60,.05,.045),m3=(.95,.76,.50))
 def sc_m(k):

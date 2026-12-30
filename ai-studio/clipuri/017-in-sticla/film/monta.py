@@ -56,7 +56,7 @@ def sursa(n,S):
     if n<B(58)-.01: return S("pr",n),0.
     return S("st2",n),0.
 CREM,CAFE=(255,241,220),(44,18,9)
-TX=[(0,3.35,"Ce e în\nsticla asta?",168,300,CAFE),(4.15,7.5,"Esențe din Franța.",122,300,(66,22,2)),(8.15,12.45,"Cafea proaspătă.",136,300,CREM),(13.15,18.45,"Trandafir.",196,300,CREM),(19.15,23.45,"Vanilie.",216,300,CAFE),(25,31.2,"Concentrație 20%.",124,300,CREM),(36.25,39.9,"O combinație\nneașteptată.",152,292,CREM),(40.0,43.9,"Blend No. 191.",150,320,CREM),(44,47.95,"Maturat 14–21 de zile.",100,320,None),(48,51.95,"Îmbuteliat manual.",118,320,None),(58.15,65,"Îl găsești pe\nlabnoir.ro.",150,292,CAFE)]
+TX=[(0,3.2,"Ce e în\nsticla asta?",168,300,CAFE),(4.15,7.5,"Esențe din Franța.",122,300,(66,22,2)),(8.15,12.45,"Cafea proaspătă.",136,300,CREM),(13.15,18.45,"Trandafir.",196,300,CREM),(19.15,23.45,"Vanilie.",216,300,CAFE),(25,31.2,"Concentrație 20%.",124,300,CREM),(36.25,39.9,"O combinație\nneașteptată.",152,292,CREM),(40.0,43.9,"Blend No. 191.",150,320,CREM),(44,47.95,"Maturat 14–21 de zile.",100,320,None),(48,51.95,"Îmbuteliat manual.",118,320,None),(58.15,65,"Îl găsești pe\nlabnoir.ro.",150,292,CAFE)]
 PRET=[(52.2,57.85,"50 ml",285,84),(52.2,57.85,"59 lei",285,150),(53.2,57.85,"100 ml",795,84),(53.2,57.85,"99 lei",795,150)]
 from functools import lru_cache
 @lru_cache(64)
@@ -74,7 +74,7 @@ def scrie(im,t,m,y,cul,n,n0,n1,cx=540,puls=0.):
             u=np.clip((n-n0-i*2.2+1.6)/9,0,1); i+=1
             if n<2 and n0==0: u=1.
             if u>0:
-                e=1-(1-u)**4; z=(1+.5*(1-e))*ze; a,_=cuv(c,m); px=cx+(x+w/2-cx)*ze; py=cy+(by-cy)*ze+m*.22*(1-e); M=np.float32([[z/2,0,px-z/2*(w+m*.6)],[0,z/2,py-z/2*m*2.1]]); ov=np.maximum(ov,cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_AREA)*min(u*2.6,1))
+                e=1-(1-u)**4; z=(1+.28*(1-e))*ze; a,_=cuv(c,m); px=cx+(x+w/2-cx)*ze; py=cy+(by-cy)*ze+m*.22*(1-e); M=np.float32([[z/2,0,px-z/2*(w+m*.6)],[0,z/2,py-z/2*m*2.1]]); ov=np.maximum(ov,cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_AREA)*min(u*2.6,1))
             x+=w+sp
     if ov.max()==0: return im
     ov*=1-q**1.5
@@ -100,8 +100,8 @@ def cadru(n,S,text=True):
 _S=None
 def u(a):
     global _S; D,P,L,k=a; _S=_S or Surse(D)
-    for n in L: z=cadru(n,_S,k); cv2.imwrite(f"{P}/{n:04d}.png",z[...,::-1],[16,1])
+    for n in L: z=cadru(n,_S,k); E=os.environ.get("EXT","png"); cv2.imwrite(f"{P}/{n:04d}.{E}",z[...,::-1],[16,3] if E=="png" else [1,94])
     return len(L)
 if __name__=="__main__":
-    D,P=sys.argv[1:3]; L=[int(v) for v in sys.argv[3].split(",")] if len(sys.argv)>3 and sys.argv[3]!="tot" else list(range(T)); os.makedirs(P,exist_ok=True); L=[n for n in L if not os.path.exists(f"{P}/{n:04d}.png") or len(sys.argv)<=3]; k=not os.environ.get("CURAT")
+    D,P=sys.argv[1:3]; L=[int(v) for v in sys.argv[3].split(",")] if len(sys.argv)>3 and sys.argv[3]!="tot" else list(range(T)); os.makedirs(P,exist_ok=True); L=[n for n in L if not os.path.exists(f"{P}/{n:04d}."+os.environ.get("EXT","png")) or len(sys.argv)<=3]; k=not os.environ.get("CURAT")
     with PE(4) as ex: print(sum(ex.map(u,[(D,P,L[i:i+12],k) for i in range(0,len(L),12)])),"cadre")
