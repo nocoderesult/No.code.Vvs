@@ -152,8 +152,37 @@ def sc_ca(s):
         for q,x,y,v,ax,w,ph in Z: q.location=(x,y,v+.25*math.sin(t*.8+ph)-.55*t); roteste(q,ax,ph+w*t)
         e.location=(0,.35,H0-.05+.05*math.sin(t*2)); e.rotation_euler=(math.pi+.16*math.sin(t*1.1),.10*math.cos(t),math.radians(66-22*t)); i=.40-.10*t; q=Vector((0,-math.sin(i)*d,H0+math.cos(i)*d)); c.location=q; z=(Vector((0,-.35,H0))-q).to_track_quat("-Z","Y").to_euler(); z.rotate_axis("Z",math.radians(8-7*t)); c.rotation_euler=z; c.data.dof.focus_distance=max(d-.75,.5)
     return f
+def catifea(o,it=110):
+    """trandafirul de aproape: marginile rupte de scanare devin linii curate, petala e catifelată, cu nervuri care urcă spre margine"""
+    import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5*max(o.dimensions)); bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if len(e.link_faces)==1],sides=70); bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3]); bm.verts.ensure_lookup_table(); bm.verts.index_update()
+    n=len(bm.verts); X=np.array([v.co[:] for v in bm.verts]); E=np.array([[e.verts[0].index,e.verts[1].index] for e in bm.edges if len(e.link_faces)==1]); A=np.array([[e.verts[0].index,e.verts[1].index] for e in bm.edges])
+    b=np.zeros(n,bool); b[E.ravel()]=True; g=b.astype(float)
+    def med(X,E): S_=np.zeros_like(X); c=np.zeros(n); [(np.add.at(S_,E[:,i],X[E[:,1-i]]),np.add.at(c,E[:,i],1)) for i in(0,1)]; return S_/np.maximum(c,1)[:,None],c
+    for _ in range(8): m,_c=med(np.repeat(g[:,None],3,1),A); g=np.maximum(g,m[:,0]*.86)
+    for k in range(it):
+        for l in(.55,-.57):   # netezire fără micșorare: marginea numai după margine, restul după vecini, tot mai puțin spre mijlocul petalei
+            m,c=med(X,E); q=b&(c>=2); Y=X.copy(); Y[q]+=l*(m[q]-X[q])
+            if k<24: m,c=med(X,A); w=(~b)&(c>0); Y[w]+=(l*(.25+.75*g[w]))[:,None]*(m[w]-X[w])
+            X=Y
+    for v,x in zip(bm.verts,X): v.co=x
+    bm.to_mesh(o.data); bm.free(); o.data.polygons.foreach_set("use_smooth",[True]*len(o.data.polygons)); o.data.update()
+    M=o.data.materials[0]; N,L=M.node_tree.nodes,M.node_tree.links; b_=[q for q in N if q.type=="BSDF_PRINCIPLED"][0]; I=b_.inputs; I["Roughness"].default_value=.82; [L.remove(l) for l in list(I["Roughness"].links)]; I["Specular IOR Level"].default_value=.22; I["Sheen Weight"].default_value=.55; I["Sheen Roughness"].default_value=.32; I["Sheen Tint"].default_value=(1,.30,.34,1)
+    def nod(t,**k): q=N.new(t); [setattr(q,a,v) for a,v in k.items()]; return q
+    t=nod("ShaderNodeTexCoord"); x=nod("ShaderNodeSeparateXYZ"); L.new(t.outputs["Object"],x.inputs[0]); a=nod("ShaderNodeMath",operation="ARCTAN2"); L.new(x.outputs[1],a.inputs[0]); L.new(x.outputs[0],a.inputs[1]); z=nod("ShaderNodeMath",operation="MULTIPLY"); z.inputs[1].default_value=.35; L.new(x.outputs[2],z.inputs[0]); c=nod("ShaderNodeCombineXYZ"); L.new(a.outputs[0],c.inputs[0]); L.new(z.outputs[0],c.inputs[1])
+    v=nod("ShaderNodeTexNoise"); v.inputs["Scale"].default_value=34; v.inputs["Detail"].default_value=5; v.inputs["Distortion"].default_value=.35; L.new(c.outputs[0],v.inputs["Vector"]); f=nod("ShaderNodeTexNoise"); f.inputs["Scale"].default_value=260; f.inputs["Detail"].default_value=3; L.new(t.outputs["Object"],f.inputs["Vector"])
+    r=nod("ShaderNodeMapRange"); r.inputs["From Min"].default_value=.3; r.inputs["From Max"].default_value=.7; r.inputs["To Min"].default_value=.58; r.inputs["To Max"].default_value=.96; L.new(v.outputs[0],r.inputs[0]); mu=nod("ShaderNodeVectorMath",operation="SCALE"); L.new(I["Base Color"].links[0].from_socket,mu.inputs[0]); L.new(r.outputs[0],mu.inputs["Scale"]); L.new(mu.outputs[0],I["Base Color"])
+    for q,s_,d_ in((v,.16,.012),(f,.10,.003)):
+        u=nod("ShaderNodeBump"); u.inputs["Strength"].default_value=s_; u.inputs["Distance"].default_value=d_; L.new(q.outputs[0],u.inputs["Height"]); L.new(I["Normal"].links[0].from_socket,u.inputs["Normal"]); L.new(u.outputs[0],I["Normal"])
+def petic(o):
+    """astupă gaura dintre două petale scanate (petic.json, măsurat cu raze din camera scenei)"""
+    import bmesh,json; q=json.load(open(os.path.dirname(os.path.abspath(__file__))+"/petic.json")); bm=bmesh.new(); bm.from_mesh(o.data); m=bm.faces[:][0].material_index; V=[bm.verts.new(v) for v in q["v"]]
+    for f in q["f"]: g=bm.faces.new([V[k] for k in f]); g.smooth=True; g.material_index=m
+    U=bm.loops.layers.uv.active; bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); n=len(bm.faces)-len(q["f"]); C=np.array([f.calc_center_median()[:] for f in bm.faces[:n]]); c=np.array(q["v"]).mean(0); k=np.argsort(np.abs(np.linalg.norm(C-c,axis=1)-.10))[0]; uv=bm.faces[int(k)].loops[0][U].uv.copy()
+    for f in bm.faces[n:]:
+        for l in f.loops: l[U].uv=uv
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[n:]); bm.to_mesh(o.data); bm.free(); o.data.update()
 def sc_tr(s):
-    hdri(s,"studio.hdr",.17,150); o=roza_reala(); X=coord(o); c0=(X.max(0)+X.min(0))/2; X=(X-c0)/np.abs(X-c0)[:,:2].max(); pune_coord(o,X-np.array([.03,.05,0])); r=np.random.default_rng(8); L=multe(o,58,"roza",s); ap=umbra_clara(principled("apa",Base_Color=(1,1,1,1),Roughness=0.,IOR=1.33,Transmission_Weight=1.),(.95,.95,.95)); roua(o,70,r,ap,(.013,.034),.20,.10); G=gol(s); o.parent=G; o.scale=(4.3,)*3; k=0
+    hdri(s,"studio.hdr",.17,150); o=roza_reala(); catifea(o); X=coord(o); c0=(X.max(0)+X.min(0))/2; X=(X-c0)/np.abs(X-c0)[:,:2].max(); pune_coord(o,X-np.array([.03,.05,0])); r=np.random.default_rng(8); L=multe(o,58,"roza",s); ap=umbra_clara(principled("apa",Base_Color=(1,1,1,1),Roughness=0.,IOR=1.33,Transmission_Weight=1.),(.95,.95,.95)); roua(o,26,r,ap,(.006,.015),.45,.14); petic(o); G=gol(s); o.parent=G; o.scale=(4.3,)*3; k=0
     for q in L[1:]: a=k*2.399+.6; R=4.7+1.45*math.sqrt(k); q.location=(R*math.cos(a)*.86,R*math.sin(a)*1.12,-2.2-.20*R+r.uniform(-.5,.5)); q.scale=(r.uniform(3.2,4.2),)*3; q.rotation_euler=(r.uniform(-.4,.4)+.25*math.sin(a),r.uniform(-.4,.4)-.25*math.cos(a),r.random()*6.28); k+=1
     for q,p in((L[-1],(.3,-4.5,-2.7)),(L[-2],(-2.9,-5.9,-3.3)),(L[-3],(3.3,-5.6,-3.2))): q.location=p; q.rotation_euler=(.35,.1*p[0],p[0]*2)
     V=coord(o); z0=V[np.hypot(V[:,0],V[:,1])<.05][:,2].max()*4.3; lumina("cheie",(-8.5,5,6.5),(0,0,0),2300,1.1,1.1,(1,.82,.64)); lumina("contra",(8,-5,3.5),(0,0,0),1300,.8,5,(1,.45,.34)); bpy.ops.mesh.primitive_plane_add(size=80,location=(0,0,-6)); bpy.context.object.data.materials.append(principled("fund",Base_Color=(.02,.0006,.0015,1),Roughness=.7)); c=camera((0,0,20),(0,0,0),62,1.8)
