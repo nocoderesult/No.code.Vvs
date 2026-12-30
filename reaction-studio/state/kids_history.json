@@ -1117,7 +1117,8 @@
    "series": "film",
    "film": "cati-sunt-in-pat",
    "langs": [
-    "en"
+    "en",
+    "ro"
    ],
    "objects": [
     "numere",
