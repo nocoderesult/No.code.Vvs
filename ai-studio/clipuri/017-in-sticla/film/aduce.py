@@ -7,7 +7,16 @@ for n,p in (("trav","Travertine009"),("tencuiala","Plaster001")):
     F[n+".zip"]=f"https://ambientcg.com/get?file={p}_2K-JPG.zip"
 if __name__=="__main__":
     import gzip,json,io,zipfile
-    D=sys.argv[1]; os.makedirs(D,exist_ok=True); ia=lambda u:urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"film/1.0"}),timeout=120).read(); op=None
+    import time
+    D=sys.argv[1]; os.makedirs(D,exist_ok=True); op=None
+    def ia(u,k=10):
+        """serverele gratuite mai adorm: mai încercăm, cu pauze tot mai lungi"""
+        for i in range(k):
+            try: return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"film/1.0"}),timeout=60).read()
+            except OSError as e:
+                print("încă o dată",i+1,u[:60],e,flush=True)
+                if i==k-1: raise
+                time.sleep(min(10*(i+1),60))
     for n,u in F.items():
         f=f"{D}/{n}"
         if os.path.exists(f): continue
