@@ -18,6 +18,7 @@ import json
 import os
 import random
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -229,6 +230,24 @@ def check_voices():
         weak = [k for k, v in tr.items() if k.startswith("n_") and v.get("match", 1) < 0.5]
         if weak:
             print(f"  ! voce {lang}: {len(weak)} nume neclare după Whisper (ex. {weak[:4]})")
+
+
+def randare():
+    """Proba randează ce face robotul singur (din 30 decembrie, „Cine face MUUU?”): primele două secunde și jumătate, la jumătate de mărime,
+    apoi se uită dacă imaginea chiar e acolo și se mișcă."""
+    import numpy as np
+    from . import kids_cine_face as C
+    print("• randare de test („Cine face MUUU?”, primele cadre)")
+    job, n = ROOT / "data" / "kids" / "renders" / "proba", 76
+    raw = C.imagine(C.recuzita("ro", ["cow", "cat", "duck"]), job, f"--frames=0-{n - 1}", "--scale=0.5")
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", str(raw), "-vf", "scale=90:160", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    x = np.frombuffer(b, np.uint8).reshape(-1, 160, 90, 3).astype(float); pasi = np.abs(np.diff(x, axis=0)).mean((1, 2, 3))
+    if len(x) != n or not 90 < x.mean() < 220 or x.std((1, 2, 3)).min() < 25:
+        bad(f"randare: {len(x)} cadre din {n}, lumina medie {x.mean():.0f}, contrastul cel mai mic {x.std((1, 2, 3)).min():.0f}")
+    elif np.median(pasi) < .5 or pasi[60:].max() < 10:
+        bad(f"randare: imaginea stă pe loc sau animalul nu sare la răspuns (mișcare {np.median(pasi):.2f}, la răspuns {pasi[60:].max():.1f})")
+    else:
+        print(f"  ✓ {raw.relative_to(ROOT)}: {n} cadre, animalul sare la răspuns")
 
 
 def check_cine_face():
@@ -1614,17 +1633,7 @@ def main() -> int:
         except Exception as e:  # noqa: BLE001
             bad(f"{name}: {type(e).__name__}: {e}")
     if "--render" in sys.argv and not problems:
-        print("• randare de test (EN)")
-        bank = json.loads((PUB / "kids" / "obj" / "bank.json").read_text())
-        # proba randează exact ce se postează: din 21 dec. prietenii desenați de noi (FRIENDS_MODE), nu Fluent
-        if kids_match.FRIENDS_MODE:
-            objs = kids_match.pick_friends([], random.Random(7))
-            p = kids_match.props_friends(objs, "en", 7)
-        else:
-            objs = kids_match.pick(bank, [], random.Random(7))
-            p = kids_match.props(objs, bank, "en", 7)
-        kids_match.render(p, ROOT / "data" / "kids" / "renders" / "check-en.mp4", PUB / "render" / "check")
-        print("  ✓ data/kids/renders/check-en.mp4")
+        randare()
     print("\nTOTUL E ÎN REGULĂ" if not problems else f"\n{len(problems)} PROBLEME")
     return 1 if problems else 0
 

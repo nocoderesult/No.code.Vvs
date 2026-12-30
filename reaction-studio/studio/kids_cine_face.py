@@ -189,10 +189,10 @@ def tarie(wav: Path) -> str:
 
 
 # ---------------------------------------------------------------- episodul
-def imagine(p: dict, job: Path) -> Path:
-    """Doar imaginea, fără text și fără sunet (three.js, pe procesor)."""
+def imagine(p: dict, job: Path, *extra: str) -> Path:
+    """Doar imaginea, fără text și fără sunet (three.js, pe procesor). „extra” trece mai departe la remotion, de pildă „--frames=0-59”."""
     job.mkdir(parents=True, exist_ok=True); pf, raw = job / f"props-{p['lang']}.json", job / f"raw-{p['lang']}.mp4"; pf.write_text(json.dumps(p, ensure_ascii=False))
-    r = subprocess.run(["npx", "remotion", "render", "src/index.ts", COMP, str(raw), f"--props={pf}", "--log=error", "--crf=12", "--muted", "--color-space=bt709", "--gl=swangle"], cwd=kids_match.REMOTION, capture_output=True, text=True, timeout=3000)
+    r = subprocess.run(["npx", "remotion", "render", "src/index.ts", COMP, str(raw), f"--props={pf}", "--log=error", "--crf=12", "--muted", "--color-space=bt709", "--gl=swangle", *extra], cwd=kids_match.REMOTION, capture_output=True, text=True, timeout=3000)
     if r.returncode: raise RuntimeError(r.stderr[-1500:] or r.stdout[-1500:])
     return raw
 
