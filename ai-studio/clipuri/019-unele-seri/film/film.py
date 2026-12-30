@@ -296,8 +296,8 @@ def sc_fi(s):
         t=(n-B(52))/30; u=ies(n,B(52)-2,B(56),2.6); d=25.2-1.7*u-.20*t; O["R"].rotation_euler=(0,0,math.radians(-24+20*u+.6*t)); tinta(c,(-.9*(1-u),-d,3.3),(.12,0,4.15),foc=d-.95); G.rotation_euler=(g0[0]+.035*math.sin(1.3*t),g0[1],g0[2]+.05*math.sin(.9*t))
     return f
 FN=dict(de=sc_de,cu=sc_cu,ca=sc_ca,tr=sc_tr,va=sc_va,am=sc_am,pi=sc_pi,ce=sc_ce,fi=sc_fi,**{k:sc_t(k) for k in TR},**{k:sc_r(k) for k in RR})
-if __name__=="__main__":
-    k,out,q,sp=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]); L=[int(x) for x in sys.argv[5].split(",")]; os.makedirs(out,exist_ok=True); s=baza(q,max(sp,16) if UV else sp); s.render.image_settings.file_format="OPEN_EXR"; s.render.image_settings.color_depth="16"; s.render.use_motion_blur=True; s.render.motion_blur_shutter=.5
+def ruleaza(FN):
+    k,out,q,sp=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]); L=[int(x) for x in sys.argv[5].split(",")]; os.makedirs(out,exist_ok=True); s=baza(q,max(sp,16) if UV else sp); s.render.image_settings.file_format="OPEN_EXR"; s.render.image_settings.color_depth="16"; s.render.image_settings.exr_codec=os.environ.get("CODEC","DWAB"); s.render.use_motion_blur=True; s.render.motion_blur_shutter=.5
     if UV: s.cycles.use_denoising=False
     f=FN[k](s); poz=lambda M:[(tuple(o.location),tuple(o.rotation_quaternion if o.rotation_mode=="QUATERNION" else o.rotation_euler),tuple(o.scale)) for o in M]
     for n in L:
@@ -306,3 +306,4 @@ if __name__=="__main__":
             f(m)
             for o in M: o.keyframe_insert("location",frame=m); o.keyframe_insert("rotation_quaternion" if o.rotation_mode=="QUATERNION" else "rotation_euler",frame=m); o.name.startswith("picatura") and o.keyframe_insert("scale",frame=m)
         s.frame_set(n); f(n); s.render.filepath=f"{out}/{n:04d}.exr"; bpy.ops.render.render(write_still=True); print("cadru",k,"uv" if UV else "",n,len(M),round(time.time()-t,1),flush=True)
+if __name__=="__main__": ruleaza(FN)

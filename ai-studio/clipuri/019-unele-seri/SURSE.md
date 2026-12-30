@@ -7,3 +7,4 @@
 - Texturi și lumină (CC0): ambientCG (Cardboard002, Travertine009, Plaster001), Poly Haven.
 - Font: Newsreader (OFL, licența e lângă font). Pe etichetă și pe cutii: Source Code Pro (OFL).
 - Sunete: Mixkit și sintetizate din cod. Melodia e a proprietarului, comercială: doar postare normală, nu reclamă plătită.
+- **Varianta 4K:** hârtia neagră din cutie e simulată ca pânză (`film/hartie.py`), crema de vanilie, petalele, zațul și cioburile de ambră sunt modelate din cod (`film/film4k.py`), montajul e în `film/monta4k.py`.
