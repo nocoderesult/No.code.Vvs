@@ -29,14 +29,15 @@ def scrie4(im,L,m,y,cul,a,fum=0.,sp=0.,mar=1.,dy=0.):
     im=im*(1-.55*um) if min(cul)>150 else im+(np.array([1,.95,.86],np.float32)-im)*.40*um*np.clip(1-im,0,1)
     return im*(1-ov[...,None])+ov[...,None]*np.array(cul,np.float32)/255
 LOV4=[(4,.020),(8,.034),(12,.034),(16,.034),(20,.034),(32,.045),(36,.012),(40,.012),(52,.020)]+[(b,.022) for b in range(44,52)]
+I0=lambda b:int(np.ceil(B(b)-.01))   # primul cadru al scenei: clipirea și împinsătura încep pe tăietură, nu înaintea ei
 def cadru4(n,S,text=True):
     k=scena4(n); x=S.lin(k,n)*EX[k]
     if k=="de": x=x*(.35+.65*Sm(n,-3,16))
     if k=="pi": x=x*Sm(n,B(24)-1,B(24.9))*(1-Sm(n,B(31.45),B(31.85)))
     im=ascute(cul4(x,CO.get(k,1.10),au=k in('cu','ca','tr','va','am','ce'))); del x
-    p=sum(v*(np.exp(-(n-round(B(b)))/4.2) if b not in(36,40) else Sm(n-round(B(b)),-5,1)*np.exp(-max(n-round(B(b))-1,0)/8.)) for b,v in LOV4 if (-5 if b in(36,40) else 0)<=n-round(B(b))<(40 if b in(36,40) else 22)); im=marit(im,1+p+(.075*Sm(n,B(52)-20,T+26) if k=="fi" else 0),W/2,(1330 if k=="fi" else 960)*K)
+    p=sum(v*(np.exp(-(n-I0(b))/4.2) if b not in(36,40) else Sm(n-I0(b),-5,1)*np.exp(-max(n-I0(b)-1,0)/8.)) for b,v in LOV4 if (-5 if b in(36,40) else 0)<=n-I0(b)<(40 if b in(36,40) else 22)); im=marit(im,1+p+(.075*Sm(n,B(52)-20,T+26) if k=="fi" else 0),W/2,(1330 if k=="fi" else 960)*K)
     for b,c,v in((32,(1,.90,.74),.55),(8,(1,.86,.66),.30),(12,(1,.55,.50),.26),(16,(1,.92,.78),.28),(20,(1,.78,.45),.28)):   # clipirea de pe bătaie
-        d=n-round(B(b))
+        d=n-I0(b)
         if 0<=d<12: im=im+(1-im)*np.exp(-d/2.2)*v*np.array(c,np.float32)
     im=im*(1-.36*((XX/1080-.5)**2*1.1+(YY/1920-.5)**2*1.5)[...,None])
     if text:
