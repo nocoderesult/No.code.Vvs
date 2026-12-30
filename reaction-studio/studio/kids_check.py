@@ -258,13 +258,22 @@ def check_cine_face():
     import numpy as np
     from . import kids_autopost, kids_ceas, kids_film, kids_tarie, kids_tv, kids_words
     from . import kids_cine_face as C
-    from .kids_scris import LAT, vorba
+    from .kids_scris import LAT, masuri, vorba
     root, a3 = (ROOT / "remotion" / "src" / "Root.tsx").read_text(), (ROOT / "remotion" / "src" / "kids" / "three" / "Animals3D.tsx").read_text()
     if f'id="{C.COMP}"' not in root:
         bad(f"cine face: compoziția {C.COMP} nu e înregistrată în Root.tsx")
     lipsa = [a for a in C.TOATE if f"{a}:" not in a3[a3.find("ANIMALS_3D"):]]
     if lipsa or not set(C.PRIMUL) <= set(C.TOATE) or not set(C.TOATE) == set(C.GLAS) == set(C.O):
         bad(f"cine face: animale fără figurină, nume, glas sau „fă ca…” ({lipsa})")
+    # din tufiș se văd doar creștetul și jumătatea de sus a ochilor, nu ciocul sau râtul (GRESELI 2.115): înălțimile din episod sunt cele ale figurinelor
+    scena = (ROOT / "remotion" / "src" / "kids" / "three" / "CineFace3D.tsx").read_text(); ochi = dict(re.findall(r"(\w+): ([\d.]+)", re.search(r"export const OCHI[^{]*\{([^}]*)\}", scena)[1]))
+    for a, nume in re.findall(r"(\w+): (\w+3D),", a3[a3.find("ANIMALS_3D"):]):
+        corp = a3[a3.find(f"export const {nume}:"):]; pana = corp.find("<ToyEye"); y = float(re.search(r"<ToyEye p=\{\[-?[\d.]+, (-?[\d.]+),", corp)[1]) + float(re.findall(r"<group position=\{\[0, ([\d.]+)(?: \+ bob)?, [\d.]+\]\} rotation=", corp[:pana])[-1])
+        if a in C.TOATE and abs(float(ochi.get(a, 0)) - y) > .011:
+            bad(f"cine face: ochii figurinei „{a}” sunt la {y:.2f}, dar episodul îi crede la {ochi.get(a)}: din tufiș s-ar vedea prea mult sau prea puțin")
+    mici = [f"„{' '.join(t)}” ({m:.0f} px)" for lang in ("ro", "en") for a in C.PRIMUL if (m := masuri(*(t := C.titlu(lang, [a])), 1, LAT)[0][1]) < 170]
+    if mici:
+        bad(f"cine face: titlul din primul cadru iese prea mic: {', '.join(mici)}")
     g = subprocess.run(["node", "scripts/pajiste.mjs"], cwd=ROOT / "remotion", capture_output=True, text=True, timeout=90)
     try:  # florile din fâșia prin care trec eroii ies prin burta lui Blup (GRESELI 2.113)
         q = json.loads(g.stdout.splitlines()[-1])

@@ -36,6 +36,12 @@ const BLUP_S = 0.82;
 const ANIMAL_S = 0.9;
 const MIC_S = 0.5;
 export const SHOW: [number, number] = [0.42, 0.45]; // unde aterizează cine sare afară (x față de tufiș, z)
+// Cine se ascunde își arată peste tufiș doar creștetul (urechi, moț, creastă) și jumătatea de sus a ochilor. Cu aceeași bucată la vedere
+// pentru toți, rața, găina și purcelușul își arătau și ciocul sau râtul: răspunsul se vedea înaintea întrebării (GRESELI 2.115). Aici e
+// înălțimea ochilor fiecărei figurine din Animals3D.tsx, verificată de kids_check.
+export const OCHI: Record<string, number> = { dog: 1.26, chicken: 1.29, pig: 1.19, cow: 1.32, cat: 1.16, duck: 1.23, horse: 1.47, lion: 1.28, elephant: 1.36 };
+const PESTE_OCHI = 0.08; // marginea tufișului trece puțin peste mijlocul ochilor
+const IN_SPATE: Record<string, number> = { horse: 0.32, elephant: 0.5 }; // botul și trompa ieșeau prin tufiș: ei stau mai în spatele lui
 const WALK = 37.5; // cadre de mers: cinci țopăieli, fiecare atinge pământul pe o optime din muzică
 const HOPS = 5;
 const JUMP = 10;
@@ -201,9 +207,9 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
     const mic = r.slug === "mic";
     const top = mic ? 1.72 * MIC_S : (HEAD_TOP[r.slug] ?? 1.7) * ANIMAL_S;
     const hideY = -top - 0.1;
-    const peekY = BUSH_TOP + (mic ? 0.2 : 0.4) - top;
+    const peekY = BUSH_TOP - (mic ? top - 0.2 : ((OCHI[r.slug] ?? 1.25) + PESTE_OCHI) * ANIMAL_S);
     const b = bx(j);
-    const hid: V3 = [b + 0.08, 0, BUSH_Z - 0.25];
+    const hid: V3 = [b + 0.08, 0, BUSH_Z - 0.25 - (IN_SPATE[r.slug] ?? 0)];
     const show: V3 = [b + SHOW[0], 0, SHOW[1]];
     const P: APose = { pos: show, rot: -0.12, s: [1, 1, 1], open: 0, joy: 0, look: [0, 0], face: "happy", cheer: 0 };
     const idle = 0.05 * onBeat;
@@ -212,7 +218,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
       const v = c01((f - inBush(j)) / JUMP);
       const bn = bx(n);
       const from: V3 = mic ? [bn + SHOW[0], 0, SHOW[1]] : behind(j);
-      const to: V3 = [bn + 0.08, j === 0 ? peekY : hideY, BUSH_Z - 0.25];
+      const to: V3 = [bn + 0.08, j === 0 ? peekY : hideY, hid[2]];
       if (v >= 1 && j !== 0) return null;
       const w = v >= 1 ? 0.03 * Math.sin(fv * 0.3) : 0;
       return { ...P, pos: [lerp(from[0], to[0], smooth(v)), lerp(from[1], to[1], v * v) + 1.9 * Math.sin(v * Math.PI) + w, lerp(from[2], to[2], smooth(v))], rot: v >= 1 ? 0.1 * Math.sin(fv * 0.25) : 0.5 * (1 - v), joy: 1, look: [0, v >= 1 ? 0.1 : 0] };

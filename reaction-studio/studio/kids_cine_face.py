@@ -103,7 +103,8 @@ EU, HIHI = ("EU!", "IT'S ME!"), ("HI, HI, HI!", "HEE, HEE, HEE!")
 
 
 def titlu(lang: str, animale: list[str]) -> tuple[str, str]:
-    i = lang == "en"; return TITLU[i], GLAS[animale[0]][i] + "?"
+    """Glasul se scrie o singură dată („QUACK?”, nu „QUACK, QUACK?”): dublat, litera ieșea pe jumătate, chiar în primul cadru (GRESELI 6.19)."""
+    i = lang == "en"; return TITLU[i], GLAS[animale[0]][i].split(",")[0] + "?"
 
 
 def vorbe(p: dict) -> list[tuple]:
