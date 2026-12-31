@@ -319,6 +319,8 @@ def check_cine_face():
             bad(f"cine face: flori în locul prin care trec eroii sau frunze peste fața lor ({q})")
         if q["ating"]:  # GRESELI 2.123: la drum, Blup trecea prin prietenul abia găsit
             bad(f"cine face: eroii trec unul prin altul în {q['ating']} cadre: {q['unde']}")
+        if q["mana"]:  # GRESELI 2.124: mâna scurtă a lui Blup stătea la ciocul raței
+            bad(f"cine face: mâna lui Blup stă la gura altcuiva în {q['mana']} cadre: {q['unde']}")
         if q["botul"] or q["ochi"] < 4:  # GRESELI 2.115 și 2.121: la toate animalele, în fiecare cadru, din camera adevărată
             bad(f"cine face: din tufiș se vede botul sau ciocul înaintea întrebării, ori ochii nu se văd deloc ({q['botul']} cadre, ochii {q['ochi']} cadre: {q['cine']})")
     except (ValueError, IndexError, KeyError) as e:

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { SpeechTrack } from "../../character/types";
 import { ANIMALS_3D } from "./Animals3D";
 import { BlupMesh, ContactShadow, FETE, Face3D, Fata, amesteca } from "./BlupMesh";
+import type { Brat } from "./blupJeleu";
 import { Post } from "./Post";
 import { Bush, CREASTA } from "./ToyWorld";
 import { BUSH_S, BUSH_TOP, BUSH_Z, HEAD_TOP, Meadow, Rig, ZI, makeScatter } from "./WordsShow3D";
@@ -53,6 +54,7 @@ const SALT_CAPRA = 2.6; // de câte ori mai sus decât o țopăială
 const SARE = 1.9; // cât de sus sar prietenii când vin și ei peste „capră”
 const FERIT = 0.34; // cât se trage „capra” înapoi pe sub Blup, ca el să aterizeze pe loc liber
 const RAR = 1.5; // cât loc e între doi prieteni care merg unul după altul
+const LANGA = 1.66; // cât loc e între Blup și primul prieten de lângă el: cât să nu-i ajungă mâna la gura lui (GRESELI 2.124)
 const JUMP = 10;
 const SPERIAT = 0.22; // la răspuns, Blup tresare și sare înapoi atât, cât să-i facă loc celui care a sărit din tufiș
 const LOC = 0.85; // cât se mai dă înapoi la prim-planul animalului: altfel rămânea în cadru doar un braț roz, fără față
@@ -147,6 +149,9 @@ const Leaves: React.FC<{ x: number; f: number; seed: number }> = ({ x, f, seed }
   );
 };
 
+const FER = 5; // câte cadre se amestecă la trecerea lui Blup de la o stare la alta
+type Stare = { F: Fata; look: [number, number]; yaw: number; sus: [number, number]; lean: number; sz: number }; // sus = mâinile, stânga și dreapta: 0 atârnă, 1 sus
+
 /** Unde e fiecare la cadrul f: Blup, cine s-a ascuns, prietenii găsiți și camera. Stă separat de desen ca să-l citească și scripts/pajiste.mjs. */
 export const miscari = ({ rounds: rs, end, total, beat }: CineProps, f: number, fps = 30) => {
   const n = rs.length;
@@ -200,8 +205,8 @@ export const miscari = ({ rounds: rs, end, total, beat }: CineProps, f: number, 
     return { pos: [bx(k) + pos[0], pos[1], pos[2]], at: [bx(k) + at[0], at[1], at[2]] };
   };
   const [Q, B, A, M] = [plan("Q"), plan("B"), plan("A"), plan("M")];
-  const W = (k: number, u = 0): Shot => ({ pos: [bx(k) - 1.22, 1.85, 11.6 - 0.5 * u], at: [bx(k) - 1.17, 1.85, -0.1] });
-  const T = (k: number, u = 0): Shot => ({ pos: [bx(k) - 0.98, 1.75, 11.9 - 0.5 * u], at: [bx(k) - 0.93, 1.75, 0.1] });
+  const W = (k: number, u = 0): Shot => ({ pos: [bx(k) - 1.34, 1.85, 11.6 - 0.5 * u], at: [bx(k) - 1.29, 1.85, -0.1] });
+  const T = (k: number, u = 0): Shot => ({ pos: [bx(k) - 1.02, 1.75, 12.9 - 0.3 * u], at: [bx(k) - 0.97, 1.75, 0.1] });
   const follow = (x: number): Shot => ({ pos: [x - 0.2, 1.85, 11.8], at: [x - 0.62, 1.8, 0.2] });
   const fuga = (x: number): Shot => ({ pos: [x + 0.25, 1.85, 12.2], at: [x + 0.02, 1.8, 0.2] }); // la final: cel mic fuge în față, Blup și primul animal după el
   const keys: { at: number; dur: number; s: (g: number) => Shot }[] = [];
@@ -232,13 +237,13 @@ export const miscari = ({ rounds: rs, end, total, beat }: CineProps, f: number, 
 
   // —— cine e în urma lui Blup: în ordinea în care au fost găsiți, deci la păcăleală primul animal e chiar lângă el ——
   const TRICK = n - 1;
-  const behind = (j: number): V3 => [bX - 1.42 - RAR * j, 0, BLUP_Z - 0.35 - 0.3 * j];
+  const behind = (j: number): V3 => [bX - LANGA - RAR * j, 0, BLUP_Z - 0.35 - 0.3 * j];
   // unde stă prietenul j cât e Blup la tufișul k: puțin mai în spate, în afara cadrului (altfel i s-ar tăia fața la margine); la păcăleală, lângă Blup
-  const locul = (j: number, k: number) => stop(k) - 1.42 - RAR * j - (k === TRICK ? 0 : 0.95);
+  const locul = (j: number, k: number) => stop(k) - LANGA - RAR * j - (k === TRICK ? 0 : 0.95);
   // pe drumul spre tufișul k, prietenii vin după Blup și sar și ei peste cel abia găsit; el pornește după ce a trecut ultimul
   const vine = (j: number, k: number, e: number): number => {
     const own = lerp(locul(j, k - 1), locul(j, k), 1 - Math.pow(1 - c01(e / WALK), 1.35));
-    return Math.min(own, j > 0 ? vine(j - 1, k, e) - 1.42 : prog(rs[k - 1].ex + e) - (SPERIAT + LOC) * (1 - c01((e / WALK) * (HOPS / CAPRA))) - 1.45);
+    return Math.min(own, j > 0 ? vine(j - 1, k, e) - 1.42 : prog(rs[k - 1].ex + e) - (SPERIAT + LOC) * (1 - c01((e / WALK) * (HOPS / CAPRA))) - LANGA);
   };
   const pleaca = (k: number) => {
     let e = 19.5;
@@ -349,14 +354,57 @@ export const miscari = ({ rounds: rs, end, total, beat }: CineProps, f: number, 
     hop = (f - R.again + 7) / 10;
     salt = 0.35;
   } else if (ri === TRICK && !out && reveal > 24) hop = ((reveal - 24) % beat) / beat;
-  return { n, L, t, out, ri, R, bx, amp, cam, TRICK, inBush, who, bX, hop, salt };
+
+  // Ce face la cadrul g: fața, privirea, întoarcerea, mâinile, aplecarea și cât se turtește. Trecerea de la o stare la alta e lină fiindcă se ia
+  // media ultimelor cadre. În primele 2 secunde tresare la glas (cadrul 2), apoi urmărește din ochi fiecare ivire: până pe 31 decembrie
+  // stătea nemișcat până la răspuns, iar în primele 3 secunde pleca aproape jumătate din lume (GRESELI 1.26).
+  const ASCULTA: [number, number] = [0.2, 0.84]; // mâna dinspre tufiș la ureche: ascultă (întinsă în jos peste tufiș, părea un ciot)
+  const pas = (g: number) => rs.some((r) => g >= r.ex && g < r.ex + WALK);
+  const stare = (g: number): Stare => {
+    const s = poza(g);
+    const m = ((g % total) + total) % total;
+    if (m >= rs[n - 1].snd - 14 && m < rs[n - 1].rv && s.sus[0] < 0.8) s.sus = [0.88, s.sus[1]]; // la păcăleală ascultă cu amândouă mâinile la urechi: lăsată jos, cea din spate era un ciot peste prietenul de lângă el
+    return s;
+  };
+  const poza = (g0: number): Stare => {
+    const g = ((g0 % total) + total) % total;
+    const S = (face: Face3D, look: [number, number], yaw: number, sus: [number, number] = [0.24, 0.24], lean = 0, sz = 1): Stare => ({ F: FETE[face], look, yaw, sus, lean, sz });
+    const k = g >= end ? n : rs.findIndex((r) => g < r.ex);
+    const r = rs[Math.min(k, n - 1)];
+    if (g >= total - 20 || g < 2) return S("curious", [0.65, 0.1], 0.5, ASCULTA, 0.05); // ultimul cadru = primul
+    const sare = k > 0 && k < n ? g - rs[k - 1].ex : 99;
+    if (pas(g)) return S("happy", [sare < 20 ? 0.3 : 0.35, sare < 13 ? -0.16 : 0.02], sare < 20 ? 0.5 : 0.62, [0.95, 0.95]); // la „capra” se uită la prietenul de sub el; mâinile stau sus: întinse, îi ajungeau la gură celui de lângă el
+    if (k === n) return g >= total - 46 ? S("happy", [0.05, 0.02], 0.2, [0.2, 0.88]) : S("happy", [0.55, 0.1], 0.42, [0.9, 0.9]);
+    const e = g - r.rv;
+    if (e >= 0) {
+      if (r.slug === "mic") return e < 14 ? S("wow", [0.7, -0.25], 0.5, e < 3 ? [0.92, 0.92] : [0.1, 0.02]) : e < 38 ? S("happy", [0.7, -0.25], 0.5, [0.1, 0.02]) : S("ras", [0.3, -0.05], 0.3, [0.95, 0.95]); // în prim-planul celui mic, mâna lui Blup stă jos, altfel îi intra capătul în cadru
+      if (e < 12) return S("wow", [0.7, 0.05], 0.5, [0.95, 0.95], -0.06);
+      return g < r.again - 4 ? S("happy", [0.16, 0.02], 0.24, [0.3, 0.86]) : S("happy", [0.6, 0.02], 0.42, [0.3, 0.3]); // „Rața!”, spre copil, cu mâna ridicată spre ea
+    }
+    if (g < r.snd) return S("happy", [0.05, 0.02], 0.16, [0.3, 0.3]); // „Cine se ascunde?”, spre copil
+    const b = Math.floor((g - (r.rv - 3 * beat)) / beat); // a câta bătaie a ceasului
+    if (b < 0) {
+      if (k === n - 1 && g >= r.snd + 4) return S("wow", [-0.75, 0.04], -0.42, [0.1, 0.92]); // se uită la animalul de lângă el: „dar tu ești aici!”
+      if (k === 0) return S("wow", [0.12, 0.05], 0.2, [0.92, 0.92]);
+      return S("curious", [0.6, 0.1], 0.46, ASCULTA, 0.06);
+    }
+    if (g >= r.rv - 4) return S("curious", [0.7, 0.08], 0.5, [0.1, 0.1], 0.04, 0.9); // se strânge înainte să sară
+    return S("curious", ([[0.5, 0.14], [0.85, 0.14], [0.68, 0.14]] as [number, number][])[Math.min(2, b)], [0.42, 0.58, 0.5][Math.min(2, b)], ASCULTA, [0.03, 0.11, 0.08][Math.min(2, b)]);
+  };
+  const st = Array.from({ length: FER }, (_, i) => stare(f - i));
+  const med = (fa: (s: Stare) => number) => st.reduce((x, s) => x + fa(s), 0) / FER;
+  const yaw = med((s) => s.yaw) + 0.05 * Math.sin(t * 0.9);
+  const lean = med((s) => s.lean);
+  const turtit = med((s) => s.sz);
+  const brat = (i: 0 | 1) => ({ lift: med((s) => s.sus[i]) + 0.03 * Math.sin(t * 2.4 + i * 2) + (med((s) => s.sus[i]) > 0.8 ? 0.06 * Math.sin(t * 15 + i) : 0), fwd: 0 });
+  return { n, L, t, out, ri, R, bx, amp, cam, TRICK, inBush, who, bX, hop, salt, med, yaw, lean, turtit, brate: [brat(0), brat(1)] as [Brat, Brat] };
 };
 
 export const CineFace3D: React.FC<CineProps> = (props) => {
   const { rounds: rs, end, total, beat, blup } = props;
   const f = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  const { n, L, t, out, ri, R, bx, amp, cam, TRICK, inBush, who, bX, hop, salt } = miscari(props, f, fps);
+  const { n, L, t, out, ri, R, bx, amp, cam, TRICK, inBush, who, bX, hop, salt, med, yaw, lean, turtit, brate } = miscari(props, f, fps);
 
   // —— tufișurile ——
   const shakeOf = (k: number) => {
@@ -387,48 +435,10 @@ export const CineFace3D: React.FC<CineProps> = (props) => {
   // —— Blup ——
   const talking = blup.find((v) => f >= v.at && f < v.at + v.t.duration * fps);
   const talk = talking ? Math.min(1, (talking.t.amp[f - talking.at] ?? 0) * 1.3) : null;
-  // Ce face la cadrul g: fața, privirea, întoarcerea, mâinile, aplecarea și cât se turtește. Trecerea de la o stare la alta e lină fiindcă se ia
-  // media ultimelor cadre. În primele 2 secunde tresare la glas (cadrul 2), apoi urmărește din ochi fiecare ivire: până pe 31 decembrie
-  // stătea nemișcat până la răspuns, iar în primele 3 secunde pleca aproape jumătate din lume (GRESELI 1.26).
-  type Stare = { F: Fata; look: [number, number]; yaw: number; sus: [number, number]; lean: number; sz: number };
-  const ASCULTA: [number, number] = [0.2, 0.84]; // mâna dinspre tufiș la ureche: ascultă (întinsă în jos peste tufiș, părea un ciot)
-  const pas = (g: number) => rs.some((r) => g >= r.ex && g < r.ex + WALK);
-  const stare = (g0: number): Stare => {
-    const g = ((g0 % total) + total) % total;
-    const S = (face: Face3D, look: [number, number], yaw: number, sus: [number, number] = [0.24, 0.24], lean = 0, sz = 1): Stare => ({ F: FETE[face], look, yaw, sus, lean, sz });
-    const k = g >= end ? n : rs.findIndex((r) => g < r.ex);
-    const r = rs[Math.min(k, n - 1)];
-    if (g >= total - 20 || g < 2) return S("curious", [0.65, 0.1], 0.5, ASCULTA, 0.05); // ultimul cadru = primul
-    const sare = k > 0 && k < n ? g - rs[k - 1].ex : 99; // la „capra”: mâinile sus și privirea la prietenul de sub el
-    if (pas(g) && sare < 20) return S("happy", [0.3, sare < 13 ? -0.16 : 0.02], 0.5, [0.95, 0.95]);
-    if (pas(g)) return S("happy", [0.35, 0.02], 0.62, [0.74, 0.74]); // mai jos, mâna din spate îi stătea prietenului în dreptul gurii
-    if (k === n) return g >= total - 46 ? S("happy", [0.05, 0.02], 0.2, [0.2, 0.88]) : S("happy", [0.55, 0.1], 0.42, [0.9, 0.9]);
-    const e = g - r.rv;
-    if (e >= 0) {
-      if (r.slug === "mic") return e < 14 ? S("wow", [0.7, -0.25], 0.5, e < 3 ? [0.92, 0.92] : [0.1, 0.02]) : e < 38 ? S("happy", [0.7, -0.25], 0.5, [0.1, 0.02]) : S("ras", [0.3, -0.05], 0.3, [0.95, 0.95]); // în prim-planul celui mic, mâna lui Blup stă jos, altfel îi intra capătul în cadru
-      if (e < 12) return S("wow", [0.7, 0.05], 0.5, [0.95, 0.95], -0.06);
-      return g < r.again - 4 ? S("happy", [0.16, 0.02], 0.24, [0.3, 0.86]) : S("happy", [0.6, 0.02], 0.42, [0.3, 0.3]); // „Rața!”, spre copil, cu mâna ridicată spre ea
-    }
-    if (g < r.snd) return S("happy", [0.05, 0.02], 0.16, [0.3, 0.3]); // „Cine se ascunde?”, spre copil
-    const b = Math.floor((g - (r.rv - 3 * beat)) / beat); // a câta bătaie a ceasului
-    if (b < 0) {
-      if (k === n - 1 && g >= r.snd + 4) return S("wow", [-0.75, 0.04], -0.42, [0.1, 0.92]); // se uită la animalul de lângă el: „dar tu ești aici!”
-      if (k === 0) return S("wow", [0.12, 0.05], 0.2, [0.92, 0.92]);
-      return S("curious", [0.6, 0.1], 0.46, ASCULTA, 0.06);
-    }
-    if (g >= r.rv - 4) return S("curious", [0.7, 0.08], 0.5, [0.1, 0.1], 0.04, 0.9); // se strânge înainte să sară
-    return S("curious", ([[0.5, 0.14], [0.85, 0.14], [0.68, 0.14]] as [number, number][])[Math.min(2, b)], [0.42, 0.58, 0.5][Math.min(2, b)], ASCULTA, [0.03, 0.11, 0.08][Math.min(2, b)]);
-  };
-  const FER = 5;
-  const st = Array.from({ length: FER }, (_, i) => stare(f - i));
-  const med = (fa: (s: Stare) => number) => st.reduce((x, s) => x + fa(s), 0) / FER;
   const fata = Object.fromEntries(Object.keys(FETE.happy).map((q) => [q, med((s) => s.F[q as keyof Fata])])) as Fata;
   const vorba = Array.from({ length: FER }, (_, i) => blup.some((v) => f - i >= v.at && f - i < v.at + v.t.duration * fps) ? 1 : 0).reduce<number>((x, v) => x + v, 0) / FER * (1 - smooth((f - total + 9) / 7)); // ultimul cadru are gura din primul
   const gura = amesteca(fata, { ...fata, open: 0.08 + 0.74 * (talk ?? 0), width: 1 - 0.24 * (talk ?? 0), smile: 0.8, round: 0 }, vorba);
   const look: [number, number] = [med((s) => s.look[0]), med((s) => s.look[1])];
-  const yaw = med((s) => s.yaw);
-  const lean = med((s) => s.lean);
-  const brat = (i: 0 | 1) => ({ lift: med((s) => s.sus[i]) + 0.03 * Math.sin(t * 2.4 + i * 2) + (med((s) => s.sus[i]) > 0.8 ? 0.06 * Math.sin(t * 15 + i) : 0), fwd: 0 });
   const scatter = useMemo(() => pajiste(n), [n]);
   const focus: V3 = [cam.at[0], 0.9, lerp(cam.at[2], 0.3, 0.5)];
   const people = rs.map((r, j) => ({ r, a: who(j) }));
@@ -443,9 +453,9 @@ export const CineFace3D: React.FC<CineProps> = (props) => {
         {rs.map((r, k) => (
           <Leaves key={k} x={bx(k)} f={f - r.rv} seed={k + 1} />
         ))}
-        <group position={[bX, 0, BLUP_Z]} rotation={[0, yaw + 0.05 * Math.sin(t * 0.9), -lean, "ZYX"]} scale={BLUP_S}>
+        <group position={[bX, 0, BLUP_Z]} rotation={[0, yaw, -lean, "ZYX"]} scale={BLUP_S}>
           <ContactShadow r={1.3} k={1 - 0.6 * Math.sin(c01(hop) * Math.PI)} />
-          <BlupMesh t={t} fata={gura} hop={hop} salt={salt} turtit={med((s) => s.sz)} brate={[brat(0), brat(1)]} look={look} />
+          <BlupMesh t={t} fata={gura} hop={hop} salt={salt} turtit={turtit} brate={brate} look={look} />
         </group>
         {people.map(({ r, a }, j) => {
           if (!a) return null;

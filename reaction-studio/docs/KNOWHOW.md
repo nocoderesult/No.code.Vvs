@@ -1108,3 +1108,8 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
   - **Fraza oricărei mame crește și a doua zi**: gluma cu părul ud a ajuns de la 129.770 la 274.862 de aprecieri, de 120 de ori mediana contului.
   - **Coperțile salturilor de azi**, cinci la rând: patru au un titlu de 2–5 cuvinte, cu litere groase, în treimea de sus, iar fețele stau sub el. Una pune o
     întrebare la care răspunzi privind poza: „de ce e unul în plus?”. Mecanica se potrivește la noi: „Cine e în plus?”, cu personajele noastre.
+  - **Pe YouTube, oamenii ne găsesc prin căutare, dar nu rămân.** În ultimele 14 zile, 160 din 253 de vizualizări (RO 127 din 196, EN 33 din 57) vin din căutare,
+    iar cine vine de acolo se uită, în medie, 7–9 secunde. Shorts-urile găsite cel mai des: „Cine a mâncat căpșuna? Joc de memorie cu fructe pentru copii”
+    (34 din 35 de vizualizări) și „Desene animate de Crăciun cu Blup” (20 din 31). În titlul lor, după primul rând, vine o frază pe care o scrie un părinte în
+    căutare. Sunt puține vizualizări, deci o idee, nu o regulă: la următoarele filme, a doua parte a titlului de YouTube e o frază căutată („joc de
+    memorie pentru copii”, „sunetele animalelor”), iar după două săptămâni comparăm.
