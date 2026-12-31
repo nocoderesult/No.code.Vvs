@@ -9,7 +9,7 @@ import { BigWord, Confetti, Sparkles, WordsProps, wordSize, wordsPlan } from "..
 import { ANIMALS_3D } from "./Animals3D";
 import { BlupMesh, ContactShadow, Face3D } from "./BlupMesh";
 import { Post } from "./Post";
-import { Bush, Butterfly, Cloud, Daisy, Fence, HORIZON_COLOR, Mushroom, Sky, SoftEnv, Tree, Tuft, rnd } from "./ToyWorld";
+import { Bush, Butterfly, Cer, Cloud, Daisy, Fence, HORIZON_COLOR, Mushroom, Sky, SoftEnv, Tree, Tuft, rnd } from "./ToyWorld";
 
 // „Cine se ascunde?” în 3D. Același joc și aceeași voce ca varianta desenată (WordsShow: aceleași momente, din
 // wordsPlan), dar într-o lume de jucărie 3D, cu lumină caldă de după-amiază, adâncime de câmp și cameră de film:
@@ -64,7 +64,20 @@ export const Rig: React.FC<{ pos: V3; at: V3 }> = ({ pos, at }) => {
   return null;
 };
 
-const PathGround: React.FC<{ L: number }> = ({ L }) => {
+// culorile și luminile lumii: după-amiaza caldă („Cine se ascunde?”) sau ziua limpede („Cine face MUUU?”), cu cer albastru, iarbă verde
+// crud și ceață doar departe, ca în filmele din Blender: în ceața de la 18 unități, copacii din spatele tufișului ieșeau spălăciți
+export type Paleta = { cer: Cer; ceata: [string, number, number]; mediu: number; bolta: [string, string, number]; soare: [string, number]; contra: [string, number]; umplere: [string, number]; iarba: [string, string, string]; carare: [string, string]; dealuri: string[] | null; flori: Record<string, string>; umbra: number };
+const CALD: Paleta = {
+  cer: { sus: "#4F9BD6", mijloc: "#8FC3E6", jos: "#EAD5BE", zare: HORIZON_COLOR }, ceata: [HORIZON_COLOR, 18, 70], mediu: 0.6, bolta: ["#CFE4FF", "#4E7F34", 0.32],
+  soare: ["#FFC98A", 4.0], contra: ["#FFB0C8", 2.1], umplere: ["#CFE6FF", 0.35], iarba: ["#55A33E", "#6DB64E", "#438F34"], carare: ["#E0B97C", "#C4955A"], dealuri: null, flori: {}, umbra: 5,
+};
+export const ZI: Paleta = {
+  cer: { sus: "#1C82DE", mijloc: "#58B5F4", jos: "#B5E3FB", zare: "#DDF4F2", alb: true }, ceata: ["#C6E9F6", 30, 130], mediu: 0.62, bolta: ["#EAF5FF", "#CFE0C0", 0.8],
+  soare: ["#FFEFD8", 2.5], contra: ["#FFD3E2", 1.0], umplere: ["#EAF2FF", 0.7], iarba: ["#55B642", "#82D155", "#43A23A"], carare: ["#F2CC8C", "#DBAA69"], dealuri: ["#7FCD57", "#6CC04C", "#8FD863", "#74C652"],
+  flori: { "#FFD6E6": "#FF9AC6", "#FFE58A": "#FFD23C", "#D9CCFF": "#B99CFF" }, umbra: 2.5,
+};
+
+const PathGround: React.FC<{ L: number; pal: Paleta }> = ({ L, pal }) => {
   const ground = useMemo(() => {
     const W = 3 * L + 60;
     const g = new THREE.PlaneGeometry(W, 90, Math.round(W * 2), 120);
@@ -72,9 +85,7 @@ const PathGround: React.FC<{ L: number }> = ({ L }) => {
     g.translate(L / 2, 0, -20);
     const pos = g.attributes.position;
     const col = new Float32Array(pos.count * 3);
-    const a = new THREE.Color("#55A33E");
-    const b = new THREE.Color("#6DB64E");
-    const d = new THREE.Color("#438F34");
+    const [a, b, d] = pal.iarba.map((q) => new THREE.Color(q));
     const c = new THREE.Color();
     const w = (2 * Math.PI) / L;
     for (let i = 0; i < pos.count; i++) {
@@ -88,7 +99,7 @@ const PathGround: React.FC<{ L: number }> = ({ L }) => {
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     return g;
-  }, [L]);
+  }, [L, pal]);
   const path = useMemo(() => {
     const x0 = -L - 20;
     const x1 = 2 * L + 20;
@@ -96,8 +107,7 @@ const PathGround: React.FC<{ L: number }> = ({ L }) => {
     const pos: number[] = [];
     const col: number[] = [];
     const idx: number[] = [];
-    const mid = new THREE.Color("#E0B97C");
-    const edge = new THREE.Color("#C4955A");
+    const [mid, edge] = pal.carare.map((q) => new THREE.Color(q));
     for (let i = 0; i <= N; i++) {
       const x = x0 + ((x1 - x0) * i) / N;
       const z = pathZ(x, L);
@@ -121,7 +131,7 @@ const PathGround: React.FC<{ L: number }> = ({ L }) => {
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;
-  }, [L]);
+  }, [L, pal]);
   return (
     <>
       <mesh geometry={ground} receiveShadow>
@@ -211,7 +221,7 @@ export const makeScatter = (L: number, bushes: number[]): Scatter => {
 // rotunjită la mărimea unui pixel din harta de umbre, ca marginile umbrelor să nu tremure când se mișcă.
 const SHADOW_HALF = 11;
 const SHADOW_MAP = 1024;
-const Lights: React.FC<{ x: number }> = ({ x }) => {
+const Lights: React.FC<{ x: number; pal: Paleta }> = ({ x, pal }) => {
   const tSun = useMemo(() => new THREE.Object3D(), []);
   const tRim = useMemo(() => new THREE.Object3D(), []);
   const tFill = useMemo(() => new THREE.Object3D(), []);
@@ -225,8 +235,8 @@ const Lights: React.FC<{ x: number }> = ({ x }) => {
       <directionalLight
         target={tSun}
         position={[-6, 4.4, 4.5]}
-        intensity={4.0}
-        color="#FFC98A"
+        intensity={pal.soare[1]}
+        color={pal.soare[0]}
         castShadow
         shadow-mapSize-width={SHADOW_MAP}
         shadow-mapSize-height={SHADOW_MAP}
@@ -235,11 +245,12 @@ const Lights: React.FC<{ x: number }> = ({ x }) => {
         shadow-camera-top={9}
         shadow-camera-bottom={-9}
         shadow-camera-far={40}
-        shadow-radius={5}
+        shadow-radius={pal.umbra}
         shadow-bias={-0.0004}
+        shadow-normalBias={0.025}
       />
-      <directionalLight target={tRim} position={[4, 3, -6]} intensity={2.1} color="#FFB0C8" />
-      <directionalLight target={tFill} position={[5, 1.5, 6]} intensity={0.35} color="#CFE6FF" />
+      <directionalLight target={tRim} position={[4, 3, -6]} intensity={pal.contra[1]} color={pal.contra[0]} />
+      <directionalLight target={tFill} position={[5, 1.5, 6]} intensity={pal.umplere[1]} color={pal.umplere[0]} />
     </group>
   );
 };
@@ -256,7 +267,8 @@ const Periodic: React.FC<{ x: number; L: number; camX: number; span?: number; ch
 
 // lumea întreagă, fără personaje: cer, lumini, pământ, cărare, copaci, flori, nori. O folosesc „Cine se ascunde?” și episodul
 // scurt, montat ca filmele (AscunsFilm3D.tsx)
-export const Meadow: React.FC<{ L: number; scatter: Scatter; camX: number; t: number; total: number }> = ({ L, scatter, camX, t, total }) => {
+const SOARE: [number, number] = [0.2, 0.18];
+export const Meadow: React.FC<{ L: number; scatter: Scatter; camX: number; t: number; total: number; pal?: Paleta }> = ({ L, scatter, camX, t, total, pal = CALD }) => {
   // vântul: florile și iarba se leagănă, norii merg încet; fiecare face un număr întreg de ture pe durata clipului, deci
   // bucla rămâne perfectă (norii trec exact un ocol: lumea se repetă după L)
   const T = total / FPS;
@@ -264,18 +276,18 @@ export const Meadow: React.FC<{ L: number; scatter: Scatter; camX: number; t: nu
   const drift = (L * t) / T;
   return (
     <>
-        <Sky sun={[0.2, 0.18]} />
-        <fog attach="fog" args={[HORIZON_COLOR, 18, 70]} />
-        <SoftEnv intensity={0.6} />
-        <hemisphereLight args={["#CFE4FF", "#4E7F34", 0.32]} />
-        <Lights x={camX} />
-        <PathGround L={L} />
+        <Sky sun={SOARE} cer={pal.cer} />
+        <fog attach="fog" args={pal.ceata} />
+        <SoftEnv intensity={pal.mediu} />
+        <hemisphereLight args={pal.bolta} />
+        <Lights x={camX} pal={pal} />
+        <PathGround L={L} pal={pal} />
         {scatter.hills.map(([x, z, r, c], i) => (
           <Periodic key={`h${i}`} x={x} L={L} camX={camX} span={60}>
             {(xx) => (
               <mesh position={[xx, -r * 0.62, z]} receiveShadow>
                 <sphereGeometry args={[r, 48, 32]} />
-                <meshStandardMaterial color={c} roughness={0.9} />
+                <meshStandardMaterial color={pal.dealuri?.[i % 4] ?? c} roughness={0.9} />
               </mesh>
             )}
           </Periodic>
@@ -299,7 +311,7 @@ export const Meadow: React.FC<{ L: number; scatter: Scatter; camX: number; t: nu
           <Periodic key={`fl${i}`} x={x} L={L} camX={camX} span={14}>
             {(xx) => (
               <group position={[xx, 0, z]} rotation={[0.05 * Math.sin(sway(2.9) * t + x * 2.1), 0, 0.09 * Math.sin(sway(2.3) * t + x * 1.3 + z)]}>
-                <Daisy x={0} z={0} c={c} s={s} />
+                <Daisy x={0} z={0} c={pal.flori[c] ?? c} s={s} />
               </group>
             )}
           </Periodic>

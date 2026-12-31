@@ -367,6 +367,12 @@ trecut proba și arată sau sună mai bine decât înainte.
 | 2026-12-30 | Fiecare animal cu glasul lui (`kids_cine_face_muzica.py glasuri`), iar vaca, pisica, rața și celelalte își spun sunetul de două ori: ascunse și la vedere | al nostru, gratuit | copilul leagă sunetul de animal și ghicește cu urechea, nu cu ochiul | **adoptat** în episodul automat |
 | 2026-12-30 | [OptimAI Sound Edge](https://huggingface.co/optimainetwork/OptimAI-Sound-Edge): efecte sonore după descriere, 1–10 s, 48 kHz | Apache-2.0, deci și pentru bani; 118 MB, merge pe procesor, doar cu `onnxruntime` și `numpy` | foșnete de frunze și ambianță mai adevărate decât ale noastre; la glasuri de animale scapă uneori și câte o voce | de urmărit: neprobat încă |
 | 2026-12-30 | [Phonon](https://huggingface.co/gradium/phonon-31m-en), voce mică pe procesor: din 10 decembrie știe 15 limbi ([sursa](https://tilnote.io/en/pages/6b1fbb5374bdc07e4faab5ab)) | engleza e Apache-2.0; limbile noi sunt CC BY-NC | o voce mai vie în engleză | **nu** pentru română: nu e printre cele 15 limbi; de urmărit doar pentru engleză |
+| 2026-12-31 | Blup din filme, calculat direct în browser (`remotion/src/kids/three/blupJeleu.ts`): aceleași formule de jeleu ca în Blender (`blender/blup.py`), cu gură scobită, dinți, limbă, pleoape și brațe care cresc din corp | al nostru, gratuit | episodul automat are același Blup ca filmele; randarea nu durează mai mult (50 s în loc de 56 s la 36 de cadre) | **adoptat**; `kids_check` compară cele două corpuri |
+| 2026-12-31 | Ton neutru ([Khronos PBR Neutral](https://www.khronos.org/news/press/khronos-pbr-neutral-tone-mapper-released-for-true-to-life-color-rendering-of-3d-products), în biblioteca `postprocessing` pe care o avem) în locul celui de film (ACES), plus saturație și contrast care se opresc la 0 și la 1 (`Post.Grad`) | gratuit | rozul, verdele și galbenul rămân vii, fără pete negre | **adoptat** în episodul automat |
+| 2026-12-31 | Netezirea marginilor cu FXAA, la sfârșitul imaginii | gratuit, în biblioteca pe care o avem | aceeași imagine ca la netezirea de 4 ori, dar mai repede: 52 s în loc de 66 s la 36 de cadre | **adoptat** în episodul automat |
+| 2026-12-31 | [three.js r188](https://whatsnew.fyi/product/three-js/releases/r188) (21 dec.): lumina de fond dă reflexii pe materialele lucioase | MIT | jeleul ar luci mai natural | de urmărit: biblioteca noastră de efecte cere o versiune sub 188, iar aceasta are abia zece zile; rămânem la 187 |
+| 2026-12-31 | [Remotion 4.0.552](https://whatsnew.fyi/product/remotion/releases/v4.0.552) (28 dec.) | licența Remotion de acum | doar reparații, nimic despre viteză | **nu** acum: rămânem la 4.0.547 |
+| 2026-12-31 | [ACE Music v1 Flash](https://docs.comfy.org/tutorials/audio/ace-music/ace-music-v1-flash) (11 dec.): cântece întregi după o descriere, și instrumentale | codul e Apache-2.0, modelul are licența lui (se poate folosi și pentru bani, cu limite); cere cam 13 GB pe disc și 8 GB de placă video; merge și pe procesor, dar n-am găsit cât durează | melodii mai bogate pentru clipul lung de pe YouTube | de urmărit: neprobat; la filme și la episodul automat muzica se scrie după imagine, pe bătaie |
 
 ## 6. Jurnal de studiu
 
@@ -1071,3 +1077,39 @@ Regula proprietarului (21 dec.): orice studiu al concurenței acoperă **cel pu�
     ceas, trei animale, de fiecare dată altele, și întrebarea „Câte animale ai numărat? 3 / 4”. **Scris înainte de postare**: trece de 120 de vizualizări la 6
     ore, pierde sub 40% din oameni în trei secunde (emisiunea veche: 120 și 47%, 9 postări) și strânge cel puțin trei voturi la prima mie de vizualizări
     (până acum, media era 0,9).
+- **2026-12-31: prima copie cu cel mult 33% plecați în trei secunde trece mereu de 300 de vizualizări; peste 45%, niciodată.** 46 de postări cu filme pe Instagram,
+  din care 24 sunt prima copie a filmului:
+
+  | Pleacă în 3 s | Prime copii | Peste 300 de vizualizări | Vizualizări |
+  |---|---|---|---|
+  | cel mult 33% | 9 | **9** | 432–3.222 |
+  | 33–37% | 2 | 2 | 432 și 482 |
+  | 37–45% | 2 | 1 | 186 și 1.511 |
+  | peste 45% | 11 | **0** | 153–230 |
+
+  La a doua copie nu mai contează nimic: niciuna din 22 n-a trecut de 300, nici cea cu 30% plecați (166). Deci ținta oricărui episod nou: sub 37%.
+  - **Ce nu explică plecările** (măsurat pe imagine, la toate 46): saturația, contrastul, lumina, detaliile, cât din cadru e roz, cât se mișcă în prima
+    treime de secundă și cea mai mare schimbare din prima secundă. Niciuna nu merge împreună cu plecările (corelație cel mult 0,26, p cel puțin 0,22).
+    Deci o imagine mai vie nu e, singură, rețeta.
+  - **Ce au în comun cele nouă bune, privite cu ochiul** (observație, nu dovadă): un singur lucru clar se întâmplă în prima secundă sau două, cu puține
+    elemente, iar Blup ocupă cam jumătate din lățime.
+  - **Episodul automat, prima măsurătoare**: pe EN, 124 de vizualizări în 5,6 ore și 45,7% plecați. A trecut de 120, cum am scris înainte, dar pleacă aproape
+    la fel de mulți ca la emisiunea veche (47%). Sondajul: niciun vot. Răspunsul la secunda 2 și ceasul nu ajung singure.
+  - **Ce facem cu asta**: în episodul automat, Blup e de azi același ca în filme, culorile sunt vii, iar în prima secundă se întâmplă ceva: la glas, Blup
+    tresare și sare, iar pe fiecare bătaie a ceasului animalul scoate capul din altă parte a tufișului. E o probă, nu o rețetă dovedită. **Scris înainte de
+    postare**: pleacă sub 38% în trei secunde și trece de 200 de vizualizări la 6 ore, pe cel puțin unul din conturi.
+  - **Cei 50 de creatori, în ultimele 24 de ore**: contul cu lecții a câștigat cam 17.500 de urmăritori, mai mult decât oricare altul, deși are 264.000, nu
+    milioane. La mia de aprecieri noi: lecțiile 169 de urmăritori (3 conturi), „pune degetul pe ecran” 11 (1 cont), glumele și poveștile 0 la contul din
+    mijloc (43 de conturi). A șaptea citire cu același rezultat.
+  - **„Partea a 2-a” nu moștenește nimic.** La cei 50, clipurile numerotate 2, 3 sau mai mult (31) fac cât un clip obișnuit al contului (0,96 din mediană;
+    cele 6.462 fără număr: 1). Iar după o parte care a explodat, următoarea a strâns 1%, 7%, 39% și 46% din aprecierile ei (patru perechi, patru conturi).
+    Chiar clipul săptămânii, cu organele corpului, are 156.082 de aprecieri, iar partea a doua, ieșită a doua zi, 1.151. Deci mecanica bună se repetă cu altă
+    temă și cu titlul ei, fără „partea 2” în titlu sau în primul rând.
+  - **Fraza oricărei mame crește și a doua zi**: gluma cu părul ud a ajuns de la 129.770 la 274.862 de aprecieri, de 120 de ori mediana contului.
+  - **Coperțile salturilor de azi**, cinci la rând: patru au un titlu de 2–5 cuvinte, cu litere groase, în treimea de sus, iar fețele stau sub el. Una pune o
+    întrebare la care răspunzi privind poza: „de ce e unul în plus?”. Mecanica se potrivește la noi: „Cine e în plus?”, cu personajele noastre.
+  - **Pe YouTube, oamenii ne găsesc prin căutare, dar nu rămân.** În ultimele 14 zile, 160 din 253 de vizualizări (RO 127 din 196, EN 33 din 57) vin din căutare,
+    iar cine vine de acolo se uită, în medie, 7–9 secunde. Shorts-urile găsite cel mai des: „Cine a mâncat căpșuna? Joc de memorie cu fructe pentru copii”
+    (34 din 35 de vizualizări) și „Desene animate de Crăciun cu Blup” (20 din 31). În titlul lor, după primul rând, vine o frază pe care o scrie un părinte în
+    căutare. Sunt puține vizualizări, deci o idee, nu o regulă: la următoarele filme, a doua parte a titlului de YouTube e o frază căutată („joc de
+    memorie pentru copii”, „sunetele animalelor”), iar după două săptămâni comparăm.

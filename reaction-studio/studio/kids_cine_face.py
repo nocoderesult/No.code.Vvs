@@ -57,7 +57,8 @@ PE_ZI = 2  # câte episoade automate pe zi, pe un cont
 # ---------------------------------------------------------------- momentele, în cadre (30 pe secundă)
 ASK, SND, RV, NUM, SCRIS, TINE = 10, 50, 120, 6, 9, 60  # față de începutul rundei: întrebarea, glasul, răspunsul; față de răspuns: numele spus, numele scris, cât ține
 RAS, FINAL, INAPOI = 90, 120, 60  # la păcăleală răspunsul ține mai mult (râd toți); la final intră toți înapoi în tufiș (primul atinge frunzele la INAPOI)
-TITLU_Y, VORBA_Y, CEAS0 = 392, 392, (250, 770)
+TITLU_Y, VORBA_Y, CEAS0 = 392, 392, (172, 672)  # ceasul din prima rundă stă sub titlu, la stânga: la săritura din primele cadre, capul lui Blup ajungea sub el (6.20)
+COPERTA_MS = 300  # coperta: Blup în aer, cu mâinile sus, iar din tufiș se văd ochii; la 420 era deja turtit la aterizare, iar animalul ascuns de tot
 
 
 def runde() -> list[dict]:
@@ -281,7 +282,7 @@ def make(langs=("en", "ro"), animale: list[str] | None = None, seed: int | None 
     hist = json.loads(STATE.read_text()) if STATE.exists() else {"used": [], "episodes": []}; rng = random.Random(seed if seed is not None else dt.datetime.now().timestamp()); res = []
     for lang in langs:
         aa = animale or alege(hist, lang, rng); joc = joc_nou(hist, lang); ep = f"cineface-{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}-{lang}"; p = recuzita(lang, aa); out = OUT / f"{ep}.mp4"; raw = imagine(p, PUB / "render" / ep); montaj(raw, p, out); raw.unlink(missing_ok=True)
-        m = {"file": str(out), "lang": lang, "episode": ep, **texte(lang, aa, joc), "objects": aa, "music": "cine_face", "choices": {"format": "cineface", "ecran": "titlu"}, "sondaj": sondaj(lang), "cover_ms": 420, "look": "3d"}
+        m = {"file": str(out), "lang": lang, "episode": ep, **texte(lang, aa, joc), "objects": aa, "music": "cine_face", "choices": {"format": "cineface", "ecran": "titlu"}, "sondaj": sondaj(lang), "cover_ms": COPERTA_MS, "look": "3d"}
         out.with_suffix(".json").write_text(json.dumps(m, ensure_ascii=False, indent=1)); res.append(m)
         hist["episodes"].append({"id": ep, "format": "cineface", "series": SERIES, "lang": lang, "objects": aa, "joc": joc, "look": "3d", "choices": m["choices"], "time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     STATE.parent.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps(hist, ensure_ascii=False, indent=1)); return res

@@ -27,6 +27,7 @@ from . import kids_film_sound as S
 from .kids_film_contrarii import glas, tunde
 from .kids_film_stranut import limita
 from .kids_film_sunete import _val, latrat, muu
+from .kids_film_turn import vant
 from .kids_music import n, render
 
 PUB, BAT, FPS = C.PUB, C.BAT, C.FPS
@@ -67,16 +68,18 @@ def muzica(path: Path):
         if not ultimul:
             for b, x, v in ((2.5, "E5", 52), (3, "G5", 58), (3.5, "D5", 50)): add(rv + b * BAT, XY, x, v, .3, u)
 
-    def mers(f0, u, spre=None):
-        """Cinci țopăieli, cinci note în sus, una la fiecare atingere a pământului."""
+    def mers(f0, u, spre=None, capra=False):
+        """Cinci note în sus, una la fiecare atingere a pământului. La „capra” Blup e în aer la primele două, deci ele sună ușor și fără bas."""
         for i, x in enumerate(spre or ("G4", "A4", "B4", "C5", "D5")):
-            f = f0 + (i + 1) * OPT; add(f, MR, x, 66 + 3 * i, .3, u); add(f, PZ, n(x) - 12, 52, .25, u); drum(f, 70, 34)
+            f = f0 + (i + 1) * OPT; aer = capra and i < 2; add(f, MR, x, 58 if aer else 66 + 3 * i, .3, u)
+            if aer: continue
+            add(f, PZ, n(x) - 12, 52, .25, u); drum(f, 70, 34)
             if i % 2 == 0: add(f, BS, ("G2", "D2", "G2")[i // 2], 66, .35, u)
         add(f0, BS, "G2", 60, .35, u)
 
     for k, (r, u) in enumerate(zip(rs, TREAPTA)):
         mic = k == len(rs) - 1
-        if k: mers(r["s"], u)
+        if k: mers(r["s"], u, capra=True)
         asculta(r["rv"], u, mic); raspuns(r["rv"], u, mic)
     # păcăleala: după „Eu!” râd toți, iar xilofonul râde cu ei; tuba face „um-pa”
     f = rs[-1]["rv"] + 3 * BAT; u = TREAPTA[-1]
@@ -87,6 +90,12 @@ def muzica(path: Path):
     for i, x in enumerate(("E5", "D5", "B4", "G4")): add(e + C.INAPOI + i * OPT, MR, x, 74 - 4 * i, .3); add(e + C.INAPOI + i * OPT, PZ, n(x) - 12, 60 - 3 * i, .25); add(e + C.INAPOI + i * OPT, FG, n(x) - 24, 44, .3)
     for x, v in (("G3", 32), ("B3", 28), ("F4", 28)): add(e + C.INAPOI + 3 * OPT, TR, x, v, (C.TOTAL - e - C.INAPOI - 3 * OPT) / BAT)
     render(E, path, PROG, bpm=120, gain=.7, tail=.3)
+
+
+def fluier(dur: float) -> np.ndarray:
+    """Fluierul din desenele animate: urcă o octavă cât se ridică Blup și coboară pe nota pe care aterizează (sol, sol de sus, si)."""
+    u = np.arange(int(S.SR * dur)) / (S.SR * dur); h = np.sin(np.pi * u); jos = np.where(u < .5, 392.0, 493.9); f = jos * (784.0 / jos) ** h * (1 + .010 * np.sin(2 * np.pi * 6.5 * u * dur)); ph = 2 * np.pi * np.cumsum(f) / S.SR
+    return (np.sin(ph) + .16 * np.sin(2 * ph) + .05 * np.sin(3 * ph)) * np.minimum(1, u / .05) * np.minimum(1, (1 - u) / .08) * (.55 + .45 * h)
 
 
 def pat() -> Path:
@@ -101,15 +110,19 @@ def pat() -> Path:
         w = Path(d) / "muzica.wav"; muzica(w); m = R.citeste(w)
     act = np.convolve(np.abs(m).max(1), np.ones(4410) / 4410, "same") > .02; put(M, m, 0, 10 ** (-21.5 / 20) / (np.sqrt((m[act] ** 2).mean()) + 1e-9))
 
-    def mers(f0):
-        for i in range(5): put(X, S.boing(250 + 14 * i, .15, .9), f0 + i * OPT, .050, .42); put(X, S.thump(.13), f0 + (i + 1) * OPT, .13, .42); put(X, S.boing(420 + 30 * (i % 3), .10, .8), f0 + (i + .55) * OPT, .018, .32)
+    def mers(f0, capra=False):
+        if capra:  # sare peste prietenul abia găsit: arcul, fluieratul care urcă și coboară cu el, și căderea, exact pe optimea a treia
+            put(X, S.boing(215, .30, 1.1), f0, .095, .36); put(X, fluier(3 * OPT / C.FPS), f0, .085, .44); put(X, vant(.62, 1.0, 9), f0 + 2, .060, .46); put(X, S.thump(.20), f0 + 3 * OPT, .20, .50); put(X, S.boing(300, .16, .8), f0 + 3 * OPT, .045, .50)
+        for i in range(3 if capra else 0, 5): put(X, S.boing(250 + 14 * i, .15, .9), f0 + i * OPT, .050, .42); put(X, S.thump(.13), f0 + (i + 1) * OPT, .13, .42); put(X, S.boing(420 + 30 * (i % 3), .10, .8), f0 + (i + .55) * OPT, .018, .32)
 
+    put(X, S.boing(240, .20, .8), 2, .045, .40); put(X, S.thump(.13), 13, .11, .40)  # Blup tresare la primul glas și cade la loc
     for k, r in enumerate(rs):
         mic = k == len(rs) - 1; ton = 2 ** (TREAPTA[k] / 12)
-        if k: mers(r["s"])
+        if k: mers(r["s"], capra=True)
         put(X, H.fosnet(.42, 10 + k, 1300, 7600, 45), r["snd"] - 2, .055, .60)  # tufișul se mișcă la glas
         for i in range(3):
-            f = r["rv"] - (3 - i) * BAT; put(X, kids_ceas._toc((659.3, 784.0, 880.0)[i] * ton), f, .20); put(X, H.fosnet(.16, 30 + 5 * k + i, 1500, 7000, 50), f, .035 + .012 * i, .60)
+            f = r["rv"] - (3 - i) * BAT; put(X, kids_ceas._toc((659.3, 784.0, 880.0)[i] * ton), f, .20); put(X, H.fosnet(.16, 30 + 5 * k + i, 1500, 7000, 50), f, .035 + .012 * i, (.50, .72, .62)[i])
+            put(X, S.bloop(420 + 90 * i, 760 + 160 * i, .08), f - 1, .024, (.50, .72, .62)[i])  # capul care iese din tufiș, în stânga, în dreapta, la mijloc
         put(X, H.fosnet(.50, 50 + k, 1100, 8600, 85), r["rv"], .15, .60); put(X, S.boing(330 if mic else 205, .30, 1.0), r["rv"], .12, .58); put(X, S.bloop(300, 1200 if mic else 900, .14), r["rv"], .09, .58)
         put(X, S.boing(260, .22, .8), r["rv"] + 1, .045, .36); put(X, S.thump(.14), r["rv"] + 9, .13, .36)  # Blup tresare și sare înapoi
         put(X, S.thump(.12 if mic else .22), r["rv"] + 10, .16 if mic else .27, .58); put(X, S.boing(300 if mic else 170, .20, .5), r["rv"] + 10, .05, .58)
