@@ -428,8 +428,8 @@ Prietenul găsit își face sunetul cu gura în cartonaș.
 adus nicio vizionare în primele zile, iar copiii mici se uită mult pe televizor, unde merg clipurile lungi. Clipul lung
 (`studio/kids_tv.py`, `remotion/src/kids/ParadeTV.tsx`) pune cele 6 parade desenate una după alta, pe lat (1920×1080,
 ~5 minute), cu o trecere roz între ele și capitole în descriere; doar ultima paradă se încheie cu „pa-pa”. Se postează
-**doar pe YouTube**; Instagram și Facebook rămân pentru rularea următoare. Primul s-a postat la cerere
-(`format=tv`); de atunci rulările programate îl fac singure, cel mult o dată pe săptămână pe fiecare canal, iar fiecare
+**doar pe YouTube**. Primul s-a postat la cerere
+(`format=tv`); de atunci rulările programate îl fac singure, cel mult o dată pe săptămână pe fiecare canal, pe lângă episodul scurt de pe Instagram și Facebook (`kids_autopost.imparte`), iar fiecare
 episod începe cu altă paradă (`kids_tv.order`). Urmărește-i vizionările față de Shorts: dacă aduce vizionări, merită
 clipuri lungi mai des și categorii noi pentru ele; dacă nu, `kids_tv.AUTO = False` le oprește. Scenele desenate au și
 varianta lată (`wide` în `friends/*Scene.tsx`, cu `Band` și `SceneSvg` din `kit.tsx`): o scenă nouă are nevoie de ea

@@ -40,7 +40,7 @@ def order(ep: int) -> list[str]:
     return ORDER[k:] + ORDER[:k]
 
 
-AUTO = True  # rulările programate fac singure clipul lung, o dată pe săptămână, după ce primul a fost postat la cerere
+AUTO = True  # rulările programate fac singure clipul lung, o dată pe săptămână, pe lângă episodul scurt (kids_autopost.imparte)
 
 
 def _hist() -> dict:
