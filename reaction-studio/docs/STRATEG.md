@@ -367,7 +367,9 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
 - Blup și cel mic sunt cei din filme (31 dec.): `blupJeleu.ts` are formulele din `blender/blup.py`. Schimbi corpul, gura sau brațele în Blender → le schimbi
   și acolo; `kids_check` îi pune alături;
 - cine se ascunde stă unde spune `CineFace3D.ivire`: iese pe bătăile ceasului din stânga, din dreapta, apoi de sus, cu ochii la vedere și cu botul acoperit. Un animal
-  nou cere și înălțimea ochilor (`OCHI`), cât de în spate stă (`IN_SPATE`), iar în `scripts/pajiste.mjs`, capul și botul lui (`CAP`, `BOT`);
+  nou cere și înălțimea ochilor (`OCHI`), cât de în spate stă (`IN_SPATE`), iar în `scripts/pajiste.mjs`, capul, botul și trupul lui (`CAP`, `BOT`, `TRUP`);
+- pozițiile tuturor, la fiecare cadru, vin din `CineFace3D.miscari`. La drum, Blup sare peste prietenul abia găsit, ca la „capra”: nimeni nu trece prin nimeni,
+  iar `kids_check` numără atingerile;
 - jocurile care au mers se repetă cu altă temă și cu titlul lor, fără „partea 2”: la cei 50 de creatori, a doua parte a unui clip care a explodat a strâns între
   1% și 46% din prima (31 dec.);
 - `kids_check` îi controlează momentele, scrisul, vocile, textele și alegerea animalelor. Rezultatele le compari cu ale filmelor abia după patru

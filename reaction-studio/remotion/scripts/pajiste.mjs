@@ -1,5 +1,6 @@
 // Episodul „Cine face MUUU?” (CineFace3D): câte flori, fire de iarbă și ciuperci cad în fâșia prin care trec eroii (pajiste) și de câte ori
 // trece o frunză prin fața celui care tocmai a sărit din tufiș (frunza). Trebuie zero la amândouă.
+// Mai verifică și dacă eroii trec unul prin altul (ating) și dacă din tufiș se vede botul (botul).
 // Rulat de studio/kids_check.py: node scripts/pajiste.mjs → {"inauntru":0,"pe_fata":0,"flori":…,"inainte":…}
 import { build } from "esbuild";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -9,11 +10,11 @@ import { pathToFileURL } from "node:url";
 
 const aici = path.resolve(import.meta.dirname, ".."), loc = mkdtempSync(path.join(tmpdir(), "pajiste-")), out = path.join(loc, "p.mjs");
 await build({
-  stdin: { contents: `export { pajiste, FASIE, RAZE, frunza, FRUNZE, SHOW, PLANURI, OCHI, ivire, leganat } from "./src/kids/three/CineFace3D"; export { makeScatter, BUSH_S, BUSH_Z } from "./src/kids/three/WordsShow3D"; export { CREASTA } from "./src/kids/three/ToyWorld";`, resolveDir: aici, loader: "ts" },
+  stdin: { contents: `export { pajiste, FASIE, RAZE, frunza, FRUNZE, SHOW, PLANURI, OCHI, ivire, leganat, miscari } from "./src/kids/three/CineFace3D"; export { corp } from "./src/kids/three/blupJeleu"; export { makeScatter, BUSH_S, BUSH_Z } from "./src/kids/three/WordsShow3D"; export { CREASTA } from "./src/kids/three/ToyWorld";`, resolveDir: aici, loader: "ts" },
   bundle: true, platform: "node", format: "esm", outfile: out, logLevel: "error", loader: { ".png": "empty", ".jpg": "empty" },
   banner: { js: `import { createRequire } from "node:module"; const require = createRequire(${JSON.stringify(pathToFileURL(path.join(aici, "x.js")).href)});` },
 });
-const { pajiste, FASIE, RAZE, makeScatter, frunza, FRUNZE, SHOW, PLANURI, OCHI, ivire, leganat, BUSH_S, BUSH_Z, CREASTA } = await import(pathToFileURL(out).href);
+const { pajiste, FASIE, RAZE, makeScatter, frunza, FRUNZE, SHOW, PLANURI, OCHI, ivire, leganat, miscari, corp, BUSH_S, BUSH_Z, CREASTA } = await import(pathToFileURL(out).href);
 const S = pajiste(4), V = makeScatter(4 * 6.4, [0, 1, 2, 3].map((k) => k * 6.4 + 1.2));
 const rau = (Q) => Object.keys(RAZE).reduce((a, k) => a + Q[k].filter((q) => q[1] + RAZE[k](q) > FASIE[0] + 1e-9 && q[1] - RAZE[k](q) < FASIE[1] - 1e-9).length, 0);
 // fața, văzută din planurile de după răspuns (B și A la animale, M la cel mic): o frunză mai aproape decât ea, în conul ei, o acoperă
@@ -65,5 +66,45 @@ for (const slug of Object.keys(OCHI)) for (const [prima, r] of [[true, { snd: 1,
   }
   if (Math.min(...vazut) < cadreOchi) { cadreOchi = Math.min(...vazut); cine.ochi = `${slug}: ${vazut}`; }
 }
-console.log(JSON.stringify({ botul, ochi: cadreOchi, cine, inauntru: rau(S), pe_fata: peFata, inainte_inauntru: rau(V), flori: S.flowers.length, inainte: V.flowers.length }));
+// nimeni nu trece prin nimeni (GRESELI 2.123): la fiecare cadru, la toate animalele, puncte de pe trupul, capul, botul și urechile fiecăruia față de
+// trupul lui Blup (chiar formula lui) și față de trupurile și capetele celorlalți. Se numără doar ce se vede în cadru.
+const TRUP = { dog: [0, 0.5, -0.1, 0.42, 0.4, 0.47], chicken: [0, 0.64, -0.05, 0.56, 0.55, 0.6], pig: [0, 0.58, -0.12, 0.58, 0.5, 0.64], cow: [0, 0.64, -0.12, 0.6, 0.53, 0.68], cat: [0, 0.47, -0.08, 0.4, 0.44, 0.42],
+  duck: [0, 0.56, -0.05, 0.5, 0.45, 0.58], horse: [0, 0.66, -0.1, 0.5, 0.43, 0.62], lion: [0, 0.5, -0.1, 0.42, 0.42, 0.5], elephant: [0, 0.66, -0.15, 0.6, 0.54, 0.7] };
+const MARGINI = { elephant: [[-0.62, 1.3, 0.1, 0.36, 0.42, 0.06], [0.62, 1.3, 0.1, 0.36, 0.42, 0.06]], lion: [[0, 1.2, -0.02, 0.66, 0.64, 0.2]] };
+const MIC = [0, 0.86, 0, 0.93, 0.86, 0.86], MIC_S = 0.5, BLUP = { z: 1.0, s: 0.82, m: 0.92 };
+const forme = (slug) => (slug === "mic" ? [MIC] : [TRUP[slug], CAP[slug], ...BOT[slug], ...(MARGINI[slug] ?? [])]);
+const sfera = Array.from({ length: 11 }, (_, i) => Array.from({ length: 16 }, (_, j) => [Math.sin((i / 10) * Math.PI) * Math.cos((j / 16) * 2 * Math.PI), Math.cos((i / 10) * Math.PI), Math.sin((i / 10) * Math.PI) * Math.sin((j / 16) * 2 * Math.PI)])).flat();
+// momentele rundelor vin din kids_cine_face.runde(): [[s, snd, rv, ex], …, total]
+const DATE = JSON.parse(process.argv[2] ?? "[[0,1,60,120],[120,170,240,300],[300,350,420,480],[480,530,600,690],810]"), TOTAL = DATE.at(-1);
+const RUNDE = DATE.slice(0, -1).map(([s, snd, rv, ex], i) => ({ s, snd, rv, name: rv + 6, again: rv + (i < 3 ? 34 : 6), ex }));
+const sunet = { audio: "", duration: 1, amp: Array(60).fill(0.5) };
+const vede = (P, cam) => {
+  const d = min(cam.at, cam.pos), L = lung(d), w = d.map((v) => v / L), h = Math.hypot(w[0], w[2]), r = [-w[2] / h, 0, w[0] / h], q = min(P, cam.pos), z = dot(q, w), T = Math.tan((19 * Math.PI) / 180);
+  return z > 0 && Math.abs(dot(q, r)) < z * T * (9 / 16) && Math.abs(q[1] - (z / L) * d[1]) < z * T;
+};
+let ating = 0;
+const unde = {};
+for (const trei of [["cow", "dog", "horse"], ["dog", "cat", "elephant"], ["cat", "duck", "lion"], ["duck", "pig", "chicken"], ["pig", "cow", "dog"], ["cow", "horse", "cat"], ["dog", "elephant", "duck"], ["cat", "lion", "pig"], ["duck", "chicken", "cow"], ["pig", "elephant", "horse"], ["duck", "horse", "elephant"]]) {
+  const rounds = [...trei, "mic"].map((slug, i) => ({ ...RUNDE[i], slug, sound: sunet, again_t: sunet })), end = RUNDE.at(-1).ex, total = TOTAL;
+  for (let f = 0; f < total; f++) {
+    const m = miscari({ rounds, end, total, beat: 15, blup: [] }, f), aer = Math.sin(Math.PI * m.hop), cad = m.hop > 0.85 ? Math.sin(((m.hop - 0.85) / 0.15) * Math.PI) : 0, sy = 1 + 0.1 * aer - 0.15 * cad, K = BLUP.s * BLUP.m;
+    const inBlup = ([x, y, z]) => corp((x - m.bX) / (K / Math.sqrt(sy)), (z - BLUP.z) / (K / Math.sqrt(sy)), (y / BLUP.s - 0.9 * m.salt * aer * aer) / (BLUP.m * sy)) < -0.03;
+    const lume = rounds.map((r, j) => {
+      const a = m.who(j);
+      if (!a) return null;
+      const S = r.slug === "mic" ? MIC_S : MARE, c = Math.cos(a.rot), s = Math.sin(a.rot);
+      const du = ([x, y, z]) => [a.pos[0] + S * a.s[0] * (x * c + z * s), a.pos[1] + S * a.s[1] * y, a.pos[2] + S * a.s[2] * (z * c - x * s)];
+      const din = (P) => { const X = (P[0] - a.pos[0]) / S / a.s[0], Z = (P[2] - a.pos[2]) / S / a.s[2]; return [X * c - Z * s, (P[1] - a.pos[1]) / S / a.s[1], X * s + Z * c]; };
+      return { pct: forme(r.slug).flatMap((e) => sfera.map((q) => du([e[0] + e[3] * q[0], e[1] + e[4] * q[1], e[2] + e[5] * q[2]]))), are: (P) => { const q = din(P); return forme(r.slug).slice(0, 2).some((e) => ((q[0] - e[0]) / e[3]) ** 2 + ((q[1] - e[1]) / e[4]) ** 2 + ((q[2] - e[2]) / e[5]) ** 2 < 0.94); } };
+    });
+    lume.forEach((A, j) => {
+      if (!A) return;
+      const nota = (cu, nr) => { ating++; const k = `${trei.concat("mic")[j]}–${cu}`; unde[k] = [...(unde[k] ?? []), `${f}:${nr}`]; };
+      const b = A.pct.filter((P) => inBlup(P) && vede(P, m.cam)).length;
+      if (b) nota("Blup", b);
+      lume.forEach((B, i) => { if (B && i !== j) { const nr = A.pct.filter((P) => B.are(P) && vede(P, m.cam)).length; if (nr) nota(trei.concat("mic")[i], nr); } });
+    });
+  }
+}
+console.log(JSON.stringify({ botul, ochi: cadreOchi, ating, unde: Object.fromEntries(Object.entries(unde).map(([k, v]) => [k, `${v.length} cadre: ${v[0]} … ${v[v.length - 1]}`])), cine, inauntru: rau(S), pe_fata: peFata, inainte_inauntru: rau(V), flori: S.flowers.length, inainte: V.flowers.length }));
 rmSync(loc, { recursive: true });

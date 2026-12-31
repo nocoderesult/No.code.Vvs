@@ -46,6 +46,13 @@ const PESTE: Record<string, number> = { dog: 0.02, chicken: 0.04, pig: 0.03, cow
 const IN_SPATE: Record<string, number> = { dog: 0.24, chicken: 0.2, pig: 0.24, cow: 0.3, cat: 0.06, duck: 0.2, horse: 0.42, lion: 0.06, elephant: 0.54 };
 const WALK = 37.5; // cadre de mers: cinci țopăieli, fiecare atinge pământul pe o optime din muzică
 const HOPS = 5;
+// La drum, Blup sare peste prietenul abia găsit, ca la „capra”: o săritură cât trei țopăieli, iar prietenul se lasă în jos. Pe pământ, la mijlocul
+// drumului, treceau unul prin altul (GRESELI 2.123; scripts/pajiste.mjs verifică la fiecare cadru că nu se mai ating).
+const CAPRA = 3;
+const SALT_CAPRA = 2.6; // de câte ori mai sus decât o țopăială
+const SARE = 1.9; // cât de sus sar prietenii când vin și ei peste „capră”
+const FERIT = 0.34; // cât se trage „capra” înapoi pe sub Blup, ca el să aterizeze pe loc liber
+const RAR = 1.5; // cât loc e între doi prieteni care merg unul după altul
 const JUMP = 10;
 const SPERIAT = 0.22; // la răspuns, Blup tresare și sare înapoi atât, cât să-i facă loc celui care a sărit din tufiș
 const LOC = 0.85; // cât se mai dă înapoi la prim-planul animalului: altfel rămânea în cadru doar un braț roz, fără față
@@ -140,9 +147,8 @@ const Leaves: React.FC<{ x: number; f: number; seed: number }> = ({ x, f, seed }
   );
 };
 
-export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, blup }) => {
-  const f = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+/** Unde e fiecare la cadrul f: Blup, cine s-a ascuns, prietenii găsiți și camera. Stă separat de desen ca să-l citească și scripts/pajiste.mjs. */
+export const miscari = ({ rounds: rs, end, total, beat }: CineProps, f: number, fps = 30) => {
   const n = rs.length;
   const L = n * PAS;
   const back = end + WALK + 14; // de aici ceasul mișcărilor mici (clipit, respirat) merge spre 0, ca bucla să nu sară
@@ -167,12 +173,13 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
       wu = (f - a) / (b - a);
     }
   }
+  const capra = (k: number) => (k < n ? CAPRA : 0); // la ultimul drum, cel mic fuge înainte: Blup nu are peste cine sări
   const prog = (g: number, lin = false) => {
     let x = 0;
     for (let k = 1; k <= n; k++) {
       const [a, b] = win(k);
       const u = c01((g - a) / (b - a)) * HOPS;
-      x += lin ? smooth(u / HOPS) : (Math.min(HOPS - 1e-6, u) === u ? Math.floor(u) + smooth(u - Math.floor(u)) : HOPS) / HOPS;
+      x += lin ? smooth(u / HOPS) : (u < capra(k) ? u : u < HOPS ? Math.floor(u) + smooth(u - Math.floor(u)) : HOPS) / HOPS;
     }
     return stop(0) + PAS * x;
   };
@@ -180,7 +187,7 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   const back0 = rs.reduce((x, r, k) => {
     const a = r.slug === "mic" ? r.rv + 40 : win(k + 1)[0]; // la păcăleală vine înapoi lângă cel mic, să râdă împreună
     const loc = r.slug === "mic" ? 0.12 * smooth((f - r.rv) / JUMP) : LOC * smooth((f - r.again + 7) / 9);
-    return x + (SPERIAT * smooth((f - r.rv) / JUMP) + loc) * (1 - smooth((f - a) / 16));
+    return x + (SPERIAT * smooth((f - r.rv) / JUMP) + loc) * (1 - (r.slug === "mic" ? smooth((f - a) / 16) : c01(((f - a) / WALK) * (HOPS / CAPRA)))); // la „capra” sare de unde e, cu viteza dreaptă
   }, 0);
   const bX = prog(f) - back0;
   const camB = prog(f, true);
@@ -223,23 +230,21 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   }
   cam = { pos: [cam.pos[0] + 0.02 * Math.sin(t * 0.7), cam.pos[1] + 0.015 * Math.sin(t * 0.9), cam.pos[2]], at: cam.at };
 
-  // —— cine e în urma lui Blup: cel găsit ultimul e cel mai aproape, dar la păcăleală primul animal trece în față, să se vadă ——
+  // —— cine e în urma lui Blup: în ordinea în care au fost găsiți, deci la păcăleală primul animal e chiar lângă el ——
   const TRICK = n - 1;
-  const slot = (j: number) => {
-    const last = Math.min(ri, n - 1);
-    const s0 = Math.max(0, last - 1 - j);
-    const fin = (j - 0 + (j === 0 ? 0 : 0)) as number; // la păcăleală: primul animal pe locul 0, ceilalți după el
-    const k = ri < TRICK ? 0 : ri > TRICK ? 1 : smooth((f - rs[TRICK].s) / WALK);
-    return lerp(s0, fin, k);
+  const behind = (j: number): V3 => [bX - 1.42 - RAR * j, 0, BLUP_Z - 0.35 - 0.3 * j];
+  // unde stă prietenul j cât e Blup la tufișul k: puțin mai în spate, în afara cadrului (altfel i s-ar tăia fața la margine); la păcăleală, lângă Blup
+  const locul = (j: number, k: number) => stop(k) - 1.42 - RAR * j - (k === TRICK ? 0 : 0.95);
+  // pe drumul spre tufișul k, prietenii vin după Blup și sar și ei peste cel abia găsit; el pornește după ce a trecut ultimul
+  const vine = (j: number, k: number, e: number): number => {
+    const own = lerp(locul(j, k - 1), locul(j, k), 1 - Math.pow(1 - c01(e / WALK), 1.35));
+    return Math.min(own, j > 0 ? vine(j - 1, k, e) - 1.42 : prog(rs[k - 1].ex + e) - (SPERIAT + LOC) * (1 - c01((e / WALK) * (HOPS / CAPRA))) - 1.45);
   };
-  const near = (() => {
-    // cât merg, vin aproape; la întrebări rămân mai în spate, în afara cadrului (altfel li s-ar tăia fața la margine)
-    if (ri >= TRICK) return 1;
-    return walking ? smooth(wu * 5) * (1 - smooth((wu - 0.86) * 7)) : 0;
-  })();
-  // la păcăleală se vede doar primul animal; ceilalți stau mai în spate, în afara cadrului
-  const rar = 0.95 + 0.6 * (ri === TRICK ? smooth((f - rs[TRICK].s - WALK + 8) / 8) : 0);
-  const behind = (j: number): V3 => [bX - 1.42 - rar * slot(j) - 0.95 * (1 - near), 0, BLUP_Z - 0.35 - 0.3 * slot(j)];
+  const pleaca = (k: number) => {
+    let e = 19.5;
+    while (k > 1 && e < WALK - 5 && vine(k - 2, k, e) < bx(k - 1) + SHOW[0] + 1.42) e += 0.5;
+    return e;
+  };
 
   // —— la final sar toți înapoi în tufiș: întâi cel mic, apoi ceilalți, iar primul animal ultimul, cu urechile la vedere ——
   const inBush = (j: number) => end + 60 - JUMP + (j === TRICK ? 0 : j === 0 ? n - 1 : n - 1 - j) * 7.5; // ating frunzele pe muzică (INAPOI = 60 din kids_cine_face.py)
@@ -290,14 +295,30 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
       return { ...P, pos: [bx(TRICK) + SHOW[0] + prog(f) - stop(TRICK), h, SHOW[1]], rot: walking ? 0.8 : 0.1, joy: 1, look: [0.35, 0.05], cheer: 0.6 };
     }
     // găsit: din locul unde a sărit pleacă după Blup
-    const goA = r.ex;
-    const u = smooth((f - goA) / 16);
     const sl = behind(j);
-    const h = walking ? 0.34 * Math.sin(Math.PI * hopPh(0.25 + 0.3 * j)) : idle;
-    const pos: V3 = f < goA + 16 ? [lerp(show[0], sl[0], u), h, lerp(show[2], sl[2], u)] : [sl[0], h, sl[2]];
-    let y = pos[1];
-    let look: [number, number] = [0.4, 0];
+    const topaie = 0.34 * Math.sin(Math.PI * hopPh(0.25 + 0.3 * j));
+    let pos: V3 = ri >= TRICK && !(walking && wk <= TRICK) ? [sl[0], walking ? topaie : idle, sl[2]] : [locul(j, ri), idle, sl[2]];
+    let jos = 0; // cât stă ghemuit
     let rot = walking ? 0.85 : 0.35;
+    if (walking && wk <= TRICK) {
+      const e = f - rs[wk - 1].ex;
+      if (j === wk - 1) {
+        // el e „capra”: se lasă jos, se uită în sus la cine îi sare peste cap și abia apoi se pune la coadă
+        const go = pleaca(wk);
+        const u = smooth((e - go) / (WALK - go));
+        jos = smooth(e / 4) * (1 - smooth((e - go) / 5));
+        pos = [lerp(show[0] - FERIT * smooth((e - 6) / 10), locul(j, wk), u), topaie * smooth((e - go - 2) / 4), lerp(show[2], sl[2], u)];
+        rot = lerp(-0.12, 0.85, smooth((e - 1) / 8));
+      } else {
+        const x = vine(j, wk, e);
+        const dx = x - bx(wk - 1) - SHOW[0] + FERIT;
+        const d = c01(dx > 0 ? dx / 2.4 : -dx / 1.65); // coboară mai departe decât urcă: urechile elefantului sunt late
+        const b = Math.cos((d * Math.PI) / 2) ** 2;
+        pos = [x, Math.max(topaie * (1 - b), SARE * b), sl[2]];
+      }
+    }
+    let y = pos[1];
+    let look: [number, number] = [0.4 - 0.25 * jos, 0.3 * jos];
     let open = 0;
     const TR = rs[TRICK];
     if (j === 0 && ri === TRICK && !walking) {
@@ -308,8 +329,34 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
       rot = e >= 0 && f < TR.rv ? 0.6 : 0.25;
       open = e >= 0 && e < 30 ? 0.35 : 0;
     }
-    return { ...P, pos: [pos[0], y, pos[2]], rot, joy: out || (ri === TRICK && f >= TR.rv) ? 1 : 0.3, look, open, face: "happy", cheer: 0 };
+    return { ...P, pos: [pos[0], y, pos[2]], s: [1 + 0.13 * jos, 1 - 0.2 * jos, 1 + 0.13 * jos], rot, joy: out || (ri === TRICK && f >= TR.rv) ? 1 : 0.3, look, open, face: "happy", cheer: 0 };
   };
+
+  // —— săriturile lui Blup ——
+  const reveal = f - R.rv;
+  let hop = 0;
+  let salt = 1;
+  if (walking) {
+    const u = wu * HOPS;
+    const q = capra(wk);
+    hop = u < q ? u / q : hopPh(0);
+    salt = u < q ? SALT_CAPRA : 1;
+  } else if (f >= 2 && f < 14) {
+    hop = (f - 2) / 12; // tresare la primul glas
+    salt = 0.6;
+  } else if (!out && reveal >= 0 && reveal < JUMP) hop = reveal / JUMP;
+  else if (!out && ri !== TRICK && f >= R.again - 7 && f < R.again + 3) {
+    hop = (f - R.again + 7) / 10;
+    salt = 0.35;
+  } else if (ri === TRICK && !out && reveal > 24) hop = ((reveal - 24) % beat) / beat;
+  return { n, L, t, out, ri, R, bx, amp, cam, TRICK, inBush, who, bX, hop, salt };
+};
+
+export const CineFace3D: React.FC<CineProps> = (props) => {
+  const { rounds: rs, end, total, beat, blup } = props;
+  const f = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const { n, L, t, out, ri, R, bx, amp, cam, TRICK, inBush, who, bX, hop, salt } = miscari(props, f, fps);
 
   // —— tufișurile ——
   const shakeOf = (k: number) => {
@@ -340,7 +387,6 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   // —— Blup ——
   const talking = blup.find((v) => f >= v.at && f < v.at + v.t.duration * fps);
   const talk = talking ? Math.min(1, (talking.t.amp[f - talking.at] ?? 0) * 1.3) : null;
-  const reveal = f - R.rv;
   // Ce face la cadrul g: fața, privirea, întoarcerea, mâinile, aplecarea și cât se turtește. Trecerea de la o stare la alta e lină fiindcă se ia
   // media ultimelor cadre. În primele 2 secunde tresare la glas (cadrul 2), apoi urmărește din ochi fiecare ivire: până pe 31 decembrie
   // stătea nemișcat până la răspuns, iar în primele 3 secunde pleca aproape jumătate din lume (GRESELI 1.26).
@@ -353,7 +399,9 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
     const k = g >= end ? n : rs.findIndex((r) => g < r.ex);
     const r = rs[Math.min(k, n - 1)];
     if (g >= total - 20 || g < 2) return S("curious", [0.65, 0.1], 0.5, ASCULTA, 0.05); // ultimul cadru = primul
-    if (pas(g)) return S("happy", [0.35, 0.02], 0.62, [0.42, 0.42]);
+    const sare = k > 0 && k < n ? g - rs[k - 1].ex : 99; // la „capra”: mâinile sus și privirea la prietenul de sub el
+    if (pas(g) && sare < 20) return S("happy", [0.3, sare < 13 ? -0.16 : 0.02], 0.5, [0.95, 0.95]);
+    if (pas(g)) return S("happy", [0.35, 0.02], 0.62, [0.74, 0.74]); // mai jos, mâna din spate îi stătea prietenului în dreptul gurii
     if (k === n) return g >= total - 46 ? S("happy", [0.05, 0.02], 0.2, [0.2, 0.88]) : S("happy", [0.55, 0.1], 0.42, [0.9, 0.9]);
     const e = g - r.rv;
     if (e >= 0) {
@@ -381,18 +429,6 @@ export const CineFace3D: React.FC<CineProps> = ({ rounds: rs, end, total, beat, 
   const yaw = med((s) => s.yaw);
   const lean = med((s) => s.lean);
   const brat = (i: 0 | 1) => ({ lift: med((s) => s.sus[i]) + 0.03 * Math.sin(t * 2.4 + i * 2) + (med((s) => s.sus[i]) > 0.8 ? 0.06 * Math.sin(t * 15 + i) : 0), fwd: 0 });
-  let hop = 0;
-  let salt = 1;
-  if (walking) hop = hopPh(0);
-  else if (f >= 2 && f < 14) {
-    hop = (f - 2) / 12; // tresare la primul glas
-    salt = 0.6;
-  } else if (!out && reveal >= 0 && reveal < JUMP) hop = reveal / JUMP;
-  else if (!out && ri !== TRICK && f >= R.again - 7 && f < R.again + 3) {
-    hop = (f - R.again + 7) / 10;
-    salt = 0.35;
-  } else if (ri === TRICK && !out && reveal > 24) hop = ((reveal - 24) % beat) / beat;
-
   const scatter = useMemo(() => pajiste(n), [n]);
   const focus: V3 = [cam.at[0], 0.9, lerp(cam.at[2], 0.3, 0.5)];
   const people = rs.map((r, j) => ({ r, a: who(j) }));

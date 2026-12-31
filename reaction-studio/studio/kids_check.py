@@ -312,11 +312,13 @@ def check_cine_face():
     mici = [f"„{' '.join(t)}” ({m:.0f} px)" for lang in ("ro", "en") for a in C.PRIMUL if (m := masuri(*(t := C.titlu(lang, [a])), 1, LAT)[0][1]) < 170]
     if mici:
         bad(f"cine face: titlul din primul cadru iese prea mic: {', '.join(mici)}")
-    g = subprocess.run(["node", "scripts/pajiste.mjs"], cwd=ROOT / "remotion", capture_output=True, text=True, timeout=90)
+    g = subprocess.run(["node", "scripts/pajiste.mjs", json.dumps([*([r[k] for k in ("s", "snd", "rv", "ex")] for r in C.runde()), C.TOTAL])], cwd=ROOT / "remotion", capture_output=True, text=True, timeout=90)
     try:  # florile din fâșia prin care trec eroii ies prin burta lui Blup (GRESELI 2.113)
         q = json.loads(g.stdout.splitlines()[-1])
         if q["inauntru"] or q["pe_fata"] or not q["inainte_inauntru"] or q["flori"] < .9 * q["inainte"]:
             bad(f"cine face: flori în locul prin care trec eroii sau frunze peste fața lor ({q})")
+        if q["ating"]:  # GRESELI 2.123: la drum, Blup trecea prin prietenul abia găsit
+            bad(f"cine face: eroii trec unul prin altul în {q['ating']} cadre: {q['unde']}")
         if q["botul"] or q["ochi"] < 4:  # GRESELI 2.115 și 2.121: la toate animalele, în fiecare cadru, din camera adevărată
             bad(f"cine face: din tufiș se vede botul sau ciocul înaintea întrebării, ori ochii nu se văd deloc ({q['botul']} cadre, ochii {q['ochi']} cadre: {q['cine']})")
     except (ValueError, IndexError, KeyError) as e:
