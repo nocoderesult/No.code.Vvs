@@ -100,6 +100,8 @@ Cauzele care țin de proprietar trec în raport, la „Ce trebuie să faci tu”
   departe în primele 3 secunde și felul titlului mare (avertisment, rezultat, curiozitate; `studio/kids_carlige.py`). Compară clipurile la
   aceeași vârstă: cifra din prima oră vine din prea puțini oameni. Sub tabel sunt voturile de la sondajele de pe Instagram: câte vin
   la mia de vizualizări și ce răspuns câștigă; de acolo afli ce cred oamenii și ce întrebare îi face să apese.
+  **Ținta oricărui episod nou: sub 37% plecați în primele trei secunde** (31 dec., 24 de prime copii pe Instagram: cu cel mult 33% au trecut de 300 de
+  vizualizări 9 din 9, peste 45% niciuna din 11). Un episod care pierde mai mult se reface la primele două secunde, nu la final.
 - Rândul **„proba titlului”**: din 23 dec. fiecare film nou iese cu titlul mare într-o limbă și fără în cealaltă, pe rând
   (`kids_film.cu_titlu`). După patru postări măsurate de fiecare fel, două din trei filme noi îl primesc singure pe cel la care trec mai
   departe mai puțini. Dacă diferența e sub 5 puncte, hotărăsc vizualizările la 24 de ore (după o zi un clip mai câștigă cam 1%): scrii ce a
@@ -362,6 +364,12 @@ Alegi obiecte pe care un copil de 2–6 ani le recunoaște după contur.
   și muzica: `python -m studio.kids_cine_face_muzica pat`;
 - un animal nou cere: figurina în `Animals3D.tsx`, glasul (`kids_cine_face_muzica.glasuri`), numele înregistrat ca răspuns („Vaca!”, nu „Vacă!”) și un
   rând în `NUME`, `GLAS` și `O`. Glasul scris pe ecran e cuvântul care chiar se aude;
+- Blup și cel mic sunt cei din filme (31 dec.): `blupJeleu.ts` are formulele din `blender/blup.py`. Schimbi corpul, gura sau brațele în Blender → le schimbi
+  și acolo; `kids_check` îi pune alături;
+- cine se ascunde stă unde spune `CineFace3D.ivire`: iese pe bătăile ceasului din stânga, din dreapta, apoi de sus, cu ochii la vedere și cu botul acoperit. Un animal
+  nou cere și înălțimea ochilor (`OCHI`), cât de în spate stă (`IN_SPATE`), iar în `scripts/pajiste.mjs`, capul și botul lui (`CAP`, `BOT`);
+- jocurile care au mers se repetă cu altă temă și cu titlul lor, fără „partea 2”: la cei 50 de creatori, a doua parte a unui clip care a explodat a strâns între
+  1% și 46% din prima (31 dec.);
 - `kids_check` îi controlează momentele, scrisul, vocile, textele și alegerea animalelor. Rezultatele le compari cu ale filmelor abia după patru
   postări măsurate pe un cont; dacă la 6 ore stă sub jumătate din mijlocul filmelor, îl refaci înainte să mai iasă.
 
@@ -510,6 +518,7 @@ care le vede pe amândouă trebuie să le simtă ca pe două episoade. Episodul 
 | Blup mare din șase coperte de Instagram | `blender/mozaic.py`, `brand/mozaic/`, `studio/kids_mozaic.py` |
 | Episodul „Alege umbra” (obiecte, texte, randare) | `studio/kids_match.py`, `remotion/src/kids/MatchShow.tsx` |
 | Episodul automat „Cine face MUUU?” (momente, scris, voci, texte) | `studio/kids_cine_face.py`, `remotion/src/kids/three/CineFace3D.tsx` |
+| Blup și cel mic în browser, cu formulele din Blender (corp, gură, brațe, fețe) | `remotion/src/kids/three/blupJeleu.ts`, `BlupMesh.tsx`, `remotion/scripts/jeleu.mjs` |
 | Muzica, zgomotele și glasurile animalelor pentru el | `studio/kids_cine_face_muzica.py` |
 | Rezerva lui, „Cine se ascunde?”, în 3D | `studio/kids_words.py`, `remotion/src/kids/three/WordsShow3D.tsx` |
 | Filmele făcute în Blender (film, montaj, verificare, postare) | `blender/`, `.github/workflows/blup-film.yml`, `studio/kids_film_make.py`, `studio/kids_film_check.py`, `studio/kids_film.py`, `filme/` |

@@ -14,7 +14,9 @@ export const rnd = (seed: number) => {
 export const HORIZON_COLOR = "#EDCFAE";
 
 // cerul: gradient vertical (albastru moale sus, crem cald la orizont) și strălucirea soarelui; e fundalul scenei
-export const Sky: React.FC<{ sun?: [number, number] }> = ({ sun = [0.18, 0.2] }) => {
+export type Cer = { sus: string; mijloc: string; jos: string; zare: string; alb?: boolean };
+const CALD: Cer = { sus: "#4F9BD6", mijloc: "#8FC3E6", jos: "#EAD5BE", zare: HORIZON_COLOR };
+export const Sky: React.FC<{ sun?: [number, number]; cer?: Cer }> = ({ sun = [0.18, 0.2], cer = CALD }) => {
   const { scene } = useThree();
   useMemo(() => {
     const c = document.createElement("canvas");
@@ -22,22 +24,24 @@ export const Sky: React.FC<{ sun?: [number, number] }> = ({ sun = [0.18, 0.2] })
     c.height = 480;
     const g = c.getContext("2d")!;
     const lin = g.createLinearGradient(0, 0, 0, 480);
-    lin.addColorStop(0, "#4F9BD6");
-    lin.addColorStop(0.4, "#8FC3E6");
-    lin.addColorStop(0.62, "#EAD5BE");
-    lin.addColorStop(1, HORIZON_COLOR);
+    lin.addColorStop(0, cer.sus);
+    lin.addColorStop(0.4, cer.mijloc);
+    lin.addColorStop(0.62, cer.jos);
+    lin.addColorStop(1, cer.zare);
     g.fillStyle = lin;
     g.fillRect(0, 0, 270, 480);
-    const rad = g.createRadialGradient(270 * sun[0], 480 * sun[1], 0, 270 * sun[0], 480 * sun[1], 260);
-    rad.addColorStop(0, "rgba(255,246,222,0.95)");
-    rad.addColorStop(0.12, "rgba(255,228,180,0.55)");
-    rad.addColorStop(1, "rgba(255,210,160,0)");
+    // „alb” = ziua: raza portocalie peste cerul albastru îl făcea cenușiu pe jumătate din imagine
+    const [r0, miez, halo, stins] = cer.alb ? [150, "255,255,250,1", "255,253,238,0.6", "235,247,255,0"] : [260, "255,246,222,0.95", "255,228,180,0.55", "255,210,160,0"];
+    const rad = g.createRadialGradient(270 * sun[0], 480 * sun[1], 0, 270 * sun[0], 480 * sun[1], r0);
+    rad.addColorStop(0, `rgba(${miez})`);
+    rad.addColorStop(0.12, `rgba(${halo})`);
+    rad.addColorStop(1, `rgba(${stins})`);
     g.fillStyle = rad;
     g.fillRect(0, 0, 270, 480);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     scene.background = tex;
-  }, [scene, sun]);
+  }, [scene, sun, cer]);
   return null;
 };
 
@@ -247,8 +251,11 @@ export const Tree: React.FC<{ x: number; z: number; s: number; t: number; i: num
   );
 };
 
+// bilele de sus ale tufișului: ele îi fac creasta, peste care scoate capul cine se ascunde (CineFace3D.creasta)
+export const CREASTA: [number, number, number, number, string][] = [[0, 0.86, 0, 0.58, "#3F9C47"], [-0.32, 0.92, 0.12, 0.4, "#48A64F"], [0.34, 0.9, 0.08, 0.42, "#44A24C"]];
 // tufișul lucios (din bile), cu flori mici; în el se ascund prietenii
-export const Bush: React.FC<{ x: number; z: number; s?: number; seed?: number; shake?: number; t?: number }> = ({ x, z, s = 1, seed = 3, shake = 0, t = 0 }) => {
+// „puls” = cât se umflă ca un jeleu, când se mișcă ceva în el
+export const Bush: React.FC<{ x: number; z: number; s?: number; seed?: number; shake?: number; puls?: number; t?: number }> = ({ x, z, s = 1, seed = 3, shake = 0, puls = 0, t = 0 }) => {
   const parts = useMemo(() => {
     const R = rnd(seed * 977 + 13);
     const balls: [number, number, number, number, string][] = [];
@@ -257,7 +264,7 @@ export const Bush: React.FC<{ x: number; z: number; s?: number; seed?: number; s
       const a = (i / ring) * Math.PI * 2 + R() * 0.4;
       balls.push([Math.cos(a) * 0.62, 0.42 + R() * 0.12, Math.sin(a) * 0.45, 0.46 + R() * 0.1, i % 2 ? "#2F8A3C" : "#378F42"]);
     }
-    balls.push([0, 0.86, 0, 0.58, "#3F9C47"], [-0.32, 0.92, 0.12, 0.4, "#48A64F"], [0.34, 0.9, 0.08, 0.42, "#44A24C"]);
+    balls.push(...CREASTA);
     const fl: [number, number, number, string][] = [];
     for (let i = 0; i < 22; i++) {
       const b = balls[Math.floor(R() * balls.length)];
@@ -266,13 +273,13 @@ export const Bush: React.FC<{ x: number; z: number; s?: number; seed?: number; s
       const dx = Math.cos(a) * Math.cos(e) * b[3];
       const dy = Math.sin(e) * b[3];
       const dz = Math.abs(Math.sin(a)) * Math.cos(e) * b[3];
-      fl.push([b[0] + dx, b[1] + dy, b[2] + dz, ["#FFFFFF", "#FFD23F", "#FF8FB5"][i % 3]]);
+      fl.push([b[0] + dx, b[1] + dy, b[2] + dz, ["#FFFFFF", "#FFD23F", "#A98BFF"][i % 3]]); // fără roz: chiar în spatele capului lui Blup, o floare roz părea un cucui (GRESELI 2.122)
     }
     return { balls, fl };
   }, [seed]);
   const sh = shake * Math.sin(t * 38);
   return (
-    <group position={[x, 0, z]} scale={s} rotation={[0, 0, 0.05 * sh]}>
+    <group position={[x, 0, z]} scale={[s * (1 - 0.035 * puls), s * (1 + 0.07 * puls), s * (1 - 0.035 * puls)]} rotation={[0, 0, 0.05 * sh]}>
       {parts.balls.map(([bx, by, bz, r, c], i) => (
         <mesh key={i} position={[bx, by, bz]} castShadow receiveShadow>
           <sphereGeometry args={[r, 32, 24]} />

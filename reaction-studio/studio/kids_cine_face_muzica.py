@@ -104,12 +104,14 @@ def pat() -> Path:
     def mers(f0):
         for i in range(5): put(X, S.boing(250 + 14 * i, .15, .9), f0 + i * OPT, .050, .42); put(X, S.thump(.13), f0 + (i + 1) * OPT, .13, .42); put(X, S.boing(420 + 30 * (i % 3), .10, .8), f0 + (i + .55) * OPT, .018, .32)
 
+    put(X, S.boing(240, .20, .8), 2, .045, .40); put(X, S.thump(.13), 13, .11, .40)  # Blup tresare la primul glas și cade la loc
     for k, r in enumerate(rs):
         mic = k == len(rs) - 1; ton = 2 ** (TREAPTA[k] / 12)
         if k: mers(r["s"])
         put(X, H.fosnet(.42, 10 + k, 1300, 7600, 45), r["snd"] - 2, .055, .60)  # tufișul se mișcă la glas
         for i in range(3):
-            f = r["rv"] - (3 - i) * BAT; put(X, kids_ceas._toc((659.3, 784.0, 880.0)[i] * ton), f, .20); put(X, H.fosnet(.16, 30 + 5 * k + i, 1500, 7000, 50), f, .035 + .012 * i, .60)
+            f = r["rv"] - (3 - i) * BAT; put(X, kids_ceas._toc((659.3, 784.0, 880.0)[i] * ton), f, .20); put(X, H.fosnet(.16, 30 + 5 * k + i, 1500, 7000, 50), f, .035 + .012 * i, (.50, .72, .62)[i])
+            put(X, S.bloop(420 + 90 * i, 760 + 160 * i, .08), f - 1, .024, (.50, .72, .62)[i])  # capul care iese din tufiș, în stânga, în dreapta, la mijloc
         put(X, H.fosnet(.50, 50 + k, 1100, 8600, 85), r["rv"], .15, .60); put(X, S.boing(330 if mic else 205, .30, 1.0), r["rv"], .12, .58); put(X, S.bloop(300, 1200 if mic else 900, .14), r["rv"], .09, .58)
         put(X, S.boing(260, .22, .8), r["rv"] + 1, .045, .36); put(X, S.thump(.14), r["rv"] + 9, .13, .36)  # Blup tresare și sare înapoi
         put(X, S.thump(.12 if mic else .22), r["rv"] + 10, .16 if mic else .27, .58); put(X, S.boing(300 if mic else 170, .20, .5), r["rv"] + 10, .05, .58)

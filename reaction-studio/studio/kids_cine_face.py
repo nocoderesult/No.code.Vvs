@@ -57,7 +57,7 @@ PE_ZI = 2  # câte episoade automate pe zi, pe un cont
 # ---------------------------------------------------------------- momentele, în cadre (30 pe secundă)
 ASK, SND, RV, NUM, SCRIS, TINE = 10, 50, 120, 6, 9, 60  # față de începutul rundei: întrebarea, glasul, răspunsul; față de răspuns: numele spus, numele scris, cât ține
 RAS, FINAL, INAPOI = 90, 120, 60  # la păcăleală răspunsul ține mai mult (râd toți); la final intră toți înapoi în tufiș (primul atinge frunzele la INAPOI)
-TITLU_Y, VORBA_Y, CEAS0 = 392, 392, (250, 770)
+TITLU_Y, VORBA_Y, CEAS0 = 392, 392, (172, 672)  # ceasul din prima rundă stă sub titlu, la stânga: la săritura din primele cadre, capul lui Blup ajungea sub el (6.20)
 
 
 def runde() -> list[dict]:

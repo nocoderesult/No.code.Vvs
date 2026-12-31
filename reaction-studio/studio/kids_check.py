@@ -236,7 +236,7 @@ def check_voices():
 
 def randare():
     """Proba randează ce face robotul singur (din 30 decembrie, „Cine face MUUU?”): primele două secunde și jumătate, la jumătate de mărime,
-    apoi se uită dacă imaginea chiar e acolo și se mișcă."""
+    apoi se uită dacă imaginea chiar e acolo și se mișcă, dacă în prima secundă se întâmplă ceva mare și dacă ceasul nu stă peste Blup."""
     import numpy as np
     from . import kids_cine_face as C
     print("• randare de test („Cine face MUUU?”, primele cadre)")
@@ -244,12 +244,50 @@ def randare():
     raw = C.imagine(C.recuzita("ro", ["cow", "cat", "duck"]), job, f"--frames=0-{n - 1}", "--scale=0.5")
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", str(raw), "-vf", "scale=90:160", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
     x = np.frombuffer(b, np.uint8).reshape(-1, 160, 90, 3).astype(float); pasi = np.abs(np.diff(x, axis=0)).mean((1, 2, 3))
+    yy, xx = np.mgrid[0:160, 0:90]; ceas = np.hypot(xx * 12 + 6 - C.CEAS0[0], yy * 12 + 6 - C.CEAS0[1]) < 88; blup = (x[..., 0] > 190) & (x[..., 1] < 150) & (x[..., 2] > 90) & (x[..., 0] - x[..., 1] > 80)
+    sub = blup[:60][:, ceas].mean(1)  # cât din locul ceasului e Blup, la fiecare cadru al primei runde
     if len(x) != n or not 90 < x.mean() < 220 or x.std((1, 2, 3)).min() < 25:
         bad(f"randare: {len(x)} cadre din {n}, lumina medie {x.mean():.0f}, contrastul cel mai mic {x.std((1, 2, 3)).min():.0f}")
     elif np.median(pasi) < .5 or pasi[60:].max() < 10:
         bad(f"randare: imaginea stă pe loc sau animalul nu sare la răspuns (mișcare {np.median(pasi):.2f}, la răspuns {pasi[60:].max():.1f})")
+    elif pasi[:30].max() < 6:
+        bad(f"randare: în prima secundă nu se întâmplă nimic mare (cea mai mare schimbare e {pasi[:30].max():.1f}; GRESELI 1.26)")
+    elif sub.max() > .02:
+        bad(f"randare: ceasul stă peste Blup la cadrul {int(sub.argmax())} (GRESELI 6.20)")
     else:
         print(f"  ✓ {raw.relative_to(ROOT)}: {n} cadre, animalul sare la răspuns")
+
+
+def check_corp():
+    """Un singur Blup (GRESELI 2.116): corpul, gura, umerii și ochii din browser (blupJeleu.ts, episodul automat) sunt cei din filme
+    (blender/blup.py), pielea n-are găuri (2.118), iar curiosul și uimitul n-au sprâncenele încruntate (2.119)."""
+    import importlib.util
+    import types
+    import numpy as np
+    g = subprocess.run(["node", "scripts/jeleu.mjs"], cwd=ROOT / "remotion", capture_output=True, text=True, timeout=90)
+    try:
+        q = json.loads(g.stdout.splitlines()[-1])
+    except (ValueError, IndexError) as e:
+        return bad(f"corpul lui Blup: n-a putut fi măsurat ({e}): {g.stderr[-200:]}")
+    for nume in ("skimage", "skimage.measure"):  # aici se folosesc doar formulele, nu și plasa făcută de skimage
+        if nume not in sys.modules:
+            sys.modules[nume] = types.ModuleType(nume)
+            sys.modules[nume].marching_cubes = None
+    spec = importlib.util.spec_from_file_location("blup_din_filme", ROOT / "blender" / "blup.py"); B = importlib.util.module_from_spec(spec); spec.loader.exec_module(B)
+    P = np.array(q["puncte"], np.float32); dif = {"corpul": float(np.abs(B.sd_body(P[:, 0], P[:, 1], P[:, 2]) - np.array(q["corp"])).max())}
+    for w in q["gura"]:
+        F_ = w["F"]; m = B.mouth2d(P[:, 0] * .3, P[:, 2], B.Pose(open=F_["open"], width=F_["width"], smile=F_["smile"], round=F_["round"]))
+        dif[f"gura „{w['nume']}”"] = float(np.abs(m - np.array(w["d"])).max())
+    for w in q["umar"]:
+        dif[f"brațul la {w['lift']}"] = float(np.abs(np.array(B.arm_pts(w["s"], w["lift"], w["fwd"])) - np.array(w["p"])).max())
+    dif["ochii"] = max(abs(q["ochi"]["x"] - B.EYE["x"]), abs(q["ochi"]["z"] - B.EYE["z"]), *(abs(a - b) for a, b in zip(q["ochi"]["r"], B.EYE["r"]))); dif["înălțimea"] = abs(q["inalt"] - B.H)
+    rau = [f"{k} cu {v:.3f}" for k, v in dif.items() if not v < .012]
+    if rau:
+        bad(f"corpul lui Blup din episodul automat nu mai e cel din filme: diferă {', '.join(rau)}")
+    if q["gauri"]:
+        bad(f"corpul lui Blup are {q['gauri']} muchii deschise: prin gură se vede ce e în spatele lui")
+    if [f for f in ("curious", "wow") if q["fete"][f]["tilt"] < 0]:
+        bad("fața curioasă sau uimită are sprâncenele încruntate („tilt” sub 0)")
 
 
 def check_cine_face():
@@ -279,6 +317,8 @@ def check_cine_face():
         q = json.loads(g.stdout.splitlines()[-1])
         if q["inauntru"] or q["pe_fata"] or not q["inainte_inauntru"] or q["flori"] < .9 * q["inainte"]:
             bad(f"cine face: flori în locul prin care trec eroii sau frunze peste fața lor ({q})")
+        if q["botul"] or q["ochi"] < 4:  # GRESELI 2.115 și 2.121: la toate animalele, în fiecare cadru, din camera adevărată
+            bad(f"cine face: din tufiș se vede botul sau ciocul înaintea întrebării, ori ochii nu se văd deloc ({q['botul']} cadre, ochii {q['ochi']} cadre: {q['cine']})")
     except (ValueError, IndexError, KeyError) as e:
         bad(f"cine face: pajiștea n-a putut fi verificată ({e}): {g.stderr[-200:]}")
     R = C.runde()
@@ -1702,7 +1742,7 @@ def check_safety():
 
 
 def main() -> int:
-    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("cine face", check_cine_face), ("calendarul", check_coada), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("ceas", check_ceas), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
+    for name, fn in (("reguli", check_rules), ("variante", check_options), ("obiecte", check_bank), ("texte", check_texts), ("umbre", check_match_friends), ("voci", check_voices), ("cuvinte", check_words), ("corpul lui Blup", check_corp), ("cine face", check_cine_face), ("calendarul", check_coada), ("parada", check_parade), ("tv", check_tv), ("clipul lung", check_tv_gata), ("greșeli", check_greseli), ("film", check_film), ("lecții", check_lectii), ("ceas", check_ceas), ("logică", check_logic), ("seria la cerere", check_serie), ("învățare", check_learning), ("urmăritorii", check_followers), ("glasurile", check_voice_warp), ("creatorii", check_creators), ("bilanțul filmelor", check_films_report), ("sondajul", check_poll), ("încărcarea pe YouTube", check_youtube_upload), ("Blup din șase coperte și reluările", check_mozaic), ("siguranță", check_safety)):
         print(f"• {name}")
         try:
             fn()
