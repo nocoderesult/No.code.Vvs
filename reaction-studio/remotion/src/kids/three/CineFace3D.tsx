@@ -71,7 +71,7 @@ const lerp3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], 
 // planurile, față de tufiș: Q = întrebarea; B = Blup și cine a sărit afară, cât el îi spune numele; A = prim-plan, cât își face glasul;
 // M = prim-planul celui mic. Le citește și scripts/pajiste.mjs, ca verificarea frunzelor să se uite mereu prin camera adevărată.
 export const PLANURI: Record<"Q" | "B" | "A" | "M", (u: number) => Shot> = {
-  Q: (u) => ({ pos: [-0.8 + 0.04 * u, 1.45, 8.9 - 0.95 * u], at: [-0.7 + 0.07 * u, 1.42 - 0.03 * u, -0.1] }),
+  Q: (u) => ({ pos: [-0.88 + 0.04 * u, 1.45, 8.9 - 0.95 * u], at: [-0.78 + 0.07 * u, 1.42 - 0.03 * u, -0.1] }),
   B: (u) => ({ pos: [-0.5, 1.45, 9.35 - 0.25 * u], at: [-0.46, 1.3, 0.2] }),
   A: (u) => ({ pos: [SHOW[0] - 0.12, 1.25, 6.15 - 0.25 * u], at: [SHOW[0] - 0.02, 1.02, 0.9] }),
   M: (u) => ({ pos: [SHOW[0] - 0.05, 0.95, 5.4 - 0.3 * u], at: [SHOW[0] + 0.04, 0.74, 1.0] }),
@@ -358,7 +358,7 @@ export const miscari = ({ rounds: rs, end, total, beat }: CineProps, f: number, 
   // Ce face la cadrul g: fața, privirea, întoarcerea, mâinile, aplecarea și cât se turtește. Trecerea de la o stare la alta e lină fiindcă se ia
   // media ultimelor cadre. În primele 2 secunde tresare la glas (cadrul 2), apoi urmărește din ochi fiecare ivire: până pe 31 decembrie
   // stătea nemișcat până la răspuns, iar în primele 3 secunde pleca aproape jumătate din lume (GRESELI 1.26).
-  const ASCULTA: [number, number] = [0.2, 0.84]; // mâna dinspre tufiș la ureche: ascultă (întinsă în jos peste tufiș, părea un ciot)
+  const ASCULTA: [number, number] = [0.88, 0.84]; // amândouă mâinile la urechi: ascultă. Întinse în jos păreau cioturi: una peste tufiș, cealaltă tăiată de marginea ecranului
   const pas = (g: number) => rs.some((r) => g >= r.ex && g < r.ex + WALK);
   const stare = (g: number): Stare => {
     const s = poza(g);
@@ -374,21 +374,21 @@ export const miscari = ({ rounds: rs, end, total, beat }: CineProps, f: number, 
     if (g >= total - 20 || g < 2) return S("curious", [0.65, 0.1], 0.5, ASCULTA, 0.05); // ultimul cadru = primul
     const sare = k > 0 && k < n ? g - rs[k - 1].ex : 99;
     if (pas(g)) return S("happy", [sare < 20 ? 0.3 : 0.35, sare < 13 ? -0.16 : 0.02], sare < 20 ? 0.5 : 0.62, [0.95, 0.95]); // la „capra” se uită la prietenul de sub el; mâinile stau sus: întinse, îi ajungeau la gură celui de lângă el
-    if (k === n) return g >= total - 46 ? S("happy", [0.05, 0.02], 0.2, [0.2, 0.88]) : S("happy", [0.55, 0.1], 0.42, [0.9, 0.9]);
+    if (k === n) return g >= total - 46 ? S("happy", [0.05, 0.02], 0.2, [0.88, 0.88]) : S("happy", [0.55, 0.1], 0.42, [0.9, 0.9]);
     const e = g - r.rv;
     if (e >= 0) {
       if (r.slug === "mic") return e < 14 ? S("wow", [0.7, -0.25], 0.5, e < 3 ? [0.92, 0.92] : [0.1, 0.02]) : e < 38 ? S("happy", [0.7, -0.25], 0.5, [0.1, 0.02]) : S("ras", [0.3, -0.05], 0.3, [0.95, 0.95]); // în prim-planul celui mic, mâna lui Blup stă jos, altfel îi intra capătul în cadru
       if (e < 12) return S("wow", [0.7, 0.05], 0.5, [0.95, 0.95], -0.06);
-      return g < r.again - 4 ? S("happy", [0.16, 0.02], 0.24, [0.3, 0.86]) : S("happy", [0.6, 0.02], 0.42, [0.3, 0.3]); // „Rața!”, spre copil, cu mâna ridicată spre ea
+      return g < r.again - 4 ? S("happy", [0.16, 0.02], 0.24, [0.3, 0.86]) : S("happy", [0.6, 0.02], 0.42, [0.8, 0.8]); // „Rața!”, spre copil, cu mâna ridicată spre ea
     }
-    if (g < r.snd) return S("happy", [0.05, 0.02], 0.16, [0.3, 0.3]); // „Cine se ascunde?”, spre copil
+    if (g < r.snd) return S("happy", [0.05, 0.02], 0.16, [0.74, 0.74]); // „Cine se ascunde?”, spre copil, cu mâinile a întrebare
     const b = Math.floor((g - (r.rv - 3 * beat)) / beat); // a câta bătaie a ceasului
     if (b < 0) {
       if (k === n - 1 && g >= r.snd + 4) return S("wow", [-0.75, 0.04], -0.42, [0.1, 0.92]); // se uită la animalul de lângă el: „dar tu ești aici!”
       if (k === 0) return S("wow", [0.12, 0.05], 0.2, [0.92, 0.92]);
       return S("curious", [0.6, 0.1], 0.46, ASCULTA, 0.06);
     }
-    if (g >= r.rv - 4) return S("curious", [0.7, 0.08], 0.5, [0.1, 0.1], 0.04, 0.9); // se strânge înainte să sară
+    if (g >= r.rv - 4) return S("curious", [0.7, 0.08], 0.5, ASCULTA, 0.04, 0.9); // se strânge înainte să sară
     return S("curious", ([[0.5, 0.14], [0.85, 0.14], [0.68, 0.14]] as [number, number][])[Math.min(2, b)], [0.42, 0.58, 0.5][Math.min(2, b)], ASCULTA, [0.03, 0.11, 0.08][Math.min(2, b)]);
   };
   const st = Array.from({ length: FER }, (_, i) => stare(f - i));
