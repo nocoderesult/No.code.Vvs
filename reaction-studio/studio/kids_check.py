@@ -353,16 +353,31 @@ def check_cine_face():
     unu = lambda i, lang="ro": {"ok": True, "id": str(i), "lang": lang, "platform": "instagram", "episode": f"e{i}", "time": "2027-03-03T10:00:00+00:00", "choices": {"format": "cineface"}}  # noqa: E731
     if not C.are_loc([unu(1), unu(2, "en")], "ro", acum) or C.are_loc([unu(1), unu(2)], "ro", acum) or not C.are_loc([unu(1), unu(2)], "ro", acum + dt.timedelta(days=1)):
         bad("cine face: numărul de episoade automate pe zi nu e respectat")
-    pastrate = kids_film.pending, kids_tv.auto_ready
+    pastrate = kids_film.pending, kids_tv.auto_ready, kids_tv.langs_for
     try:
         kids_film.pending, kids_tv.auto_ready = (lambda *a, **k: {}), (lambda *a, **k: False)
+        kids_tv.langs_for = lambda plan, *a, **k: tuple(lang for lang, plats in plan.items() if "youtube" in plats)
         if kids_autopost.pick_format({"ro": ["instagram"]}, [], acum) != "cuvinte" or kids_autopost.pick_format({"ro": ["instagram"]}, [unu(1), unu(2)], acum) not in ("parada", "nimic"):
             bad("cine face: rularea programată nu îl alege când nu mai e niciun film nou (sau depășește două pe zi)")
         kids_film.pending = lambda *a, **k: {"ro": ("x", ["instagram"])}
         if kids_autopost.pick_format({"ro": ["instagram"]}, [], acum) != "film":
             bad("cine face: un film nou nu mai iese primul")
+        # clipul lung al săptămânii vine pe lângă episodul scurt, într-o singură limbă, și niciodată înaintea unui film nou (GRESELI 10.27)
+        tot = {"en": ["youtube", "instagram", "facebook"], "ro": ["youtube", "instagram"]}
+        kids_tv.auto_ready = lambda *a, **k: True
+        if kids_autopost.imparte(tot, [], acum) != (tot, None):
+            bad("tv: clipul lung trece înaintea unui film nou")
+        kids_film.pending = lambda *a, **k: {}
+        rest, lung = kids_autopost.imparte(tot, [], acum)
+        if lung != "en" or rest != {"en": ["instagram", "facebook"], "ro": ["youtube", "instagram"]} or tot["en"][0] != "youtube":
+            bad(f"tv: clipul lung lasă Instagram sau Facebook fără episod ({lung}, {rest})")
+        if kids_autopost.pick_format(rest, [], acum) != "cuvinte":
+            bad("tv: în rularea cu clipul lung nu mai iese și episodul scurt")
+        kids_tv.auto_ready = lambda *a, **k: False
+        if kids_autopost.imparte(tot, [], acum) != (tot, None):
+            bad("tv: clipul lung iese înainte să treacă săptămâna")
     finally:
-        kids_film.pending, kids_tv.auto_ready = pastrate
+        kids_film.pending, kids_tv.auto_ready, kids_tv.langs_for = pastrate
     if len(kids_ceas.cadran("3", 1.0).getbbox() or ()) != 4:
         bad("cine face: ceasul nu se desenează")
     # tăria sunetului se măsoară și cu ffmpeg-ul de pe GitHub: după rezultat, ffmpeg 7 și 8 mai scriu două rânduri (GRESELI 12.20)

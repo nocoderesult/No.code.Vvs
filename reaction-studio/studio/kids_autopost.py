@@ -124,15 +124,13 @@ def decide() -> int:
 # „Găsește umbra” și „Cine se ascunde?” (variantele dinainte, desenate plat) ies doar la cerere: aveau primul răspuns după secunda 5 și cele mai
 # puține vizualizări.
 def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -> str:
-    """Formatul rulărilor „auto” (cele programate): întâi un film nou, apoi clipul lung de pe YouTube, apoi episodul pe care robotul îl
-    face singur („Cine face MUUU?”). Același film a doua oară nu mai iese: copiile aproape că nu mai sunt arătate (docs/KNOWHOW.md)."""
+    """Formatul rulărilor „auto” (cele programate): întâi un film nou, apoi episodul pe care robotul îl face singur („Cine face MUUU?”).
+    Același film a doua oară nu mai iese: copiile aproape că nu mai sunt arătate (docs/KNOWHOW.md). Clipul lung de pe YouTube vine pe lângă
+    ele, din `imparte`, nu în locul lor."""
     hist = json.loads(kids_match.STATE.read_text()) if kids_match.STATE.exists() else {"episodes": []}
     # un film nou făcut în Blender, încă nepostat pe unul dintre conturile care au voie acum, iese primul
     if kids_film.pending(plan, posts, now):
         return "film"
-    # clipul lung pentru televizor (doar YouTube), o dată pe săptămână, după ce primul a fost postat la cerere
-    if kids_tv.auto_ready(plan, posts, now):
-        return "tv"
     # fără film nou: „Cine face MUUU?”, alt episod de fiecare dată, cel mult două pe zi pe un cont
     if any(kids_cine_face.are_loc(posts, lang, now) for lang in plan):
         return "cuvinte"
@@ -140,6 +138,28 @@ def pick_format(plan: dict, posts: list[dict], now: dt.datetime | None = None) -
     if not kids_parade.PAUSED and kids_parade.available(hist, now, tuple(plan)):
         return "parada"
     return "nimic"
+
+
+def imparte(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime) -> tuple[dict[str, list[str]], str | None]:
+    """(planul episodului scurt, limba clipului lung sau None). „Marea paradă” ia o dată pe săptămână locul Shorts-ului pe un canal YouTube,
+    într-o singură limbă pe rulare, ca totul să încapă în cele 80 de minute; Instagram, Facebook și celălalt cont își primesc episodul scurt
+    în aceeași rulare. Pe 30 dec. clipul lung umpluse singur o pornire de seară, iar ele au rămas goale (docs/GRESELI.md, 10.27). Un film nou
+    trece înaintea lui."""
+    if not plan or kids_film.pending(plan, posts, now) or not kids_tv.auto_ready(plan, posts, now):
+        return plan, None
+    lung = kids_tv.langs_for(plan, now)[0]
+    rest = {lang: [x for x in plats if (lang, x) != (lung, "youtube")] for lang, plats in plan.items()}
+    return {lang: plats for lang, plats in rest.items() if plats}, lung
+
+
+def clip_lung(lang: str) -> list[dict]:
+    """„Marea paradă” într-o limbă. Dacă nu iese, episodul scurt, deja făcut, pleacă fără ea."""
+    try:
+        return kids_tv.make((lang,))
+    except Exception as e:  # noqa: BLE001
+        traceback.print_exc()
+        print(f"::error title=Clipul lung a căzut::{type(e).__name__}: {str(e)[:200]!r}")
+        return []
 
 
 def episod_automat(langs: tuple[str, ...], dry: bool) -> tuple[list[dict], dict]:
@@ -206,6 +226,8 @@ def _run(dry: bool) -> int:
         print("reluare, doar pe Instagram:", json.dumps(relu, ensure_ascii=False))
         plan = {lang: [x for x in plats if x != "instagram" or lang not in relu] for lang, plats in plan.items()}
         plan = {lang: plats for lang, plats in plan.items() if plats}
+    # clipul lung al săptămânii (paradele desenate), pe lângă episodul scurt; proba nu-l face, ca să rămână scurtă
+    plan, lung = imparte(plan, posts, start) if fmt not in FORMATE and not lungi and not dry else (plan, None)
     if plan and fmt not in FORMATE:
         fmt = pick_format(plan, posts, start)
     if not plan:  # doar clipul lung sau reluarea
@@ -247,7 +269,10 @@ def _run(dry: bool) -> int:
         eps = kids_match.make(tuple(plan), choices=choices)
     tags = TAGS_WORDS if fmt == "cuvinte" else TAGS  # rezervă: episoadele noi își au etichetele lor (yt_tags)
 
-    coada = [(m, list(m.get("platforms") or plan[m["lang"]])) for m in eps_lungi + eps_relu + eps]
+    eps_tv = clip_lung(lung) if lung else []  # după episodul scurt, care pleacă primul, la ora lui
+    if lung:
+        print("clipul lung al săptămânii, doar pe YouTube, pe lângă episodul scurt:", lung if eps_tv else f"{lung} (n-a ieșit)")
+    coada = [(m, list(m.get("platforms") or plan[m["lang"]])) for m in eps_lungi + eps_relu + eps + eps_tv]
     pas = guard.la_rand(start) if fmt == "film" else 0
     if pas:
         coada += _restul_seriei(coada, conturi, posts, masuri, start, forced)
@@ -268,7 +293,7 @@ def _run(dry: bool) -> int:
                     continue
             ultima[lang, plat] = dt.datetime.now(dt.timezone.utc)
             rec = {"time": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "lang": lang, "platform": plat,
-                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": dict(m["choices"]) if fmt == "film" or m["choices"].get("format") == "cineface" or m in eps_lungi + eps_relu else choices}
+                   "video": video.name, "episode": m["episode"], "objects": m["objects"], "choices": dict(m["choices"]) if fmt == "film" or m["choices"].get("format") == "cineface" or m in eps_lungi + eps_relu + eps_tv else choices}
             try:
                 if dry:
                     rec["id"] = "dry-run"
