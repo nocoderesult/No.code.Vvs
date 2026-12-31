@@ -1181,6 +1181,24 @@
     "ecran": "titlu"
    },
    "time": "2026-12-31T00:28:43+00:00"
+  },
+  {
+   "id": "cineface-20261231-061229-ro",
+   "format": "cineface",
+   "series": "cineface",
+   "lang": "ro",
+   "objects": [
+    "dog",
+    "duck",
+    "horse"
+   ],
+   "joc": 0,
+   "look": "3d",
+   "choices": {
+    "format": "cineface",
+    "ecran": "titlu"
+   },
+   "time": "2026-12-31T06:46:33+00:00"
   }
  ]
 }
