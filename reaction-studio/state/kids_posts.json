@@ -5761,5 +5761,62 @@
   },
   "id": "3791550730994255",
   "ok": true
+ },
+ {
+  "time": "2026-12-31T22:06:51+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cuvinte-20261231-210801-en.mp4",
+  "episode": "cuvinte-20261231-210801",
+  "objects": [
+   "duck",
+   "horse",
+   "cat",
+   "elephant"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "J7g4ydLarHU",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2026-12-31T22:06:53+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cuvinte-20261231-210801-en.mp4",
+  "episode": "cuvinte-20261231-210801",
+  "objects": [
+   "duck",
+   "horse",
+   "cat",
+   "elephant"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "18131549582482082",
+  "grila": true,
+  "coperta": false,
+  "ok": true
+ },
+ {
+  "time": "2026-12-31T22:08:52+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cuvinte-20261231-210801-en.mp4",
+  "episode": "cuvinte-20261231-210801",
+  "objects": [
+   "duck",
+   "horse",
+   "cat",
+   "elephant"
+  ],
+  "choices": {
+   "format": "ascunde"
+  },
+  "id": "1166600376272599",
+  "ok": true
  }
 ]

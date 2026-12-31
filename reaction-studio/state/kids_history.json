@@ -1217,6 +1217,23 @@
     "ecran": "titlu"
    },
    "time": "2026-12-31T14:59:30+00:00"
+  },
+  {
+   "id": "cuvinte-20261231-210801",
+   "seed": 1798751281,
+   "format": "cuvinte",
+   "series": "ascunde",
+   "objects": [
+    "duck",
+    "horse",
+    "cat",
+    "elephant"
+   ],
+   "look": "3d",
+   "choices": {
+    "format": "ascunde"
+   },
+   "time": "2026-12-31T22:06:51+00:00"
   }
  ]
 }
