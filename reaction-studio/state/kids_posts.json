@@ -5934,5 +5934,121 @@
   },
   "id": "1064999672630924",
   "ok": true
+ },
+ {
+  "time": "2027-01-01T18:41:13+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cineface-20270101-175622-en.mp4",
+  "episode": "cineface-20270101-175622-en",
+  "objects": [
+   "duck",
+   "lion",
+   "horse"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "gn34GhGMU_0",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2027-01-01T18:41:14+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cineface-20270101-175622-en.mp4",
+  "episode": "cineface-20270101-175622-en",
+  "objects": [
+   "duck",
+   "lion",
+   "horse"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "17937645135164337",
+  "grila": true,
+  "coperta": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2027-01-01T18:42:40+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cineface-20270101-175622-en.mp4",
+  "episode": "cineface-20270101-175622-en",
+  "objects": [
+   "duck",
+   "lion",
+   "horse"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "2628435510969417",
+  "ok": true
+ },
+ {
+  "time": "2027-01-01T18:42:48+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cineface-20270101-181858-ro.mp4",
+  "episode": "cineface-20270101-181858-ro",
+  "objects": [
+   "pig",
+   "dog",
+   "horse"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "YnlC2r9dLO8",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2027-01-01T18:42:49+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cineface-20270101-181858-ro.mp4",
+  "episode": "cineface-20270101-181858-ro",
+  "objects": [
+   "pig",
+   "dog",
+   "horse"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "18006318537041325",
+  "grila": false,
+  "coperta": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2027-01-01T18:43:52+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cineface-20270101-181858-ro.mp4",
+  "episode": "cineface-20270101-181858-ro",
+  "objects": [
+   "pig",
+   "dog",
+   "horse"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "1206942231877138",
+  "ok": true
  }
 ]

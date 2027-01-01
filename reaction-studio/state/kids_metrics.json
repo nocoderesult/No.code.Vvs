@@ -61952,6 +61952,13 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 186.9,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -62604,6 +62611,24 @@
      "Glasses": 0,
      "A red nose": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 186.9,
+    "views": 244,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 12896.0,
+    "reach": 141,
+    "skip_rate": 45.8,
+    "votes": 0,
+    "poll": {
+     "A mustache": 0,
+     "Glasses": 0,
+     "A red nose": 0
+    }
    }
   ],
   "at6": {
@@ -62963,6 +62988,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 186.9,
+    "views": 3,
+    "avg_watch_ms": 929.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -63224,6 +63258,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 174.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 182.9,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -63886,6 +63927,25 @@
      "Yes, before that": 0,
      "Not once!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 182.9,
+    "views": 152,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 9400.0,
+    "reach": 107,
+    "reposts": 1,
+    "skip_rate": 58.3,
+    "votes": 0,
+    "poll": {
+     "Yes, at the pop": 0,
+     "Yes, before that": 0,
+     "Not once!": 0
+    }
    }
   ],
   "at6": {
@@ -64237,6 +64297,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 182.8,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -64544,6 +64613,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 168.0,
+    "views": 30,
+    "likes": 1,
+    "comments": 0,
+    "avg_pct": 93.45,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 176.1,
     "views": 30,
     "likes": 1,
     "comments": 0,
@@ -65178,6 +65257,25 @@
      "Cu cutia": 0,
      "Cu hârtia de ambalaj": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 176.1,
+    "views": 194,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 13425.0,
+    "reach": 127,
+    "reposts": 1,
+    "skip_rate": 51.2,
+    "votes": 0,
+    "poll": {
+     "Cu robotul": 0,
+     "Cu cutia": 0,
+     "Cu hârtia de ambalaj": 0
+    }
    }
   ],
   "at6": {
@@ -65511,6 +65609,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 176.1,
+    "views": 196,
+    "avg_watch_ms": 2279.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -65750,6 +65857,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 162.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 0.0,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 170.6,
     "views": 0,
     "likes": 0,
     "comments": 0,
@@ -66348,6 +66465,25 @@
      "Verde": 100,
      "Buline!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 170.6,
+    "views": 201,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 6420.0,
+    "reach": 137,
+    "reposts": 1,
+    "skip_rate": 64.3,
+    "votes": 1,
+    "poll": {
+     "Albastru": 0,
+     "Verde": 100,
+     "Buline!": 0
+    }
    }
   ],
   "at6": {
@@ -66664,6 +66800,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 170.6,
+    "views": 87,
+    "avg_watch_ms": 1046.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -66945,6 +67090,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 160.7,
+    "views": 3,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 110.25,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 168.8,
     "views": 3,
     "likes": 0,
     "comments": 0,
@@ -67513,6 +67668,24 @@
      "The box": 0,
      "The wrapping paper": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 168.8,
+    "views": 154,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 5772.0,
+    "reach": 113,
+    "skip_rate": 58.0,
+    "votes": 0,
+    "poll": {
+     "The robot": 0,
+     "The box": 0,
+     "The wrapping paper": 0
+    }
    }
   ],
   "at6": {
@@ -67827,6 +68000,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 168.8,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -68053,6 +68235,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 155.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 163.8,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -68600,6 +68789,24 @@
      "Green": 0,
      "Polka dots!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 163.8,
+    "views": 220,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 9585.0,
+    "reach": 156,
+    "skip_rate": 61.3,
+    "votes": 0,
+    "poll": {
+     "Blue": 0,
+     "Green": 0,
+     "Polka dots!": 0
+    }
    }
   ],
   "at6": {
@@ -68905,6 +69112,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 163.8,
+    "views": 1,
+    "avg_watch_ms": 3392.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -69172,6 +69388,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 151.6,
+    "views": 3,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 22.5,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 159.7,
     "views": 3,
     "likes": 0,
     "comments": 0,
@@ -69732,6 +69958,25 @@
      "The little one": 0,
      "Me!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 159.7,
+    "views": 160,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8322.0,
+    "reach": 114,
+    "reposts": 1,
+    "skip_rate": 59.3,
+    "votes": 0,
+    "poll": {
+     "Blup": 0,
+     "The little one": 0,
+     "Me!": 0
+    }
    }
   ],
   "at6": {
@@ -70030,6 +70275,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 159.7,
+    "views": 180,
+    "avg_watch_ms": 8780.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -70291,6 +70545,16 @@
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 145.5,
     "views": 41,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 44.21,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 153.6,
+    "views": 42,
     "likes": 0,
     "comments": 0,
     "avg_pct": 44.21,
@@ -70831,6 +71095,25 @@
      "Cel mic": 100,
      "Eu!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 153.6,
+    "views": 190,
+    "likes": 3,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 11602.0,
+    "reach": 130,
+    "reposts": 1,
+    "skip_rate": 44.5,
+    "votes": 1,
+    "poll": {
+     "Blup": 0,
+     "Cel mic": 100,
+     "Eu!": 0
+    }
    }
   ],
   "at6": {
@@ -71120,6 +71403,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 153.6,
+    "views": 11,
+    "avg_watch_ms": 3395.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -71373,6 +71665,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 138.7,
+    "views": 9,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 48.21,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 146.8,
     "views": 9,
     "likes": 0,
     "comments": 0,
@@ -71894,6 +72196,25 @@
      "Blup": 0,
      "Eu, n-am suflat!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 146.8,
+    "views": 207,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 14525.0,
+    "reach": 124,
+    "reposts": 1,
+    "skip_rate": 49.6,
+    "votes": 1,
+    "poll": {
+     "Fulgul": 100,
+     "Blup": 0,
+     "Eu, n-am suflat!": 0
+    }
    }
   ],
   "at6": {
@@ -72174,6 +72495,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 3
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 146.8,
+    "views": 205,
+    "avg_watch_ms": 2337.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 3
    }
   ],
   "at6": {
@@ -72372,6 +72702,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 134.2,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 142.4,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -72872,6 +73209,25 @@
      "Blup": 0,
      "Me, I didn't blow!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 142.4,
+    "views": 221,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 15364.0,
+    "reach": 138,
+    "reposts": 1,
+    "skip_rate": 45.3,
+    "votes": 0,
+    "poll": {
+     "The snowflake": 0,
+     "Blup": 0,
+     "Me, I didn't blow!": 0
+    }
    }
   ],
   "at6": {
@@ -73143,6 +73499,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 142.3,
+    "views": 1,
+    "avg_watch_ms": 1834.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -73378,6 +73743,16 @@
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 134.2,
     "views": 7,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 52.629999999999995,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 142.3,
+    "views": 10,
     "likes": 0,
     "comments": 0,
     "avg_pct": 52.629999999999995,
@@ -73880,6 +74255,25 @@
      "Cel albastru": 0,
      "Nu mai știu!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 142.3,
+    "views": 783,
+    "likes": 4,
+    "comments": 0,
+    "shares": 0,
+    "saves": 2,
+    "avg_watch_ms": 12845.0,
+    "reach": 520,
+    "reposts": 1,
+    "skip_rate": 31.0,
+    "votes": 0,
+    "poll": {
+     "Cel roz": 0,
+     "Cel albastru": 0,
+     "Nu mai știu!": 0
+    }
    }
   ],
   "at6": {
@@ -74151,6 +74545,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 142.3,
+    "views": 157,
+    "avg_watch_ms": 3890.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -74360,6 +74763,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 130.7,
+    "views": 3,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 114.21,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 138.8,
     "views": 3,
     "likes": 0,
     "comments": 0,
@@ -74820,6 +75233,24 @@
      "The blue one": 0,
      "I'm lost!": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 138.8,
+    "views": 243,
+    "likes": 3,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 11269.0,
+    "reach": 169,
+    "skip_rate": 37.3,
+    "votes": 0,
+    "poll": {
+     "The pink one": 0,
+     "The blue one": 0,
+     "I'm lost!": 0
+    }
    }
   ],
   "at6": {
@@ -75080,6 +75511,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 138.8,
+    "views": 2,
+    "avg_watch_ms": 850.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -75264,6 +75704,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 127.1,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 135.2,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -75703,6 +76150,24 @@
      "The bunny": 0,
      "The elephant": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 135.2,
+    "views": 2056,
+    "likes": 11,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 20577.0,
+    "reach": 1193,
+    "skip_rate": 28.8,
+    "votes": 0,
+    "poll": {
+     "The cat": 0,
+     "The bunny": 0,
+     "The elephant": 0
+    }
    }
   ],
   "at6": {
@@ -75954,6 +76419,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 135.2,
+    "views": 224,
+    "avg_watch_ms": 8713.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -76132,6 +76606,13 @@
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 120.1,
     "views": 5,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 128.2,
+    "views": 1,
     "likes": 0,
     "comments": 0
    }
@@ -76574,6 +77055,25 @@
      "Iepurașul": 0,
      "Elefantul": 50
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 128.2,
+    "views": 195,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 20345.0,
+    "reach": 120,
+    "reposts": 1,
+    "skip_rate": 39.2,
+    "votes": 2,
+    "poll": {
+     "Pisica": 50,
+     "Iepurașul": 0,
+     "Elefantul": 50
+    }
    }
   ],
   "at6": {
@@ -76818,6 +77318,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 128.2,
+    "views": 10,
+    "avg_watch_ms": 1927.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -77024,6 +77533,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 113.0,
+    "views": 1,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 6.959999999999999,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 121.1,
     "views": 1,
     "likes": 0,
     "comments": 0,
@@ -77430,6 +77949,24 @@
      "Moo": 0,
      "She sleeps all day": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 121.1,
+    "views": 176,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 6077.0,
+    "reach": 138,
+    "skip_rate": 52.6,
+    "votes": 0,
+    "poll": {
+     "Meow": 0,
+     "Moo": 0,
+     "She sleeps all day": 0
+    }
    }
   ],
   "at6": {
@@ -77663,6 +78200,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 121.1,
+    "views": 182,
+    "avg_watch_ms": 3402.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -77869,6 +78415,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 112.9,
+    "views": 9,
+    "likes": 1,
+    "comments": 0,
+    "avg_pct": 52.94,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 121.1,
     "views": 9,
     "likes": 1,
     "comments": 0,
@@ -78296,6 +78852,25 @@
      "Muuu": 0,
      "Doarme toată ziua": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 121.1,
+    "views": 147,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 7064.0,
+    "reach": 109,
+    "reposts": 1,
+    "skip_rate": 54.6,
+    "votes": 1,
+    "poll": {
+     "Miau": 100,
+     "Muuu": 0,
+     "Doarme toată ziua": 0
+    }
    }
   ],
   "at6": {
@@ -78531,6 +79106,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 121.0,
+    "views": 14,
+    "avg_watch_ms": 4248.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -78694,6 +79278,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 108.5,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 116.6,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -79079,6 +79670,24 @@
      "Yellow": 0,
      "Red": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 116.6,
+    "views": 229,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 12360.0,
+    "reach": 159,
+    "skip_rate": 49.4,
+    "votes": 0,
+    "poll": {
+     "Blue": 0,
+     "Yellow": 0,
+     "Red": 0
+    }
    }
   ],
   "at6": {
@@ -79303,6 +79912,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 116.6,
+    "views": 2,
+    "avg_watch_ms": 384.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -79459,6 +80077,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 104.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 112.7,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -79845,6 +80470,25 @@
      "MINE!": 0,
      "WHY?": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 112.7,
+    "views": 153,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 8403.0,
+    "reach": 117,
+    "skip_rate": 51.7,
+    "votes": 0,
+    "poll": {
+     "NO!": 0,
+     "MORE!": 0,
+     "MINE!": 0,
+     "WHY?": 0
+    }
    }
   ],
   "at6": {
@@ -80062,6 +80706,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 112.7,
+    "views": 182,
+    "avg_watch_ms": 6309.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -80211,6 +80864,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 97.5,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 105.6,
     "views": 1,
     "likes": 0,
     "comments": 0
@@ -80596,6 +81256,26 @@
      "AL MEU!": 0,
      "DE CE?": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 105.6,
+    "views": 132,
+    "likes": 2,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 12024.0,
+    "reach": 109,
+    "reposts": 1,
+    "skip_rate": 55.2,
+    "votes": 0,
+    "poll": {
+     "NU!": 0,
+     "MAI!": 0,
+     "AL MEU!": 0,
+     "DE CE?": 0
+    }
    }
   ],
   "at6": {
@@ -80806,6 +81486,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 105.6,
+    "views": 8,
+    "avg_watch_ms": 1496.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -80948,6 +81637,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 86.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 94.7,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -81279,6 +81975,24 @@
      "The cloud floats away": 0,
      "All the balls fall": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 94.7,
+    "views": 183,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10575.0,
+    "reach": 136,
+    "skip_rate": 48.9,
+    "votes": 0,
+    "poll": {
+     "Nothing": 0,
+     "The cloud floats away": 0,
+     "All the balls fall": 0
+    }
    }
   ],
   "at6": {
@@ -81476,6 +82190,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 94.7,
+    "views": 253,
+    "avg_watch_ms": 2573.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -81618,6 +82341,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 86.6,
+    "views": 2,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 94.7,
     "views": 2,
     "likes": 0,
     "comments": 0
@@ -81966,6 +82696,25 @@
      "Fuge norul": 0,
      "Cad toate bilele": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 94.7,
+    "views": 156,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10172.0,
+    "reach": 117,
+    "reposts": 1,
+    "skip_rate": 51.3,
+    "votes": 0,
+    "poll": {
+     "Nimic": 0,
+     "Fuge norul": 0,
+     "Cad toate bilele": 0
+    }
    }
   ],
   "at6": {
@@ -82165,6 +82914,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 94.7,
+    "views": 1,
+    "avg_watch_ms": 402.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -82300,6 +83058,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 79.2,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 87.3,
     "views": 1,
     "likes": 0,
     "comments": 0
@@ -82645,6 +83410,26 @@
      "Watermelons": 0,
      "The last one": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 87.3,
+    "views": 2141,
+    "likes": 15,
+    "comments": 1,
+    "shares": 0,
+    "saves": 3,
+    "avg_watch_ms": 12184.0,
+    "reach": 1440,
+    "reposts": 1,
+    "skip_rate": 31.1,
+    "votes": 2,
+    "poll": {
+     "Strawberries": 100,
+     "Oranges": 0,
+     "Watermelons": 0,
+     "The last one": 0
+    }
    }
   ],
   "at6": {
@@ -82837,6 +83622,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 3
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 87.3,
+    "views": 223,
+    "avg_watch_ms": 7668.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 3
    }
   ],
   "at6": {
@@ -82964,6 +83758,16 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 71.8,
+    "views": 5,
+    "likes": 0,
+    "comments": 0,
+    "avg_pct": 5.5,
+    "shares": 0,
+    "subs": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 79.9,
     "views": 5,
     "likes": 0,
     "comments": 0,
@@ -83272,6 +84076,26 @@
      "Tata": 0,
      "Toți, la zece": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 79.9,
+    "views": 171,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10552.0,
+    "reach": 123,
+    "reposts": 2,
+    "skip_rate": 50.0,
+    "votes": 0,
+    "poll": {
+     "Cel mic": 0,
+     "Mama": 0,
+     "Tata": 0,
+     "Toți, la zece": 0
+    }
    }
   ],
   "at6": {
@@ -83446,6 +84270,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 79.9,
+    "views": 202,
+    "avg_watch_ms": 2103.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -83560,6 +84393,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 64.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 72.1,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -83819,6 +84659,24 @@
      "A flower": 0,
      "A house": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 72.1,
+    "views": 530,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 16214.0,
+    "reach": 299,
+    "skip_rate": 26.5,
+    "votes": 1,
+    "poll": {
+     "A cloud": 100,
+     "A flower": 0,
+     "A house": 0
+    }
    }
   ],
   "at6": {
@@ -83980,6 +84838,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 1
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 72.1,
+    "views": 180,
+    "avg_watch_ms": 4694.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 1
    }
   ],
   "at6": {
@@ -84094,6 +84961,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 63.9,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 72.1,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -84366,6 +85240,25 @@
      "La pepeni": 0,
      "La ultima": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 72.1,
+    "views": 158,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 13646.0,
+    "reach": 122,
+    "skip_rate": 37.3,
+    "votes": 0,
+    "poll": {
+     "La căpșuni": 0,
+     "La portocale": 0,
+     "La pepeni": 0,
+     "La ultima": 0
+    }
    }
   ],
   "at6": {
@@ -84529,6 +85422,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 72.0,
+    "views": 2,
+    "avg_watch_ms": 894.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -84636,6 +85538,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 58.7,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 66.8,
     "views": 1,
     "likes": 0,
     "comments": 0
@@ -84889,6 +85798,25 @@
      "Dad": 0,
      "Everyone, by ten": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 66.8,
+    "views": 147,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 7998.0,
+    "reach": 112,
+    "skip_rate": 49.6,
+    "votes": 0,
+    "poll": {
+     "The little one": 0,
+     "Mom": 0,
+     "Dad": 0,
+     "Everyone, by ten": 0
+    }
    }
   ],
   "at6": {
@@ -85043,6 +85971,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 66.8,
+    "views": 2,
+    "avg_watch_ms": 1086.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -85143,6 +86080,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 54.4,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 62.5,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -85366,6 +86310,24 @@
      "11": 69,
      "I lost count": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 62.5,
+    "views": 1901,
+    "likes": 13,
+    "comments": 1,
+    "shares": 0,
+    "saves": 1,
+    "avg_watch_ms": 12484.0,
+    "reach": 1251,
+    "skip_rate": 27.3,
+    "votes": 16,
+    "poll": {
+     "10": 31,
+     "11": 69,
+     "I lost count": 0
+    }
    }
   ],
   "at6": {
@@ -85509,6 +86471,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 62.5,
+    "views": 213,
+    "avg_watch_ms": 7415.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -85591,11 +86562,25 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 53.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
    "t": "2026-12-30T18:24:35+00:00",
    "age_h": 6.2,
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  },
+  "at48": {
+   "t": "2027-01-01T17:47:13+00:00",
+   "age_h": 53.6,
    "views": 0,
    "likes": 0,
    "comments": 0
@@ -85750,11 +86735,47 @@
      "11": 100,
      "Am pierdut șirul": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 53.6,
+    "views": 166,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 10143.0,
+    "reach": 119,
+    "skip_rate": 29.5,
+    "votes": 1,
+    "poll": {
+     "10": 0,
+     "11": 100,
+     "Am pierdut șirul": 0
+    }
    }
   ],
   "at6": {
    "t": "2026-12-30T18:24:35+00:00",
    "age_h": 6.2,
+   "views": 166,
+   "likes": 0,
+   "comments": 0,
+   "shares": 0,
+   "saves": 0,
+   "avg_watch_ms": 10143.0,
+   "reach": 119,
+   "skip_rate": 29.5,
+   "votes": 1,
+   "poll": {
+    "10": 0,
+    "11": 100,
+    "Am pierdut șirul": 0
+   }
+  },
+  "at48": {
+   "t": "2027-01-01T17:47:13+00:00",
+   "age_h": 53.6,
    "views": 166,
    "likes": 0,
    "comments": 0,
@@ -85848,6 +86869,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 53.6,
+    "views": 2,
+    "avg_watch_ms": 5809.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -85855,6 +86885,15 @@
    "age_h": 6.2,
    "views": 1,
    "avg_watch_ms": 127.0,
+   "shares": 0,
+   "comments": 0,
+   "likes": 0
+  },
+  "at48": {
+   "t": "2027-01-01T17:47:13+00:00",
+   "age_h": 53.6,
+   "views": 2,
+   "avg_watch_ms": 5809.0,
    "shares": 0,
    "comments": 0,
    "likes": 0
@@ -85912,6 +86951,13 @@
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 38.7,
     "views": 7,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 46.9,
+    "views": 8,
     "likes": 0,
     "comments": 0
    }
@@ -85978,6 +87024,13 @@
     "views": 11,
     "likes": 0,
     "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 46.9,
+    "views": 16,
+    "likes": 0,
+    "comments": 0
    }
   ],
   "at6": {
@@ -86032,6 +87085,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 33.2,
+    "views": 1,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 41.3,
     "views": 1,
     "likes": 0,
     "comments": 0
@@ -86158,6 +87218,24 @@
      "4": 0,
      "I lost count": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 41.3,
+    "views": 127,
+    "likes": 1,
+    "comments": 1,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 7128.0,
+    "reach": 107,
+    "skip_rate": 46.7,
+    "votes": 0,
+    "poll": {
+     "3": 0,
+     "4": 0,
+     "I lost count": 0
+    }
    }
   ],
   "at6": {
@@ -86238,6 +87316,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 41.3,
+    "views": 137,
+    "avg_watch_ms": 3769.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -86287,6 +87374,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 26.9,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 35.0,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -86395,6 +87489,24 @@
      "4": 0,
      "Am pierdut șirul": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 35.0,
+    "views": 112,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 4254.0,
+    "reach": 106,
+    "skip_rate": 56.2,
+    "votes": 0,
+    "poll": {
+     "3": 0,
+     "4": 0,
+     "Am pierdut șirul": 0
+    }
    }
   ],
   "at6": {
@@ -86466,6 +87578,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 35.0,
+    "views": 2,
+    "avg_watch_ms": 282.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -86501,6 +87622,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 18.7,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 26.8,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -86573,6 +87701,24 @@
      "4": 0,
      "Am pierdut șirul": 0
     }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 26.8,
+    "views": 139,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8356.0,
+    "reach": 112,
+    "skip_rate": 47.3,
+    "votes": 0,
+    "poll": {
+     "3": 0,
+     "4": 0,
+     "Am pierdut șirul": 0
+    }
    }
   ],
   "at6": {
@@ -86626,6 +87772,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 26.8,
+    "views": 65,
+    "avg_watch_ms": 2020.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -86655,6 +87810,13 @@
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 11.5,
     "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 19.7,
+    "views": 1,
     "likes": 0,
     "comments": 0
    }
@@ -86696,6 +87858,18 @@
     "avg_watch_ms": 5055.0,
     "reach": 86,
     "skip_rate": 54.0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 19.7,
+    "views": 109,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 5419.0,
+    "reach": 100,
+    "skip_rate": 55.0
    }
   ],
   "at6": {
@@ -86734,6 +87908,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 2
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 19.6,
+    "views": 185,
+    "avg_watch_ms": 2990.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 2
    }
   ],
   "at6": {
@@ -86755,6 +87938,13 @@
    {
     "t": "2027-01-01T09:39:49+00:00",
     "age_h": 7.4,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 15.6,
     "views": 0,
     "likes": 0,
     "comments": 0
@@ -86786,6 +87976,25 @@
     "reach": 106,
     "reposts": 1,
     "skip_rate": 43.7,
+    "votes": 0,
+    "poll": {
+     "3": 0,
+     "4": 0,
+     "I lost count": 0
+    }
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 15.6,
+    "views": 132,
+    "likes": 3,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8144.0,
+    "reach": 111,
+    "reposts": 1,
+    "skip_rate": 43.9,
     "votes": 0,
     "poll": {
      "3": 0,
@@ -86828,6 +88037,15 @@
     "shares": 0,
     "comments": 0,
     "likes": 0
+   },
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 15.5,
+    "views": 0,
+    "avg_watch_ms": 0.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
    }
   ],
   "at6": {
@@ -86835,6 +88053,98 @@
    "age_h": 7.4,
    "views": 0,
    "avg_watch_ms": 0.0,
+   "shares": 0,
+   "comments": 0,
+   "likes": 0
+  }
+ },
+ "youtube:3rsGP4do_bg": {
+  "platform": "youtube",
+  "lang": "ro",
+  "episode": "cineface-20270101-094557-ro",
+  "posted": "2027-01-01T10:12:58+00:00",
+  "snaps": [
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 7.6,
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   }
+  ],
+  "at6": {
+   "t": "2027-01-01T17:47:13+00:00",
+   "age_h": 7.6,
+   "views": 0,
+   "likes": 0,
+   "comments": 0
+  }
+ },
+ "instagram:17961025284320936": {
+  "platform": "instagram",
+  "lang": "ro",
+  "episode": "cineface-20270101-094557-ro",
+  "posted": "2027-01-01T10:12:59+00:00",
+  "snaps": [
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 7.6,
+    "views": 54,
+    "likes": 1,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "avg_watch_ms": 8132.0,
+    "reach": 35,
+    "skip_rate": 37.5,
+    "votes": 0,
+    "poll": {
+     "3": 0,
+     "4": 0,
+     "Am pierdut șirul": 0
+    }
+   }
+  ],
+  "at6": {
+   "t": "2027-01-01T17:47:13+00:00",
+   "age_h": 7.6,
+   "views": 54,
+   "likes": 1,
+   "comments": 0,
+   "shares": 0,
+   "saves": 0,
+   "avg_watch_ms": 8132.0,
+   "reach": 35,
+   "skip_rate": 37.5,
+   "votes": 0,
+   "poll": {
+    "3": 0,
+    "4": 0,
+    "Am pierdut șirul": 0
+   }
+  }
+ },
+ "facebook:1064999672630924": {
+  "platform": "facebook",
+  "lang": "ro",
+  "episode": "cineface-20270101-094557-ro",
+  "posted": "2027-01-01T10:14:12+00:00",
+  "snaps": [
+   {
+    "t": "2027-01-01T17:47:13+00:00",
+    "age_h": 7.6,
+    "views": 162,
+    "avg_watch_ms": 1730.0,
+    "shares": 0,
+    "comments": 0,
+    "likes": 0
+   }
+  ],
+  "at6": {
+   "t": "2027-01-01T17:47:13+00:00",
+   "age_h": 7.6,
+   "views": 162,
+   "avg_watch_ms": 1730.0,
    "shares": 0,
    "comments": 0,
    "likes": 0

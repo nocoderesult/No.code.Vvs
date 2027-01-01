@@ -1270,6 +1270,42 @@
     "ecran": "titlu"
    },
    "time": "2027-01-01T10:12:58+00:00"
+  },
+  {
+   "id": "cineface-20270101-175622-en",
+   "format": "cineface",
+   "series": "cineface",
+   "lang": "en",
+   "objects": [
+    "duck",
+    "lion",
+    "horse"
+   ],
+   "joc": 2,
+   "look": "3d",
+   "choices": {
+    "format": "cineface",
+    "ecran": "titlu"
+   },
+   "time": "2027-01-01T18:18:58+00:00"
+  },
+  {
+   "id": "cineface-20270101-181858-ro",
+   "format": "cineface",
+   "series": "cineface",
+   "lang": "ro",
+   "objects": [
+    "pig",
+    "dog",
+    "horse"
+   ],
+   "joc": 3,
+   "look": "3d",
+   "choices": {
+    "format": "cineface",
+    "ecran": "titlu"
+   },
+   "time": "2027-01-01T18:41:13+00:00"
   }
  ]
 }
