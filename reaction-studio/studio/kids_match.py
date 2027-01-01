@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from . import kids_texts
+from . import kids_texts, kids_timp
 
 ROOT = Path(__file__).resolve().parent.parent
 REMOTION = ROOT / "remotion"
@@ -320,10 +320,8 @@ def render(p: dict, out: Path, job: Path, comp: str = "MatchShow"):
     raw = job / f"raw-{p['lang']}.mp4"
     # compozițiile 3D (three.js) se randează cu WebGL pe procesor (SwiftShader): pe GitHub Actions nu e placă video
     gl = ["--gl=swangle"] if comp.endswith("3D") else []
-    r = subprocess.run(["npx", "remotion", "render", "src/index.ts", comp, str(raw), f"--props={pf}", "--log=error", "--crf=16", *gl],
-                       cwd=REMOTION, capture_output=True, text=True, timeout=3600)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr[-1500:] or r.stdout[-1500:])
+    s = kids_timp.ruleaza(["npx", "remotion", "render", "src/index.ts", comp, str(raw), f"--props={pf}", "--log=error", "--crf=16", *gl], REMOTION, 3600)
+    print(f"[{p['lang']}] {comp}: {s / 60:.1f} minute")
     out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "44100",
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)], check=True)
