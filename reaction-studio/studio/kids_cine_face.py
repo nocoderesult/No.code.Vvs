@@ -26,7 +26,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from PIL import Image
 
-from . import kids_ceas, kids_lectii, kids_match, kids_texts
+from . import kids_ceas, kids_lectii, kids_match, kids_texts, kids_timp
 from . import kids_scris as T
 from .kids_tarie import filtru as tarie
 
@@ -188,9 +188,8 @@ def sunet(p: dict, dst: Path) -> Path:
 def imagine(p: dict, job: Path, *extra: str) -> Path:
     """Doar imaginea, fără text și fără sunet (three.js, pe procesor). „extra” trece mai departe la remotion, de pildă „--frames=0-59”."""
     job.mkdir(parents=True, exist_ok=True); pf, raw = job / f"props-{p['lang']}.json", job / f"raw-{p['lang']}.mp4"; pf.write_text(json.dumps(p, ensure_ascii=False))
-    r = subprocess.run(["npx", "remotion", "render", "src/index.ts", COMP, str(raw), f"--props={pf}", "--log=error", "--crf=12", "--muted", "--color-space=bt709", "--gl=swangle", *extra], cwd=kids_match.REMOTION, capture_output=True, text=True, timeout=3000)
-    if r.returncode: raise RuntimeError(r.stderr[-1500:] or r.stdout[-1500:])
-    return raw
+    s = kids_timp.ruleaza(["npx", "remotion", "render", "src/index.ts", COMP, str(raw), f"--props={pf}", "--log=error", "--crf=12", "--muted", "--color-space=bt709", "--gl=swangle", *extra], kids_match.REMOTION, 3000)
+    print(f"[{p['lang']}] imaginea episodului: {s / 60:.1f} minute"); return raw
 
 
 def montaj(raw: Path, p: dict, out: Path) -> Path:

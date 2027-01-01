@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import kids_accounts as accounts
 from . import kids_guard as guard
-from . import kids_cine_face, kids_coperti, kids_film, kids_learn, kids_match, kids_metrics, kids_mozaic, kids_parade, kids_tv, kids_words
+from . import kids_cine_face, kids_coperti, kids_film, kids_learn, kids_match, kids_metrics, kids_mozaic, kids_parade, kids_timp, kids_tv, kids_words
 from .publish import meta, tiktok, youtube
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -153,7 +153,10 @@ def imparte(plan: dict[str, list[str]], posts: list[dict], now: dt.datetime) -> 
 
 
 def clip_lung(lang: str) -> list[dict]:
-    """„Marea paradă” într-o limbă. Dacă nu iese, episodul scurt, deja făcut, pleacă fără ea."""
+    """„Marea paradă” într-o limbă. Dacă nu iese sau nu mai încape în timpul rulării, episodul scurt, deja făcut, pleacă fără ea."""
+    if not kids_timp.incape(1.3):
+        print(f"::warning title=Mașina e înceată::clipul lung rămâne pentru altă pornire (mai sunt {kids_timp.ramase() / 60:.0f} minute de randat)")
+        return []
     try:
         return kids_tv.make((lang,))
     except Exception as e:  # noqa: BLE001
@@ -163,16 +166,27 @@ def clip_lung(lang: str) -> list[dict]:
 
 
 def episod_automat(langs: tuple[str, ...], dry: bool) -> tuple[list[dict], dict]:
-    """„Cine face MUUU?”; dacă nu iese, varianta dinainte („Cine se ascunde?”), ca ziua să nu rămână goală. Proba se oprește la prima cădere:
-    altfel iese verde deși episodul nou n-a mers (docs/GRESELI.md, 10.26)."""
-    try:
-        return kids_cine_face.make(langs), {"format": "cineface"}
-    except Exception as e:  # noqa: BLE001
-        traceback.print_exc()
-        print(f"::error title=Episodul automat a căzut::{type(e).__name__}: {str(e)[:200]!r}")  # apare pe pagina rulării
-        if dry:
-            raise
-        return kids_words.make(langs), {"format": "ascunde"}
+    """„Cine face MUUU?”, pe rând în fiecare limbă, din două încercări; dacă tot nu iese, limba aceea primește varianta dinainte („Cine se ascunde?”),
+    ca ziua să nu rămână goală. Pe o mașină înceată, a doua limbă rămâne pentru pornirea următoare, iar prima pleacă la timp (docs/GRESELI.md, 10.28).
+    Proba se oprește la prima cădere: altfel iese verde deși episodul nou n-a mers (10.26)."""
+    eps, rezerva = [], False
+    for lang in langs:
+        if eps and not kids_timp.incape():
+            print(f"::warning title=Mașina e înceată::[{lang}] episodul rămâne pentru pornirea următoare (mai sunt {kids_timp.ramase() / 60:.0f} minute de randat)")
+            continue
+        for face in (kids_cine_face.make, kids_cine_face.make, kids_words.make):
+            try:
+                eps += face((lang,))
+                rezerva |= face is kids_words.make
+                break
+            except Exception as e:  # noqa: BLE001
+                traceback.print_exc()
+                print(f"::error title=Episodul automat a căzut::[{lang}] {type(e).__name__}: {str(e)[:200]!r}")  # apare pe pagina rulării
+                if dry:
+                    raise
+    if langs and not eps:
+        raise RuntimeError("niciun episod nu s-a putut face în rularea asta")
+    return eps, {"format": "ascunde" if rezerva else "cineface"}
 
 
 def _run(dry: bool) -> int:
@@ -180,6 +194,7 @@ def _run(dry: bool) -> int:
     # ora deciziei hotărăște „ora bună” (nu ora de după instalări și așteptarea aleatoare), ca rularea să posteze ce a decis
     at = os.environ.get("DECIDE_AT")
     start = dt.datetime.fromisoformat(at) if at else dt.datetime.now(dt.timezone.utc)
+    kids_timp.incepe(start)
     forced = dry or os.environ.get("FORCE_POST") == "1"
     channels = _channels()
     if not dry and not any(channels.values()):

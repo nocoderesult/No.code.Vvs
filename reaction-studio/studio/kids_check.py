@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from . import kids_guard as guard
@@ -294,7 +295,7 @@ def check_cine_face():
     """„Cine face MUUU?” (studio/kids_cine_face.py), episodul pe care robotul îl face singur: primul răspuns la 2 secunde, un singur scris
     odată, toate vocile la locul lor, muzica pe primul cadru, animale diferite de la un episod la altul, cel mult două pe zi pe un cont."""
     import numpy as np
-    from . import kids_autopost, kids_ceas, kids_film, kids_tarie, kids_tv, kids_words
+    from . import kids_autopost, kids_ceas, kids_film, kids_tarie, kids_timp, kids_tv, kids_words
     from . import kids_cine_face as C
     from .kids_scris import LAT, masuri, vorba
     root, a3 = (ROOT / "remotion" / "src" / "Root.tsx").read_text(), (ROOT / "remotion" / "src" / "kids" / "three" / "Animals3D.tsx").read_text()
@@ -432,20 +433,43 @@ def check_cine_face():
                 bad("tăria sunetului: măsurătoarea lui ffmpeg e citită greșit")
         except ValueError as e:
             bad(f"tăria sunetului: măsurătoarea nu se citește cu orice ffmpeg ({e})")
-    # proba se oprește când cade episodul nou; postarea adevărată trece la varianta veche (GRESELI 10.26)
-    pastrate, afara = (C.make, kids_words.make), io.StringIO()
+    # proba se oprește când cade episodul nou; postarea adevărată mai încearcă o dată, apoi trece la varianta veche, dar numai în limba care
+    # n-a ieșit (GRESELI 10.26, 10.28)
+    pastrate, afara = (C.make, kids_words.make, kids_tv.make, kids_timp.ultima, os.environ.pop(kids_timp.CHEIE, None)), io.StringIO()
     try:
-        C.make, kids_words.make = (lambda *a, **k: json.loads("{} {}")), (lambda *a, **k: [{"rezerva": 1}])
+        cad, facute = {"ro": 9}, []
+        def nou(langs, *a, **k):
+            if cad.get(langs[0], 0) > 0: cad[langs[0]] -= 1; raise ValueError("a căzut")
+            facute.append(langs[0]); return [f"nou-{langs[0]}"]
+        C.make, kids_words.make, kids_tv.make = nou, (lambda langs, *a, **k: [f"vechi-{langs[0]}"]), (lambda langs, *a, **k: [f"lung-{langs[0]}"])
         with contextlib.redirect_stdout(afara), contextlib.redirect_stderr(io.StringIO()):
-            viu = kids_autopost.episod_automat(("ro",), False)
+            viu = kids_autopost.episod_automat(("en", "ro"), False); cad["ro"] = 1; odata = kids_autopost.episod_automat(("ro", "en"), False); cad["ro"] = 1
             try:
                 kids_autopost.episod_automat(("ro",), True); proba = "a trecut"
             except ValueError:
                 proba = "s-a oprit"
-        if viu != ([{"rezerva": 1}], {"format": "ascunde"}) or proba != "s-a oprit" or afara.getvalue().count("::error title=") != 2:
-            bad(f"cine face: căderea episodului automat nu se vede (postarea: {viu}, proba {proba})")
+            # o mașină de trei ori mai înceată: prima limbă a ținut 34 de minute, iar până la postare mai sunt 25
+            kids_timp.ultima = 34 * 60; os.environ[kids_timp.CHEIE] = str(int(time.time() + 25 * 60)); incet = kids_autopost.episod_automat(("en", "ro"), False), kids_autopost.clip_lung("en")
+            kids_timp.ultima = 13 * 60; iute = kids_autopost.episod_automat(("en", "ro"), False)[0] + kids_autopost.clip_lung("en")
+        if viu != (["nou-en", "vechi-ro"], {"format": "ascunde"}) or odata != (["nou-ro", "nou-en"], {"format": "cineface"}) or proba != "s-a oprit" or afara.getvalue().count("::error title=") != 4:
+            bad(f"cine face: când cade episodul automat, robotul nu face ce trebuie (o limbă cade mereu: {viu}; cade o dată: {odata}; proba {proba})")
+        if incet != ((["nou-en"], {"format": "cineface"}), []) or iute != ["nou-en", "nou-ro", "lung-en"]:
+            bad(f"cine face: pe o mașină înceată, prima limbă nu mai pleacă la timp ({incet}; pe una bună: {iute})")
+        # o randare care nu se mai termină e oprită cu tot cu copiii ei, iar fără timp rămas nici nu mai pornește
+        os.environ[kids_timp.CHEIE] = str(int(time.time()) + 2); t0, oprite = time.monotonic(), 0
+        for _ in range(2):
+            try: kids_timp.ruleaza(["sh", "-c", "sleep 30 & wait"], ROOT, 60)
+            except TimeoutError: oprite += 1
+        if oprite != 2 or time.monotonic() - t0 > 8: bad("robotul: o randare care depășește ora postării nu e oprită")
     finally:
-        C.make, kids_words.make = pastrate
+        C.make, kids_words.make, kids_tv.make, kids_timp.ultima = pastrate[:4]; os.environ.pop(kids_timp.CHEIE, None)
+        if pastrate[4]: os.environ[kids_timp.CHEIE] = pastrate[4]
+    limita = re.search(r"setDelayRenderTimeoutInMilliseconds\((\d+)\)", (ROOT / "remotion" / "remotion.config.ts").read_text())
+    if not limita or int(limita[1]) < 120000:
+        bad("randarea: prima imagine 3D are voie mai puțin de două minute; pe o mașină înceată, robotul renunță la episodul nou (GRESELI 10.28)")
+    flux = (ROOT.parent / ".github" / "workflows" / "blup-autopost.yml").read_text()
+    if f"timeout-minutes: {kids_timp.LIMITA_MIN}\n" not in flux:
+        bad("robotul: limita de timp din kids_timp nu e cea din blup-autopost.yml")
 
 
 def check_coada():
