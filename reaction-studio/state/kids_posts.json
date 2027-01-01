@@ -5818,5 +5818,63 @@
   },
   "id": "1166600376272599",
   "ok": true
+ },
+ {
+  "time": "2027-01-01T02:13:48+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "cineface-20270101-015541-en.mp4",
+  "episode": "cineface-20270101-015541-en",
+  "objects": [
+   "dog",
+   "chicken",
+   "pig"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "5QUJfcvUaAA",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2027-01-01T02:13:49+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "cineface-20270101-015541-en.mp4",
+  "episode": "cineface-20270101-015541-en",
+  "objects": [
+   "dog",
+   "chicken",
+   "pig"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "18101841374675953",
+  "grila": true,
+  "coperta": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2027-01-01T02:15:02+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "cineface-20270101-015541-en.mp4",
+  "episode": "cineface-20270101-015541-en",
+  "objects": [
+   "dog",
+   "chicken",
+   "pig"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "1907429477050581",
+  "ok": true
  }
 ]

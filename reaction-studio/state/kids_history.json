@@ -1234,6 +1234,24 @@
     "format": "ascunde"
    },
    "time": "2026-12-31T22:06:51+00:00"
+  },
+  {
+   "id": "cineface-20270101-015541-en",
+   "format": "cineface",
+   "series": "cineface",
+   "lang": "en",
+   "objects": [
+    "dog",
+    "chicken",
+    "pig"
+   ],
+   "joc": 1,
+   "look": "3d",
+   "choices": {
+    "format": "cineface",
+    "ecran": "titlu"
+   },
+   "time": "2027-01-01T02:13:48+00:00"
   }
  ]
 }
