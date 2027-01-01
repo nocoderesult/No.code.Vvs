@@ -1306,6 +1306,24 @@
     "ecran": "titlu"
    },
    "time": "2027-01-01T18:41:13+00:00"
+  },
+  {
+   "id": "cineface-20270101-231508-en",
+   "format": "cineface",
+   "series": "cineface",
+   "lang": "en",
+   "objects": [
+    "cat",
+    "cow",
+    "elephant"
+   ],
+   "joc": 3,
+   "look": "3d",
+   "choices": {
+    "format": "cineface",
+    "ecran": "titlu"
+   },
+   "time": "2027-01-01T23:49:07+00:00"
   }
  ]
 }
