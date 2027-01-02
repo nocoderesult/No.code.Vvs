@@ -6108,5 +6108,80 @@
   },
   "id": "1566957625353870",
   "ok": true
+ },
+ {
+  "time": "2027-01-02T03:33:19+00:00",
+  "lang": "en",
+  "platform": "youtube",
+  "video": "parada-jungla-20270102-033058-en.mp4",
+  "episode": "parada-jungla-20270102-033058",
+  "objects": [
+   "elephant",
+   "bear",
+   "panda",
+   "lion",
+   "zebra",
+   "monkey",
+   "hippopotamus",
+   "crocodile",
+   "giraffe",
+   "tiger"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "3avxFhpfo4Q",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2027-01-02T03:33:21+00:00",
+  "lang": "en",
+  "platform": "instagram",
+  "video": "parada-jungla-20270102-033058-en.mp4",
+  "episode": "parada-jungla-20270102-033058",
+  "objects": [
+   "elephant",
+   "bear",
+   "panda",
+   "lion",
+   "zebra",
+   "monkey",
+   "hippopotamus",
+   "crocodile",
+   "giraffe",
+   "tiger"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "17965349196015515",
+  "grila": true,
+  "coperta": false,
+  "ok": true
+ },
+ {
+  "time": "2027-01-02T03:35:19+00:00",
+  "lang": "en",
+  "platform": "facebook",
+  "video": "parada-jungla-20270102-033058-en.mp4",
+  "episode": "parada-jungla-20270102-033058",
+  "objects": [
+   "elephant",
+   "bear",
+   "panda",
+   "lion",
+   "zebra",
+   "monkey",
+   "hippopotamus",
+   "crocodile",
+   "giraffe",
+   "tiger"
+  ],
+  "choices": {
+   "format": "parada"
+  },
+  "id": "1171092362193501",
+  "ok": true
  }
 ]

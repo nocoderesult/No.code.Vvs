@@ -1324,6 +1324,32 @@
     "ecran": "titlu"
    },
    "time": "2027-01-01T23:49:07+00:00"
+  },
+  {
+   "id": "parada-jungla-20270102-033058",
+   "seed": 1798860658,
+   "format": "parada",
+   "series": "parada",
+   "cat": "jungla",
+   "langs": [
+    "en"
+   ],
+   "objects": [
+    "elephant",
+    "bear",
+    "panda",
+    "lion",
+    "zebra",
+    "monkey",
+    "hippopotamus",
+    "crocodile",
+    "giraffe",
+    "tiger"
+   ],
+   "choices": {
+    "format": "parada"
+   },
+   "time": "2027-01-02T03:33:19+00:00"
   }
  ]
 }
