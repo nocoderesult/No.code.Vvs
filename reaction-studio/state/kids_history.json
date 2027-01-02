@@ -1368,6 +1368,24 @@
     "ecran": "titlu"
    },
    "time": "2027-01-02T11:10:56+00:00"
+  },
+  {
+   "id": "cineface-20270102-171818-en",
+   "format": "cineface",
+   "series": "cineface",
+   "lang": "en",
+   "objects": [
+    "pig",
+    "chicken",
+    "dog"
+   ],
+   "joc": 4,
+   "look": "3d",
+   "choices": {
+    "format": "cineface",
+    "ecran": "titlu"
+   },
+   "time": "2027-01-02T17:53:43+00:00"
   }
  ]
 }
