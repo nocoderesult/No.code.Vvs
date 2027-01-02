@@ -6183,5 +6183,63 @@
   },
   "id": "1171092362193501",
   "ok": true
+ },
+ {
+  "time": "2027-01-02T11:10:56+00:00",
+  "lang": "ro",
+  "platform": "youtube",
+  "video": "cineface-20270102-104906-ro.mp4",
+  "episode": "cineface-20270102-104906-ro",
+  "objects": [
+   "duck",
+   "cat",
+   "chicken"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "vR3B0FvyOm0",
+  "privacy": "public",
+  "ok": true
+ },
+ {
+  "time": "2027-01-02T11:10:59+00:00",
+  "lang": "ro",
+  "platform": "instagram",
+  "video": "cineface-20270102-104906-ro.mp4",
+  "episode": "cineface-20270102-104906-ro",
+  "objects": [
+   "duck",
+   "cat",
+   "chicken"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "18424166059095540",
+  "grila": false,
+  "coperta": false,
+  "sondaj": "da",
+  "ok": true
+ },
+ {
+  "time": "2027-01-02T11:12:23+00:00",
+  "lang": "ro",
+  "platform": "facebook",
+  "video": "cineface-20270102-104906-ro.mp4",
+  "episode": "cineface-20270102-104906-ro",
+  "objects": [
+   "duck",
+   "cat",
+   "chicken"
+  ],
+  "choices": {
+   "format": "cineface",
+   "ecran": "titlu"
+  },
+  "id": "2227979998072136",
+  "ok": true
  }
 ]

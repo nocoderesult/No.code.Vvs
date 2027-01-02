@@ -1350,6 +1350,24 @@
     "format": "parada"
    },
    "time": "2027-01-02T03:33:19+00:00"
+  },
+  {
+   "id": "cineface-20270102-104906-ro",
+   "format": "cineface",
+   "series": "cineface",
+   "lang": "ro",
+   "objects": [
+    "duck",
+    "cat",
+    "chicken"
+   ],
+   "joc": 4,
+   "look": "3d",
+   "choices": {
+    "format": "cineface",
+    "ecran": "titlu"
+   },
+   "time": "2027-01-02T11:10:56+00:00"
   }
  ]
 }
